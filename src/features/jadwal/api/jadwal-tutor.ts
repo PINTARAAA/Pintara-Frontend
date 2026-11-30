@@ -1,16 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
-import { differenceInCalendarDays, format, getDay, startOfDay } from "date-fns"
+import { differenceInCalendarDays } from "date-fns"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
-import { parseTime } from "@/lib/data/jadwal"
-import { routines } from "@/lib/data/jadwal-tutor"
 import { httpClient } from "@/lib/api"
 import type {
   ChangeRequest,
-  TutorRoutine,
   TutorSchedule,
   TutorScheduleDetail,
-  TutorScheduleSession,
 } from "@/types/jadwal"
 
 /*
@@ -18,40 +14,7 @@ import type {
  *
  * Sudah memakai BE: getTutorSchedule, getTutorScheduleSession,
  * submitTutorScheduleChange.
- * `tutorSessionsOn` (data mock `@/lib/data/jadwal-tutor`) masih dibaca mock
- * pengingat notifikasi tutor sampai branch integrasinya.
  */
-
-/* ---------- Utilitas ---------- */
-
-/* ID sesi = jadwal rutin + tanggal, mis. "tr-ipa-rizky_20261124" */
-const sessionId = (routineId: string, day: Date) =>
-  `${routineId}_${format(day, "yyyyMMdd")}`
-
-function toSession(routine: TutorRoutine, day: Date): TutorScheduleSession {
-  const { hours, minutes } = parseTime(routine.startTime)
-  const start = new Date(startOfDay(day))
-  start.setHours(hours, minutes)
-  return {
-    id: sessionId(routine.id, day),
-    routineId: routine.id,
-    subject: routine.subject,
-    start,
-    end: new Date(start.getTime() + routine.durationMinutes * 60_000),
-    student: routine.student,
-    address: routine.address,
-    shortAddress: routine.address.split(",")[0],
-  }
-}
-
-
-/* Sesi terjadwal pada satu hari, urut jam (dipakai pengingat T7) */
-export function tutorSessionsOn(date: Date) {
-  return routines
-    .filter((r) => r.weekday === getDay(date))
-    .map((r) => toSession(r, date))
-    .sort((a, b) => a.start.getTime() - b.start.getTime())
-}
 
 /* ---------- Daftar per minggu ---------- */
 

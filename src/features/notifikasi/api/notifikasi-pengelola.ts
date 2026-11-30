@@ -1,13 +1,8 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
-import { format, setDate, startOfMonth } from "date-fns"
 
-import { listRequestsForReview } from "@/features/jadwal/api"
-import { snapshotTutorSessions } from "@/features/presensi/api"
-import { assertMockAllowed, at, delay } from "@/lib/data/mock"
-import { pengelolaReadIds } from "@/lib/data/notifikasi"
+import { httpClient } from "@/lib/api"
 import type {
   NotificationList,
-  PengelolaNotification,
   PengelolaNotificationKind,
 } from "@/types/notifikasi"
 
@@ -15,104 +10,26 @@ import type {
  * Notifikasi Pengelola · Figma PINTARA → UI Screen → Pengelola LBB →
  * P14 · Notifikasi
  *
- * TODO(backend):
- *   getPengelolaNotifications() → httpClient.get("/pengelola/notifikasi")
- *   markPengelolaRead(id)       → httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)
- *   markAllPengelolaRead()      → httpClient.post("/pengelola/notifikasi/dibaca-semua")
+ * Sudah memakai BE:
+ *   getPengelolaNotifications() → GET /pengelola/notifikasi
+ *   markPengelolaRead(id)       → POST /pengelola/notifikasi/:id/dibaca
+ *   markAllPengelolaRead()      → POST /pengelola/notifikasi/dibaca-semua
  *
- * Tiap notifikasi membuka layar terkait: pendaftaran (P2), pengajuan
- * perubahan jadwal (P5), riwayat notifikasi gagal (P13), keberatan presensi
- * (P6), penawaran (P4), dan rincian tagihan (P8). Tautan pengajuan &
- * keberatan diambil dari data contoh fitur tersebut.
+ * BE mengirim notifikasi ke semua pengelola aktif saat ada pendaftaran baru,
+ * pengajuan perubahan jadwal, dan keberatan presensi. Tautan `to` dari BE
+ * membuka layar terkait (P2, P5, P6).
  */
-
-/* Jam contoh hari ini tidak boleh melewati waktu sekarang (mis. dibuka pagi) */
-const earlier = (date: Date, minutesBefore: number) => {
-  const cap = new Date(Date.now() - minutesBefore * 60_000)
-  return date > cap ? cap : date
-}
-
-function buildNotifications(): PengelolaNotification[] {
-  const month = startOfMonth(new Date())
-  const request = listRequestsForReview()[0]
-  const objection = snapshotTutorSessions().find(
-    (s) => s.record?.validation === "keberatan"
-  )
-
-  const items: Omit<PengelolaNotification, "read">[] = [
-    {
-      id: "pn-pendaftaran-reg-0121",
-      kind: "pendaftaran",
-      title: "Pendaftaran baru",
-      body: "Fajar Ramadhan · Kelas 9 SMP",
-      createdAt: earlier(at(0, 7, 12), 50),
-      to: "/pengelola/pendaftaran/reg-0121",
-    },
-    {
-      id: `pn-perubahan-${request?.id ?? "x"}`,
-      kind: "perubahan-jadwal",
-      title: "Pengajuan perubahan jadwal",
-      body: "Aisyah: Rabu → Kamis 16.00",
-      createdAt: earlier(at(0, 12, 40), 12),
-      to: request
-        ? `/pengelola/les/jadwal/pengajuan/${request.id}`
-        : "/pengelola/les?tab=jadwal",
-    },
-    {
-      id: "pn-notifikasi-gagal",
-      kind: "notifikasi-gagal",
-      title: "2 notifikasi gagal terkirim",
-      body: "Pengingat presensi & hasil verifikasi",
-      createdAt: earlier(at(0, 8, 10), 35),
-      to: "/pengelola/riwayat-notifikasi?status=gagal",
-    },
-    {
-      id: `pn-keberatan-${objection?.id ?? "x"}`,
-      kind: "keberatan",
-      title: "Keberatan presensi",
-      body: "Aisyah × Kak Budi",
-      createdAt: objection?.record?.objection?.at ?? at(-7, 20),
-      to: objection
-        ? `/pengelola/presensi/keberatan/${objection.id}`
-        : "/pengelola/presensi",
-    },
-    {
-      id: "pn-penawaran",
-      kind: "penawaran",
-      title: "Penawaran diterima",
-      body: "Nadia × Kak Dimas",
-      createdAt: at(-8, 10, 5),
-      to: "/pengelola/les?tab=penawaran",
-    },
-    {
-      id: "pn-pembayaran",
-      kind: "pembayaran",
-      title: "Pembayaran tagihan masuk",
-      body: "Aisyah · Rp300.000 via QRIS",
-      createdAt: setDate(month, 12),
-      /* Rincian tagihan Aisyah bulan ini (P8) */
-      to: `/pengelola/laporan-keuangan/tagihan/${format(month, "yyyy-MM")}-3`,
-    },
-  ]
-
-  return items.map((n) => ({ ...n, read: pengelolaReadIds.has(n.id) }))
-}
 
 /* ---------- Query ---------- */
 
+/* Belum dibaca & sudah dibaca, masing-masing terbaru dulu (maks. 100) */
 export async function getPengelolaNotifications(): Promise<
   NotificationList<PengelolaNotificationKind>
 > {
-  assertMockAllowed()
-  await delay(300)
-  const all = buildNotifications()
-  /* "Baru" urut sesuai prioritas tindakan; "Sebelumnya" terbaru dulu */
-  return {
-    unread: all.filter((n) => !n.read),
-    read: all
-      .filter((n) => n.read)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
-  }
+  const { data } = await httpClient.get<
+    NotificationList<PengelolaNotificationKind>
+  >("/pengelola/notifikasi")
+  return data
 }
 
 export const pengelolaNotificationsQuery = () =>
@@ -132,13 +49,11 @@ export function usePengelolaUnreadNotifications() {
 
 /* ---------- Aksi ---------- */
 
+/* BE membalas { ok: true }, termasuk untuk ID yang tidak dikenal (temuan #38) */
 export async function markPengelolaRead(id: string) {
-  assertMockAllowed()
-  pengelolaReadIds.add(id)
+  await httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)
 }
 
 export async function markAllPengelolaRead() {
-  assertMockAllowed()
-  await delay(300)
-  buildNotifications().forEach((n) => pengelolaReadIds.add(n.id))
+  await httpClient.post("/pengelola/notifikasi/dibaca-semua")
 }

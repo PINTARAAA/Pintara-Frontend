@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import { format } from "date-fns"
 
-import { sessions } from "@/lib/data/presensi"
 import { getErrorMessage, httpClient, isApiError } from "@/lib/api"
 import type {
   AttendanceErrorCode,
@@ -16,9 +15,7 @@ import type {
  * Presensi & Dokumentasi (tutor) · Figma PINTARA → UI Screen → Tutor → T2
  *
  * Semua endpoint tutor (/tutor/presensi, /tutor/dokumentasi, /tutor/riwayat)
- * sudah memakai BE. Data mock `@/lib/data/presensi` masih dibaca helper
- * bagian P6/T7 di bawah (verifikasi presensi pengelola & notifikasi) sampai
- * branch integrasinya.
+ * sudah memakai BE.
  */
 
 /* ---------- Daftar ---------- */
@@ -73,13 +70,6 @@ export const tutorHistoryQuery = (month?: Date, student?: string | null) =>
     queryKey: ["presensi", "riwayat", month?.getTime() ?? "now", student ?? "semua"],
     queryFn: () => getTutorHistory(month, student),
   })
-
-/* ---------- T7 · Sumber notifikasi tutor ---------- */
-
-/* Salinan semua sesi tutor (notifikasi presensi terlewat & keberatan) */
-export function snapshotTutorSessions() {
-  return structuredClone(sessions)
-}
 
 /* ---------- Detail ---------- */
 

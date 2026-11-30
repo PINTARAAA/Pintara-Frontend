@@ -1,12 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
-import { STUDENTS } from "@/lib/data/dashboard"
-import { changeRequests, OPEN_STATUSES } from "@/lib/data/jadwal"
+import { OPEN_STATUSES } from "@/lib/data/jadwal"
 import { httpClient, isApiError } from "@/lib/api"
 import type {
   ChangeRequest,
-  ChangeRequestForReview,
   RoutineDetail,
   WaliSchedule,
 } from "@/types/jadwal"
@@ -14,9 +12,7 @@ import type {
 /*
  * Jadwal Les & Perubahan Jadwal · Figma PINTARA → UI Screen → Wali Murid → W4
  *
- * Semua endpoint jadwal wali sudah memakai BE. Data mock `@/lib/data/jadwal`
- * masih dibaca helper di bawah untuk notifikasi pengelola sampai branch
- * integrasinya.
+ * Semua endpoint jadwal wali sudah memakai BE.
  */
 
 export const isOpenRequest = (r: ChangeRequest) =>
@@ -89,22 +85,5 @@ export async function submitScheduleChange(
     }
   )
   return data
-}
-
-/* ---------- P5 · Tinjau pengajuan (pengelola) ---------- */
-
-const withNames = (r: ChangeRequest): ChangeRequestForReview => ({
-  ...structuredClone(r),
-  studentName: STUDENTS.find((s) => s.id === r.studentId)?.name ?? "Siswa",
-  /* TODO(backend): nama wali dari data akun */
-  parentName: "Sari Wulandari",
-})
-
-/* Pengajuan yang menunggu keputusan Pengelola */
-export function listRequestsForReview() {
-  return changeRequests
-    .filter((r) => r.status === "ditinjau_pengelola")
-    .sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime())
-    .map(withNames)
 }
 
