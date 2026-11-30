@@ -414,7 +414,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
           <div className="flex min-w-0 flex-1 flex-col items-start gap-ns-xs">
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
-                to={`/wali/jadwal/${next.routineId}`}
+                to={routineLink(next.routineId)}
                 className="rounded-(--comp-radius-sm) text-h4 font-bold text-grayscale-text-title outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
               >
                 {next.subject}
@@ -441,7 +441,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
             variant="secondary"
             size="sm"
             nativeButton={false}
-            render={<Link to={`/wali/jadwal/${next.routineId}/ubah`} />}
+            render={<Link to={routineLink(next.routineId, "/ubah")} />}
           >
             Ajukan perubahan
           </Button>
@@ -450,7 +450,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
       {data.weekSchedule.map((item) => (
         <li key={item.id}>
           <Link
-            to={`/wali/jadwal/${item.routineId}`}
+            to={routineLink(item.routineId)}
             className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) px-ns-xl py-ns-m outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
           >
             <AgendaDate
@@ -470,6 +470,11 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
       ))}
     </ul>
   )
+}
+
+/* Tanpa routineId (sesi di luar jadwal 7 hari, temuan #40) → halaman Jadwal */
+function routineLink(routineId: string | undefined, suffix = "") {
+  return routineId ? `/wali/jadwal/${routineId}${suffix}` : "/wali/jadwal"
 }
 
 export { WaliDashboard }

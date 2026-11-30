@@ -87,8 +87,11 @@ export type WaliDashboardData = {
   activeStudentId: string
   nextSession: {
     id: string
-    /* Jadwal rutin asal sesi, untuk "Ajukan perubahan" (/wali/jadwal/:routineId/ubah) */
-    routineId: string
+    /*
+     * Jadwal rutin asal sesi, untuk "Ajukan perubahan" (/wali/jadwal/:routineId/ubah).
+     * Opsional: BE belum mengirimnya (temuan #40), FE melengkapi dari jadwal mingguan.
+     */
+    routineId?: string
     subject: string
     start: Date
     end: Date
@@ -97,7 +100,7 @@ export type WaliDashboardData = {
   tasks: DashboardTask[]
   weekSchedule: {
     id: string
-    routineId: string
+    routineId?: string
     subject: string
     start: Date
     end: Date

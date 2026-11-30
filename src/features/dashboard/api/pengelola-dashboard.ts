@@ -1,20 +1,23 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { pengelolaDashboardData } from "@/lib/data/dashboard"
-import { assertMockAllowed, delay } from "@/lib/data/mock"
+import { presentTasks } from "@/features/dashboard/api/tasks"
+import { httpClient } from "@/lib/api"
 import type { PengelolaDashboardData } from "@/types/dashboard"
 
 /*
  * Beranda Pengelola LBB · Figma PINTARA → UI Screen → Pengelola → P1 · Beranda
  *
- * TODO(backend): ganti isi getPengelolaDashboard() dengan
- *   httpClient.get("/pengelola/dashboard")
+ * Sudah memakai BE:
+ *   getPengelolaDashboard() → GET /pengelola/dashboard
+ *
+ * Label tombol tugas "Perlu tindakan" diturunkan di FE (temuan #40).
  */
 
 export async function getPengelolaDashboard(): Promise<PengelolaDashboardData> {
-  assertMockAllowed()
-  await delay()
-  return pengelolaDashboardData()
+  const { data } = await httpClient.get<PengelolaDashboardData>(
+    "/pengelola/dashboard"
+  )
+  return { ...data, tasks: presentTasks(data.tasks) }
 }
 
 export const pengelolaDashboardQuery = () =>
