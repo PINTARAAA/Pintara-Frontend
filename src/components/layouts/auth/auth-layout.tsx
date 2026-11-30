@@ -47,15 +47,15 @@ const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
 
 function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
   return (
-    <aside className="relative hidden w-[min(44%,40rem)] shrink-0 flex-col justify-between overflow-hidden px-16 py-14 text-primary-text-label lg:flex">
+    <aside className="relative hidden w-[min(calc(100%*4/9),40rem)] shrink-0 flex-col justify-between overflow-hidden px-16 py-14 text-primary-text-label lg:flex">
       {/* Dekorasi lingkaran (Primary/Surface/darker) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-45 -right-45 size-130 rounded-full bg-primary-surface-darker/35"
+        className="pointer-events-none absolute -top-45 -right-45 size-130 rounded-full bg-primary-surface-darker"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 -left-45 size-90 rounded-full bg-primary-surface-darker/25"
+        className="pointer-events-none absolute -bottom-40 -left-45 size-90 rounded-full bg-primary-surface-darker"
       />
 
       <div className="relative flex items-center gap-ns-m">
@@ -66,7 +66,9 @@ function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
         />
         <div className="flex flex-col">
           <p className="text-h4 font-bold">PINTARA</p>
-          <p className="text-caption text-primary-100">LBB Jelajah Ilmu</p>
+          <p className="text-caption leading-[normal] text-primary-100">
+            LBB Jelajah Ilmu
+          </p>
         </div>
       </div>
 
@@ -75,9 +77,9 @@ function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
           <p className="max-w-128 text-h2 font-bold">
             Kelola les privat jadi lebih mudah dan tertata.
           </p>
-          <p className="max-w-120 text-body leading-normal text-primary-100">
-            Satu sistem untuk wali murid, tutor, dan pengelola LBB Jelajah Ilmu —
-            dari pendaftaran, jadwal, presensi, hingga pembayaran.
+          <p className="max-w-120 text-body leading-[normal] text-primary-100">
+            Satu sistem untuk wali murid, tutor, dan pengelola LBB Jelajah Ilmu
+            — dari pendaftaran, jadwal, presensi, hingga pembayaran.
           </p>
         </div>
 
@@ -85,11 +87,13 @@ function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
           {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
             <li key={title} className="flex items-center gap-ns-l">
               <span className="grid size-11 shrink-0 place-items-center rounded-(--comp-radius-md) bg-primary-600">
-                <Icon aria-hidden className="size-6" />
+                <Icon aria-hidden className="size-5" />
               </span>
               <span className="flex flex-col gap-ns-3xs">
-                <span className="text-body font-bold">{title}</span>
-                <span className="text-subtitle leading-normal text-primary-100">
+                <span className="text-body leading-[normal] font-bold">
+                  {title}
+                </span>
+                <span className="text-subtitle leading-[normal] text-primary-100">
                   {description}
                 </span>
               </span>
@@ -99,7 +103,9 @@ function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
       </div>
 
       {footer != null ? (
-        <p className="relative text-caption text-primary-100">{footer}</p>
+        <p className="relative text-caption leading-[normal] text-primary-100">
+          {footer}
+        </p>
       ) : (
         <span />
       )}
@@ -133,7 +139,7 @@ function AuthLayout({
         />
         <div className="flex flex-col gap-ns-2xs">
           <p className="text-h3 font-bold">PINTARA</p>
-          <p className="text-subtitle leading-normal">
+          <p className="text-subtitle leading-[normal]">
             Sistem Informasi Manajemen LBB Jelajah Ilmu
           </p>
         </div>
@@ -154,7 +160,7 @@ function AuthLayout({
               {title}
             </h1>
             {description != null && (
-              <p className="text-subtitle leading-normal text-grayscale-text-subtitle lg:text-body lg:leading-normal">
+              <p className="text-subtitle leading-[normal] text-grayscale-text-subtitle lg:text-body">
                 {description}
               </p>
             )}
@@ -163,12 +169,12 @@ function AuthLayout({
           {note != null && (
             <div className="hidden items-center gap-ns-s rounded-(--comp-radius-sm) bg-grayscale-surface-subtitle px-ns-l py-ns-m text-grayscale-text-subtitle lg:flex">
               <InfoIcon aria-hidden className="size-5 shrink-0" />
-              <p className="text-subtitle leading-normal">{note}</p>
+              <p className="text-subtitle leading-[normal]">{note}</p>
             </div>
           )}
         </div>
         {footer != null && (
-          <p className="mt-auto text-center text-caption text-grayscale-text-caption lg:hidden">
+          <p className="mt-auto text-center text-caption leading-[normal] text-grayscale-text-caption lg:hidden">
             {footer}
           </p>
         )}
