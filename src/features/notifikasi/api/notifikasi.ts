@@ -10,9 +10,9 @@ import type { NotificationList } from "@/types/notifikasi"
  *
  * Sudah memakai BE:
  *   getNotifications()  → GET /wali/notifikasi
+ *   markRead(id)        → POST /wali/notifikasi/:id/dibaca
  *
  * TODO(backend):
- *   markRead(id)        → httpClient.post(`/wali/notifikasi/${id}/dibaca`)
  *   markAllRead()       → httpClient.post("/wali/notifikasi/dibaca-semua")
  *
  * Notifikasi dibuat BE saat terjadi aksi di fitur lain (presensi diisi tutor,
@@ -43,10 +43,9 @@ export function useUnreadNotifications() {
 
 /* ---------- Aksi ---------- */
 
+/* BE membalas { ok: true }, termasuk untuk ID yang tidak dikenal (temuan #38) */
 export async function markRead(id: string) {
-  assertMockAllowed()
-  const item = notificationsStore.find((n) => n.id === id)
-  if (item) item.read = true
+  await httpClient.post(`/wali/notifikasi/${id}/dibaca`)
 }
 
 export async function markAllRead() {
