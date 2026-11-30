@@ -2,8 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
 import { httpClient, isApiError } from "@/lib/api"
-import { assertMockAllowed, delay } from "@/lib/data/mock"
-import { logs } from "@/lib/data/riwayat-notifikasi"
 import type {
   LogFilter,
   LogList,
@@ -21,9 +19,7 @@ import type {
  *   getNotificationLogs(filter)                     → GET /pengelola/riwayat-notifikasi?status=&jenis=&periode=
  *   resendAllFailed(filter)                         → POST /pengelola/riwayat-notifikasi/kirim-ulang
  *   getNotificationLog(id)                          → GET /pengelola/riwayat-notifikasi/:id
- *
- * TODO(backend):
- *   resendNotification(id)                          → httpClient.post(`/pengelola/riwayat-notifikasi/${id}/kirim-ulang`)
+ *   resendNotification(id)                          → POST /pengelola/riwayat-notifikasi/:id/kirim-ulang
  *
  * Log dibuat setiap notifikasi dari P12 dikirim. Notifikasi gagal bisa
  * dikirim ulang; yang penyebabnya kontak tidak valid tetap gagal sampai
@@ -82,19 +78,6 @@ export const notificationLogsQuery = (filter: LogFilter) =>
 
 /* ---------- Detail & kirim ulang ---------- */
 
-export class NotFoundError extends Error {
-  constructor() {
-    super("Log notifikasi tidak ditemukan.")
-    this.name = "NotFoundError"
-  }
-}
-
-function findLog(id: string) {
-  const found = logs.find((l) => l.id === id)
-  if (!found) throw new NotFoundError()
-  return found
-}
-
 /* 404 dari BE (ID log tidak dikenal) */
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
@@ -112,34 +95,22 @@ export const notificationLogQuery = (id: string) =>
     queryFn: () => getNotificationLog(id),
   })
 
-export class ResendFailedError extends Error {
-  readonly reason: string
-  constructor(reason: string) {
-    super(`Kirim ulang gagal: ${reason}.`)
-    this.name = "ResendFailedError"
-    this.reason = reason
-  }
-}
-
-function attempt(entry: NotificationLog) {
-  const now = new Date()
-  entry.attempts += 1
-  entry.lastAttemptAt = now
-  if (entry.permanent) return false
-  entry.status = "terkirim"
-  entry.reason = undefined
-  entry.reasonShort = undefined
-  entry.resentAt = now
-  return true
-}
-
+/*
+ * Log terkirim → status Terkirim. Kontak tidak valid (permanent) → 409
+ * resend_failed + details.reason; percobaan tetap dihitung BE.
+ */
 export async function resendNotification(id: string): Promise<NotificationLog> {
-  assertMockAllowed()
-  await delay(900)
-  if (!navigator.onLine) throw new Error("Tidak ada koneksi internet.")
-  const entry = findLog(id)
-  if (!attempt(entry)) throw new ResendFailedError(entry.reason ?? "kontak tidak valid")
-  return structuredClone(entry)
+  const { data } = await httpClient.post<NotificationLog>(
+    `/pengelola/riwayat-notifikasi/${encodeURIComponent(id)}/kirim-ulang`
+  )
+  return data
+}
+
+/* Alasan gagal dari 409 resend_failed (mis. "Nomor WhatsApp tidak aktif") */
+export function resendFailureReason(error: unknown): string | null {
+  if (!isApiError(error) || error.serverCode !== "resend_failed") return null
+  const reason = (error.details as { reason?: unknown } | undefined)?.reason
+  return typeof reason === "string" && reason ? reason : "Kontak tidak valid"
 }
 
 /*

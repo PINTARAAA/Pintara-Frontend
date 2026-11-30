@@ -18,8 +18,9 @@ import {
   notificationLogQuery,
   recipientLabel,
   resendNotification,
-  ResendFailedError,
+  resendFailureReason,
 } from "@/features/riwayat-notifikasi/api"
+import { getErrorMessage } from "@/lib/api"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
 /*
@@ -56,11 +57,11 @@ function DetailNotifikasi() {
     },
     onError: (error) => {
       void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
+      const reason = resendFailureReason(error)
       toast.error("Notifikasi masih gagal terkirim", {
-        description:
-          error instanceof ResendFailedError
-            ? `${error.reason}. Perbarui kontak penerima lalu kirim ulang.`
-            : "Periksa koneksi Anda, lalu coba lagi.",
+        description: reason
+          ? `${reason}. Perbarui kontak penerima lalu kirim ulang.`
+          : getErrorMessage(error),
       })
     },
   })
