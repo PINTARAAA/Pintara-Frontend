@@ -1,12 +1,4 @@
 import { queryOptions } from "@tanstack/react-query"
-import {
-  isSameDay,
-  isSameMonth,
-  startOfDay,
-  startOfMonth,
-  subDays,
-  subMonths,
-} from "date-fns"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
 import { httpClient } from "@/lib/api"
@@ -27,11 +19,11 @@ import type {
  *
  * Sudah memakai BE:
  *   getNotificationLogs(filter)                     → GET /pengelola/riwayat-notifikasi?status=&jenis=&periode=
+ *   resendAllFailed(filter)                         → POST /pengelola/riwayat-notifikasi/kirim-ulang
  *
  * TODO(backend):
  *   getNotificationLog(id)                          → httpClient.get(`/pengelola/riwayat-notifikasi/${id}`)
  *   resendNotification(id)                          → httpClient.post(`/pengelola/riwayat-notifikasi/${id}/kirim-ulang`)
- *   resendAllFailed(filter)                         → httpClient.post("/pengelola/riwayat-notifikasi/kirim-ulang", filter)
  *
  * Log dibuat setiap notifikasi dari P12 dikirim. Notifikasi gagal bisa
  * dikirim ulang; yang penyebabnya kontak tidak valid tetap gagal sampai
@@ -63,13 +55,6 @@ export const channelContact = (log: Pick<NotificationLog, "channel" | "recipient
 /* ---------- Filter ---------- */
 
 export const PERIODS: Period[] = ["hari-ini", "7-hari", "bulan-ini", "bulan-lalu"]
-
-export function inPeriod(date: Date, period: Period, now = new Date()) {
-  if (period === "hari-ini") return isSameDay(date, now)
-  if (period === "7-hari") return date >= subDays(startOfDay(now), 6)
-  if (period === "bulan-ini") return isSameMonth(date, now)
-  return isSameMonth(date, subMonths(startOfMonth(now), 1))
-}
 
 /* Filter FE → query BE (periode selalu dikirim: default BE "bulan-ini", FE "hari-ini") */
 const logParams = (filter: LogFilter) => ({
@@ -152,20 +137,17 @@ export async function resendNotification(id: string): Promise<NotificationLog> {
   return structuredClone(entry)
 }
 
-/* Kirim ulang semua yang gagal sesuai filter; hasilnya dihitung per log */
-export async function resendAllFailed(filter: LogFilter) {
-  assertMockAllowed()
-  await delay(1200)
-  if (!navigator.onLine) throw new Error("Tidak ada koneksi internet.")
-  const targets = logs.filter(
-    (l) =>
-      l.status === "gagal" &&
-      inPeriod(l.sentAt, filter.period) &&
-      (!filter.kind || l.kind === filter.kind)
+/*
+ * Kirim ulang semua yang gagal sesuai jenis & periode (dihitung dari waktu
+ * kirim pertama). sent = nama penerima per log yang berhasil; stillFailed =
+ * jumlah log yang tetap gagal karena kontaknya tidak valid (permanent).
+ */
+export async function resendAllFailed(
+  filter: LogFilter
+): Promise<{ sent: string[]; stillFailed: number }> {
+  const { data } = await httpClient.post<{ sent: string[]; stillFailed: number }>(
+    "/pengelola/riwayat-notifikasi/kirim-ulang",
+    { ...(filter.kind && { jenis: filter.kind }), periode: filter.period }
   )
-  const sent = targets.filter(attempt)
-  return {
-    sent: sent.map((l) => l.recipients.map((r) => r.name).join(", ")),
-    stillFailed: targets.length - sent.length,
-  }
+  return data
 }

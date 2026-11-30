@@ -25,6 +25,7 @@ import {
   PERIODS,
   resendAllFailed,
 } from "@/features/riwayat-notifikasi/api"
+import { getErrorMessage } from "@/lib/api"
 import type {
   LogFilter,
   LogStatus,
@@ -105,10 +106,8 @@ function RiwayatNotifikasi() {
         )
       }
     },
-    onError: () =>
-      toast.error("Kirim ulang gagal", {
-        description: "Periksa koneksi Anda, lalu coba lagi.",
-      }),
+    onError: (error) =>
+      toast.error("Kirim ulang gagal", { description: getErrorMessage(error) }),
   })
 
   const data = query.data
