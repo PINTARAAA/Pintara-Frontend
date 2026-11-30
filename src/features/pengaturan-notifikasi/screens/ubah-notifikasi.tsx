@@ -26,7 +26,7 @@ import {
   CHANNEL_LABEL,
   fillTemplate,
   InvalidTemplateError,
-  NotFoundError,
+  isNotFoundError,
   notificationSettingQuery,
   saveNotificationSetting,
   TEMPLATE_MAX,
@@ -68,7 +68,7 @@ function UbahNotifikasi() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat pengaturan…" />
-      ) : query.error instanceof NotFoundError ? (
+      ) : isNotFoundError(query.error) ? (
         <DataState
           state="empty"
           title="Pengaturan tidak ditemukan"

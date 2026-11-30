@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, isApiError } from "@/lib/api"
 import { assertMockAllowed, delay } from "@/lib/data/mock"
 import { settings } from "@/lib/data/pengaturan-notifikasi"
 import type {
@@ -15,9 +15,9 @@ import type {
  *
  * Sudah memakai BE:
  *   getNotificationSettings()       → GET /pengelola/pengaturan-notifikasi
+ *   getNotificationSetting(id)      → GET /pengelola/pengaturan-notifikasi/:id
  *
  * TODO(backend):
- *   getNotificationSetting(id)      → httpClient.get(`/pengelola/pengaturan-notifikasi/${id}`)
  *   saveNotificationSetting(id, …)  → httpClient.put(`/pengelola/pengaturan-notifikasi/${id}`, input)
  *                                     (422 bila template memakai variabel tak dikenal)
  *
@@ -97,10 +97,15 @@ function findSetting(id: string) {
   return setting
 }
 
+/* 404 dari BE (ID pengaturan tidak dikenal) */
+export const isNotFoundError = (error: unknown) =>
+  isApiError(error) && error.code === "not_found"
+
 export async function getNotificationSetting(id: string): Promise<NotificationSetting> {
-  assertMockAllowed()
-  await delay(300)
-  return structuredClone(findSetting(id))
+  const { data } = await httpClient.get<NotificationSetting>(
+    `/pengelola/pengaturan-notifikasi/${encodeURIComponent(id)}`
+  )
+  return data
 }
 
 export const notificationSettingQuery = (id: string) =>
