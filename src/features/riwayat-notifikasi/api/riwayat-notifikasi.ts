@@ -9,6 +9,7 @@ import {
 } from "date-fns"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
+import { httpClient } from "@/lib/api"
 import { assertMockAllowed, delay } from "@/lib/data/mock"
 import { logs } from "@/lib/data/riwayat-notifikasi"
 import type {
@@ -24,8 +25,10 @@ import type {
  * Riwayat Notifikasi · Figma PINTARA → UI Screen → Pengelola LBB →
  * P13 · Riwayat Notifikasi
  *
+ * Sudah memakai BE:
+ *   getNotificationLogs(filter)                     → GET /pengelola/riwayat-notifikasi?status=&jenis=&periode=
+ *
  * TODO(backend):
- *   getNotificationLogs({ status, jenis, periode }) → httpClient.get("/pengelola/riwayat-notifikasi", { params })
  *   getNotificationLog(id)                          → httpClient.get(`/pengelola/riwayat-notifikasi/${id}`)
  *   resendNotification(id)                          → httpClient.post(`/pengelola/riwayat-notifikasi/${id}/kirim-ulang`)
  *   resendAllFailed(filter)                         → httpClient.post("/pengelola/riwayat-notifikasi/kirim-ulang", filter)
@@ -68,23 +71,22 @@ export function inPeriod(date: Date, period: Period, now = new Date()) {
   return isSameMonth(date, subMonths(startOfMonth(now), 1))
 }
 
+/* Filter FE → query BE (periode selalu dikirim: default BE "bulan-ini", FE "hari-ini") */
+const logParams = (filter: LogFilter) => ({
+  ...(filter.status && { status: filter.status }),
+  ...(filter.kind && { jenis: filter.kind }),
+  periode: filter.period,
+})
+
+/*
+ * Gagal & terkirim sesuai filter; periode dihitung dari waktu kirim ulang
+ * (bila ada) atau waktu kirim, terbaru dulu.
+ */
 export async function getNotificationLogs(filter: LogFilter): Promise<LogList> {
-  assertMockAllowed()
-  await delay()
-  const list = logs
-    .filter(
-      (l) =>
-        inPeriod(l.resentAt ?? l.sentAt, filter.period) &&
-        (!filter.kind || l.kind === filter.kind)
-    )
-    .sort(
-      (a, b) =>
-        (b.resentAt ?? b.sentAt).getTime() - (a.resentAt ?? a.sentAt).getTime()
-    )
-  return structuredClone({
-    failed: filter.status === "terkirim" ? [] : list.filter((l) => l.status === "gagal"),
-    sent: filter.status === "gagal" ? [] : list.filter((l) => l.status === "terkirim"),
+  const { data } = await httpClient.get<LogList>("/pengelola/riwayat-notifikasi", {
+    params: logParams(filter),
   })
+  return data
 }
 
 export const notificationLogsQuery = (filter: LogFilter) =>
