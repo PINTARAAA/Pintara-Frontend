@@ -97,25 +97,6 @@ export const routines: Routine[] = [
   },
 ]
 
-/* Contoh: Ibu Sari mengajukan pindah les Matematika Aisyah (ditinjau di P5) */
-export const changeRequests: ChangeRequest[] = [
-  {
-    id: "pj-contoh-aisyah",
-    routineId: "rut-mtk-s1",
-    studentId: "s1",
-    subject: "Matematika",
-    tutor: BUDI,
-    durationMinutes: 90,
-    from: { weekday: 3, startTime: "16.00" },
-    to: { weekday: 4, startTime: "16.00" },
-    scope: "seterusnya",
-    effectiveDate: addDays(nextSessionStart(3, "16.00"), 7),
-    reason: "Mulai Desember Aisyah ikut ekstrakurikuler pramuka setiap Rabu sore.",
-    status: "ditinjau_pengelola",
-    submittedAt: at(-1, 12, 40),
-  },
-]
-
 export const OPEN_STATUSES: ChangeRequest["status"][] = [
   "ditinjau_pengelola",
   "konfirmasi_tutor",
