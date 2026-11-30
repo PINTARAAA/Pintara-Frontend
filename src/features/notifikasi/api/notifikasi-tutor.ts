@@ -1,7 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 
 import { httpClient } from "@/lib/api"
-import { assertMockAllowed } from "@/lib/data/mock"
 import type {
   NotificationList,
   TutorNotificationKind,
@@ -13,9 +12,7 @@ import type {
  * Sudah memakai BE:
  *   getTutorNotifications() → GET /tutor/notifikasi
  *   markTutorRead(id)       → POST /tutor/notifikasi/:id/dibaca
- *
- * TODO(backend):
- *   markAllTutorRead()      → httpClient.post("/tutor/notifikasi/dibaca-semua")
+ *   markAllTutorRead()      → POST /tutor/notifikasi/dibaca-semua
  *
  * Notifikasi dibuat BE saat terjadi aksi (wali menyetujui / mengajukan
  * keberatan presensi, penawaran & jadwal dari pengelola, rekap honor).
@@ -60,5 +57,5 @@ export async function markTutorRead(id: string) {
 }
 
 export async function markAllTutorRead() {
-  assertMockAllowed()
+  await httpClient.post("/tutor/notifikasi/dibaca-semua")
 }
