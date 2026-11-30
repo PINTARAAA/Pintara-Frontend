@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query"
 import { differenceInMinutes, format, isToday } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { CheckIcon } from "lucide-react"
+import { BellIcon, CheckIcon } from "lucide-react"
 import { useNavigate } from "react-router"
 
 import {
@@ -96,7 +96,8 @@ function NotificationScreen<Kind extends string>({
       {items.map((n) => (
         <ListItem
           key={n.id}
-          icon={icons[n.kind]}
+          /* BE bisa mengirim jenis di luar daftar ikon peran ini (temuan #37) */
+          icon={icons[n.kind] ?? <BellIcon />}
           title={n.title}
           description={`${n.body} · ${n.status ?? formatWhen(n.createdAt)}`}
           chevron
