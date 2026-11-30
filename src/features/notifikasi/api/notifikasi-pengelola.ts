@@ -1,7 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 
 import { httpClient } from "@/lib/api"
-import { assertMockAllowed } from "@/lib/data/mock"
 import type {
   NotificationList,
   PengelolaNotificationKind,
@@ -14,9 +13,7 @@ import type {
  * Sudah memakai BE:
  *   getPengelolaNotifications() → GET /pengelola/notifikasi
  *   markPengelolaRead(id)       → POST /pengelola/notifikasi/:id/dibaca
- *
- * TODO(backend):
- *   markAllPengelolaRead()      → httpClient.post("/pengelola/notifikasi/dibaca-semua")
+ *   markAllPengelolaRead()      → POST /pengelola/notifikasi/dibaca-semua
  *
  * BE mengirim notifikasi ke semua pengelola aktif saat ada pendaftaran baru,
  * pengajuan perubahan jadwal, dan keberatan presensi. Tautan `to` dari BE
@@ -58,5 +55,5 @@ export async function markPengelolaRead(id: string) {
 }
 
 export async function markAllPengelolaRead() {
-  assertMockAllowed()
+  await httpClient.post("/pengelola/notifikasi/dibaca-semua")
 }
