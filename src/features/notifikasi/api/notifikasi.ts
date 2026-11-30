@@ -1,8 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 
 import { httpClient } from "@/lib/api"
-import { assertMockAllowed } from "@/lib/data/mock"
-import { notificationsStore } from "@/lib/data/notifikasi"
 import type { NotificationList } from "@/types/notifikasi"
 
 /*
@@ -11,9 +9,7 @@ import type { NotificationList } from "@/types/notifikasi"
  * Sudah memakai BE:
  *   getNotifications()  → GET /wali/notifikasi
  *   markRead(id)        → POST /wali/notifikasi/:id/dibaca
- *
- * TODO(backend):
- *   markAllRead()       → httpClient.post("/wali/notifikasi/dibaca-semua")
+ *   markAllRead()       → POST /wali/notifikasi/dibaca-semua
  *
  * Notifikasi dibuat BE saat terjadi aksi di fitur lain (presensi diisi tutor,
  * pengajuan jadwal diputuskan, pembayaran, hasil verifikasi). Tidak ada lagi
@@ -49,6 +45,5 @@ export async function markRead(id: string) {
 }
 
 export async function markAllRead() {
-  assertMockAllowed()
-  notificationsStore.forEach((n) => (n.read = true))
+  await httpClient.post("/wali/notifikasi/dibaca-semua")
 }
