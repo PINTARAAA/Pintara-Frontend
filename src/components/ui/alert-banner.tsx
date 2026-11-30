@@ -46,7 +46,7 @@ function AlertBanner({
       data-status={status}
       role={status === "error" || status === "warning" ? "alert" : "status"}
       className={cn(
-        "flex w-full items-start gap-ns-m rounded-md p-ns-l text-subtitle leading-normal",
+        "flex w-full items-start gap-ns-m rounded-md p-ns-l text-subtitle leading-[normal]",
         bg[status],
         className
       )}

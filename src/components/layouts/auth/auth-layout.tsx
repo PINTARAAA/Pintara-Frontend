@@ -19,7 +19,7 @@ import { cn } from "@/lib/styles"
  *   px 24, pb 24, gap 24) berisi judul, deskripsi, konten, dan footer.
  *
  * Desktop (≥ lg, frame "Login / … (Desktop)", 1440 × 900): layar terbelah.
- *   Kiri  — panel merek biru (maks. 640px, px 64, py 56): logo + nama,
+ *   Kiri  — panel merek biru (4/9 lebar layar = 640px pada 1440, px 64, py 56): logo + nama,
  *           headline, deskripsi, tiga poin unggulan, dan hak cipta di bawah.
  *   Kanan — kartu form selebar 400px di tengah panel putih: judul H3,
  *           deskripsi Body, konten, lalu `note` (hanya tampil di desktop).
@@ -47,7 +47,7 @@ const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
 
 function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
   return (
-    <aside className="relative hidden w-[min(calc(100%*4/9),40rem)] shrink-0 flex-col justify-between overflow-hidden px-16 py-14 text-primary-text-label lg:flex">
+    <aside className="relative hidden w-4/9 shrink-0 flex-col justify-between overflow-hidden px-16 py-14 text-primary-text-label lg:flex">
       {/* Dekorasi lingkaran (Primary/Surface/darker) */}
       <div
         aria-hidden
