@@ -14,7 +14,7 @@ import { InfoCard } from "@/features/data-master/components"
 import {
   channelContact,
   KIND_LABEL,
-  NotFoundError,
+  isNotFoundError,
   notificationLogQuery,
   recipientLabel,
   resendNotification,
@@ -94,7 +94,7 @@ function DetailNotifikasi() {
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat notifikasi…" />
       ) : query.isError ? (
-        query.error instanceof NotFoundError ? (
+        isNotFoundError(query.error) ? (
           <DataState
             state="empty"
             title="Log notifikasi tidak ditemukan"

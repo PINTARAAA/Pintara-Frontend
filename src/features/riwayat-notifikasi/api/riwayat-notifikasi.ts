@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
-import { httpClient } from "@/lib/api"
+import { httpClient, isApiError } from "@/lib/api"
 import { assertMockAllowed, delay } from "@/lib/data/mock"
 import { logs } from "@/lib/data/riwayat-notifikasi"
 import type {
@@ -20,9 +20,9 @@ import type {
  * Sudah memakai BE:
  *   getNotificationLogs(filter)                     → GET /pengelola/riwayat-notifikasi?status=&jenis=&periode=
  *   resendAllFailed(filter)                         → POST /pengelola/riwayat-notifikasi/kirim-ulang
+ *   getNotificationLog(id)                          → GET /pengelola/riwayat-notifikasi/:id
  *
  * TODO(backend):
- *   getNotificationLog(id)                          → httpClient.get(`/pengelola/riwayat-notifikasi/${id}`)
  *   resendNotification(id)                          → httpClient.post(`/pengelola/riwayat-notifikasi/${id}/kirim-ulang`)
  *
  * Log dibuat setiap notifikasi dari P12 dikirim. Notifikasi gagal bisa
@@ -95,10 +95,15 @@ function findLog(id: string) {
   return found
 }
 
+/* 404 dari BE (ID log tidak dikenal) */
+export const isNotFoundError = (error: unknown) =>
+  isApiError(error) && error.code === "not_found"
+
 export async function getNotificationLog(id: string): Promise<NotificationLog> {
-  assertMockAllowed()
-  await delay(300)
-  return structuredClone(findLog(id))
+  const { data } = await httpClient.get<NotificationLog>(
+    `/pengelola/riwayat-notifikasi/${encodeURIComponent(id)}`
+  )
+  return data
 }
 
 export const notificationLogQuery = (id: string) =>
