@@ -1,20 +1,21 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { tutorDashboardData } from "@/lib/data/dashboard"
-import { assertMockAllowed, delay } from "@/lib/data/mock"
+import { presentTasks } from "@/features/dashboard/api/tasks"
+import { httpClient } from "@/lib/api"
 import type { TutorDashboardData } from "@/types/dashboard"
 
 /*
  * Beranda Tutor · Figma PINTARA → UI Screen → Tutor → T1 · Beranda
  *
- * TODO(backend): ganti isi getTutorDashboard() dengan
- *   httpClient.get("/tutor/dashboard")
+ * Sudah memakai BE:
+ *   getTutorDashboard() → GET /tutor/dashboard
+ *
+ * Label & penekanan tugas "Perlu tindakan" diturunkan di FE (temuan #40).
  */
 
 export async function getTutorDashboard(): Promise<TutorDashboardData> {
-  assertMockAllowed()
-  await delay()
-  return tutorDashboardData()
+  const { data } = await httpClient.get<TutorDashboardData>("/tutor/dashboard")
+  return { ...data, tasks: presentTasks(data.tasks) }
 }
 
 export const tutorDashboardQuery = () =>
