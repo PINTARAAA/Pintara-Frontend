@@ -1,8 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { httpClient, isApiError } from "@/lib/api"
-import { assertMockAllowed, delay } from "@/lib/data/mock"
-import { settings } from "@/lib/data/pengaturan-notifikasi"
 import type {
   Channel,
   NotificationSetting,
@@ -16,10 +14,9 @@ import type {
  * Sudah memakai BE:
  *   getNotificationSettings()       → GET /pengelola/pengaturan-notifikasi
  *   getNotificationSetting(id)      → GET /pengelola/pengaturan-notifikasi/:id
- *
- * TODO(backend):
- *   saveNotificationSetting(id, …)  → httpClient.put(`/pengelola/pengaturan-notifikasi/${id}`, input)
- *                                     (422 bila template memakai variabel tak dikenal)
+ *   saveNotificationSetting(id, …)  → PUT /pengelola/pengaturan-notifikasi/:id
+ *                                     (422 + details.variables bila template memakai
+ *                                     variabel tak dikenal)
  *
  * Pengingat otomatis dikirim terjadwal; notifikasi kejadian dikirim saat ada
  * kejadian di sistem. Template memakai variabel {nama_variabel} yang diganti
@@ -75,28 +72,6 @@ export const notificationSettingsQuery = () =>
     queryFn: getNotificationSettings,
   })
 
-export class NotFoundError extends Error {
-  constructor() {
-    super("Pengaturan tidak ditemukan.")
-    this.name = "NotFoundError"
-  }
-}
-
-export class InvalidTemplateError extends Error {
-  readonly variables: string[]
-  constructor(variables: string[]) {
-    super(`Variabel ${variables.map((v) => `{${v}}`).join(", ")} tidak dikenal.`)
-    this.name = "InvalidTemplateError"
-    this.variables = variables
-  }
-}
-
-function findSetting(id: string) {
-  const setting = settings.find((s) => s.id === id)
-  if (!setting) throw new NotFoundError()
-  return setting
-}
-
 /* 404 dari BE (ID pengaturan tidak dikenal) */
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
@@ -114,18 +89,28 @@ export const notificationSettingQuery = (id: string) =>
     queryFn: () => getNotificationSetting(id),
   })
 
+/* Isian sebagian boleh (mis. hanya `enabled` dari switch di daftar) */
 export async function saveNotificationSetting(
   id: string,
   input: Partial<SettingInput>
 ): Promise<NotificationSetting> {
-  assertMockAllowed()
-  await delay(600)
-  if (!navigator.onLine) throw new Error("Tidak ada koneksi internet.")
-  const setting = findSetting(id)
-  if (input.template !== undefined) {
-    const unknown = unknownVariables(input.template, setting.variables)
-    if (unknown.length > 0) throw new InvalidTemplateError(unknown)
-  }
-  Object.assign(setting, input)
-  return structuredClone(setting)
+  const { data } = await httpClient.put<NotificationSetting>(
+    `/pengelola/pengaturan-notifikasi/${encodeURIComponent(id)}`,
+    input
+  )
+  return data
+}
+
+/*
+ * 422 dari BE bila template memakai variabel yang tidak tersedia:
+ * details = { variables: ["nama_x", …] }. Validasi DTO lain (details berupa
+ * daftar field) tidak dihitung di sini (temuan #5).
+ */
+export function invalidTemplateVariables(error: unknown): string[] | null {
+  if (!isApiError(error) || error.code !== "validation") return null
+  const variables = (error.details as { variables?: unknown } | undefined)
+    ?.variables
+  return Array.isArray(variables) && variables.every((v) => typeof v === "string")
+    ? variables
+    : null
 }

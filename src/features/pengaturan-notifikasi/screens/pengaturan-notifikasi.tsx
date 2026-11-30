@@ -8,6 +8,7 @@ import {
   notificationSettingsQuery,
   saveNotificationSetting,
 } from "@/features/pengaturan-notifikasi/api"
+import { getErrorMessage } from "@/lib/api"
 import type { NotificationSetting } from "@/types/pengaturan-notifikasi"
 
 /*
@@ -113,10 +114,10 @@ function SettingRow({ setting: s }: { setting: NotificationSetting }) {
       toast.success(
         `${updated.title} ${updated.enabled ? "diaktifkan" : "dinonaktifkan"}`
       ),
-    onError: (_, __, context) => {
+    onError: (error, __, context) => {
       queryClient.setQueryData(key, context?.previous)
       toast.error("Pengaturan gagal disimpan", {
-        description: "Periksa koneksi Anda, lalu coba lagi.",
+        description: getErrorMessage(error),
       })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["pengaturan-notifikasi"] }),

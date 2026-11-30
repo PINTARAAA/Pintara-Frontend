@@ -25,13 +25,14 @@ import {
 import {
   CHANNEL_LABEL,
   fillTemplate,
-  InvalidTemplateError,
+  invalidTemplateVariables,
   isNotFoundError,
   notificationSettingQuery,
   saveNotificationSetting,
   TEMPLATE_MAX,
   unknownVariables,
 } from "@/features/pengaturan-notifikasi/api"
+import { getErrorMessage } from "@/lib/api"
 import type {
   Channel,
   NotificationSetting,
@@ -143,10 +144,11 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
       navigate(-1)
     },
     onError: (error) => {
-      if (error instanceof InvalidTemplateError) showInvalid(error.variables)
+      const variables = invalidTemplateVariables(error)
+      if (variables) showInvalid(variables)
       else
         toast.error("Pengaturan gagal disimpan", {
-          description: "Isian Anda tetap tersimpan. Periksa koneksi lalu coba lagi.",
+          description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
         })
     },
   })
