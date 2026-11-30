@@ -10,12 +10,20 @@ import type { TutorDashboardData } from "@/types/dashboard"
  * Sudah memakai BE:
  *   getTutorDashboard() → GET /tutor/dashboard
  *
- * Label & penekanan tugas "Perlu tindakan" diturunkan di FE (temuan #40).
+ * Penyesuaian sementara (temuan #40):
+ *   - label & penekanan tugas "Perlu tindakan" diturunkan di FE;
+ *   - `upcoming` BE ikut memuat les berikutnya; dibuang agar tidak tampil
+ *     dua kali (kartu "Jadwal berikutnya" sudah menampilkannya).
  */
 
 export async function getTutorDashboard(): Promise<TutorDashboardData> {
   const { data } = await httpClient.get<TutorDashboardData>("/tutor/dashboard")
-  return { ...data, tasks: presentTasks(data.tasks) }
+  const nextId = data.nextSession?.id
+  return {
+    ...data,
+    tasks: presentTasks(data.tasks),
+    upcoming: data.upcoming.filter((item) => item.id !== nextId),
+  }
 }
 
 export const tutorDashboardQuery = () =>
