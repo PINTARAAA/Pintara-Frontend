@@ -1,16 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
-import {
-  isSameDay,
-  isSameMonth,
-  startOfDay,
-  startOfMonth,
-  subDays,
-  subMonths,
-} from "date-fns"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
-import { assertMockAllowed, delay } from "@/lib/data/mock"
-import { logs } from "@/lib/data/riwayat-notifikasi"
+import { httpClient, isApiError } from "@/lib/api"
 import type {
   LogFilter,
   LogList,
@@ -24,11 +15,11 @@ import type {
  * Riwayat Notifikasi · Figma PINTARA → UI Screen → Pengelola LBB →
  * P13 · Riwayat Notifikasi
  *
- * TODO(backend):
- *   getNotificationLogs({ status, jenis, periode }) → httpClient.get("/pengelola/riwayat-notifikasi", { params })
- *   getNotificationLog(id)                          → httpClient.get(`/pengelola/riwayat-notifikasi/${id}`)
- *   resendNotification(id)                          → httpClient.post(`/pengelola/riwayat-notifikasi/${id}/kirim-ulang`)
- *   resendAllFailed(filter)                         → httpClient.post("/pengelola/riwayat-notifikasi/kirim-ulang", filter)
+ * Sudah memakai BE:
+ *   getNotificationLogs(filter)                     → GET /pengelola/riwayat-notifikasi?status=&jenis=&periode=
+ *   resendAllFailed(filter)                         → POST /pengelola/riwayat-notifikasi/kirim-ulang
+ *   getNotificationLog(id)                          → GET /pengelola/riwayat-notifikasi/:id
+ *   resendNotification(id)                          → POST /pengelola/riwayat-notifikasi/:id/kirim-ulang
  *
  * Log dibuat setiap notifikasi dari P12 dikirim. Notifikasi gagal bisa
  * dikirim ulang; yang penyebabnya kontak tidak valid tetap gagal sampai
@@ -61,30 +52,22 @@ export const channelContact = (log: Pick<NotificationLog, "channel" | "recipient
 
 export const PERIODS: Period[] = ["hari-ini", "7-hari", "bulan-ini", "bulan-lalu"]
 
-export function inPeriod(date: Date, period: Period, now = new Date()) {
-  if (period === "hari-ini") return isSameDay(date, now)
-  if (period === "7-hari") return date >= subDays(startOfDay(now), 6)
-  if (period === "bulan-ini") return isSameMonth(date, now)
-  return isSameMonth(date, subMonths(startOfMonth(now), 1))
-}
+/* Filter FE → query BE (periode selalu dikirim: default BE "bulan-ini", FE "hari-ini") */
+const logParams = (filter: LogFilter) => ({
+  ...(filter.status && { status: filter.status }),
+  ...(filter.kind && { jenis: filter.kind }),
+  periode: filter.period,
+})
 
+/*
+ * Gagal & terkirim sesuai filter; periode dihitung dari waktu kirim ulang
+ * (bila ada) atau waktu kirim, terbaru dulu.
+ */
 export async function getNotificationLogs(filter: LogFilter): Promise<LogList> {
-  assertMockAllowed()
-  await delay()
-  const list = logs
-    .filter(
-      (l) =>
-        inPeriod(l.resentAt ?? l.sentAt, filter.period) &&
-        (!filter.kind || l.kind === filter.kind)
-    )
-    .sort(
-      (a, b) =>
-        (b.resentAt ?? b.sentAt).getTime() - (a.resentAt ?? a.sentAt).getTime()
-    )
-  return structuredClone({
-    failed: filter.status === "terkirim" ? [] : list.filter((l) => l.status === "gagal"),
-    sent: filter.status === "gagal" ? [] : list.filter((l) => l.status === "terkirim"),
+  const { data } = await httpClient.get<LogList>("/pengelola/riwayat-notifikasi", {
+    params: logParams(filter),
   })
+  return data
 }
 
 export const notificationLogsQuery = (filter: LogFilter) =>
@@ -95,23 +78,15 @@ export const notificationLogsQuery = (filter: LogFilter) =>
 
 /* ---------- Detail & kirim ulang ---------- */
 
-export class NotFoundError extends Error {
-  constructor() {
-    super("Log notifikasi tidak ditemukan.")
-    this.name = "NotFoundError"
-  }
-}
-
-function findLog(id: string) {
-  const found = logs.find((l) => l.id === id)
-  if (!found) throw new NotFoundError()
-  return found
-}
+/* 404 dari BE (ID log tidak dikenal) */
+export const isNotFoundError = (error: unknown) =>
+  isApiError(error) && error.code === "not_found"
 
 export async function getNotificationLog(id: string): Promise<NotificationLog> {
-  assertMockAllowed()
-  await delay(300)
-  return structuredClone(findLog(id))
+  const { data } = await httpClient.get<NotificationLog>(
+    `/pengelola/riwayat-notifikasi/${encodeURIComponent(id)}`
+  )
+  return data
 }
 
 export const notificationLogQuery = (id: string) =>
@@ -120,50 +95,35 @@ export const notificationLogQuery = (id: string) =>
     queryFn: () => getNotificationLog(id),
   })
 
-export class ResendFailedError extends Error {
-  readonly reason: string
-  constructor(reason: string) {
-    super(`Kirim ulang gagal: ${reason}.`)
-    this.name = "ResendFailedError"
-    this.reason = reason
-  }
-}
-
-function attempt(entry: NotificationLog) {
-  const now = new Date()
-  entry.attempts += 1
-  entry.lastAttemptAt = now
-  if (entry.permanent) return false
-  entry.status = "terkirim"
-  entry.reason = undefined
-  entry.reasonShort = undefined
-  entry.resentAt = now
-  return true
-}
-
+/*
+ * Log terkirim → status Terkirim. Kontak tidak valid (permanent) → 409
+ * resend_failed + details.reason; percobaan tetap dihitung BE.
+ */
 export async function resendNotification(id: string): Promise<NotificationLog> {
-  assertMockAllowed()
-  await delay(900)
-  if (!navigator.onLine) throw new Error("Tidak ada koneksi internet.")
-  const entry = findLog(id)
-  if (!attempt(entry)) throw new ResendFailedError(entry.reason ?? "kontak tidak valid")
-  return structuredClone(entry)
+  const { data } = await httpClient.post<NotificationLog>(
+    `/pengelola/riwayat-notifikasi/${encodeURIComponent(id)}/kirim-ulang`
+  )
+  return data
 }
 
-/* Kirim ulang semua yang gagal sesuai filter; hasilnya dihitung per log */
-export async function resendAllFailed(filter: LogFilter) {
-  assertMockAllowed()
-  await delay(1200)
-  if (!navigator.onLine) throw new Error("Tidak ada koneksi internet.")
-  const targets = logs.filter(
-    (l) =>
-      l.status === "gagal" &&
-      inPeriod(l.sentAt, filter.period) &&
-      (!filter.kind || l.kind === filter.kind)
+/* Alasan gagal dari 409 resend_failed (mis. "Nomor WhatsApp tidak aktif") */
+export function resendFailureReason(error: unknown): string | null {
+  if (!isApiError(error) || error.serverCode !== "resend_failed") return null
+  const reason = (error.details as { reason?: unknown } | undefined)?.reason
+  return typeof reason === "string" && reason ? reason : "Kontak tidak valid"
+}
+
+/*
+ * Kirim ulang semua yang gagal sesuai jenis & periode (dihitung dari waktu
+ * kirim pertama). sent = nama penerima per log yang berhasil; stillFailed =
+ * jumlah log yang tetap gagal karena kontaknya tidak valid (permanent).
+ */
+export async function resendAllFailed(
+  filter: LogFilter
+): Promise<{ sent: string[]; stillFailed: number }> {
+  const { data } = await httpClient.post<{ sent: string[]; stillFailed: number }>(
+    "/pengelola/riwayat-notifikasi/kirim-ulang",
+    { ...(filter.kind && { jenis: filter.kind }), periode: filter.period }
   )
-  const sent = targets.filter(attempt)
-  return {
-    sent: sent.map((l) => l.recipients.map((r) => r.name).join(", ")),
-    stillFailed: targets.length - sent.length,
-  }
+  return data
 }
