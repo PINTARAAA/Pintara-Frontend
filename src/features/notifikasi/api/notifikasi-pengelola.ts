@@ -2,7 +2,6 @@ import { queryOptions, useQuery } from "@tanstack/react-query"
 
 import { httpClient } from "@/lib/api"
 import { assertMockAllowed } from "@/lib/data/mock"
-import { pengelolaReadIds } from "@/lib/data/notifikasi"
 import type {
   NotificationList,
   PengelolaNotificationKind,
@@ -14,9 +13,9 @@ import type {
  *
  * Sudah memakai BE:
  *   getPengelolaNotifications() → GET /pengelola/notifikasi
+ *   markPengelolaRead(id)       → POST /pengelola/notifikasi/:id/dibaca
  *
  * TODO(backend):
- *   markPengelolaRead(id)       → httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)
  *   markAllPengelolaRead()      → httpClient.post("/pengelola/notifikasi/dibaca-semua")
  *
  * BE mengirim notifikasi ke semua pengelola aktif saat ada pendaftaran baru,
@@ -53,9 +52,9 @@ export function usePengelolaUnreadNotifications() {
 
 /* ---------- Aksi ---------- */
 
+/* BE membalas { ok: true }, termasuk untuk ID yang tidak dikenal (temuan #38) */
 export async function markPengelolaRead(id: string) {
-  assertMockAllowed()
-  pengelolaReadIds.add(id)
+  await httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)
 }
 
 export async function markAllPengelolaRead() {
