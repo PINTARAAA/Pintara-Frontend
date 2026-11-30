@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import { httpClient } from "@/lib/api"
 import { assertMockAllowed, delay } from "@/lib/data/mock"
 import { settings } from "@/lib/data/pengaturan-notifikasi"
 import type {
@@ -12,8 +13,10 @@ import type {
  * Pengaturan Notifikasi · Figma PINTARA → UI Screen → Pengelola LBB →
  * P12 · Pengaturan Notifikasi
  *
+ * Sudah memakai BE:
+ *   getNotificationSettings()       → GET /pengelola/pengaturan-notifikasi
+ *
  * TODO(backend):
- *   getNotificationSettings()       → httpClient.get("/pengelola/pengaturan-notifikasi")
  *   getNotificationSetting(id)      → httpClient.get(`/pengelola/pengaturan-notifikasi/${id}`)
  *   saveNotificationSetting(id, …)  → httpClient.put(`/pengelola/pengaturan-notifikasi/${id}`, input)
  *                                     (422 bila template memakai variabel tak dikenal)
@@ -58,10 +61,12 @@ export const fillTemplate = (template: string, sample: Record<string, string>) =
 
 /* ---------- API ---------- */
 
+/* Urut sesuai `sortOrder` di BE (pengingat dulu, lalu kejadian) */
 export async function getNotificationSettings(): Promise<NotificationSetting[]> {
-  assertMockAllowed()
-  await delay()
-  return structuredClone(settings)
+  const { data } = await httpClient.get<NotificationSetting[]>(
+    "/pengelola/pengaturan-notifikasi"
+  )
+  return data
 }
 
 export const notificationSettingsQuery = () =>
