@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { dropdownGroupLabelClass } from "@/components/ui/dropdown-parts"
 import {
   cn,
   fieldControlVariants,
@@ -16,6 +17,12 @@ import {
  * border Grayscale/Border/default, padding & gap 4px. Item = ".Dropdown item":
  * ukuran mengikuti Token Komponen; selected → Primary/Surface/subtitle + centang.
  * Beri `size` yang sama pada <SelectTrigger> dan <SelectContent>.
+ *
+ * Type panel (Figma Dropdown): Default (≤7 opsi) · Grouped (8–15 opsi,
+ * <SelectGroup> + <SelectLabel> sticky) · Searchable/Empty → pakai
+ * <SearchableSelect> (combobox.tsx). Jarak antar-item 2px, tinggi list maks
+ * ±6,5 item lalu scroll. Untuk memilih mode otomatis + Select sheet di
+ * mobile, pakai <OptionSelect> (option-select.tsx).
  */
 
 const Select = SelectPrimitive.Root
@@ -24,7 +31,7 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
-      className={cn("scroll-my-1 p-1", className)}
+      className={cn("flex scroll-my-1 flex-col gap-0.5", className)}
       {...props}
     />
   )
@@ -123,11 +130,11 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           data-size={size}
-          className={cn("group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto border border-grayscale-border-default bg-grayscale-surface-default p-ns-2xs text-grayscale-text-body shadow-md duration-100 data-[size=default]:rounded-(--comp-radius-md) data-[size=lg]:rounded-(--comp-radius-lg) data-[size=sm]:rounded-(--comp-radius-sm) data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+          className={cn("group/select-content relative isolate z-50 max-h-[min(var(--available-height),332px)] data-[size=sm]:max-h-[min(var(--available-height),254px)] data-[size=lg]:max-h-[min(var(--available-height),436px)] w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto border border-grayscale-border-default bg-grayscale-surface-default p-ns-2xs text-grayscale-text-body shadow-md duration-100 data-[size=default]:rounded-(--comp-radius-md) data-[size=lg]:rounded-(--comp-radius-lg) data-[size=sm]:rounded-(--comp-radius-sm) data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List className="flex flex-col gap-ns-2xs">
+          <SelectPrimitive.List className="flex flex-col gap-0.5">
             {children}
           </SelectPrimitive.List>
           <SelectScrollDownButton />
@@ -144,7 +151,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("px-ns-m py-ns-s text-caption font-bold text-grayscale-text-caption", className)}
+      className={cn(dropdownGroupLabelClass, className)}
       {...props}
     />
   )
