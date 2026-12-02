@@ -10,6 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      includeAssets: ["pintara-logo.png", "apple-touch-icon.png"],
       manifest: {
         name: "PINTARA - SIM LBB Jelajah Ilmu",
         short_name: "PINTARA",
