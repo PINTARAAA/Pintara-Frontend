@@ -300,7 +300,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
                     </FieldLabel>
                     <TimePicker
                       id="from"
-                      placeholder="Pilih jam"
                       start="07.00"
                       end="20.00"
                       value={field.value || null}
@@ -326,7 +325,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
                     </FieldLabel>
                     <TimePicker
                       id="until"
-                      placeholder="Pilih jam"
                       start="08.30"
                       end="21.30"
                       value={field.value || null}

@@ -368,7 +368,6 @@ function AttendanceForm({
                       id="start"
                       start="06.00"
                       end="21.00"
-                      step={15}
                       value={start || null}
                       invalid={!!errors.time}
                       onValueChange={(v) => {
@@ -383,7 +382,6 @@ function AttendanceForm({
                       id="end"
                       start="06.00"
                       end="22.00"
-                      step={15}
                       value={end || null}
                       invalid={!!errors.time}
                       onValueChange={(v) => {

@@ -77,7 +77,6 @@ function StepJadwalBelajar() {
                 id="startTime"
                 start="07.00"
                 end="20.00"
-                placeholder="Pilih jam mulai"
                 value={field.value || null}
                 onValueChange={(v) => {
                   field.onChange(v ?? "")
