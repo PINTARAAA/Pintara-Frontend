@@ -15,7 +15,7 @@ import {
   DetailScreen,
   Button,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   TopAppBarButton,
 } from "@/components"
@@ -62,15 +62,22 @@ function LaporanKeuangan() {
   }
 
   const periodPill = data && (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih periode"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={setMonth}
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) => setMonth(value as string)}
     />
   )
 

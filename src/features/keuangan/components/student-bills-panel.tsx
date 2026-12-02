@@ -9,7 +9,7 @@ import {
   Link as TextLink,
   Button,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   StackedProgressBar,
 } from "@/components"
@@ -49,15 +49,22 @@ function StudentBillsPeriodPill({
   })
   if (!data) return null
   return (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih periode"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={onMonthChange}
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) => onMonthChange(value as string)}
     />
   )
 }
@@ -106,15 +113,22 @@ function StudentBillsPanel({
       )}
     >
       <div className={cn(desktopPill === "header" && "lg:hidden")}>
-        <FilterPill
-          label="Periode"
-          menuLabel="Pilih periode"
-          value={monthKey(data.month)}
-          options={data.months.map((m) => ({
-            value: monthKey(m),
-            label: monthLabel(m),
-          }))}
-          onValueChange={onMonthChange}
+        <FilterBar
+          showClearAll={false}
+          sheetTitle="Periode"
+          filters={[
+            {
+              id: "value",
+              label: "Periode",
+              value: monthKey(data.month),
+              defaultValue: monthKey(data.months[0] ?? data.month),
+              options: data.months.map((m) => ({
+                value: monthKey(m),
+                label: monthLabel(m),
+              })),
+            },
+          ]}
+          onChange={({ value }) => onMonthChange(value as string)}
         />
       </div>
 

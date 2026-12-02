@@ -21,7 +21,7 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   StackedProgressBar,
   Tabs,
@@ -210,15 +210,24 @@ function HonorPeriodPill({
   onMonthChange: (key: string, isCurrent: boolean) => void
 }) {
   return (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih periode"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={(v) => onMonthChange(v, v === monthKey(data.months[0]))}
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) =>
+        onMonthChange(value as string, value === monthKey(data.months[0]))
+      }
     />
   )
 }

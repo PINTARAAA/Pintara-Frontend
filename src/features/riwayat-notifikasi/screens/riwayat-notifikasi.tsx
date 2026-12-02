@@ -12,8 +12,7 @@ import {
   DetailScreen,
   Button,
   DataState,
-  FilterChip,
-  FilterPill,
+  FilterBar,
   ListItem,
   toast,
 } from "@/components"
@@ -28,7 +27,6 @@ import {
 import { getErrorMessage } from "@/lib/api"
 import type {
   LogFilter,
-  LogStatus,
   LogNotificationKind,
   NotificationLog,
   Period,
@@ -76,12 +74,6 @@ function RiwayatNotifikasi() {
     placeholderData: keepPreviousData,
   })
 
-  const update = (key: "status" | "jenis" | "periode", value: string | null) => {
-    const next = new URLSearchParams(params)
-    if (value && !(key === "periode" && value === "hari-ini")) next.set(key, value)
-    else next.delete(key)
-    setParams(next, { replace: true })
-  }
   const reset = () => setParams(new URLSearchParams(), { replace: true })
   const filtered = !!(filter.status || filter.kind || filter.period !== "hari-ini")
 
@@ -113,55 +105,56 @@ function RiwayatNotifikasi() {
   const data = query.data
   const empty = data && data.failed.length === 0 && data.sent.length === 0
 
-  /* Pil/chip filter: baris subheader di mobile, Page header di desktop */
+  /*
+   * Status · Jenis · Tanggal → Filter button; filter aktif dengan × dan
+   * "Hapus semua". Baris subheader di mobile, Page header di desktop.
+   */
   const filters = (
-    <>
-      {filter.status ? (
-        <FilterChip
-          label={filter.status === "gagal" ? "Gagal" : "Terkirim"}
-          onClear={() => update("status", null)}
-        />
-      ) : (
-        <FilterPill
-          label="Status"
-          menuLabel="Pilih status"
-          triggerLabel="Semua status"
-          value=""
-          options={[
-            { value: "", label: "Semua status" },
+    <FilterBar
+      sheetTitle="Filter riwayat"
+      filters={[
+        {
+          id: "status",
+          label: "Status",
+          value: filter.status ?? "",
+          defaultValue: "",
+          options: [
+            { value: "", label: "Semua" },
             { value: "gagal", label: "Gagal" },
             { value: "terkirim", label: "Terkirim" },
-          ]}
-          onValueChange={(v) => update("status", (v as LogStatus) || null)}
-        />
-      )}
-      {filter.kind ? (
-        <FilterChip label={KIND_LABEL[filter.kind]} onClear={() => update("jenis", null)} />
-      ) : (
-        <FilterPill
-          label="Jenis"
-          menuLabel="Pilih jenis notifikasi"
-          triggerLabel="Semua jenis"
-          value=""
-          options={[
-            { value: "", label: "Semua jenis" },
+          ],
+        },
+        {
+          id: "jenis",
+          label: "Jenis",
+          value: filter.kind ?? "",
+          defaultValue: "",
+          options: [
+            { value: "", label: "Semua" },
             ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })),
-          ]}
-          onValueChange={(v) => update("jenis", v || null)}
-        />
-      )}
-      <FilterPill
-        label="Periode"
-        menuLabel="Pilih periode"
-        value={filter.period}
-        options={PERIODS.map((p) => ({
-          value: p,
-          label: p === "hari-ini" ? `Hari ini · ${periodLabel(p)}` : periodLabel(p),
-        }))}
-        triggerLabel={periodLabel(filter.period)}
-        onValueChange={(v) => update("periode", v)}
-      />
-    </>
+          ],
+        },
+        {
+          id: "periode",
+          label: "Tanggal",
+          value: filter.period,
+          defaultValue: "hari-ini",
+          valueLabel: periodLabel(filter.period),
+          options: PERIODS.map((p) => ({
+            value: p,
+            label: p === "hari-ini" ? `Hari ini · ${periodLabel(p)}` : periodLabel(p),
+          })),
+        },
+      ]}
+      onChange={(patch) => {
+        const next = new URLSearchParams(params)
+        for (const [key, value] of Object.entries(patch)) {
+          if (value && !(key === "periode" && value === "hari-ini")) next.set(key, value as string)
+          else next.delete(key)
+        }
+        setParams(next, { replace: true })
+      }}
+    />
   )
 
   return (
@@ -170,14 +163,10 @@ function RiwayatNotifikasi() {
       backLabel={null}
       desktopHeader="page"
       desktopWidth="wide"
-      desktopHeaderActions={<div className="gap-ns-s flex items-center">{filters}</div>}
+      desktopHeaderActions={filters}
       /* Desktop: baris filter pindah ke Page header */
       desktopSubheader="hidden"
-      subheader={
-        <div className="gap-ns-s -mx-(--gutter) px-(--gutter) flex overflow-x-auto [scrollbar-width:none]">
-          {filters}
-        </div>
-      }
+      subheader={filters}
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat riwayat notifikasi…" />

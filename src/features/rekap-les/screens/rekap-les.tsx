@@ -10,8 +10,7 @@ import {
   StatusBadge,
   Button,
   DataState,
-  FilterChip,
-  FilterPill,
+  FilterBar,
   ListItem,
   Tabs,
   TabsContent,
@@ -99,7 +98,7 @@ function RekapLes() {
         subheader={
           <div className="gap-ns-s flex flex-col">
             {/* Desktop: filter pindah ke Page header */}
-            <div className="gap-ns-s -mx-(--gutter) px-(--gutter) flex overflow-x-auto [scrollbar-width:none] lg:hidden">
+            <div className="lg:hidden">
               {data ? (
                 <Filters data={data} filter={filter} onChange={update} />
               ) : (
@@ -174,59 +173,59 @@ function Filters({
     next: Partial<Record<"bulan" | "tutor" | "siswa", string | null>>,
   ) => void
 }) {
-  const tutor = data.tutorOptions.find((t) => t.id === filter.tutorId)
-  const student = data.studentOptions.find((s) => s.id === filter.studentId)
   const current = monthKey(data.months[0])
 
+  /* Periode · Tutor · Siswa; filter aktif dengan × dan "Hapus semua" */
   return (
-    <>
-      <FilterPill
-        label="Periode"
-        menuLabel="Pilih periode"
-        value={monthKey(data.month)}
-        options={data.months.map((m) => ({
-          value: monthKey(m),
-          label: monthLabel(m),
-        }))}
-        onValueChange={(v) => onChange({ bulan: v === current ? null : v })}
-      />
-      {filter.tutorId ? (
-        <FilterChip
-          label={tutor?.name ?? "Tutor"}
-          onClear={() => onChange({ tutor: null })}
-        />
-      ) : (
-        <FilterPill
-          label="Tutor"
-          menuLabel="Pilih tutor"
-          triggerLabel="Semua tutor"
-          value=""
-          options={[
-            { value: "", label: "Semua tutor" },
+    <FilterBar
+      sheetTitle="Filter riwayat"
+      filters={[
+        {
+          id: "bulan",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: current,
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+        {
+          id: "tutor",
+          label: "Tutor",
+          value: filter.tutorId ?? "",
+          defaultValue: "",
+          options: [
+            { value: "", label: "Semua" },
             ...data.tutorOptions.map((t) => ({ value: t.id, label: t.name })),
-          ]}
-          onValueChange={(v) => onChange({ tutor: v || null })}
-        />
-      )}
-      {filter.studentId ? (
-        <FilterChip
-          label={student?.name ?? "Siswa"}
-          onClear={() => onChange({ siswa: null })}
-        />
-      ) : (
-        <FilterPill
-          label="Siswa"
-          menuLabel="Pilih siswa"
-          triggerLabel="Semua siswa"
-          value=""
-          options={[
-            { value: "", label: "Semua siswa" },
+          ],
+          searchPlaceholder: "Cari tutor…",
+        },
+        {
+          id: "siswa",
+          label: "Siswa",
+          value: filter.studentId ?? "",
+          defaultValue: "",
+          options: [
+            { value: "", label: "Semua" },
             ...data.studentOptions.map((s) => ({ value: s.id, label: s.name })),
-          ]}
-          onValueChange={(v) => onChange({ siswa: v || null })}
-        />
-      )}
-    </>
+          ],
+          searchPlaceholder: "Cari siswa…",
+        },
+      ]}
+      onChange={(patch) =>
+        onChange(
+          Object.fromEntries(
+            Object.entries(patch).map(([key, value]) => [
+              key,
+              (key === "bulan" && value === current) || !value
+                ? null
+                : (value as string),
+            ])
+          )
+        )
+      }
+    />
   )
 }
 

@@ -8,7 +8,7 @@ import {
   Link as TextLink,
   DetailScreen,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   StackedProgressBar,
 } from "@/components"
@@ -52,15 +52,24 @@ function StatusPresensi() {
   const isEmpty = data?.total === 0
 
   const periodPill = data && (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih bulan"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={(v) => setParams({ bulan: v }, { replace: true })}
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) =>
+        setParams({ bulan: value as string }, { replace: true })
+      }
     />
   )
 
