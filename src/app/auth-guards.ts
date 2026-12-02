@@ -15,6 +15,16 @@ export async function requireSession(): Promise<Role> {
   return user.role
 }
 
+/*
+ * Peran pengguna yang sudah masuk, atau null untuk tamu (tanpa token) —
+ * dipakai "/" untuk memilih Landing page atau Beranda. Token kedaluwarsa
+ * tetap diarahkan ke /masuk dengan pemberitahuan sesi berakhir.
+ */
+export async function getSessionRole(): Promise<Role | null> {
+  if (!getAccessToken()) return null
+  return requireSession()
+}
+
 export async function requireRole(role: Role) {
   const current = await requireSession()
   if (current !== role) throw redirect("/")

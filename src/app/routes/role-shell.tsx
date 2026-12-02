@@ -8,7 +8,8 @@ import type { Role } from "@/types/auth"
 
 import { ROLE_NAV, ROLE_SIDEBAR } from "../navigation"
 
-export type HomeData = { role: Role; Component: React.ComponentType }
+/* role null = tamu: Component adalah Landing page (tanpa AppShell) */
+export type HomeData = { role: Role | null; Component: React.ComponentType }
 
 export function RoleShell({ role }: { role: Role }) {
   const { main, utility, sidebarExtra } = ROLE_NAV[role]
@@ -32,7 +33,8 @@ export function RoleShell({ role }: { role: Role }) {
 }
 
 export function HomeLayout() {
-  const { role } = useLoaderData() as HomeData
+  const { role, Component } = useLoaderData() as HomeData
+  if (!role) return <Component />
   return <RoleShell role={role} />
 }
 
