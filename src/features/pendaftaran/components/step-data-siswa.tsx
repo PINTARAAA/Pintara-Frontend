@@ -6,12 +6,7 @@ import {
   FieldError,
   FieldLabel,
   Input,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  OptionSelect,
   PhoneInput,
 } from "@/components"
 import { FormGroup } from "@/features/pendaftaran/components/form-group"
@@ -19,6 +14,15 @@ import {
   GRADE_OPTIONS,
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
+
+/*
+ * Kelas ber-grup SD/SMP/SMA (12 opsi): desktop Dropdown Grouped, mobile
+ * Select sheet tanpa search · Figma "Pendaftaran / Step 1 - Pilih kelas".
+ */
+const GRADE_SELECT_OPTIONS = GRADE_OPTIONS.map((grade) => {
+  const [number, level] = grade.split(" ")
+  return { value: grade, label: `Kelas ${number}`, group: level }
+})
 
 /* Langkah 1 · Data Wali & Siswa */
 function StepDataSiswa() {
@@ -93,31 +97,21 @@ function StepDataSiswa() {
               control={control}
               name="grade"
               render={({ field }) => (
-                <Select
+                <OptionSelect
+                  id="grade"
+                  triggerRef={field.ref}
+                  title="Pilih kelas"
+                  placeholder="Pilih kelas"
+                  options={GRADE_SELECT_OPTIONS}
                   value={field.value || null}
                   onValueChange={(v) => {
-                    field.onChange((v as string | null) ?? "")
+                    field.onChange(v ?? "")
                     field.onBlur()
                   }}
-                >
-                  <SelectTrigger
-                    id="grade"
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    {...invalid("grade")}
-                  >
-                    <SelectValue placeholder="Pilih kelas" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-80">
-                    <SelectGroup className="p-0">
-                      {GRADE_OPTIONS.map((grade) => (
-                        <SelectItem key={grade} value={grade}>
-                          {grade}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+                  onBlur={field.onBlur}
+                  renderValue={(v) => v}
+                  {...invalid("grade")}
+                />
               )}
             />
             {error("grade")}

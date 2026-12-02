@@ -266,7 +266,6 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   id="koreksi-mulai"
                   start="07.00"
                   end="21.00"
-                  step={15}
                   value={start}
                   onValueChange={(v) => {
                     setStart(v)
@@ -281,7 +280,6 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   id="koreksi-selesai"
                   start="07.15"
                   end="22.00"
-                  step={15}
                   value={end}
                   onValueChange={(v) => {
                     setEnd(v)

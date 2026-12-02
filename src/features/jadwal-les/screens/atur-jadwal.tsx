@@ -380,7 +380,6 @@ function SessionFields({
             id={id("mulai")}
             start="07.00"
             end="20.30"
-            step={15}
             value={session.start || null}
             onValueChange={(v) => onChange({ start: v ?? "" })}
             invalid={timeInvalid || (invalid && !session.start)}
@@ -394,7 +393,6 @@ function SessionFields({
             id={id("selesai")}
             start="08.00"
             end="22.00"
-            step={15}
             value={session.end || null}
             onValueChange={(v) => onChange({ end: v ?? "" })}
             invalid={timeInvalid || (invalid && !session.end)}

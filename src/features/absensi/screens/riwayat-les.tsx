@@ -8,7 +8,7 @@ import {
   StatusBadge,
   DataState,
   ListItem,
-  FilterPill,
+  FilterBar,
 } from "@/components"
 import { lessonHistoryQuery } from "@/features/absensi/api"
 import type { LessonHistory } from "@/types/absensi"
@@ -48,34 +48,38 @@ function RiwayatLes() {
   })
   const data = query.data
 
-  const update = (key: "siswa" | "bulan", value: string) => {
-    const next = new URLSearchParams(params)
-    next.set(key, value)
-    /* Ganti anak → kembali ke bulan berjalan */
-    if (key === "siswa") next.delete("bulan")
-    setParams(next, { replace: true })
-  }
-
+  /* Anak + Periode → Filter button (Figma W7 "Riwayat Les / Wali") */
   const filters = data && (
-    <>
-      <FilterPill
-        label="Anak"
-        menuLabel="Tampilkan riwayat"
-        value={data.studentId}
-        options={data.students.map((s) => ({ value: s.id, label: s.name }))}
-        onValueChange={(v) => update("siswa", v)}
-      />
-      <FilterPill
-        label="Bulan"
-        menuLabel="Pilih bulan"
-        value={monthKey(data.month)}
-        options={data.months.map((m) => ({
-          value: monthKey(m),
-          label: monthLabel(m),
-        }))}
-        onValueChange={(v) => update("bulan", v)}
-      />
-    </>
+    <FilterBar
+      sheetTitle="Filter riwayat"
+      filters={[
+        {
+          id: "siswa",
+          label: "Anak",
+          value: data.studentId,
+          options: data.students.map((s) => ({ value: s.id, label: s.name })),
+        },
+        {
+          id: "bulan",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={(patch) => {
+        const next = new URLSearchParams(params)
+        for (const [key, value] of Object.entries(patch)) {
+          next.set(key, value as string)
+        }
+        /* Ganti anak → kembali ke bulan berjalan (kecuali bulan ikut dipilih) */
+        if (patch.siswa && !patch.bulan) next.delete("bulan")
+        setParams(next, { replace: true })
+      }}
+    />
   )
 
   return (
@@ -85,7 +89,7 @@ function RiwayatLes() {
       backLabel={null}
       desktopWidth="wide"
       desktopHeaderActions={
-        filters && <div className="flex items-center gap-ns-s">{filters}</div>
+        filters
       }
       className="gap-ns-2xl lg:pt-ns-3xl"
     >
@@ -107,7 +111,7 @@ function RiwayatLes() {
           )}
         >
           {/* Desktop: filter pindah ke Page header */}
-          <div className="flex flex-wrap gap-ns-s lg:hidden">{filters}</div>
+          <div className="lg:hidden">{filters}</div>
 
           {data.sessions.length > 0 ? (
             /*

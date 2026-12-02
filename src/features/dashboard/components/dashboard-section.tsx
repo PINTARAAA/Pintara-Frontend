@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Link } from "react-router"
 
-import { Button, List } from "@/components"
+import { Link as TextLink, List } from "@/components"
 import { cn } from "@/lib/styles"
 
 function DashboardSection({
@@ -38,15 +38,14 @@ function DashboardSection({
           )}
         </div>
         {action && (
-          <Button
-            variant="tertiary"
+          <TextLink
             size="sm"
-            className="-my-ns-s -mr-ns-l"
-            nativeButton={false}
+            chevron
+            className="-my-ns-s -mr-ns-2xs"
             render={<Link to={action.to} />}
           >
             {action.label}
-          </Button>
+          </TextLink>
         )}
       </div>
       {children}

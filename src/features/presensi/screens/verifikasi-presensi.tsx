@@ -20,7 +20,7 @@ import {
   ConfirmDialog,
   Button,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   StackedProgressBar,
   toast,
@@ -70,18 +70,28 @@ function VerifikasiPresensi() {
   const [confirmOpen, setConfirmOpen] = React.useState(false)
 
   const periodPill = data && (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih periode"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={(v) =>
-        setParams(v === monthKey(data.months[0]) ? {} : { bulan: v }, {
-          replace: true,
-        })
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) =>
+        setParams(
+          value === monthKey(data.months[0])
+            ? {}
+            : { bulan: value as string },
+          { replace: true }
+        )
       }
     />
   )

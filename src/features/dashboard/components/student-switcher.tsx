@@ -11,16 +11,19 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  filterButtonClass,
 } from "@/components"
 import type { WaliStudent } from "@/types/dashboard"
 import { InitialsAvatar } from "@/features/dashboard/components/initials-avatar"
+import { cn } from "@/lib/styles"
 
 /*
- * StudentSwitcher · Figma "Student switcher" (Wali / Beranda): pil putih
- * ber-border dengan avatar 28px, "Nama · Kelas", dan chevron. Wali dengan
- * lebih dari satu anak dapat berganti anak; seluruh isi beranda mengikuti.
- * Bila hanya satu anak (dan tanpa `addStudentTo`), tampil sebagai label
- * biasa tanpa menu. `addStudentTo` menambah item "Daftarkan anak" di akhir
+ * StudentSwitcher · Figma PINTARA → Components → 09 · Filter → Student
+ * switcher: gaya Filter button (radius 8, tinggi 36, pl 6 pr 10, gap 6) +
+ * avatar 24, label "Anak" (Grayscale/Text/subtitle) + "Nama · Kelas" tebal,
+ * chevron 16. Wali dengan lebih dari satu anak dapat berganti anak; seluruh
+ * isi beranda mengikuti. Static = satu anak (dan tanpa `addStudentTo`):
+ * tanpa chevron, bukan tombol. `addStudentTo` menambah item "Daftarkan anak" di akhir
  * menu (ke W2 · Pendaftaran Siswa; tambahan di luar Figma).
  */
 function StudentSwitcher({
@@ -38,30 +41,44 @@ function StudentSwitcher({
   addStudentTo?: string
 }) {
   const active = students.find((s) => s.id === value) ?? students[0]
-  const pill =
-    "inline-flex w-fit items-center gap-ns-s rounded-full border border-grayscale-border-default bg-grayscale-surface-default py-ns-2xs pr-ns-m pl-ns-2xs text-subtitle font-bold text-grayscale-text-title"
-
   const content = (
     <>
-      <InitialsAvatar initials={active.initials} size="sm" />
-      <span>
+      <InitialsAvatar
+        initials={active.initials}
+        size="sm"
+        className="size-6"
+      />
+      <span className="text-grayscale-text-subtitle">Anak</span>
+      <span className="font-bold text-grayscale-text-title">
         {active.name} · {active.grade}
       </span>
     </>
   )
 
   if (students.length < 2 && !addStudentTo) {
-    return <div className={pill}>{content}</div>
+    return (
+      <div
+        className={cn(
+          filterButtonClass,
+          "w-fit pr-2.5 pl-1.5 hover:border-grayscale-border-default hover:bg-grayscale-surface-default"
+        )}
+      >
+        {content}
+      </div>
+    )
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Anak yang ditampilkan: ${active.name}. Ganti anak`}
-        className={`${pill} outline-none hover:border-grayscale-border-darker focus-visible:ring-2 focus-visible:ring-primary-border-lighter data-popup-open:border-primary-border-default`}
+        className={cn(filterButtonClass, "group/switcher w-fit pr-2.5 pl-1.5")}
       >
         {content}
-        <ChevronDownIcon aria-hidden="true" className="size-4" />
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="size-4 text-grayscale-text-body transition-transform group-data-popup-open/switcher:rotate-180"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-auto min-w-60">
         <DropdownMenuGroup>

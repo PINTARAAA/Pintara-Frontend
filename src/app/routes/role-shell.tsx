@@ -3,12 +3,13 @@ import { useLoaderData, useRouteLoaderData } from "react-router"
 
 import { AppShell } from "@/components"
 import { SidebarLogoutItem } from "@/features/akun/components/account-help"
-import { SidebarThemeItem } from "@/features/akun/components/theme-setting"
+import { SidebarThemeRow } from "@/features/akun/components/theme-setting"
 import type { Role } from "@/types/auth"
 
 import { ROLE_NAV, ROLE_SIDEBAR } from "../navigation"
 
-export type HomeData = { role: Role; Component: React.ComponentType }
+/* role null = tamu: Component adalah Landing page (tanpa AppShell) */
+export type HomeData = { role: Role | null; Component: React.ComponentType }
 
 export function RoleShell({ role }: { role: Role }) {
   const { main, utility, sidebarExtra } = ROLE_NAV[role]
@@ -21,21 +22,19 @@ export function RoleShell({ role }: { role: Role }) {
       sidebarUtilityList={[...(sidebarExtra?.utility ?? []), ...utility]}
       sidebarGroups={sidebar?.groups}
       sidebarUtilityItems={sidebar?.utility}
-      sidebarUtilityLead={!sidebar && <SidebarThemeItem />}
+      /* Baris "Tema": pengelola di atas Notifikasi, wali/tutor di atas "Ciutkan sidebar" */
+      sidebarUtilityLead={sidebar && <SidebarThemeRow />}
+      sidebarToggleLead={!sidebar && <SidebarThemeRow />}
       sidebarFooter={
-        sidebar && (
-          <>
-            <SidebarThemeItem />
-            <SidebarLogoutItem description={sidebar.logoutDescription} />
-          </>
-        )
+        sidebar && <SidebarLogoutItem description={sidebar.logoutDescription} />
       }
     />
   )
 }
 
 export function HomeLayout() {
-  const { role } = useLoaderData() as HomeData
+  const { role, Component } = useLoaderData() as HomeData
+  if (!role) return <Component />
   return <RoleShell role={role} />
 }
 

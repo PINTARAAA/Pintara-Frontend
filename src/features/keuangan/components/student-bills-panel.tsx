@@ -6,9 +6,10 @@ import { UserIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import {
+  Link as TextLink,
   Button,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   StackedProgressBar,
 } from "@/components"
@@ -48,15 +49,22 @@ function StudentBillsPeriodPill({
   })
   if (!data) return null
   return (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih periode"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={onMonthChange}
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) => onMonthChange(value as string)}
     />
   )
 }
@@ -105,15 +113,22 @@ function StudentBillsPanel({
       )}
     >
       <div className={cn(desktopPill === "header" && "lg:hidden")}>
-        <FilterPill
-          label="Periode"
-          menuLabel="Pilih periode"
-          value={monthKey(data.month)}
-          options={data.months.map((m) => ({
-            value: monthKey(m),
-            label: monthLabel(m),
-          }))}
-          onValueChange={onMonthChange}
+        <FilterBar
+          showClearAll={false}
+          sheetTitle="Periode"
+          filters={[
+            {
+              id: "value",
+              label: "Periode",
+              value: monthKey(data.month),
+              defaultValue: monthKey(data.months[0] ?? data.month),
+              options: data.months.map((m) => ({
+                value: monthKey(m),
+                label: monthLabel(m),
+              })),
+            },
+          ]}
+          onChange={({ value }) => onMonthChange(value as string)}
         />
       </div>
 
@@ -238,15 +253,16 @@ function BillList({ data }: { data: StudentBillList }) {
               showAll
             />
           ) : (
-            <Button
-              variant="tertiary"
+            <TextLink
               size="sm"
-              className="-mt-ns-s w-fit"
+              chevron
+              className="-mt-ns-s -ml-ns-2xs"
+              render={<button type="button" />}
               aria-expanded={false}
               onClick={() => setShowPaid(true)}
             >
               Lihat {data.paidOff.length} tagihan lunas
-            </Button>
+            </TextLink>
           ))}
       </div>
     </div>
@@ -280,15 +296,16 @@ function BillSection({
         </h2>
         {action ??
           (items.length > PREVIEW && (
-            <Button
-              variant="tertiary"
+            <TextLink
               size="sm"
-              className="-my-ns-s -mr-ns-l"
+              chevron={!expanded}
+              className="-my-ns-s -mr-ns-2xs"
+              render={<button type="button" />}
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
             >
               {expanded ? "Ringkas" : "Lihat semua"}
-            </Button>
+            </TextLink>
           ))}
       </div>
       <DashboardList>

@@ -16,12 +16,7 @@ import {
   Input,
   RadioGroup,
   RadioGroupItem,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  OptionSelect,
   toast,
   PhoneInput,
 } from "@/components"
@@ -358,43 +353,31 @@ function AkunForm({ account }: { account?: AccountDetail }) {
                 return (
                   <Field>
                     <FieldLabel htmlFor="students">Siswa</FieldLabel>
-                    <Select
+                    {/* Data dinamis → Searchable (desktop) / Select sheet + search (mobile) */}
+                    <OptionSelect
                       multiple
-                      items={items}
+                      searchable
+                      id="students"
+                      aria-describedby="students-help"
+                      title="Pilih siswa"
+                      placeholder={
+                        students.isPending
+                          ? "Memuat siswa…"
+                          : "Pilih satu atau lebih siswa"
+                      }
+                      searchPlaceholder="Cari nama siswa…"
+                      countNoun="siswa"
+                      options={items}
                       value={field.value}
-                      onValueChange={(v) => field.onChange(v as string[])}
+                      onValueChange={field.onChange}
                       disabled={students.isPending}
-                    >
-                      <SelectTrigger
-                        id="students"
-                        aria-describedby="students-help"
-                      >
-                        <SelectValue>
-                          {(value: string[]) =>
-                            value.length === 0 ? (
-                              <span className="text-grayscale-text-caption">
-                                {students.isPending
-                                  ? "Memuat siswa…"
-                                  : "Pilih satu atau lebih siswa"}
-                              </span>
-                            ) : value.length <= 2 ? (
-                              value.map(nameOf).join(", ")
-                            ) : (
-                              `${nameOf(value[0])} +${value.length - 1} siswa`
-                            )
-                          }
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent className="max-h-80">
-                        <SelectGroup className="p-0">
-                          {items.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                              {item.label}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                      confirmLabel={(n) => (n > 0 ? `Pilih ${n} siswa` : "Pilih")}
+                      renderValue={(value) =>
+                        value.length <= 2
+                          ? value.map(nameOf).join(", ")
+                          : `${nameOf(value[0])} +${value.length - 1} siswa`
+                      }
+                    />
                     <FieldDescription id="students-help">
                       Opsional. Bisa ditautkan nanti dari detail akun.
                     </FieldDescription>

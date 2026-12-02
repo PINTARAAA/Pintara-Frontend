@@ -22,6 +22,7 @@ import type { TutorSession } from "@/types/presensi"
 import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
 import { formatTimeRange } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
+import { LBB_CONTACT } from "@/lib/constants"
 
 /*
  * T3 · Detail Presensi · Figma "Status Presensi / Detail - Keberatan" dan
@@ -36,7 +37,7 @@ import { getErrorMessage } from "@/lib/api"
  * judul · keberatan · data · catatan di kolom utama (gap 24), Progres
  * presensi 420px di kanan (jarak 40).
  */
-const LBB_WHATSAPP = "6281200001122"
+const LBB_WHATSAPP = LBB_CONTACT.whatsapp
 
 /* "19 Nov, 20.15" */
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })

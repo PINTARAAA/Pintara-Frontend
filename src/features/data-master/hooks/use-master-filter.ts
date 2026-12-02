@@ -20,10 +20,13 @@ export function useMasterFilter() {
         : undefined,
   }
 
-  const update = (key: MasterFilterKey, value: string) => {
+  /* Satu atau beberapa kunci sekaligus, mis. dari Filter sheet */
+  const update = (patch: Partial<Record<MasterFilterKey, string>>) => {
     const next = new URLSearchParams(params)
-    if (value.trim() && value !== ALL) next.set(key, value.trim())
-    else next.delete(key)
+    for (const [key, value] of Object.entries(patch)) {
+      if (value?.trim() && value !== ALL) next.set(key, value.trim())
+      else next.delete(key)
+    }
     setParams(next, { replace: true })
   }
   const reset = () => setParams(new URLSearchParams(), { replace: true })

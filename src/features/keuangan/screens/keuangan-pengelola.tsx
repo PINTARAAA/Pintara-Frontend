@@ -12,6 +12,7 @@ import { DownloadIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
+  Link as TextLink,
   TabScreen,
   AlertBanner,
   Button,
@@ -20,7 +21,7 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-  FilterPill,
+  FilterBar,
   ListItem,
   StackedProgressBar,
   Tabs,
@@ -209,15 +210,24 @@ function HonorPeriodPill({
   onMonthChange: (key: string, isCurrent: boolean) => void
 }) {
   return (
-    <FilterPill
-      label="Periode"
-      menuLabel="Pilih periode"
-      value={monthKey(data.month)}
-      options={data.months.map((m) => ({
-        value: monthKey(m),
-        label: monthLabel(m),
-      }))}
-      onValueChange={(v) => onMonthChange(v, v === monthKey(data.months[0]))}
+    <FilterBar
+      showClearAll={false}
+      sheetTitle="Periode"
+      filters={[
+        {
+          id: "value",
+          label: "Periode",
+          value: monthKey(data.month),
+          defaultValue: monthKey(data.months[0] ?? data.month),
+          options: data.months.map((m) => ({
+            value: monthKey(m),
+            label: monthLabel(m),
+          })),
+        },
+      ]}
+      onChange={({ value }) =>
+        onMonthChange(value as string, value === monthKey(data.months[0]))
+      }
     />
   )
 }
@@ -473,15 +483,16 @@ function HonorSection({
           {title}
         </h2>
         {items.length > PREVIEW && (
-          <Button
-            variant="tertiary"
+          <TextLink
             size="sm"
-            className="-my-ns-s -mr-ns-l"
+            chevron={!showAll}
+            className="-my-ns-s -mr-ns-2xs"
+            render={<button type="button" />}
             onClick={onToggle}
             aria-expanded={showAll}
           >
             {showAll ? "Ringkas" : "Lihat semua"}
-          </Button>
+          </TextLink>
         )}
       </div>
       <DashboardList>{visible.map(render)}</DashboardList>

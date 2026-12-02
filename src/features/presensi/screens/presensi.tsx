@@ -3,9 +3,9 @@ import { ClipboardCheckIcon, ClockIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import {
+  Link as TextLink,
   TabScreen,
   StatusBadge,
-  Button,
   DataState,
   ListItem,
 } from "@/components"
@@ -67,14 +67,14 @@ function Presensi() {
                 title="Tidak ada jadwal les hari ini"
                 description="Presensi bisa diisi saat ada sesi les yang terjadwal."
               />
-              <Button
-                variant="tertiary"
+              <TextLink
+                size="sm"
+                chevron
                 className="self-center"
-                nativeButton={false}
                 render={<Link to="/tutor/jadwal" />}
               >
                 Lihat jadwal minggu ini
-              </Button>
+              </TextLink>
             </div>
           ) : (
             <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">

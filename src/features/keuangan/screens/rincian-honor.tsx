@@ -5,6 +5,7 @@ import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
+  Link as TextLink,
   DetailScreen,
   StatusBadge,
   Button,
@@ -145,17 +146,18 @@ function RincianHonor() {
 
                 {honor.sessionList && honor.sessionList.length > 0 && (
                   <>
-                    <Button
-                      variant="tertiary"
+                    <TextLink
                       size="sm"
-                      className="w-fit"
+                      chevron={!showSessions}
+                      className="-ml-ns-2xs"
+                      render={<button type="button" />}
                       aria-expanded={showSessions}
                       onClick={() => setShowSessions((v) => !v)}
                     >
                       {showSessions
                         ? "Sembunyikan sesi"
                         : `Lihat ${honor.sessionList.length} sesi`}
-                    </Button>
+                    </TextLink>
                     {showSessions && (
                       <ul className="gap-ns-s text-caption text-grayscale-text-body flex flex-col leading-normal">
                         {honor.sessionList

@@ -3,7 +3,7 @@ import { isToday } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
-import { TabScreen, DataState, FilterPill, ListItem } from "@/components";
+import { TabScreen, DataState, FilterBar, ListItem } from "@/components";
 import {
   DashboardList,
   DashboardSection,
@@ -43,19 +43,27 @@ function JadwalTutor() {
   const data = query.data;
   const unread = useTutorUnreadNotifications();
 
-  const weekPill = (align: "start" | "end") =>
+  const weekPill = () =>
     data && (
-      <FilterPill
-        label="Minggu"
-        menuLabel="Pilih minggu"
-        align={align}
-        value={String(data.week)}
-        options={data.weeks.map((w, i) => ({
-          value: String(i),
-          label: formatWeekRange(w.from, w.to),
-        }))}
-        onValueChange={(v) =>
-          setParams(v === "0" ? {} : { minggu: v }, { replace: true })
+      <FilterBar
+        showClearAll={false}
+        sheetTitle="Minggu"
+        filters={[
+          {
+            id: "value",
+            label: "Minggu",
+            value: String(data.week),
+            defaultValue: "0",
+            options: data.weeks.map((w, i) => ({
+              value: String(i),
+              label: formatWeekRange(w.from, w.to),
+            })),
+          },
+        ]}
+        onChange={({ value }) =>
+          setParams(value === "0" ? {} : { minggu: value as string }, {
+            replace: true,
+          })
         }
       />
     );
@@ -65,7 +73,7 @@ function JadwalTutor() {
       title="Jadwal"
       action={<NotificationButton to="/tutor/notifikasi" unread={unread} />}
       desktopHeader="page"
-      desktopHeaderActions={weekPill("end")}
+      desktopHeaderActions={weekPill()}
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat jadwal…" />
@@ -85,7 +93,7 @@ function JadwalTutor() {
           )}
         >
           {/* Desktop: pil minggu pindah ke kanan Page header */}
-          <div className="lg:hidden">{weekPill("start")}</div>
+          <div className="lg:hidden">{weekPill()}</div>
 
           {data.days.length > 0 ? (
             <>

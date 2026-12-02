@@ -5,9 +5,9 @@ import { ROLE_NAV, type Role } from "./navigation"
 import { HomeIndex, HomeLayout, RoleShell, type HomeData } from "./routes/role-shell"
 import { PageLoader } from "./page-loader"
 import {
+  getSessionRole,
   redirectIfAuthenticated,
   requireRole,
-  requireSession,
 } from "./auth-guards"
 import RouteError from "@/pages/error/error"
 import { AppFrame } from "@/components"
@@ -414,8 +414,13 @@ function roleRoutes(role: Role): RouteObject {
 
 const homeRoute: RouteObject = {
   id: "home",
+  /* Tamu → Landing page; sudah masuk → Beranda sesuai peran */
   loader: async (): Promise<HomeData> => {
-    const role = await requireSession()
+    const role = await getSessionRole()
+    if (!role) {
+      const { default: Component } = await import("@/pages/landing/landing")
+      return { role: null, Component }
+    }
     const { Component } = await beranda[role]()
     return { role, Component }
   },

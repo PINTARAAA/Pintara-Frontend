@@ -1,18 +1,21 @@
 import * as React from "react"
 import { SearchIcon } from "lucide-react"
 
-import { FilterChip, FilterPill, Input } from "@/components"
+import { FilterBar, Input } from "@/components"
 import { DISTRICTS } from "@/lib/data/data-master"
 import type { MasterFilter } from "@/types/data-master"
 import { ALL } from "@/features/data-master/hooks"
+
+type FilterKey = "mapel" | "lokasi" | "status"
 
 /*
  * P9 · "Search & filters" pada Data Tutor / Data Siswa: kolom cari lalu
  * baris pil Mata pelajaran · Lokasi · Status (bisa digeser horizontal).
  * Nilai disimpan di ?q=…&mapel=…&lokasi=…&status=….
  *
- * Desktop (Figma "… / Daftar (Desktop)"): kolom cari 360px dan pil dalam
- * satu baris, pil tidak lagi digeser.
+ * Desktop (Figma "… / Daftar (Desktop)"): kolom cari 360px dan Filter
+ * button dalam satu baris + "Hapus semua". Mobile: baris bisa digeser,
+ * Filter toggle + Filter sheet.
  */
 function MasterFilters({
   searchLabel,
@@ -23,77 +26,56 @@ function MasterFilters({
   searchLabel: string
   subjects: readonly string[]
   filter: MasterFilter
-  onChange: (key: "q" | "mapel" | "lokasi" | "status", value: string) => void
+  /* Satu atau beberapa kunci sekaligus (Filter sheet menerapkan semua) */
+  onChange: (patch: Partial<Record<"q" | FilterKey, string>>) => void
 }) {
   return (
     <div className="gap-ns-m lg:gap-ns-l flex flex-col lg:flex-row lg:items-center">
       <SearchField
         label={searchLabel}
         value={filter.query ?? ""}
-        onCommit={(q) => onChange("q", q)}
+        onCommit={(q) => onChange({ q })}
       />
-      {/*
-       * Filter aktif tampil sebagai FilterChip dengan tombol × untuk
-       * menghapusnya (sama seperti Rekap & Riwayat Les dan Riwayat
-       * Notifikasi); filter belum dipakai tampil sebagai FilterPill.
-       */}
-      <div className="gap-ns-s -mx-(--gutter) px-(--gutter) flex overflow-x-auto [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
-        {filter.subject ? (
-          <FilterChip
-            label={filter.subject}
-            onClear={() => onChange("mapel", ALL)}
-          />
-        ) : (
-          <FilterPill
-            label="Mata pelajaran"
-            menuLabel="Pilih mata pelajaran"
-            triggerLabel="Mata pelajaran"
-            value={ALL}
-            options={[
-              { value: ALL, label: "Semua mata pelajaran" },
+      {/* Mata pelajaran · Lokasi · Status → Filter button (+ Filter toggle mobile) */}
+      <FilterBar
+        className="lg:min-w-0"
+        sheetTitle="Filter"
+        filters={[
+          {
+            id: "mapel",
+            label: "Mata pelajaran",
+            value: filter.subject ?? ALL,
+            defaultValue: ALL,
+            options: [
+              { value: ALL, label: "Semua" },
               ...subjects.map((s) => ({ value: s, label: s })),
-            ]}
-            onValueChange={(v) => onChange("mapel", v)}
-          />
-        )}
-        {filter.district ? (
-          <FilterChip
-            label={`Kec. ${filter.district}`}
-            onClear={() => onChange("lokasi", ALL)}
-          />
-        ) : (
-          <FilterPill
-            label="Lokasi"
-            menuLabel="Pilih kecamatan"
-            triggerLabel="Lokasi"
-            value={ALL}
-            options={[
-              { value: ALL, label: "Semua lokasi" },
+            ],
+          },
+          {
+            id: "lokasi",
+            label: "Lokasi",
+            value: filter.district ?? ALL,
+            defaultValue: ALL,
+            options: [
+              { value: ALL, label: "Semua" },
               ...DISTRICTS.map((d) => ({ value: d, label: `Kec. ${d}` })),
-            ]}
-            onValueChange={(v) => onChange("lokasi", v)}
-          />
-        )}
-        {filter.status ? (
-          <FilterChip
-            label={filter.status === "aktif" ? "Aktif" : "Nonaktif"}
-            onClear={() => onChange("status", ALL)}
-          />
-        ) : (
-          <FilterPill
-            label="Status"
-            menuLabel="Pilih status"
-            triggerLabel="Status"
-            value={ALL}
-            options={[
-              { value: ALL, label: "Semua status" },
+            ],
+            searchPlaceholder: "Cari kecamatan…",
+          },
+          {
+            id: "status",
+            label: "Status",
+            value: filter.status ?? ALL,
+            defaultValue: ALL,
+            options: [
+              { value: ALL, label: "Semua" },
               { value: "aktif", label: "Aktif" },
               { value: "nonaktif", label: "Nonaktif" },
-            ]}
-            onValueChange={(v) => onChange("status", v)}
-          />
-        )}
-      </div>
+            ],
+          },
+        ]}
+        onChange={(patch) => onChange(patch as Partial<Record<FilterKey, string>>)}
+      />
     </div>
   )
 }
