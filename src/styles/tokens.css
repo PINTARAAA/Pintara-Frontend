@@ -71,6 +71,9 @@
    * tombol Primary.
    */
   --color-primary-text-link: var(--color-primary-500);
+  /* Link · Hover = Primary/700, Pressed = Primary/800 (Figma: Link) */
+  --color-primary-text-link-hover: var(--color-primary-700);
+  --color-primary-text-link-pressed: var(--color-primary-800);
 
   --color-secondary-surface-subtitle: var(--color-secondary-100);
   --color-secondary-surface-lighter: var(--color-secondary-400);
@@ -195,6 +198,9 @@
   --color-primary-text-label: #ffffff;
   --color-primary-text-primary: #b4c3fb;
   --color-primary-text-link: #8fa6f7;
+  /* Mode gelap: hover/pressed makin terang (Primary/700–800 tak terbaca) */
+  --color-primary-text-link-hover: #b4c3fb;
+  --color-primary-text-link-pressed: var(--color-primary-100);
 
   --color-secondary-surface-subtitle: color-mix(
     in oklab,
