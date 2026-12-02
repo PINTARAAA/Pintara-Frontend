@@ -10,6 +10,7 @@ import {
 import { Link, useSearchParams } from "react-router"
 
 import {
+  Link as TextLink,
   TabScreen,
   StatusBadge,
   Button,
@@ -234,14 +235,13 @@ function PriorityBill({ bill }: { bill: Bill }) {
         >
           Bayar {formatRupiah(remaining)}
         </Button>
-        <Button
-          variant="tertiary"
+        <TextLink
           size="sm"
-          nativeButton={false}
+          chevron
           render={<Link to={`/wali/tagihan/${bill.id}`} />}
         >
           Lihat rincian
-        </Button>
+        </TextLink>
       </div>
     </div>
   )

@@ -5,8 +5,8 @@ import { id as localeId } from "date-fns/locale"
 import { Link, useSearchParams } from "react-router"
 
 import {
+  Link as TextLink,
   DetailScreen,
-  Button,
   DataState,
   FilterPill,
   ListItem,
@@ -222,17 +222,18 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
               Terverifikasi
             </h2>
             {data.verified.length > VERIFIED_PREVIEW && (
-              <Button
-                variant="tertiary"
+              <TextLink
                 size="sm"
-                className="-my-ns-s -mr-ns-l"
+                chevron={!showAllVerified}
+                className="-my-ns-s -mr-ns-2xs"
+                render={<button type="button" />}
                 aria-expanded={showAllVerified}
                 onClick={() => setShowAllVerified((v) => !v)}
               >
                 {showAllVerified
                   ? "Tampilkan lebih sedikit"
                   : `Lihat semua ${data.verified.length}`}
-              </Button>
+              </TextLink>
             )}
           </div>
           <DashboardList>

@@ -12,6 +12,7 @@ import { DownloadIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
+  Link as TextLink,
   TabScreen,
   AlertBanner,
   Button,
@@ -473,15 +474,16 @@ function HonorSection({
           {title}
         </h2>
         {items.length > PREVIEW && (
-          <Button
-            variant="tertiary"
+          <TextLink
             size="sm"
-            className="-my-ns-s -mr-ns-l"
+            chevron={!showAll}
+            className="-my-ns-s -mr-ns-2xs"
+            render={<button type="button" />}
             onClick={onToggle}
             aria-expanded={showAll}
           >
             {showAll ? "Ringkas" : "Lihat semua"}
-          </Button>
+          </TextLink>
         )}
       </div>
       <DashboardList>{visible.map(render)}</DashboardList>

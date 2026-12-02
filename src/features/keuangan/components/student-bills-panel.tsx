@@ -6,6 +6,7 @@ import { UserIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import {
+  Link as TextLink,
   Button,
   DataState,
   FilterPill,
@@ -238,15 +239,16 @@ function BillList({ data }: { data: StudentBillList }) {
               showAll
             />
           ) : (
-            <Button
-              variant="tertiary"
+            <TextLink
               size="sm"
-              className="-mt-ns-s w-fit"
+              chevron
+              className="-mt-ns-s -ml-ns-2xs"
+              render={<button type="button" />}
               aria-expanded={false}
               onClick={() => setShowPaid(true)}
             >
               Lihat {data.paidOff.length} tagihan lunas
-            </Button>
+            </TextLink>
           ))}
       </div>
     </div>
@@ -280,15 +282,16 @@ function BillSection({
         </h2>
         {action ??
           (items.length > PREVIEW && (
-            <Button
-              variant="tertiary"
+            <TextLink
               size="sm"
-              className="-my-ns-s -mr-ns-l"
+              chevron={!expanded}
+              className="-my-ns-s -mr-ns-2xs"
+              render={<button type="button" />}
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
             >
               {expanded ? "Ringkas" : "Lihat semua"}
-            </Button>
+            </TextLink>
           ))}
       </div>
       <DashboardList>

@@ -5,6 +5,7 @@ import { UserIcon } from "lucide-react"
 import { useSearchParams } from "react-router"
 
 import {
+  Link as TextLink,
   DetailScreen,
   StatusBadge,
   Button,
@@ -286,15 +287,16 @@ function PerTutor({
           ))}
         </DashboardList>
         {list.hidden > 0 && (
-          <Button
-            variant="tertiary"
+          <TextLink
             size="sm"
-            className="w-fit"
+            chevron={!list.expanded}
+            className="-ml-ns-2xs"
+            render={<button type="button" />}
             aria-expanded={list.expanded}
             onClick={list.toggle}
           >
             {list.expanded ? "Ringkas" : `Lihat ${list.hidden} tutor lainnya`}
-          </Button>
+          </TextLink>
         )}
       </LeftColumn>
     </>
@@ -333,15 +335,16 @@ function PerStudent({
           ))}
         </DashboardList>
         {list.hidden > 0 && (
-          <Button
-            variant="tertiary"
+          <TextLink
             size="sm"
-            className="w-fit"
+            chevron={!list.expanded}
+            className="-ml-ns-2xs"
+            render={<button type="button" />}
             aria-expanded={list.expanded}
             onClick={list.toggle}
           >
             {list.expanded ? "Ringkas" : `Lihat ${list.hidden} siswa lainnya`}
-          </Button>
+          </TextLink>
         )}
       </LeftColumn>
     </>
@@ -417,15 +420,16 @@ function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
           ))}
         </DashboardList>
         {list.hidden > 0 && (
-          <Button
-            variant="tertiary"
+          <TextLink
             size="sm"
-            className="w-fit"
+            chevron={!list.expanded}
+            className="-ml-ns-2xs"
+            render={<button type="button" />}
             aria-expanded={list.expanded}
             onClick={list.toggle}
           >
             {list.expanded ? "Ringkas" : `Lihat ${list.hidden} sesi lainnya`}
-          </Button>
+          </TextLink>
         )}
       </LeftColumn>
     </>
