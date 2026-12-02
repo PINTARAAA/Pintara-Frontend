@@ -3,7 +3,7 @@ import { useLoaderData, useRouteLoaderData } from "react-router"
 
 import { AppShell } from "@/components"
 import { SidebarLogoutItem } from "@/features/akun/components/account-help"
-import { SidebarThemeItem } from "@/features/akun/components/theme-setting"
+import { SidebarThemeRow } from "@/features/akun/components/theme-setting"
 import type { Role } from "@/types/auth"
 
 import { ROLE_NAV, ROLE_SIDEBAR } from "../navigation"
@@ -21,11 +21,11 @@ export function RoleShell({ role }: { role: Role }) {
       sidebarUtilityList={[...(sidebarExtra?.utility ?? []), ...utility]}
       sidebarGroups={sidebar?.groups}
       sidebarUtilityItems={sidebar?.utility}
-      sidebarUtilityLead={!sidebar && <SidebarThemeItem />}
+      sidebarUtilityLead={!sidebar && <SidebarThemeRow />}
       sidebarFooter={
         sidebar && (
           <>
-            <SidebarThemeItem />
+            <SidebarThemeRow />
             <SidebarLogoutItem description={sidebar.logoutDescription} />
           </>
         )

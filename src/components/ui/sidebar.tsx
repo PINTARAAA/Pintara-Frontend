@@ -201,4 +201,5 @@ function SidebarToggle({
   )
 }
 
-export { Sidebar, SidebarBrand, SidebarNav, SidebarNavItem, SidebarToggle }
+// eslint-disable-next-line react-refresh/only-export-components
+export { Sidebar, SidebarBrand, SidebarNav, SidebarNavItem, SidebarToggle, useSidebar }
