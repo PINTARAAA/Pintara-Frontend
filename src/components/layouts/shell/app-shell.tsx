@@ -79,6 +79,7 @@ function AppShell({
   sidebarUtilityItems,
   sidebarFooter,
   sidebarUtilityLead,
+  sidebarToggleLead,
 }: {
   /* Menu utama (Beranda, Jadwal, …) */
   items: NavItem[]
@@ -101,10 +102,15 @@ function AppShell({
   /* Elemen tambahan di grup bawah sidebar berkelompok, mis. tombol Keluar */
   sidebarFooter?: React.ReactNode
   /*
-   * Elemen di awal grup bawah sidebar tanpa grup (wali, tutor), sebelum
-   * Notifikasi/Akun, mis. pemilih tema
+   * Elemen di awal grup bawah sidebar berkelompok (pengelola), sebelum
+   * Notifikasi, mis. baris "Tema"
    */
   sidebarUtilityLead?: React.ReactNode
+  /*
+   * Elemen di grup "Ciutkan sidebar" (wali, tutor), tepat di atas tombol,
+   * mis. baris "Tema"
+   */
+  sidebarToggleLead?: React.ReactNode
 }) {
   const hideBottomNav = useMatches().some(
     (match) => (match.handle as RouteHandle | undefined)?.hideBottomNav
@@ -113,9 +119,10 @@ function AppShell({
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
       {sidebarGroups ? (
-        <Sidebar className="hidden gap-ns-m lg:sticky lg:top-0 lg:flex lg:h-dvh">
+        /* Figma Sidebar / Pengelola: jarak antargrup 8px agar muat 900px */
+        <Sidebar className="hidden gap-ns-s lg:sticky lg:top-0 lg:flex lg:h-dvh">
           <SidebarBrand />
-          <SidebarNav aria-label="Menu utama" className="flex-1 gap-ns-m">
+          <SidebarNav aria-label="Menu utama" className="flex-1 gap-ns-s">
             {sidebarGroups.map((group, index) => (
               <div
                 key={group.label ?? index}
@@ -134,11 +141,12 @@ function AppShell({
               </div>
             ))}
           </SidebarNav>
-          {(sidebarUtilityItems?.length || sidebarFooter) && (
+          {(sidebarUtilityItems?.length || sidebarFooter || sidebarUtilityLead) && (
             <SidebarNav
               aria-label="Menu lainnya"
               className="gap-ns-3xs border-t border-grayscale-surface-disabled pt-ns-m"
             >
+              {sidebarUtilityLead}
               {sidebarUtilityItems?.map((item) => (
                 <SideItem key={item.to} item={item} />
               ))}
@@ -154,15 +162,14 @@ function AppShell({
               <SideItem key={item.to} item={item} />
             ))}
           </SidebarNav>
-          {(sidebarUtilityList.length > 0 || sidebarUtilityLead) && (
+          {sidebarUtilityList.length > 0 && (
             <SidebarNav aria-label="Menu lainnya">
-              {sidebarUtilityLead}
               {sidebarUtilityList.map((item) => (
                 <SideItem key={item.to} item={item} />
               ))}
             </SidebarNav>
           )}
-          <SidebarToggle />
+          <SidebarToggle lead={sidebarToggleLead} />
         </Sidebar>
       )}
 

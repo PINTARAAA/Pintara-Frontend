@@ -21,14 +21,11 @@ export function RoleShell({ role }: { role: Role }) {
       sidebarUtilityList={[...(sidebarExtra?.utility ?? []), ...utility]}
       sidebarGroups={sidebar?.groups}
       sidebarUtilityItems={sidebar?.utility}
-      sidebarUtilityLead={!sidebar && <SidebarThemeRow />}
+      /* Baris "Tema": pengelola di atas Notifikasi, wali/tutor di atas "Ciutkan sidebar" */
+      sidebarUtilityLead={sidebar && <SidebarThemeRow />}
+      sidebarToggleLead={!sidebar && <SidebarThemeRow />}
       sidebarFooter={
-        sidebar && (
-          <>
-            <SidebarThemeRow />
-            <SidebarLogoutItem description={sidebar.logoutDescription} />
-          </>
-        )
+        sidebar && <SidebarLogoutItem description={sidebar.logoutDescription} />
       }
     />
   )

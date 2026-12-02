@@ -163,23 +163,29 @@ function SidebarNavItem({
   })
 }
 
-/* Kontrol bawah: "Ciutkan sidebar" / ikon buka */
+/*
+ * Kontrol bawah: "Ciutkan sidebar" / ikon buka. `lead` tampil di grup yang
+ * sama, di atas tombol (Figma: baris "Tema" + Theme switcher).
+ */
 function SidebarToggle({
   className,
   collapseLabel = "Ciutkan sidebar",
   expandLabel = "Buka sidebar",
+  lead,
   ...props
 }: React.ComponentProps<"button"> & {
   collapseLabel?: string
   expandLabel?: string
+  lead?: React.ReactNode
 }) {
   const { collapsed, setCollapsed } = useSidebar()
   const Icon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon
   return (
     <div
       data-slot="sidebar-toggle"
-      className="shrink-0 border-t border-grayscale-surface-disabled pt-ns-m"
+      className="flex shrink-0 flex-col gap-0.5 border-t border-grayscale-surface-disabled pt-ns-m"
     >
+      {lead}
       <button
         type="button"
         aria-label={collapsed ? expandLabel : collapseLabel}
