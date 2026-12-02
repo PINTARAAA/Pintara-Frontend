@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useSidebar } from "@/components/ui/sidebar"
-import { TopAppBarButton } from "@/components/ui/top-app-bar"
 import { useTheme, type Theme } from "@/app/theme-context"
 import { DashboardSection } from "@/features/dashboard/components"
 import { cn } from "@/lib/styles"
@@ -29,7 +28,7 @@ import { cn } from "@/lib/styles"
  * SidebarThemeRow : baris "Tema" + Theme switcher di sidebar desktop; saat
  *                   sidebar diciutkan menjadi tombol ikon tema aktif yang
  *                   membuka popover 3 pilihan.
- * ThemeButton     : shortcut ikon di top app bar Beranda (mobile).
+ * Tidak ada lagi shortcut tema di top app bar mobile (keputusan 1 Des 2026).
  */
 const OPTIONS = [
   { value: "light", label: "Terang", fullLabel: "Terang", icon: SunIcon },
@@ -264,29 +263,4 @@ function SidebarThemeRow() {
   )
 }
 
-function ThemeButton({ className }: { className?: string }) {
-  const { active, setTheme } = useThemeOption()
-  const Icon = active.icon
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <TopAppBarButton
-            label={`Tema: ${active.fullLabel}. Ganti`}
-            className={className}
-          />
-        }
-      >
-        <Icon />
-      </DropdownMenuTrigger>
-      <ThemeMenuContent
-        align="end"
-        value={active.value}
-        onValueChange={setTheme}
-      />
-    </DropdownMenu>
-  )
-}
-
-export { ThemeSetting, ThemeOptionGroup, ThemeSwitcher, SidebarThemeRow, ThemeButton }
+export { ThemeSetting, ThemeOptionGroup, ThemeSwitcher, SidebarThemeRow }

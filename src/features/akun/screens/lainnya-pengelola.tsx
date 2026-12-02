@@ -12,7 +12,11 @@ import { Link } from "react-router"
 
 import { TabScreen, DataState, ListItem } from "@/components"
 import { pengelolaMenuQuery } from "@/features/akun/api"
-import { LogoutItem, AccountProfile } from "@/features/akun/components"
+import {
+  LogoutItem,
+  AccountProfile,
+  ThemeSetting,
+} from "@/features/akun/components"
 
 import {
   DashboardList,
@@ -27,7 +31,8 @@ import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
  *
  * Profil (avatar 48px, nama, Pengelola LBB · email) → Data master (Data
  * Tutor, Data Siswa, Manajemen Akun) → Laporan (Rekap & Riwayat Les,
- * Laporan Keuangan) → Notifikasi (Pengaturan, Riwayat) → Keluar.
+ * Laporan Keuangan) → Notifikasi (Pengaturan, Riwayat) → Tampilan (Theme
+ * option, mobile saja) → Keluar.
  * Tiap menu membuka layar P8–P13.
  */
 function LainnyaPengelola() {
@@ -129,6 +134,9 @@ function LainnyaPengelola() {
                 />
               </DashboardList>
             </DashboardSection>
+
+            {/* Mobile saja: di desktop tema diatur dari sidebar */}
+            <ThemeSetting className="lg:hidden" />
 
             <LogoutItem description="Anda perlu masuk lagi dengan email/username dan password untuk mengelola data LBB." />
           </div>
