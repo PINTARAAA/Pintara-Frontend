@@ -16,6 +16,7 @@ import {
   toast,
 } from "@/components"
 import {
+  isAlreadyProcessedError,
   isNotFoundError,
   sessionQuery,
   submitObjection,
@@ -112,11 +113,22 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
       })
       navigate(`/wali/absensi/${session.id}`, { replace: true })
     },
-    onError: (error) =>
+    onError: (error) => {
+      /* Presensi sudah disetujui/ditinjau → kembali ke detail sesi */
+      if (isAlreadyProcessedError(error)) {
+        toast.error("Presensi sudah diproses", {
+          description: "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
+        })
+        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
+        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        navigate(`/wali/absensi/${session.id}`, { replace: true })
+        return
+      }
       toast.error("Keberatan gagal dikirim", {
         /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Data Anda tetap tersimpan di formulir.`,
-      }),
+      })
+    },
   })
 
   const counter = `${reason.length}/${REASON_MAX}`

@@ -16,6 +16,7 @@ import {
 } from "@/components"
 import {
   approveSession,
+  isAlreadyProcessedError,
   isNotFoundError,
   sessionQuery,
 } from "@/features/absensi/api"
@@ -57,10 +58,19 @@ function DetailSesi() {
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
       navigate(`/wali/absensi/${sessionId}/ulasan`, { replace: true })
     },
-    onError: (error) =>
+    onError: (error) => {
+      if (isAlreadyProcessedError(error)) {
+        toast.error("Presensi sudah diproses", {
+          description: "Status terbaru ditampilkan.",
+        })
+        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
+        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        return
+      }
       toast.error("Kehadiran gagal disetujui", {
         description: getErrorMessage(error),
-      }),
+      })
+    },
   })
 
   const footer =

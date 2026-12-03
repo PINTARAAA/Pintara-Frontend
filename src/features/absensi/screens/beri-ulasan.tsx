@@ -18,6 +18,7 @@ import {
   toast,
 } from "@/components"
 import {
+  isAlreadyProcessedError,
   isNotFoundError,
   sessionQuery,
   submitReview,
@@ -104,10 +105,20 @@ function ReviewForm({ session }: { session: AttendanceSession }) {
       })
       navigate("/wali/absensi", { replace: true })
     },
-    onError: (error) =>
+    onError: (error) => {
+      /* Ulasan sudah dikirim, atau presensi belum disetujui */
+      if (isAlreadyProcessedError(error)) {
+        toast.error("Ulasan tidak bisa dikirim", {
+          description: `${getErrorMessage(error).replace(/\.?$/, ".")} Status terbaru ditampilkan.`,
+        })
+        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
+        navigate(`/wali/absensi/${session.id}`, { replace: true })
+        return
+      }
       toast.error("Ulasan gagal dikirim", {
         description: getErrorMessage(error),
-      }),
+      })
+    },
   })
 
   const handleSubmit = () => {

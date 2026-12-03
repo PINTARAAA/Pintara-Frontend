@@ -74,6 +74,13 @@ export const isNotFoundError = (error: unknown) =>
   isApiError(error) &&
   (error.code === "not_found" || error.code === "forbidden")
 
+/*
+ * 409 already_processed: status presensi sudah berubah (mis. disetujui dari
+ * tab lain, sedang ditinjau pengelola, atau ulasan sudah dikirim).
+ */
+export const isAlreadyProcessedError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "already_processed"
+
 export async function getSession(id: string): Promise<AttendanceSession> {
   const { data } = await httpClient.get<AttendanceSession>(
     `/wali/presensi/${encodeURIComponent(id)}`
