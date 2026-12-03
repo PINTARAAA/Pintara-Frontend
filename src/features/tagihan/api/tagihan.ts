@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { differenceInCalendarDays, startOfDay } from "date-fns"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, resolveFileUrl } from "@/lib/api"
 import type {
   Bill,
   BillsOverview,
@@ -93,13 +93,23 @@ export async function createPayment(
 }
 
 /*
- * Hasil transaksi (dipanggil saat halaman hasil dimuat ulang). trxId = nomor TRX-…; 404 bila bukan milik wali.
+ * Satu transaksi + tagihannya: halaman hasil bayar dan Detail Pembayaran.
+ * trxId = nomor TRX-… (atau id transaksi); 404 bila bukan milik wali.
  */
 export async function getPaymentResult(trxId: string): Promise<PaymentResult> {
   const { data } = await httpClient.get<PaymentResult>(
     `/wali/pembayaran/${encodeURIComponent(trxId)}`
   )
-  return data
+  const { proof } = data.payment
+  return proof?.url
+    ? {
+        ...data,
+        payment: {
+          ...data.payment,
+          proof: { ...proof, url: resolveFileUrl(proof.url) },
+        },
+      }
+    : data
 }
 
 export const paymentResultQuery = (trxId: string) =>

@@ -329,6 +329,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/bayar-tagihan").then(toRoute),
     },
+    {
+      path: "tagihan/pembayaran/:trxId",
+      handle: { title: "Detail Pembayaran", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/detail-pembayaran").then(toRoute),
+    },
     /* W5 · Validasi Absensi & Ulasan */
     {
       path: "absensi/:sessionId",
