@@ -41,8 +41,6 @@ import { cn } from "@/lib/styles"
  *     Selama laci terbuka konten di belakangnya `inert` (tidak bisa
  *     difokus/di-Tab) dan halaman tidak bisa di-scroll; setelah ditutup lewat
  *     Esc/scrim fokus kembali ke tombol yang membukanya.
- * Layar sangat lebar: area konten dibatasi 1360px di tengah agar baris daftar
- *   tidak terlalu panjang (tidak berpengaruh sampai layar 1440px).
  *
  * Navigasi tidak ikut di-render ulang saat berpindah halaman.
  */
@@ -317,10 +315,7 @@ function AppShell({
         />
       )}
 
-      <div
-        inert={drawer}
-        className="flex w-full min-w-0 flex-1 flex-col lg:mx-auto lg:max-w-340"
-      >
+      <div inert={drawer} className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </div>
 
