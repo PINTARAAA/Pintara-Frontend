@@ -1,6 +1,12 @@
 import * as React from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CircleXIcon, PhoneIcon, UsersIcon } from "lucide-react"
+import {
+  CalendarClockIcon,
+  CircleXIcon,
+  ClockIcon,
+  PhoneIcon,
+  UsersIcon,
+} from "lucide-react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 
 import {
@@ -40,7 +46,7 @@ import {
   formatShortAddress,
 } from "@/features/verifikasi/lib"
 import { getErrorMessage } from "@/lib/api"
-import { firstName, toWhatsAppUrl } from "@/lib/format"
+import { firstName, formatDateTime, toWhatsAppUrl } from "@/lib/format"
 
 /*
  * P3 · Cocokkan Tutor · Figma "Pencocokan / Kandidat tutor",
@@ -292,6 +298,14 @@ function NoCandidate({
         description={`Tidak ada tutor aktif untuk ${joinAnd(r.needs.subjects)} ${r.student.level} yang tersedia ${joinAnd(r.needs.days)} dalam radius ${MAX_DISTANCE_KM} km.`}
       />
 
+      {r.scheduleProposal?.status === "ditolak" && (
+        <AlertBanner
+          status="info"
+          title="Wali menolak usulan jadwal sebelumnya"
+          description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}${r.scheduleProposal.decisionNote ? ` · “${r.scheduleProposal.decisionNote}”` : ""}`}
+        />
+      )}
+
       <section aria-labelledby="alternatif" className="gap-ns-m flex flex-col">
         <h2
           id="alternatif"
@@ -309,10 +323,26 @@ function NoCandidate({
               render={<button type="button" onClick={onShowPartial} />}
             />
           )}
+          {/* Temuan #45: usulan jadwal lewat aplikasi */}
+          {r.scheduleProposal?.status === "menunggu" ? (
+            <ListItem
+              icon={<ClockIcon />}
+              title="Usulan jadwal menunggu jawaban wali"
+              description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime} · dikirim ${formatDateTime(r.scheduleProposal.proposedAt)}`}
+            />
+          ) : (
+            <ListItem
+              icon={<CalendarClockIcon />}
+              title="Usulkan jadwal lain"
+              description="Wali menerima atau menolak hari/jam baru di aplikasi"
+              chevron
+              render={<Link to={`/pengelola/les/pencocokan/${r.id}/usulan-jadwal`} />}
+            />
+          )}
           <ListItem
             icon={<PhoneIcon />}
-            title="Hubungi wali untuk ubah jadwal"
-            description="Tawarkan hari atau jam lain"
+            title="Hubungi wali lewat WhatsApp"
+            description="Diskusikan hari atau jam lain secara langsung"
             chevron
             render={
               <a

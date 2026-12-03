@@ -125,14 +125,17 @@ Terdampak BUG-01, BUG-04, BUG-06.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/pengelola/pendaftaran/:id/usulan-jadwal` | `proposeSchedule` | `features/pencocokan/api/pencocokan.ts` | form usulan di Cocokkan Tutor (`features/pencocokan/screens/cocokkan-tutor.tsx:303`, ganti tautan WhatsApp) | ⬜ |
-| GET | `/wali/pendaftaran/:id` | `getRegistrationStatus` (+ `scheduleProposal`) | `features/pendaftaran/api/pendaftaran.ts` | banner usulan di Status Pendaftaran | ⬜ |
-| POST | `/wali/pendaftaran/:id/usulan-jadwal/terima` | `acceptScheduleProposal` | `features/pendaftaran/api/pendaftaran.ts` | tombol Terima di banner | ⬜ |
-| POST | `/wali/pendaftaran/:id/usulan-jadwal/tolak` | `declineScheduleProposal` | sama | tombol Tolak + catatan opsional | ⬜ |
+| POST | `/pengelola/pendaftaran/:id/usulan-jadwal` | `proposeSchedule` | `features/pencocokan/api/pencocokan.ts` | item "Usulkan jadwal lain" di Cocokkan Tutor → **baru** `/pengelola/les/pencocokan/:registrationId/usulan-jadwal` | ✅ |
+| GET | `/wali/pendaftaran/:id` | `getRegistrationStatus` (+ `scheduleProposal`) | `features/pendaftaran/api/pendaftaran.ts` | kartu usulan di Status Pendaftaran | ✅ |
+| POST | `/wali/pendaftaran/:id/usulan-jadwal/terima` | `acceptScheduleProposal` | `features/pendaftaran/api/pendaftaran.ts` | tombol Terima Jadwal di kartu | ✅ |
+| POST | `/wali/pendaftaran/:id/usulan-jadwal/tolak` | `declineScheduleProposal` | sama | tombol Tolak + catatan opsional | ✅ |
 
 - **Body:** `proposeSchedule(id, { days: ["Selasa", "Kamis"], startTime: "16.00", note? })` → detail pendaftaran pengelola. `declineScheduleProposal(id, { note? })`. Terima/tolak → detail status pendaftaran wali.
 - **Error:** `409 already_processed` (sudah dipasangkan / usulan sudah dijawab); `409 proposal_pending`; `422` field `days`.
 - **Tipe (`types/pendaftaran.ts`, `types/verifikasi.ts`):** `ScheduleProposal = { days: string[]; startTime: string; note?: string; status: "menunggu" | "diterima" | "ditolak"; proposedAt: Date; decidedAt?: Date }`; tambahkan `scheduleProposal?` di detail pendaftaran wali dan pengelola.
+- **Dikerjakan (tahap 5):** tipe `ScheduleProposal` (+ `decisionNote?`) di `Registration` dan `PengelolaRegistration`. `proposeSchedule` + `proposalConflictMessage` (`proposal_pending`, `already_processed`); `acceptScheduleProposal`, `declineScheduleProposal`, `isProposalAnsweredError`. Layar baru `UsulkanJadwal` (hari, jam mulai 07.00–20.00, catatan maks. 300; menampilkan usulan yang pernah ditolak). Cocokkan Tutor (tanpa kandidat): item "Usulkan jadwal lain", atau "Usulan jadwal menunggu jawaban wali" bila masih menunggu; banner info bila wali menolak; tautan WhatsApp tetap ada sebagai alternatif. Status Pendaftaran wali: kartu usulan (jadwal usulan vs awal, catatan, Tolak dengan catatan opsional · Terima Jadwal dengan dialog konfirmasi), lalu banner hasil setelah dijawab.
+- **Uji di browser:** `ila` kirim form kosong → galat hari + jam ✅; kirim Senin & Kamis 16.00 → kembali ke Cocokkan Tutor dengan item "menunggu jawaban wali" ✅. `wahyu.hidayat` buka `/wali/pendaftaran/reg-0112` → dialihkan ke Status Pendaftaran, kartu usulan tampil ✅; Tolak dengan catatan → toast + banner "Anda menolak usulan jadwal" ✅. `ila` → banner "Wali menolak usulan jadwal sebelumnya" + catatan ✅. Terima belum diuji agar hari pendaftaran seed tidak berubah.
+- **Celah kontrak BE:** notifikasi usulan untuk wali menuju `/wali/pendaftaran/:id`, sedangkan layar FE ada di `/wali/pendaftaran/status?id=`; FE menambah route pengalih.
 
 ### #46 · Koreksi presensi
 

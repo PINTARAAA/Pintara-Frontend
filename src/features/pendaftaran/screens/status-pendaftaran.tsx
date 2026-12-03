@@ -1,5 +1,6 @@
+import * as React from "react"
 import { UserPlusIcon } from "lucide-react"
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useSearchParams } from "react-router"
@@ -14,11 +15,20 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  ConfirmDialog,
   DataState,
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Textarea,
   Timeline,
   TimelineItem,
+  toast,
 } from "@/components"
 import {
+  acceptScheduleProposal,
+  declineScheduleProposal,
+  isProposalAnsweredError,
   isRegistrationNotFoundError,
   registrationStatusQuery,
 } from "@/features/pendaftaran/api"
@@ -47,6 +57,11 @@ import { formatDate, formatDateTime, firstName } from "@/lib/format"
  *   jarak 32. Kosong: kartu Data state 480px di tengah berisi tombol.
  *
  * ?id=… menampilkan pendaftaran tertentu; tanpa id → pendaftaran terbaru.
+ *
+ * Temuan #45: bila pengelola mengusulkan hari/jam lain (tidak ada tutor
+ * yang cocok), kartu "Usulan jadwal" muncul paling atas dengan Terima ·
+ * Tolak (catatan opsional). Terima mengganti jadwal pendaftaran dan
+ * mengembalikannya ke pencocokan tutor.
  */
 const BADGE: Record<RegistrationStage, StatusOf<"pendaftaran">> = {
   menunggu_verifikasi: "menunggu_verifikasi",
@@ -137,6 +152,9 @@ function StatusPendaftaran() {
         </div>
       ) : (
         <>
+          {registration.scheduleProposal && (
+            <ProposalCard registration={registration} queryId={id} />
+          )}
           <ResultBanner
             registration={registration}
             contact={query.data.contact}
@@ -168,6 +186,151 @@ function StatusPendaftaran() {
         </>
       )}
     </DetailScreen>
+  )
+}
+
+const DECLINE_MAX = 300
+
+/* Usulan jadwal dari pengelola (temuan #45) */
+function ProposalCard({
+  registration,
+  queryId,
+}: {
+  registration: Registration
+  queryId?: string
+}) {
+  const proposal = registration.scheduleProposal!
+  const queryClient = useQueryClient()
+  const [declining, setDeclining] = React.useState(false)
+  const [note, setNote] = React.useState("")
+  const schedule = formatRequestedSchedule(proposal.days, proposal.startTime)
+
+  const answer = useMutation({
+    mutationFn: (accept: boolean) =>
+      accept
+        ? acceptScheduleProposal(registration.id)
+        : declineScheduleProposal(registration.id, note),
+    networkMode: "always",
+    onSuccess: (result, accept) => {
+      queryClient.setQueryData(registrationStatusQuery(queryId).queryKey, result)
+      void queryClient.invalidateQueries({ queryKey: ["pendaftaran"] })
+      setDeclining(false)
+      toast.success(accept ? "Usulan jadwal diterima" : "Usulan jadwal ditolak", {
+        description: accept
+          ? "Pengelola LBB akan mencarikan tutor untuk jadwal baru ini."
+          : "Pengelola LBB akan menghubungi Anda untuk pilihan lain.",
+      })
+    },
+    onError: (error) => {
+      if (isProposalAnsweredError(error)) {
+        void queryClient.invalidateQueries({ queryKey: ["pendaftaran", "status"] })
+        toast.warning("Usulan sudah dijawab", {
+          description: "Status terbaru sedang dimuat.",
+        })
+        return
+      }
+      toast.error("Jawaban gagal dikirim", { description: getErrorMessage(error) })
+    },
+  })
+
+  if (proposal.status !== "menunggu") {
+    return (
+      <AlertBanner
+        status="info"
+        title={
+          proposal.status === "diterima"
+            ? `Anda menerima usulan jadwal ${schedule}`
+            : "Anda menolak usulan jadwal"
+        }
+        description={
+          proposal.status === "diterima"
+            ? "Pengelola LBB sedang mencarikan tutor untuk jadwal ini."
+            : `Usulan ${schedule}${proposal.decisionNote ? ` · Catatan Anda: ${proposal.decisionNote}` : ""}`
+        }
+      />
+    )
+  }
+
+  return (
+    <Card size="compact" className="border-warning border">
+      <CardHeader>
+        <CardTitle>Usulan jadwal dari Pengelola LBB</CardTitle>
+        <CardDescription>
+          Belum ada tutor yang tersedia di jadwal pilihan Anda. Dikirim{" "}
+          {formatDateTime(proposal.proposedAt)}.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="gap-ns-m flex flex-col">
+        <dl className="gap-ns-m flex flex-col">
+          <SummaryRow label="Jadwal usulan">{schedule}</SummaryRow>
+          <SummaryRow label="Jadwal awal">
+            {formatRequestedSchedule(registration.days, registration.startTime)}
+          </SummaryRow>
+          {proposal.note && <SummaryRow label="Catatan">{proposal.note}</SummaryRow>}
+        </dl>
+
+        {declining ? (
+          <form
+            noValidate
+            aria-label="Formulir tolak usulan jadwal"
+            className="gap-ns-m flex flex-col"
+            onSubmit={(e) => {
+              e.preventDefault()
+              answer.mutate(false)
+            }}
+          >
+            <Field>
+              <FieldLabel htmlFor="decline-note">Alasan menolak</FieldLabel>
+              <Textarea
+                id="decline-note"
+                value={note}
+                maxLength={DECLINE_MAX}
+                placeholder="Contoh: Selasa sore ada kegiatan sekolah."
+                onChange={(e) => setNote(e.target.value)}
+              />
+              <FieldDescription counter={`${note.length}/${DECLINE_MAX}`}>
+                Opsional. Membantu pengelola mencari jadwal lain.
+              </FieldDescription>
+            </Field>
+            <div className="gap-ns-m flex justify-end">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setDeclining(false)}
+              >
+                Batal
+              </Button>
+              <Button type="submit" size="sm" variant="destructive" disabled={answer.isPending}>
+                {answer.isPending ? "Mengirim…" : "Tolak Usulan"}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="gap-ns-m flex flex-wrap justify-end">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={answer.isPending}
+              onClick={() => setDeclining(true)}
+            >
+              Tolak
+            </Button>
+            <ConfirmDialog
+              title="Terima usulan jadwal?"
+              description={`Jadwal les ${firstName(registration.studentName)} akan menjadi ${schedule}. Pengelola LBB lalu mencarikan tutor untuk jadwal ini.`}
+              confirmLabel="Ya, terima"
+              onConfirm={() => answer.mutateAsync(true).then(() => undefined)}
+              trigger={
+                <Button size="sm" disabled={answer.isPending}>
+                  Terima Jadwal
+                </Button>
+              }
+            />
+          </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 

@@ -83,6 +83,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Cocokkan Tutor", hideBottomNav: true },
       lazy: () => import("@/pages/pencocokan/cocokkan-tutor").then(toRoute),
     },
+    {
+      /* Temuan #45 · Usulkan jadwal lain bila tidak ada tutor cocok */
+      path: "les/pencocokan/:registrationId/usulan-jadwal",
+      handle: { title: "Usulkan Jadwal Lain", hideBottomNav: true },
+      lazy: () => import("@/pages/pencocokan/usulkan-jadwal").then(toRoute),
+    },
     /* P4 · Penawaran Tutor */
     {
       path: "les/penawaran/:registrationId/buat",
@@ -362,6 +368,17 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   wali: [
+    {
+      /*
+       * Temuan #45: notifikasi usulan jadwal dari BE menuju
+       * /wali/pendaftaran/:id; alihkan ke Status Pendaftaran (?id=).
+       */
+      path: "pendaftaran/:registrationId",
+      loader: ({ params }) =>
+        redirect(
+          `/wali/pendaftaran/status?id=${encodeURIComponent(params.registrationId ?? "")}`
+        ),
+    },
     /* W8 · Ubah kontak sendiri (temuan #48) */
     {
       path: "akun/ubah",

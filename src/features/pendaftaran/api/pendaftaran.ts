@@ -80,3 +80,34 @@ export const ongoingRegistrationsQuery = () =>
     queryKey: ["pendaftaran", "status", "berjalan"],
     queryFn: getOngoingRegistrations,
   })
+
+/* ---------- Usulan jadwal dari pengelola (temuan #45) ---------- */
+
+/*
+ * Terima → hari/jam pendaftaran diganti usulan dan kembali ke antrean
+ * pencocokan. Tolak → pengelola mendapat catatan (opsional). 409
+ * already_processed bila usulan sudah dijawab atau sudah ada tutor.
+ */
+export async function acceptScheduleProposal(
+  id: string
+): Promise<RegistrationStatusResult> {
+  const { data } = await httpClient.post<RegistrationStatusResult>(
+    `/wali/pendaftaran/${encodeURIComponent(id)}/usulan-jadwal/terima`
+  )
+  return data
+}
+
+export async function declineScheduleProposal(
+  id: string,
+  note?: string
+): Promise<RegistrationStatusResult> {
+  const trimmed = note?.trim()
+  const { data } = await httpClient.post<RegistrationStatusResult>(
+    `/wali/pendaftaran/${encodeURIComponent(id)}/usulan-jadwal/tolak`,
+    trimmed ? { note: trimmed } : {}
+  )
+  return data
+}
+
+export const isProposalAnsweredError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "already_processed"
