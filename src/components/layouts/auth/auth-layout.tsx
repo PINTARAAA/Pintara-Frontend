@@ -47,7 +47,7 @@ const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
 
 function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
   return (
-    <aside className="relative hidden w-4/9 shrink-0 flex-col justify-between overflow-hidden px-16 py-14 text-primary-text-label lg:flex">
+    <aside className="relative hidden w-4/9 shrink-0 flex-col justify-between overflow-hidden px-ns-4xl py-ns-4xl text-primary-text-label lg:flex xl:px-16 xl:py-14">
       {/* Dekorasi lingkaran (Primary/Surface/darker) */}
       <div
         aria-hidden
@@ -150,7 +150,7 @@ function AuthLayout({
       <main
         className={cn(
           "flex flex-1 flex-col gap-ns-2xl rounded-t-(--spacing-ns-2xl) bg-grayscale-surface-default px-ns-2xl pt-ns-3xl pb-ns-2xl",
-          "lg:items-center lg:justify-center lg:rounded-none lg:px-16 lg:py-14",
+          "lg:items-center lg:justify-center lg:rounded-none lg:px-ns-4xl lg:py-14 xl:px-16",
           className
         )}
       >
