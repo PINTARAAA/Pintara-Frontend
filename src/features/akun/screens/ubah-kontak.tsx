@@ -90,7 +90,7 @@ function ContactForm({
   role: Role
   initial: AccountContactInput
 }) {
-  const goBack = useGoBack()
+  const goBack = useGoBack(`/${role}/akun`)
   const queryClient = useQueryClient()
   const form = useForm<AccountContactInput>({
     resolver: zodResolver(contactSchema),

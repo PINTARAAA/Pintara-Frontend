@@ -91,7 +91,7 @@ function UbahKetersediaan() {
 }
 
 function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
-  const goBack = useGoBack()
+  const goBack = useGoBack("/tutor/akun")
   const queryClient = useQueryClient()
   const [conflicts, setConflicts] = useState<ScheduleConflict[] | null>(null)
   const form = useForm<TutorAvailability>({
@@ -180,8 +180,10 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
                 <span className="text-grayscale-text-title font-bold">
                   {s.day}, {s.startTime}–{s.endTime}
                 </span>
-                {" · "}
-                {s.subject} · {s.studentName}
+                {[s.subject, s.studentName]
+                  .filter(Boolean)
+                  .map((part) => ` · ${part}`)
+                  .join("")}
               </li>
             ))}
           </ul>

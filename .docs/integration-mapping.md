@@ -167,7 +167,8 @@ Terdampak BUG-01, BUG-04, BUG-06.
 - **Error:** `409 duplicate_field` (`details.field = "email"`); `409 active_schedule` (`details.schedules: [{ id, day, startTime, endTime, subject, studentName }]`, tampilkan daftar jadwal yang bentrok); `422` field `days` / `availableFrom` / `availableUntil`.
 
 - **Dikerjakan (tahap 2):** layar `UbahKontak` (wali/tutor, WhatsApp + email; 409 `duplicate_field` → galat di field email; 422 → galat per field) dan `UbahKetersediaan` (hari, jam, mapel, jenjang; 409 `active_schedule` → banner + daftar jadwal bentrok). `TutorAccount` + `whatsapp`, `username`, `availability`. Akun tutor kini menampilkan kartu Kontak & login. Sukses → `setQueryData(["akun", peran])`.
-- **Uji di browser:** belum (typecheck + lint lolos).
+- **Uji di browser (`budi.santoso`):** ketersediaan tanpa Senin → banner "Bentrok dengan 1 jadwal les aktif" + daftar jadwal ✅; email milik wali lain → galat di field email ✅; ubah WhatsApp → toast "Kontak diperbarui" dan kembali ke Akun ✅ (nomor dikembalikan ke semula).
+- **Celah kontrak BE:** `subject` pada `details.schedules` kosong; FE menyembunyikan bagian yang kosong.
 
 ### #49 · Berhenti / cuti les
 
