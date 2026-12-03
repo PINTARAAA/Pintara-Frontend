@@ -137,7 +137,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Masalah:** subscriber dibuat dengan `enableOfflineQueue: false`, lalu `subscribe(CHANNEL)` langsung dipanggil sebelum koneksinya `ready`. Perintah itu ditolak dan error-nya ditelan `.catch(() => undefined)`, tetapi `this.subscriber` tetap terisi. Akibatnya `emit()` selalu `PUBLISH` ke Redis tanpa ada yang mendengar, dan event tidak pernah diteruskan ke stream.
 - **Bukti (lokal, Redis di `localhost:6379`):** `PUBSUB NUMSUB pintara:events` → `0`. Stream `GET /events` milik `ila` hanya menerima `: connected` dan `: ping`; `PUT /tutor/ketersediaan` (yang memanggil `notifyRole('pengelola', …)`) membuat notifikasi di DB tetapi tidak mengirim `event: notification`.
 - **Saran:** tunggu `subscriber.once('ready')` sebelum `subscribe`, atau izinkan offline queue khusus subscriber. Set `this.subscriber` hanya setelah `subscribe` berhasil, dan jatuh ke `deliver()` lokal bila gagal.
-- **Dampak ke FE:** klien SSE sudah tersambung, tetapi notifikasi baru tetap datang lewat polling (30 detik; 5 menit selama stream tersambung). Sampai bug ini diperbaiki, toast bisa terlambat hingga 5 menit.
+- **Dampak ke FE:** klien SSE sudah tersambung, tetapi notifikasi baru tetap datang lewat polling 30 detik. FE baru memperlambat polling setelah stream terbukti mengantar event, jadi bug ini tidak membuat notifikasi lebih lambat dari sebelumnya; hanya belum realtime.
 
 ## 4. Perbedaan kontrak (bukan bug, mohon dikonfirmasi)
 

@@ -36,8 +36,9 @@ import type { AppNotification, NotificationList } from "@/types/notifikasi"
  * deduplikasi per ID tetap lewat jalur yang sama dengan polling (event
  * notifikasi pengelola dari BE belum membawa ID). Event `invalidate`
  * memuat ulang query yang kunci pertamanya sama dengan `data.scope`.
- * Selama stream tersambung, polling diperlambat ke POLL_SSE_MS sebagai
- * jaring pengaman.
+ * Polling baru diperlambat ke POLL_SSE_MS setelah stream terbukti
+ * mengantar event (bukan sekadar tersambung): BE bisa menerima koneksi
+ * tetapi tidak meneruskan event (BUG-12).
  */
 const POLL_MS = 30_000
 const POLL_SSE_MS = 5 * 60_000
@@ -77,6 +78,7 @@ function NotificationWatcher({ role }: { role: Role }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const watch = WATCH[role]
+  /* true setelah stream mengantar event; kembali false saat putus */
   const [streaming, setStreaming] = React.useState(false)
   const { data } = useQuery({
     queryKey: watch.queryKey,
@@ -89,8 +91,11 @@ function NotificationWatcher({ role }: { role: Role }) {
   React.useEffect(
     () =>
       openEventStream({
-        onStatusChange: setStreaming,
+        onStatusChange: (connected) => {
+          if (!connected) setStreaming(false)
+        },
         onEvent: ({ event, data: payload }) => {
+          setStreaming(true)
           if (event === "notification") {
             void queryClient.invalidateQueries({ queryKey: watch.queryKey })
           } else if (event === "invalidate" && typeof payload.scope === "string") {
