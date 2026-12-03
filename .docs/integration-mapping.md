@@ -85,8 +85,8 @@ FE sudah siap (`penawaran-tutor.ts`, 3 layar, route, tipe `TutorOfferList` + `an
 | POST | `/tutor/penawaran/:id/tolak` | `declineTutorOffer` | sama | `/tutor/penawaran/:offerId/tolak` | ✅ |
 | GET | `/tutor/dashboard` | `getTutorDashboard` (tugas `penawaran`) | `features/dashboard/api/tutor-dashboard.ts` | Beranda tutor | ✅ |
 
-- **Yang perlu diubah:** komentar di `penawaran-tutor.ts` ("Endpoint /tutor/penawaran masih dikerjakan BE") dan komentar error `400` → `422 VALIDATION_ERROR`.
-- **Uji:** 404 untuk penawaran tutor lain; `409 already_answered` bila pengelola sudah mencatat jawaban; Detail Penawaran pengelola menampilkan "Dijawab oleh tutor".
+- **Dikerjakan (tahap 1):** komentar `penawaran-tutor.ts` diperbarui (daftar endpoint, error `422`). Baris "Dijawab oleh" kini juga tampil di Detail Penawaran pengelola ("Tutor, di aplikasi" / "Pengelola LBB"). Penawaran tanpa `answeredBy` (dijawab sebelum #41) dianggap dicatat pengelola, bukan "Anda".
+- **Uji di browser (BE lokal, `budi.santoso`):** daftar menunggu/riwayat dari BE ✅; detail `pw-0001` ✅; penawaran tutor lain (`pw-0007`) → "Penawaran tidak ditemukan" ✅. Terima/tolak belum diuji ujung-ke-ujung karena seed tidak punya penawaran menunggu milik tutor ini.
 
 ### #42 · Tarif & penerbitan tagihan
 
