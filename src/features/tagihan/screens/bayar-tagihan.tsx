@@ -33,6 +33,7 @@ import {
   statusOf,
 } from "@/features/tagihan/api"
 import { formatPeriod } from "@/features/tagihan/lib"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatRupiah, formatDate, formatDateTime } from "@/lib/format"
 import type { Bill, PaymentResult } from "@/types/tagihan"
@@ -210,7 +211,7 @@ function PaymentForm({
   submitting: boolean
   onSubmit: (amount: number) => void
 }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const remaining = remainingOf(bill)
   const [mode, setMode] = React.useState<"penuh" | "sebagian">("penuh")
   const [partial, setPartial] = React.useState(0)
@@ -314,7 +315,7 @@ function PaymentForm({
         </fieldset>
 
         <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-2xl lg:flex">
-          <Button variant="secondary" onClick={() => navigate(-1)}>
+          <Button variant="secondary" onClick={() => goBack()}>
             Batal
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>

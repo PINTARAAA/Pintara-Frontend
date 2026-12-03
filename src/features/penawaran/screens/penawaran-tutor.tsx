@@ -40,6 +40,7 @@ function PenawaranTutor() {
     <DetailScreen
       title="Penawaran Mengajar"
       backLabel="Beranda"
+      backTo="/"
       desktopHeader="page"
       desktopWidth="wide"
     >

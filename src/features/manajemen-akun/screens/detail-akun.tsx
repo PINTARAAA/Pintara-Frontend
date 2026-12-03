@@ -67,6 +67,7 @@ function DetailAkun() {
     <DetailScreen
       title="Detail Akun"
       backLabel="Manajemen Akun"
+      backTo="/pengelola/akun"
       desktopHeader="page"
       desktopWidth="wide"
     >

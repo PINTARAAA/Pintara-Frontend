@@ -39,6 +39,7 @@ import {
 } from "@/features/presensi/api"
 import type { AttendanceInput, TutorSession } from "@/types/presensi"
 import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
+import { useGoBack } from "@/hooks"
 import { firstName, formatDateTime, formatTimeRange } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
 
@@ -83,6 +84,7 @@ function IsiPresensi() {
       title="Isi Presensi"
       desktopHeader="page"
       backLabel="Presensi"
+      backTo="/tutor/presensi"
       desktopWidth="form"
       className="lg:pt-ns-3xl"
       footer={
@@ -170,7 +172,7 @@ function AttendanceForm({
   session: TutorSession
   onSaved: (session: TutorSession) => void
 }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const scheduled = {
     start: format(session.start, "HH.mm"),
@@ -312,9 +314,10 @@ function AttendanceForm({
       title="Isi Presensi"
       surface="default"
       className="gap-ns-2xl lg:pt-ns-3xl"
-      onBack={() => navigate(-1)}
+      onBack={() => goBack()}
       desktopHeader="page"
       backLabel="Presensi"
+      backTo="/tutor/presensi"
       desktopWidth="wide"
       /* Desktop: [Batal] [Simpan Presensi] dirender sendiri di akhir form */
       desktopActions="none"
@@ -511,7 +514,7 @@ function AttendanceForm({
       </form>
 
       <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-2xl lg:flex">
-        <Button variant="secondary" onClick={() => navigate(-1)}>
+        <Button variant="secondary" onClick={() => goBack()}>
           Batal
         </Button>
         <Button onClick={handleSubmit} disabled={submit.isPending}>

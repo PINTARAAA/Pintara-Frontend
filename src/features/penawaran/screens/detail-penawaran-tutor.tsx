@@ -97,6 +97,7 @@ function DetailPenawaranTutor() {
     <DetailScreen
       title="Detail Penawaran"
       backLabel="Penawaran"
+      backTo={PENAWARAN_TUTOR}
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

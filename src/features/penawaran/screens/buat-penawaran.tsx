@@ -23,6 +23,7 @@ import {
 } from "@/features/penawaran/api"
 import type { OfferDraft } from "@/types/penawaran"
 import { OfferSummaryCard } from "@/features/penawaran/components"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
@@ -59,7 +60,12 @@ function BuatPenawaran() {
   }
 
   return (
-    <DetailScreen title="Buat Penawaran" backLabel="Les" desktopHeader="page">
+    <DetailScreen
+      title="Buat Penawaran"
+      backLabel="Les"
+      backTo="/pengelola/les?tab=penawaran"
+      desktopHeader="page"
+    >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Menyiapkan penawaran…" />
       ) : isNotFoundError(error) || offerErrorCode(error) === "no_match" ? (
@@ -90,6 +96,7 @@ function BuatPenawaran() {
 
 function OfferForm({ draft }: { draft: OfferDraft }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const [message, setMessage] = React.useState("")
   /* Diisi setelah server menolak karena slot tutor sudah terisi */
@@ -154,6 +161,7 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
     <DetailScreen
       title="Buat Penawaran"
       backLabel="Les"
+      backTo="/pengelola/les?tab=penawaran"
       desktopHeader="page"
       desktopWidth="wide"
       footer={
@@ -170,7 +178,7 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
             <Button
               variant="secondary"
               className="hidden lg:inline-flex"
-              onClick={() => navigate(-1)}
+              onClick={() => goBack()}
             >
               Batal
             </Button>

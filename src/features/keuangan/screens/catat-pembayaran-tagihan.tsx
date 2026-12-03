@@ -34,6 +34,7 @@ import {
 } from "@/features/keuangan/api"
 import type { ManualMethod, StudentBill } from "@/types/keuangan"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatRupiah } from "@/lib/format"
 
@@ -108,7 +109,7 @@ function CatatPembayaranTagihan() {
 type Errors = Partial<Record<"amount" | "date" | "file", string>>
 
 function PaymentForm({ bill }: { bill: StudentBill }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const remaining = billRemaining(bill)
 
@@ -167,7 +168,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         description: `Tagihan ${bill.studentName} sekarang ${status === "lunas" ? "Lunas" : `Dibayar Sebagian, sisa ${formatRupiah(billRemaining(updated))}`}.`,
       })
       /* Kembali ke Rincian Tagihan (layar sebelumnya) */
-      navigate(-1)
+      goBack()
     },
     onError: (error) => {
       if (doc.file) setDoc((d) => ({ ...d, status: "success", progress: 100 }))
@@ -196,7 +197,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

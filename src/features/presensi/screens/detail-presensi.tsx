@@ -55,6 +55,7 @@ function DetailPresensi() {
       title="Detail Presensi"
       desktopHeader="page"
       backLabel="Status Presensi"
+      backTo="/tutor/presensi/status"
       desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"

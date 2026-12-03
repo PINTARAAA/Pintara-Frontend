@@ -28,6 +28,7 @@ function TagihanSiswa() {
     <DetailScreen
       title="Tagihan Siswa"
       backLabel="Laporan Keuangan"
+      backTo="/pengelola/laporan-keuangan"
       desktopHeader="page"
       desktopWidth="wide"
       desktopHeaderActions={

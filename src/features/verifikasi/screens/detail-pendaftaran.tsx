@@ -105,6 +105,7 @@ function DetailPendaftaran() {
     <DetailScreen
       title="Detail Pendaftaran"
       backLabel="Pendaftaran"
+      backTo="/pengelola/pendaftaran"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

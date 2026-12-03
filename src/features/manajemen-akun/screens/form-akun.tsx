@@ -30,6 +30,7 @@ import {
   usernameOf,
 } from "@/features/manajemen-akun/api"
 import type { AccountDetail, AccountRole } from "@/types/manajemen-akun"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
@@ -91,6 +92,7 @@ function FormAkun() {
 
 function AkunForm({ account }: { account?: AccountDetail }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const [params] = useSearchParams()
   const queryClient = useQueryClient()
   const roleParam = params.get("peran") as AccountRole | null
@@ -134,7 +136,7 @@ function AkunForm({ account }: { account?: AccountDetail }) {
           ? undefined
           : `Password sementara dikirim ke ${saved.email}.`,
       })
-      if (account) navigate(-1)
+      if (account) goBack()
       else navigate(`/pengelola/akun/${saved.id}`, { replace: true })
     },
     onError: (error) => {
@@ -172,7 +174,7 @@ function AkunForm({ account }: { account?: AccountDetail }) {
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

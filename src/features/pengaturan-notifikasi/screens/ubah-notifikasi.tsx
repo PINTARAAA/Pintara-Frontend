@@ -32,6 +32,7 @@ import {
   TEMPLATE_MAX,
   unknownVariables,
 } from "@/features/pengaturan-notifikasi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type {
   Channel,
@@ -65,6 +66,7 @@ function UbahNotifikasi() {
     <DetailScreen
       title="Ubah Notifikasi"
       backLabel="Pengaturan Notifikasi"
+      backTo="/pengelola/pengaturan-notifikasi"
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -92,7 +94,7 @@ function UbahNotifikasi() {
 }
 
 function SettingForm({ setting }: { setting: NotificationSetting }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const [enabled, setEnabled] = React.useState(setting.enabled)
   const [channel, setChannel] = React.useState<Channel>(setting.channel)
@@ -141,7 +143,7 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
               ? "Berlaku mulai sesi berikutnya."
               : "Berlaku untuk kejadian berikutnya.",
       })
-      navigate(-1)
+      goBack()
     },
     onError: (error) => {
       const variables = invalidTemplateVariables(error)
@@ -183,6 +185,7 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
     <DetailScreen
       title={setting.screenTitle}
       backLabel="Pengaturan Notifikasi"
+      backTo="/pengelola/pengaturan-notifikasi"
       desktopHeader="page"
       desktopWidth="wide"
       surface="default"
@@ -193,7 +196,7 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

@@ -103,6 +103,7 @@ function DetailSesi() {
       footer={footer}
       desktopHeader="page"
       backLabel="Validasi Absensi"
+      backTo="/wali/absensi"
       desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"

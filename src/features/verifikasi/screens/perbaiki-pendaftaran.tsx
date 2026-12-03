@@ -29,6 +29,7 @@ import {
   SALUTATION_OPTIONS,
   type RegistrationEditInput,
 } from "@/features/verifikasi/schemas"
+import { useGoBack } from "@/hooks"
 import { applyFieldErrors, getErrorMessage, isApiError } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import type { PengelolaRegistration } from "@/types/verifikasi"
@@ -119,6 +120,7 @@ function PerbaikiPendaftaran() {
 
 function EditForm({ registration }: { registration: PengelolaRegistration }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const detailKey = registrationQuery(registration.id).queryKey
   const toDetail = () =>
@@ -182,7 +184,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

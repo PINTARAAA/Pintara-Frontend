@@ -54,6 +54,7 @@ function RincianHonor() {
     <DetailScreen
       title="Rincian Honor"
       backLabel="Keuangan"
+      backTo="/pengelola/keuangan"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

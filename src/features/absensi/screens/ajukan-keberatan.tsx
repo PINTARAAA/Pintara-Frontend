@@ -23,6 +23,7 @@ import {
 } from "@/features/absensi/api"
 import type { AttendanceSession } from "@/types/absensi"
 import { formatSessionTitle } from "@/features/absensi/lib"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
@@ -91,6 +92,7 @@ function AjukanKeberatan() {
 
 function ObjectionForm({ session }: { session: AttendanceSession }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const form = useForm<ObjectionInput>({
     resolver: zodResolver(schema),
@@ -135,7 +137,7 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
 
   const actions = (
     <>
-      <Button variant="secondary" onClick={() => navigate(-1)}>
+      <Button variant="secondary" onClick={() => goBack()}>
         Batal
       </Button>
       <Button

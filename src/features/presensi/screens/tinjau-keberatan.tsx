@@ -66,6 +66,7 @@ function TinjauKeberatan() {
     <DetailScreen
       title="Tinjau Keberatan"
       backLabel="Verifikasi Presensi"
+      backTo="/pengelola/presensi"
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -171,6 +172,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
     <DetailScreen
       title="Tinjau Keberatan"
       backLabel="Verifikasi Presensi"
+      backTo="/pengelola/presensi"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

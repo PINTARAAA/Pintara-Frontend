@@ -34,6 +34,7 @@ import {
   routineQuery,
   submitScheduleChange,
 } from "@/features/jadwal/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import type { ChangeRequest, RoutineDetail } from "@/types/jadwal"
@@ -184,7 +185,7 @@ export function ChangeForm({
 }) {
   const otherParty = audience === "wali" ? "tutor" : "wali"
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const [attempted, setAttempted] = React.useState(false)
   const currentDay = WEEKDAYS[routine.weekday]
 
@@ -452,7 +453,7 @@ export function ChangeForm({
           </Field>
 
           <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-2xl lg:flex">
-            <Button variant="secondary" onClick={() => navigate(-1)}>
+            <Button variant="secondary" onClick={() => goBack()}>
               Batal
             </Button>
             <Button onClick={handleSubmit} disabled={submit.isPending}>

@@ -57,6 +57,7 @@ function DetailPembayaran() {
       title="Detail Pembayaran"
       desktopHeader="page"
       backLabel="Tagihan"
+      backTo={RIWAYAT}
       desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"

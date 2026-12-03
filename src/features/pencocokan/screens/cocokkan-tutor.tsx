@@ -77,7 +77,12 @@ function CocokkanTutor() {
   }
 
   return (
-    <DetailScreen title="Cocokkan Tutor" backLabel="Les" desktopHeader="page">
+    <DetailScreen
+      title="Cocokkan Tutor"
+      backLabel="Les"
+      backTo="/pengelola/les"
+      desktopHeader="page"
+    >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Mencari kandidat tutor…" />
       ) : query.isError && !isNotFoundError(query.error) ? (
@@ -178,6 +183,7 @@ function CandidatePicker({
     <DetailScreen
       title="Cocokkan Tutor"
       backLabel="Les"
+      backTo="/pengelola/les"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"
@@ -272,7 +278,12 @@ function NoCandidate({
   const { registration: r, candidates } = data
 
   return (
-    <DetailScreen title="Cocokkan Tutor" backLabel="Les" desktopHeader="page">
+    <DetailScreen
+      title="Cocokkan Tutor"
+      backLabel="Les"
+      backTo="/pengelola/les"
+      desktopHeader="page"
+    >
       <StudentNeeds registration={r} />
 
       <AlertBanner

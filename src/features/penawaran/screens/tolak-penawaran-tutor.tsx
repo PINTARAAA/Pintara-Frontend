@@ -29,6 +29,7 @@ import {
 import { ResultOfferCard } from "@/features/penawaran/components"
 import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import { firstName } from "@/lib/format"
@@ -84,6 +85,7 @@ function TolakPenawaranTutor() {
     <DetailScreen
       title="Tolak Penawaran"
       backLabel="Detail Penawaran"
+      backTo={`${PENAWARAN_TUTOR}/${offerId}`}
       desktopHeader="page"
       desktopWidth="form"
     >
@@ -123,6 +125,7 @@ function DeclineFormScreen({
   onSent: (offer: Offer) => void
 }) {
   const navigate = useNavigate()
+  const goBack = useGoBack(`${PENAWARAN_TUTOR}/${offer.id}`)
   const queryClient = useQueryClient()
   const form = useForm<DeclineForm>({
     resolver: zodResolver(schema),
@@ -163,13 +166,14 @@ function DeclineFormScreen({
     <DetailScreen
       title="Tolak Penawaran"
       backLabel="Detail Penawaran"
+      backTo={`${PENAWARAN_TUTOR}/${offer.id}`}
       desktopHeader="page"
       desktopWidth="form"
       surface="default"
       className="gap-ns-2xl"
       footer={
         <>
-          <Button variant="secondary" onClick={() => navigate(-1)}>
+          <Button variant="secondary" onClick={() => goBack()}>
             Batal
           </Button>
           <Button

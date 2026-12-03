@@ -79,6 +79,7 @@ function StatusPresensi() {
       title="Status Presensi"
       desktopHeader="page"
       backLabel="Presensi"
+      backTo="/tutor/presensi"
       desktopWidth="wide"
       desktopHeaderActions={periodPill}
       /* Kosong: isi mengisi sisa halaman agar kartu tepat di tengah */
