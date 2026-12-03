@@ -211,8 +211,8 @@ Terdampak BUG-10.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| PUT | `/auth/me/foto` | `uploadAvatar` | **baru** `features/akun/api/foto.ts` | avatar di Akun wali/tutor/pengelola → "Ganti foto" | ⬜ |
-| DELETE | `/auth/me/foto` | `deleteAvatar` | sama | "Hapus foto" | ⬜ |
+| PUT | `/auth/me/foto` | `uploadAvatar` | **baru** `features/akun/api/foto.ts` | avatar di Akun wali/tutor/pengelola → "Tambah/Ganti foto" | ✅ |
+| DELETE | `/auth/me/foto` | `deleteAvatar` | sama | "Hapus foto" | ✅ |
 | PUT | `/pengelola/tutor/:id/foto` | `uploadTutorPhoto` | `features/data-master/api/data-master.ts` | Profil Tutor / Form Tutor | ⬜ |
 
 - **Body:** multipart, field `file` (JPG/PNG/WebP, maks. 2 MB; validasi juga di FE). Respons `{ avatarUrl }`; DELETE → `204`.
@@ -220,6 +220,8 @@ Terdampak BUG-10.
 - **Tipe:** `avatarUrl: string | null` pada `SessionUser`, akun wali/tutor/pengelola, objek `tutor` (dashboard, jadwal, data master, pencocokan, penawaran), `student`/`parent` di sesi tutor, dan item Manajemen Akun.
 - **Komponen:** `components/ui/avatar.tsx` menampilkan `resolveFileUrl(avatarUrl)` bila ada, selain itu tetap inisial. Setelah unggah, invalidate `["auth", "me"]` dan query akun.
 - **Dikerjakan (tahap 2) · tampilan foto:** `InitialsAvatar` (`features/dashboard/components/initials-avatar.tsx`) menerima `src` dan kembali ke inisial bila foto gagal dimuat. `avatarUrl` ditambahkan ke `AuthUser` (login & `/auth/me`), `WaliAccount`, `TutorAccount`, `PengelolaMenu`, `Person` (dashboard), tutor di sesi absensi, dan `Tutor` (Data Master). Foto dipakai di kartu Akun ketiga peran, Beranda wali (tutor), Beranda tutor (wali), Beri Ulasan, dan Profil Tutor.
+- **Dikerjakan (tahap 2) · ganti/hapus foto sendiri:** komponen `ProfilePhotoButton` / `OwnProfilePhoto` (`features/akun/components/profile-photo.tsx`) di kartu Akun wali, tutor, dan Lainnya pengelola. Avatar bisa diketuk → menu "Tambah/Ganti foto" · "Hapus foto" (dengan konfirmasi). Validasi lokal JPG/PNG/WebP ≤ 2 MB, pratinjau + progres persen selama unggah, lalu invalidate `["akun"]`, `["auth","me"]`, `["dashboard"]`.
+- **Uji di browser (`sari.wulandari`):** unggah PNG → toast "Foto profil diperbarui" dan foto dari `/uploads/…` tampil ✅; file PDF → "Gunakan foto berformat JPG, PNG, atau WebP." tanpa request ke BE ✅; Hapus foto → konfirmasi → kembali ke inisial ✅.
 - **Celah kontrak BE:** `avatarUrl` belum dikirim di `GET /pengelola/tutor` (daftar), `GET /pengelola/akun` dan `/:id`, `GET /pengelola/pencocokan/:id`, serta daftar jadwal tutor. Di objek tutor/wali/siswa BE hanya mengirimnya bila foto ada (field tidak muncul bila `null`). Layar yang memakai endpoint tersebut tetap menampilkan inisial.
 
 ### #53 · Notifikasi baru untuk pengelola

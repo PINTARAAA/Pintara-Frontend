@@ -12,7 +12,11 @@ import {
   ListItem,
 } from "@/components"
 import { waliAccountQuery } from "@/features/akun/api"
-import { AccountHelp, AccountProfile } from "@/features/akun/components"
+import {
+  AccountHelp,
+  AccountProfile,
+  OwnProfilePhoto,
+} from "@/features/akun/components"
 
 import {
   DashboardList,
@@ -54,6 +58,14 @@ function AkunWali() {
               name={account.name}
               initials={account.initials}
               avatarUrl={account.avatarUrl}
+              avatarSlot={
+                <OwnProfilePhoto
+                  name={account.name}
+                  initials={account.initials}
+                  avatarUrl={account.avatarUrl}
+                  className="size-14 text-body"
+                />
+              }
               role={account.role}
               email={account.email}
             />

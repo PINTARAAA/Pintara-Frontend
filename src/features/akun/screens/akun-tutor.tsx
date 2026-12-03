@@ -9,7 +9,11 @@ import {
   DataState,
 } from "@/components"
 import { tutorAccountQuery } from "@/features/akun/api"
-import { AccountHelp, AccountProfile } from "@/features/akun/components"
+import {
+  AccountHelp,
+  AccountProfile,
+  OwnProfilePhoto,
+} from "@/features/akun/components"
 
 import {
   DashboardSection,
@@ -59,6 +63,14 @@ function AkunTutor() {
               name={account.name}
               initials={account.initials}
               avatarUrl={account.avatarUrl}
+              avatarSlot={
+                <OwnProfilePhoto
+                  name={account.name}
+                  initials={account.initials}
+                  avatarUrl={account.avatarUrl}
+                  className="size-14 text-body"
+                />
+              }
               role={account.role}
               email={account.email}
             />
@@ -70,7 +82,10 @@ function AkunTutor() {
                 </CardHeader>
                 <CardContent>
                   <dl className="flex flex-col gap-ns-m">
-                    <SummaryRow label="Mata pelajaran" labelClassName="w-[104px]">
+                    <SummaryRow
+                      label="Mata pelajaran"
+                      labelClassName="w-[104px]"
+                    >
                       {account.teaching.subjects.join(", ")}
                     </SummaryRow>
                     <SummaryRow label="Jenjang" labelClassName="w-[104px]">
