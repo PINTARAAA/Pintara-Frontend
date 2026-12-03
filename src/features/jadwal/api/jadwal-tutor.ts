@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
-import { httpClient } from "@/lib/api"
+import { httpClient, isApiError } from "@/lib/api"
 import type {
   ChangeRequest,
   TutorSchedule,
@@ -55,9 +55,15 @@ export const tutorScheduleSessionQuery = (id: string) =>
 /* ---------- Ajukan perubahan (tutor) ---------- */
 
 /*
- * routineId = ID pasangan tutor–siswa (routineId pada item jadwal tutor).
- * Pengajuan masuk ke Pengelola (ditinjau_pengelola), sama seperti dari wali.
+ * routineId = ID jadwal rutin (PairSession) sesi yang dipindah, dari item
+ * atau detail jadwal tutor. BE menghitung tanggal berlaku dari sesi asal
+ * berikutnya. Pengajuan masuk ke Pengelola (ditinjau_pengelola), sama seperti
+ * dari wali; 409 already_processed bila sesi itu masih punya pengajuan terbuka.
  */
+/* 409 already_processed saat mengajukan → sudah ada pengajuan terbuka */
+export const isOpenChangeRequestError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "already_processed"
+
 export async function submitTutorScheduleChange(
   routineId: string,
   input: ScheduleChangeInput

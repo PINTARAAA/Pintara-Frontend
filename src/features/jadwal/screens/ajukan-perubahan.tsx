@@ -30,6 +30,7 @@ import {
 } from "@/components"
 import {
   isNotFoundError,
+  isOpenChangeRequestError,
   routineQuery,
   submitScheduleChange,
 } from "@/features/jadwal/api"
@@ -216,6 +217,14 @@ export function ChangeForm({
       onSent(request)
     },
     onError: (error) => {
+      if (isOpenChangeRequestError(error)) {
+        toast.error("Pengajuan sudah ada", {
+          description:
+            "Sesi ini masih punya pengajuan yang menunggu keputusan Pengelola LBB.",
+        })
+        void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
+        return
+      }
       toast.error("Pengajuan gagal dikirim", {
         description: `${getErrorMessage(error)} Data Anda tetap tersimpan di formulir.`,
       })
