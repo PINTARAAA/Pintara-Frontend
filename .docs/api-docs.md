@@ -6,8 +6,8 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 - **Integrasi selesai.** 105 endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock; 11 endpoint lain tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
 - **Revisi API 3 Desember 2026.** 38 dari 41 temuan sudah diperbaiki BE (`Pintara-Backend` @ `c5c850a`) dan disesuaikan FE di cabang `feature/api-revision`. Temuan yang selesai dihapus dari dokumen ini; riwayatnya ada di `Pintara-Backend/docs/CONTRACT.md` (Lampiran · Status 40 Temuan) dan di riwayat git dokumen ini.
-- **Isi dokumen.** Bagian 3–4: **13 pekerjaan BE yang masih terbuka**, lengkap dengan endpoint dan payload yang dibutuhkan FE. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
-- **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42–#51 adalah proses bisnis yang belum terdigitalisasi (dicatat 3 Desember 2026). Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
+- **Isi dokumen.** Bagian 3–4: **14 pekerjaan BE yang masih terbuka**, lengkap dengan endpoint dan payload yang dibutuhkan FE. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
+- **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42 dan #44–#51 adalah proses bisnis yang belum terdigitalisasi, #52–#53 permintaan fitur dari tim (dicatat 3 Desember 2026). Nomor #43 tidak dipakai. Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `c5c850a`.
 
 ## 2. Cara membaca
@@ -26,14 +26,13 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 
 | Prioritas | Jumlah | Nomor |
 | --- | --- | --- |
-| 🔴 Kritis | 3 | #36, #42, #43 |
-| 🟡 Penting | 10 | #41, #39, #44, #45, #46, #47, #48, #49, #50, #51 |
+| 🔴 Kritis | 2 | #36, #42 |
+| 🟡 Penting | 12 | #41, #39, #44, #45, #46, #47, #48, #49, #50, #51, #52, #53 |
 
 | # | Prioritas | Area | Pekerjaan BE | Endpoint | Status |
 | --- | --- | --- | --- | --- | --- |
 | 36 | 🔴 | Akun | Password sementara acak per akun, dikirim ke pengguna, wajib diganti saat pertama masuk | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /auth/login`, `GET /auth/me`, **baru** `POST /auth/ganti-password`, `POST /auth/lupa-password` | ⏳ |
 | 42 | 🔴 | Tagihan | Tagihan bulanan diterbitkan sistem dari jadwal + tarif | **baru** `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`; `GET /pengelola/tagihan` | ⏳ |
-| 43 | 🔴 | Pembayaran | Payment gateway nyata menggantikan simulasi | `POST /wali/tagihan/:id/bayar`, `GET /wali/pembayaran/:trxId`, **baru** `POST /webhooks/pembayaran` | ⏳ |
 | 41 | 🟡 | Penawaran | Tutor melihat dan menjawab penawaran di aplikasi | **baru** `GET /tutor/penawaran`, `GET /tutor/penawaran/:id`, `POST /tutor/penawaran/:id/terima`, `POST /tutor/penawaran/:id/tolak`; `GET /tutor/dashboard` | ⏳ |
 | 39 | 🟡 | Notifikasi | Pesan WhatsApp/email benar-benar dikirim, termasuk kirim ulang | `POST /pengelola/riwayat-notifikasi/:id/kirim-ulang`, `POST /pengelola/riwayat-notifikasi/kirim-ulang` | ⏳ |
 | 44 | 🟡 | Konsultasi | Formulir konsultasi calon wali dan pembuatan akun dari permintaan | **baru** `POST /publik/konsultasi`, `GET /pengelola/konsultasi`, `PATCH /pengelola/konsultasi/:id`, `POST /pengelola/konsultasi/:id/akun` | ⏳ |
@@ -44,8 +43,10 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 | 49 | 🟡 | Jadwal | Pengajuan berhenti/cuti les oleh wali | **baru** `POST /wali/jadwal/:routineId/berhenti`, `GET /pengelola/pengajuan-berhenti`, `POST /pengelola/pengajuan-berhenti/:id` | ⏳ |
 | 50 | 🟡 | Honor | Tutor melihat dan mengonfirmasi honor sendiri | **baru** `GET /tutor/honor`, `GET /tutor/honor/:bulan`, `POST /tutor/honor/:bulan/konfirmasi` | ⏳ |
 | 51 | 🟡 | Realtime | Server push notifikasi/perubahan data | **baru** `GET /events` (SSE) | ⏳ |
+| 52 | 🟡 | Akun | Unggah dan hapus foto profil; `avatarUrl` di semua respons yang menampilkan orang | **baru** `PUT`/`DELETE /auth/me/foto`, `PUT /pengelola/tutor/:id/foto` | ⏳ |
+| 53 | 🟡 | Notifikasi | Notifikasi pengelola untuk pembayaran, tagihan lewat jatuh tempo, presensi, ulasan rendah, penawaran dan pendaftaran yang tertunda | (tanpa endpoint baru; `GET /pengelola/notifikasi`) | ⏳ |
 
-**Ketergantungan.** Pengiriman kredensial dan lupa password (#36) serta pesan penawaran (#41) memakai saluran pengiriman yang sama dengan #39. Tagihan (#42) perlu ada sebelum pembayaran nyata (#43) bermakna, dan berhenti les (#49) memengaruhi tagihan serta honor. Kontrak endpoint #36 dan #41 bisa dikerjakan lebih dulu; selama #39 belum selesai, hasil pengiriman dilaporkan apa adanya lewat `credentialDelivery.status` dan Riwayat Notifikasi.
+**Ketergantungan.** Pengiriman kredensial dan lupa password (#36) serta pesan penawaran (#41) memakai saluran pengiriman yang sama dengan #39. Berhenti les (#49) memengaruhi tagihan (#42) serta honor. Kontrak endpoint #36 dan #41 bisa dikerjakan lebih dulu; selama #39 belum selesai, hasil pengiriman dilaporkan apa adanya lewat `credentialDelivery.status` dan Riwayat Notifikasi.
 
 ## 4. Detail pekerjaan
 
@@ -147,43 +148,6 @@ Setiap tagihan baru memakai bentuk `Bill` yang sudah dipakai FE (`items[]` beris
 - **Perlu diskusi:** dasar jumlah sesi (terjadwal di awal bulan, atau terlaksana di akhir bulan seperti honor) dan perlakuan sesi batal (dikurangi di tagihan berikutnya). Tanggal jatuh tempo mengikuti seed (tanggal 16).
 - **Kode error:** `409 already_generated` bila semua siswa periode itu sudah punya tagihan; `400 VALIDATION_ERROR` untuk tarif tidak valid.
 - **Rencana FE:** layar Tarif di menu Lainnya pengelola; tombol "Terbitkan tagihan" + ringkasan hasil di Laporan Keuangan.
-
-#### #43 · Pembayaran tagihan wali masih simulasi
-
-- **Lokasi:** `modules/wali/wali.service.ts:894` (`createPayment`: status langsung `berhasil`, atau `kedaluwarsa` bila `simulateFailure`), `:895` (metode ditentukan dari nominal: penuh → `QRIS`, sebagian → `Virtual Account BCA`).
-- **Masalah:** Tidak ada payment gateway. Pembayaran langsung dianggap berhasil tanpa uang berpindah, dan metode pembayaran tidak dipilih wali.
-- **Dampak:** Status lunas di aplikasi tidak bisa dipercaya; pengelola tetap harus mencocokkan pembayaran di luar sistem.
-
-**Endpoint yang perlu dikerjakan**
-
-| Method | Endpoint | Perubahan |
-| --- | --- | --- |
-| POST | `/wali/tagihan/:id/bayar` | Body tambah `method`; buat transaksi `menunggu` di gateway, kembalikan instruksi pembayaran |
-| GET | `/wali/pembayaran/:trxId` | Status mengikuti gateway (`menunggu` → `berhasil`/`kedaluwarsa`/`gagal`) |
-| POST | `/webhooks/pembayaran` | **Baru.** Callback gateway (tanpa token, diverifikasi signature); memperbarui transaksi + tagihan, kirim notifikasi `pembayaran` |
-
-**Payload yang dibutuhkan FE**
-
-Body `POST /wali/tagihan/:id/bayar`:
-
-```json
-{ "nominal": 150000, "method": "QRIS" }
-```
-
-`method`: `QRIS` \| `Virtual Account BCA` \| `GoPay` (sama dengan `PaymentMethod` di FE). Respons: `PaymentResult` yang sudah ada, dengan `payment.status = "menunggu"` dan tambahan
-
-```json
-{
-  "payment": {
-    "status": "menunggu",
-    "expiresAt": "2026-12-03T11:00:00.000Z",
-    "instructions": { "checkoutUrl": "https://…", "qrString": "000201…", "vaNumber": null }
-  }
-}
-```
-
-- **Kode error:** `400 VALIDATION_ERROR` (nominal/metode); `409 already_paid` bila tagihan sudah lunas; `502 gateway_unavailable` bila gateway gagal dihubungi. `simulateFailure` dihapus (atau hanya di mode development).
-- **Rencana FE:** pilihan metode di halaman bayar; halaman menunggu pembayaran (QR / nomor VA / tombol ke checkout) yang memuat ulang `GET /wali/pembayaran/:trxId` sampai status final; status `menunggu` di riwayat pembayaran.
 
 ### 4.2 🟡 Penting
 
@@ -287,7 +251,7 @@ Tidak ada endpoint baru. Yang berubah adalah perilaku `logEvent` dan kedua endpo
 | POST | `/pengelola/riwayat-notifikasi/:id/kirim-ulang` | Kirim ulang lewat penyedia; status dari hasil penyedia |
 | POST | `/pengelola/riwayat-notifikasi/kirim-ulang` | Sama, per log |
 
-Kebutuhan di luar kode: penyedia WhatsApp (gateway) dan SMTP/email, kredensialnya di env dan `.env.example`.
+Kebutuhan di luar kode: penyedia pengiriman WhatsApp dan SMTP/email, kredensialnya di env dan `.env.example`.
 
 **Payload yang dibutuhkan FE**
 
@@ -508,6 +472,70 @@ Opsional, untuk perubahan tanpa notifikasi: `event: invalidate` dengan `data: {"
 
 - **Kode error:** `401` bila token tidak valid (FE berhenti menyambung dan kembali ke polling).
 - **Rencana FE:** saat event `notification` diterima, FE langsung menjalankan langkah yang sama dengan polling (toast + muat ulang data yang sedang tampil); polling diperlambat selama stream tersambung.
+
+#### #52 · Unggah foto profil
+
+- **Lokasi:** `prisma/schema.prisma` (`User.avatarUrl` sudah ada, tetapi tidak pernah diisi atau dikirim di respons mana pun); `infrastructure/storage/storage.service.ts:44` (`save`, sudah menangani unggahan JPG/PNG/PDF maks. 5 MB).
+- **Masalah:** Belum ada endpoint untuk mengunggah foto profil. Semua avatar di FE (kartu Akun, dashboard, data tutor, manajemen akun, penawaran) memakai inisial nama.
+- **Dampak:** Wali tidak bisa mengenali tutornya dari foto, dan pengguna tidak bisa melengkapi profilnya sendiri.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| PUT | `/auth/me/foto` | **Baru.** Semua peran, butuh token. Multipart, field `file` |
+| DELETE | `/auth/me/foto` | **Baru.** Hapus foto, kembali ke inisial |
+| PUT | `/pengelola/tutor/:id/foto` | **Baru, opsional.** Pengelola mengunggah foto tutor dari Data Master |
+
+**Payload yang dibutuhkan FE**
+
+Respons `PUT /auth/me/foto` dan `PUT /pengelola/tutor/:id/foto`:
+
+```json
+{ "avatarUrl": "/uploads/3f2a….jpg" }
+```
+
+`DELETE /auth/me/foto` → `204`. `avatarUrl` relatif terhadap host BE, sama seperti `url` berkas lain (FE sudah menyelesaikannya dengan `resolveFileUrl`).
+
+Field `avatarUrl: string | null` perlu ikut dikirim di setiap tempat yang menampilkan orang:
+
+| Respons | Objek |
+| --- | --- |
+| `POST /auth/login`, `GET /auth/me` | pengguna yang login |
+| `GET /wali/akun`, `GET /tutor/akun`, `GET /pengelola/lainnya` | profil pada layar Akun |
+| `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /wali/jadwal/:id` | `tutor` |
+| `GET /tutor/dashboard`, `GET /tutor/jadwal/:id` | `student`/`parent` (bila wali punya foto) |
+| `GET /pengelola/tutor`, `GET /pengelola/tutor/:id`, `GET /pengelola/pencocokan/:id`, `GET /pengelola/penawaran/:id` | `tutor` |
+| `GET /pengelola/akun`, `GET /pengelola/akun/:id` | akun |
+
+- **Validasi:** hanya gambar (`image/jpeg`, `image/png`, `image/webp`), maks. 2 MB; disarankan BE memotong persegi dan mengecilkan ke 256×256. Foto lama dihapus dari storage saat diganti.
+- **Kode error:** `400` bila `file` kosong; `422` bila format atau ukuran tidak sesuai (pesan seperti unggahan lain).
+- **Rencana FE:** di layar Akun ketiga peran, avatar bisa diketuk untuk "Ganti foto" / "Hapus foto" (dengan pratinjau dan progres unggah); komponen avatar menampilkan foto bila `avatarUrl` ada, selain itu tetap inisial.
+
+#### #53 · Notifikasi baru untuk pengelola
+
+- **Lokasi:** `modules/shared/notifications.service.ts:86` (`notifyRole`), `modules/shared/reminders.service.ts` (job pengingat tiap 10 menit), `modules/wali/wali.service.ts:934` (notifikasi pembayaran saat ini hanya ke wali).
+- **Masalah:** Pengelola saat ini hanya menerima notifikasi pendaftaran baru, pengajuan perubahan jadwal, keberatan presensi, dan notifikasi gagal kirim. Jenis `pembayaran` dan `penawaran` sudah disiapkan FE tetapi tidak pernah dikirim BE ke pengelola, dan pekerjaan yang tertunda (presensi siap final, tagihan lewat jatuh tempo, penawaran tak dijawab) hanya terlihat bila pengelola membuka layarnya satu per satu.
+- **Dampak:** Pengelola harus memeriksa setiap menu secara manual untuk tahu apa yang perlu ditindaklanjuti.
+
+**Notifikasi yang perlu ditambahkan**
+
+Bentuk notifikasi sama dengan yang sudah ada (`{ id, kind, title, body, to, createdAt, read }` di `GET /pengelola/notifikasi`), dikirim ke semua pengelola aktif lewat `notifyRole('pengelola', …)`.
+
+| Peristiwa | Pemicu | `kind` | `title` | `body` (contoh) | `to` |
+| --- | --- | --- | --- | --- | --- |
+| Wali membayar tagihan | saat pembayaran wali tercatat berhasil | `pembayaran` | "Pembayaran tagihan diterima" | "Aisyah Putri · Rp150.000 · Lunas" | `/pengelola/laporan-keuangan/tagihan/:billId` |
+| Tagihan lewat jatuh tempo | job harian | `tagihan` (baru) | "3 tagihan lewat jatuh tempo" | "Sisa total Rp1.200.000" | `/pengelola/laporan-keuangan/tagihan` |
+| Presensi siap difinalisasi | job harian, bila ada presensi `sudah_divalidasi` yang belum final | `presensi` (baru) | "12 presensi siap difinalisasi" | "Bulan Desember 2026" | `/pengelola/presensi` |
+| Presensi terlambat diisi tutor | job harian, sesi lewat > 2 hari tanpa presensi | `presensi` (baru) | "4 presensi belum diisi tutor" | "Kak Budi (2), Kak Nadia (2)" | `/pengelola/presensi` |
+| Ulasan rendah dari wali | saat ulasan dengan `rating ≤ 2` dikirim | `ulasan` (baru) | "Ulasan rendah untuk Kak Budi" | "★2 · Matematika · Aisyah Putri" | `/pengelola/tutor/:tutorId` |
+| Penawaran belum dijawab | job harian, `menunggu_konfirmasi` > 2 hari | `penawaran` | "Penawaran belum dijawab" | "Kak Dimas · Matematika · Siti" | `/pengelola/les/penawaran/:offerId` |
+| Pendaftaran menunggu lama | job harian, `menunggu_verifikasi` > 2 hari | `pendaftaran` | "2 pendaftaran menunggu lebih dari 2 hari" | "REG-2026-0014, REG-2026-0015" | `/pengelola/pendaftaran` |
+
+Notifikasi dari job dikirim **sekali per hari per kelompok** (bukan setiap 10 menit) dan tidak dikirim bila jumlahnya 0. Notifikasi pengelola untuk alur baru lain sudah dirinci di temuan masing-masing: tutor menjawab penawaran (#41), konsultasi baru (#44), jawaban usulan jadwal (#45), koreksi presensi (#46), klarifikasi keberatan (#47), perubahan ketersediaan tutor (#48), pengajuan berhenti/cuti (#49), dan laporan selisih honor (#50).
+
+- **Kode error:** tidak ada endpoint baru.
+- **Rencana FE:** jenis baru `tagihan`, `presensi`, `ulasan` ditambahkan ke `PengelolaNotificationKind` beserta ikonnya (sementara jenis tak dikenal tampil dengan ikon lonceng); notifikasi ikut tampil sebagai toast lewat polling (#51).
 
 ## 5. Kontrak yang sudah dipakai FE
 
@@ -1043,7 +1071,7 @@ Data uji sudah dibersihkan: 10 presensi yang difinalkan dikembalikan (`finalized
 
 #### 13. `feature/tagihan-integration` ✅
 
-Wali melihat tagihan, membayar (payment gateway disimulasikan BE), dan melihat riwayat pembayaran.
+Wali melihat tagihan, membayar, dan melihat riwayat pembayaran.
 
 | Method | Endpoint | File FE | Commit |
 | --- | --- | --- | --- |
@@ -1053,7 +1081,7 @@ Wali melihat tagihan, membayar (payment gateway disimulasikan BE), dan melihat r
 | GET | `/wali/pembayaran` | `tagihan/api/tagihan.ts` (`getPayments`) | `f806512` |
 | GET | `/wali/pembayaran/:trxId` | `tagihan/api/tagihan.ts` (`getPaymentResult`; dipakai halaman bayar untuk memulihkan hasil dari `?trx=…`) | `0fcd01a` |
 
-`GET /wali/pembayaran/:trxId` sebelumnya tidak punya fungsi FE. Sekarang, setelah bayar, nomor transaksi ditulis ke URL (`/wali/tagihan/:id/bayar?trx=TRX-…`). Halaman yang dimuat ulang (atau kembali dari payment gateway nantinya) mengambil hasilnya dari BE. `trx` milik tagihan lain atau tidak dikenal diabaikan (formulir bayar tampil). "Coba Bayar Lagi" menghapus `trx` dari URL. `?hasil=gagal` (hanya development) dikirim sebagai `simulateFailure: true`.
+`GET /wali/pembayaran/:trxId` sebelumnya tidak punya fungsi FE. Sekarang, setelah bayar, nomor transaksi ditulis ke URL (`/wali/tagihan/:id/bayar?trx=TRX-…`). Halaman yang dimuat ulang mengambil hasilnya dari BE. `trx` milik tagihan lain atau tidak dikenal diabaikan (formulir bayar tampil). "Coba Bayar Lagi" menghapus `trx` dari URL. `?hasil=gagal` (hanya development) dikirim sebagai `simulateFailure: true`.
 
 Mock dihapus: `src/lib/data/tagihan.ts`, kelas `NotFoundError` tagihan, `findBill`, nomor transaksi lokal, dan `addNotification` (notifikasi pembayaran kini dari BE). Jeda simulasi 2 detik di FE ikut hilang, jadi layar "Memproses" hanya tampil sekejap.
 
