@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
   DataState,
+  Link as TextLink,
   Timeline,
   TimelineItem,
 } from "@/components"
@@ -21,7 +22,7 @@ import { isNotFoundError, tutorSessionQuery } from "@/features/presensi/api"
 import type { TutorSession } from "@/types/presensi"
 import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
 import { formatTimeRange } from "@/lib/format"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, resolveFileUrl } from "@/lib/api"
 import { LBB_CONTACT } from "@/lib/constants"
 
 /*
@@ -264,7 +265,23 @@ function FilledDataCard({ session }: { session: TutorSession }) {
               )}
               {record.attachment && (
                 <SummaryRow label="Dokumentasi">
-                  {record.attachment.name}
+                  {record.attachment.url ? (
+                    <TextLink
+                      size="sm"
+                      className="break-all"
+                      render={
+                        <a
+                          href={resolveFileUrl(record.attachment.url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        />
+                      }
+                    >
+                      {record.attachment.name}
+                    </TextLink>
+                  ) : (
+                    record.attachment.name
+                  )}
                 </SummaryRow>
               )}
             </>

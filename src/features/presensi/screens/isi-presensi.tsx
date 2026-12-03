@@ -185,6 +185,8 @@ function AttendanceForm({
   const [notes, setNotes] = React.useState("")
   const [reason, setReason] = React.useState("")
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
+  /* URL berkas hasil unggah, dikirim bersama presensi */
+  const [docUrl, setDocUrl] = React.useState<string | undefined>()
   const [errors, setErrors] = React.useState<Errors>({})
   const [attempted, setAttempted] = React.useState(false)
   const cancelUpload = React.useRef<(() => void) | null>(null)
@@ -208,10 +210,14 @@ function AttendanceForm({
       return
     }
     clearError("file")
+    setDocUrl(undefined)
     setDoc({ file, status: "uploading", progress: 0, error: null })
     cancelUpload.current = uploadDocumentation(file, {
       onProgress: (progress) => setDoc((d) => ({ ...d, progress })),
-      onDone: () => setDoc((d) => ({ ...d, status: "success", progress: 100 })),
+      onDone: (uploaded) => {
+        setDocUrl(uploaded.url)
+        setDoc((d) => ({ ...d, status: "success", progress: 100 }))
+      },
       onError: (reason) => {
         const message = `Unggahan gagal. ${reason}`
         setDoc((d) => ({ ...d, status: "error", error: message }))
@@ -223,6 +229,7 @@ function AttendanceForm({
   const removeFile = () => {
     cancelUpload.current?.()
     setDoc(EMPTY_DOC)
+    setDocUrl(undefined)
     clearError("file")
   }
 
@@ -291,7 +298,7 @@ function AttendanceForm({
             notes,
             attachment:
               doc.file && doc.status === "success"
-                ? { name: doc.file.name, size: doc.file.size }
+                ? { name: doc.file.name, size: doc.file.size, url: docUrl }
                 : undefined,
           }
         : { held: false, cancelReason: reason }

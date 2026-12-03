@@ -12,7 +12,8 @@ export type AttendanceRecord = {
   studentPresent?: boolean
   topic?: string
   notes?: string
-  attachment?: { name: string; size: number }
+  /* `url` ada bila berkas dokumentasi tertaut ke presensi */
+  attachment?: { name: string; size: number; url?: string }
   cancelReason?: string
   submittedAt: Date
   validation: ValidationStatus
@@ -81,7 +82,8 @@ export type AttendanceInput =
       studentPresent: boolean
       topic: string
       notes: string
-      attachment?: { name: string; size: number }
+      /* `url` hasil POST /tutor/dokumentasi agar BE menautkan berkasnya */
+      attachment?: { name: string; size: number; url?: string }
     }
   | { held: false; cancelReason: string }
 

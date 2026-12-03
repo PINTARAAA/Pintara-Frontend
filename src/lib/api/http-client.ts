@@ -71,3 +71,7 @@ export function createHttpClient(baseURL?: string): AxiosInstance {
 }
 
 export const httpClient = createHttpClient(import.meta.env.VITE_API_URL)
+
+/* URL berkas dari BE sering relatif (/uploads/…) → absolut ke host BE */
+export const resolveFileUrl = (url: string) =>
+  new URL(url, httpClient.defaults.baseURL ?? window.location.origin).href
