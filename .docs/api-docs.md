@@ -6,8 +6,8 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 - **Integrasi selesai.** 105 endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock; 11 endpoint lain tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
 - **Revisi API 3 Desember 2026.** 38 dari 41 temuan sudah diperbaiki BE (`Pintara-Backend` @ `c5c850a`) dan disesuaikan FE di cabang `feature/api-revision`. Temuan yang selesai dihapus dari dokumen ini; riwayatnya ada di `Pintara-Backend/docs/CONTRACT.md` (Lampiran · Status 40 Temuan) dan di riwayat git dokumen ini.
-- **Isi dokumen.** Bagian 3–4: **14 pekerjaan BE yang masih terbuka**, lengkap dengan endpoint dan payload yang dibutuhkan FE. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
-- **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42 dan #44–#51 adalah proses bisnis yang belum terdigitalisasi, #52–#53 permintaan fitur dari tim (dicatat 3 Desember 2026). Nomor #43 tidak dipakai. Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
+- **Isi dokumen.** Bagian 3–4: **15 pekerjaan BE yang masih terbuka**, lengkap dengan endpoint dan payload yang dibutuhkan FE. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
+- **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42 dan #44–#51 adalah proses bisnis yang belum terdigitalisasi, #52–#54 permintaan fitur dari tim (dicatat 3 Desember 2026). Nomor #43 tidak dipakai. Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `c5c850a`.
 
 ## 2. Cara membaca
@@ -28,6 +28,7 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 | --- | --- | --- |
 | 🔴 Kritis | 2 | #36, #42 |
 | 🟡 Penting | 12 | #41, #39, #44, #45, #46, #47, #48, #49, #50, #51, #52, #53 |
+| 🟢 Kecil | 1 | #54 |
 
 | # | Prioritas | Area | Pekerjaan BE | Endpoint | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -45,6 +46,7 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 | 51 | 🟡 | Realtime | Server push notifikasi/perubahan data | **baru** `GET /events` (SSE) | ⏳ |
 | 52 | 🟡 | Akun | Unggah dan hapus foto profil; `avatarUrl` di semua respons yang menampilkan orang | **baru** `PUT`/`DELETE /auth/me/foto`, `PUT /pengelola/tutor/:id/foto` | ⏳ |
 | 53 | 🟡 | Notifikasi | Notifikasi pengelola untuk pembayaran, tagihan lewat jatuh tempo, presensi, ulasan rendah, penawaran dan pendaftaran yang tertunda | (tanpa endpoint baru; `GET /pengelola/notifikasi`) | ⏳ |
+| 54 | 🟢 | Tagihan | Detail riwayat pembayaran wali: field tambahan di respons pembayaran (tanpa endpoint wajib baru) | `GET /wali/pembayaran`, `GET /wali/pembayaran/:trxId`; **baru, opsional** `GET /wali/pembayaran/:trxId/kuitansi` | ⏳ |
 
 **Ketergantungan.** Pengiriman kredensial dan lupa password (#36) serta pesan penawaran (#41) memakai saluran pengiriman yang sama dengan #39. Berhenti les (#49) memengaruhi tagihan (#42) serta honor. Kontrak endpoint #36 dan #41 bisa dikerjakan lebih dulu; selama #39 belum selesai, hasil pengiriman dilaporkan apa adanya lewat `credentialDelivery.status` dan Riwayat Notifikasi.
 
@@ -536,6 +538,56 @@ Notifikasi dari job dikirim **sekali per hari per kelompok** (bukan setiap 10 me
 
 - **Kode error:** tidak ada endpoint baru.
 - **Rencana FE:** jenis baru `tagihan`, `presensi`, `ulasan` ditambahkan ke `PengelolaNotificationKind` beserta ikonnya (sementara jenis tak dikenal tampil dengan ikon lonceng); notifikasi ikut tampil sebagai toast lewat polling (#51).
+
+### 4.3 🟢 Kecil
+
+#### #54 · Detail riwayat pembayaran wali
+
+- **Lokasi:** `modules/wali/wali.service.ts:951` (`payments`), `:960` (`paymentResult`), `modules/shared/serializers.ts:327` (`serializePayment`).
+- **Masalah:** Daftar Riwayat Pembayaran wali belum punya layar detail. Endpoint `GET /wali/pembayaran/:trxId` sudah ada dan membalas `{ payment, bill }`, jadi **tidak perlu endpoint baru**, tetapi `payment` hanya berisi `id`, `billId`, `billPeriod`, `amount`, `method`, `status`, `createdAt`. Tanggal bayar sebenarnya (`paidAt`), asal transaksi (dibayar wali di aplikasi atau dicatat pengelola), bukti pembayaran manual, nama siswa, dan sisa tagihan setelah transaksi tidak dikirim.
+- **Dampak:** Wali tidak bisa melihat rincian satu transaksi (mis. pembayaran tunai yang dicatat pengelola beserta buktinya), dan wali dengan lebih dari satu anak tidak bisa membedakan transaksi di daftar karena nama siswa tidak ada.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Perubahan |
+| --- | --- | --- |
+| GET | `/wali/pembayaran` | Tambah field baru di setiap item (lihat di bawah) |
+| GET | `/wali/pembayaran/:trxId` | Tambah field baru di `payment` |
+| GET | `/wali/pembayaran/:trxId/kuitansi` | **Baru, opsional.** Unduh kuitansi PDF (memakai generator laporan yang sudah ada); respons `{ name, size, url }` seperti `POST /pengelola/laporan-keuangan/unduh` |
+
+**Payload yang dibutuhkan FE**
+
+`payment` di kedua endpoint, bentuk yang sekarang ditambah field bertanda **baru**:
+
+```json
+{
+  "id": "TRX-20261128-8843",
+  "number": "TRX-20261128-8843",
+  "billId": "bill-aisyah-current",
+  "billPeriod": "2026-11-01T00:00:00.000Z",
+  "studentName": "Aisyah Putri",
+  "amount": 150000,
+  "method": "QRIS",
+  "status": "berhasil",
+  "createdAt": "2026-11-28T09:39:14.298Z",
+  "paidAt": "2026-11-28T09:39:14.301Z",
+  "source": "aplikasi",
+  "balanceAfter": 0
+}
+```
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `number` | `string` | **Baru.** Nomor transaksi yang ditampilkan. Pembayaran manual dari pengelola saat ini tidak punya `externalId`, sehingga `id` berisi cuid; mohon beri nomor `TRX-…` juga |
+| `studentName` | `string` | **Baru.** Nama siswa pemilik tagihan |
+| `paidAt` | `string \| null` | **Baru.** Waktu pembayaran diterima (pembayaran manual: tanggal yang diisi pengelola). `null` bila belum berhasil |
+| `source` | `"aplikasi"` \| `"pengelola"` | **Baru.** Dibayar wali di aplikasi atau dicatat pengelola |
+| `balanceAfter` | `number` | **Baru.** Sisa tagihan setelah transaksi ini (dihitung dari transaksi berhasil sampai `paidAt`) |
+| `proof` | `{ name, url }?` | **Baru.** Bukti pembayaran manual bila ada (`url` relatif terhadap host BE) |
+| `method` | `string` | Sudah ada. Untuk pembayaran manual berisi `Tunai di LBB` atau `Transfer bank` |
+
+- **Kode error:** tetap `404 NOT_FOUND` bila transaksi tidak ada atau bukan milik wali.
+- **Rencana FE:** baris di tab Riwayat Pembayaran bisa diketuk dan membuka layar baru **Detail Pembayaran** (nomor transaksi, status, tanggal bayar, metode, nominal, tagihan & siswa, sisa setelah transaksi, bukti, tombol Unduh Kuitansi bila endpoint opsional tersedia); nama siswa ditampilkan di daftar. Layar ini bisa dibuat FE lebih dulu dengan data yang sudah ada, lalu dilengkapi saat field baru tersedia.
 
 ## 5. Kontrak yang sudah dipakai FE
 
