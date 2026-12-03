@@ -21,6 +21,7 @@ import {
   isHonorNotFoundError,
 } from "@/features/keuangan/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
+import type { HonorDetail } from "@/types/keuangan"
 import {
   firstName,
   formatWeekdayDate,
@@ -184,7 +185,9 @@ function RincianHonor() {
               </CardContent>
             </Card>
 
-            {honor.payment ? (
+            {honor.payments && honor.payments.length > 0 ? (
+              <PaymentHistory honor={honor} />
+            ) : honor.payment ? (
               <Card size="compact">
                 <CardHeader>
                   <CardTitle>Pembayaran</CardTitle>
@@ -231,6 +234,76 @@ function RincianHonor() {
         </>
       ) : null}
     </DetailScreen>
+  )
+}
+
+/*
+ * Pembayaran · total dibayar (+ sisa bila belum lunas), lalu tiap cicilan:
+ * tanggal · metode, nominal, dan bukti (tautan bila berkas tersimpan).
+ */
+function PaymentHistory({ honor }: { honor: HonorDetail }) {
+  const payments = honor.payments ?? []
+  const paid =
+    honor.paidAmount ?? payments.reduce((sum, p) => sum + p.amount, 0)
+  const remaining = Math.max(0, honor.total - paid)
+  return (
+    <Card size="compact">
+      <CardHeader>
+        <CardTitle>Pembayaran</CardTitle>
+      </CardHeader>
+      <CardContent className="gap-ns-m flex flex-col">
+        <dl className="gap-ns-m flex flex-col">
+          <SummaryRow label="Sudah dibayar" align="between">
+            {formatRupiah(paid)}
+          </SummaryRow>
+          {remaining > 0 && (
+            <SummaryRow label="Sisa" align="between">
+              {formatRupiah(remaining)}
+            </SummaryRow>
+          )}
+        </dl>
+        <div aria-hidden="true" className="bg-grayscale-border-disabled h-px" />
+        <ol
+          aria-label="Riwayat pembayaran"
+          className="gap-ns-l flex flex-col leading-normal"
+        >
+          {payments.map((p, i) => (
+            <li key={p.id} className="gap-ns-2xs flex flex-col">
+              <div className="gap-ns-m flex items-start justify-between">
+                <span className="text-caption text-grayscale-text-body">
+                  {payments.length > 1 && `Cicilan ${i + 1} · `}
+                  {formatDate(p.paidAt)} · {METHOD_LABEL[p.method]}
+                </span>
+                <span className="text-caption text-grayscale-text-title shrink-0 font-bold">
+                  {formatRupiah(p.amount)}
+                </span>
+              </div>
+              {p.proof.url ? (
+                <TextLink
+                  size="sm"
+                  className="-ml-ns-2xs self-start break-all"
+                  render={
+                    <a
+                      href={p.proof.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  }
+                >
+                  {p.proof.name || "Lihat bukti"}
+                </TextLink>
+              ) : (
+                p.proof.name && (
+                  <span className="text-caption text-grayscale-text-caption break-all">
+                    Bukti: {p.proof.name}
+                  </span>
+                )
+              )}
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
   )
 }
 

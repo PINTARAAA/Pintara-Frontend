@@ -73,6 +73,20 @@ export const isHonorNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
 /* monthParam = "2026-11"; sessionList = presensi final tutor bulan tsb */
+/* URL bukti dari BE relatif (/uploads/…) → absolut ke host BE */
+const withProofUrls = (detail: HonorDetail): HonorDetail => ({
+  ...detail,
+  payments: detail.payments?.map((p) => ({
+    ...p,
+    proof: {
+      ...p.proof,
+      url: p.proof.url
+        ? new URL(p.proof.url, httpClient.defaults.baseURL).href
+        : undefined,
+    },
+  })),
+})
+
 export async function getHonorDetail(
   monthParam: string,
   tutorId: string
@@ -80,7 +94,7 @@ export async function getHonorDetail(
   const { data } = await httpClient.get<HonorDetail>(
     `/pengelola/honor/${encodeURIComponent(monthParam)}/${encodeURIComponent(tutorId)}`
   )
-  return data
+  return withProofUrls(data)
 }
 
 export const honorDetailQuery = (monthParam: string, tutorId: string) =>
@@ -94,8 +108,8 @@ const UPLOAD_TIMEOUT_MS = 120_000
 
 /*
  * Catat pembayaran honor (multipart: method, paidAt, amount, file `proof`).
- * `amount` = total yang sudah dibayar (BE menyimpan satu pembayaran per
- * honor dan menimpanya). Kembalikan rincian honor terbaru.
+ * `amount` = total kumulatif yang sudah dibayar; BE menyimpan selisihnya
+ * sebagai cicilan baru di `payments`. Kembalikan rincian honor terbaru.
  */
 export async function recordHonorPayment(
   monthParam: string,
@@ -120,7 +134,7 @@ export async function recordHonorPayment(
       },
     }
   )
-  return data
+  return withProofUrls(data)
 }
 
 export { monthKey }
