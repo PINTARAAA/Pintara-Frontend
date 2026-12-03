@@ -8,6 +8,7 @@ import type {
   BillStatus,
   Payment,
   PaymentResult,
+  ReceiptFile,
 } from "@/types/tagihan"
 
 /*
@@ -19,6 +20,7 @@ import type {
  *   createPayment(id, nominal) → POST /wali/tagihan/:id/bayar
  *   getPayments()            → GET /wali/pembayaran
  *   getPaymentResult(trxId)  → GET /wali/pembayaran/:trxId
+ *   getPaymentReceipt(trxId) → GET /wali/pembayaran/:trxId/kuitansi
  *
  * BE langsung mencatat pembayaran. Tambahkan ?hasil=gagal pada halaman
  * bayar (mode development) untuk menguji "Pembayaran gagal".
@@ -110,6 +112,18 @@ export async function getPaymentResult(trxId: string): Promise<PaymentResult> {
         },
       }
     : data
+}
+
+/*
+ * Kuitansi PDF satu transaksi (temuan #54). BE membuat file baru di setiap
+ * permintaan, jadi dipanggil hanya saat wali menekan Unduh Kuitansi.
+ * url relatif (/uploads/…) dijadikan absolut ke host BE.
+ */
+export async function getPaymentReceipt(trxId: string): Promise<ReceiptFile> {
+  const { data } = await httpClient.get<ReceiptFile>(
+    `/wali/pembayaran/${encodeURIComponent(trxId)}/kuitansi`
+  )
+  return { ...data, url: resolveFileUrl(data.url) }
 }
 
 export const paymentResultQuery = (trxId: string) =>

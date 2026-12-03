@@ -237,10 +237,11 @@ FE sudah siap (layar `tagihan/pembayaran/:trxId`, tipe `Payment` dengan `number`
 | --- | --- | --- | --- | --- | --- |
 | GET | `/wali/pembayaran` | `getPayments` | `features/tagihan/api/tagihan.ts` | tab Riwayat Pembayaran (nama siswa) | ✅ |
 | GET | `/wali/pembayaran/:trxId` | `getPaymentResult` | sama | `/wali/tagihan/pembayaran/:trxId` (`pages/tagihan/detail-pembayaran`) | ✅ |
-| GET | `/wali/pembayaran/:trxId/kuitansi` | `getPaymentReceipt` | sama | tombol "Unduh Kuitansi" di Detail Pembayaran | ⬜ |
+| GET | `/wali/pembayaran/:trxId/kuitansi` | `getPaymentReceipt` | sama | tombol "Unduh Kuitansi" di Detail Pembayaran | ✅ |
 
-- **Respons kuitansi:** `{ name, size, url }` (sama dengan `POST /pengelola/laporan-keuangan/unduh`); buka `resolveFileUrl(url)`.
-- **Uji:** pembayaran manual dari pengelola kini punya `number` `TRX-…`, `source: "pengelola"`, dan `proof`.
+- **Respons kuitansi:** `{ name, size, url }` (sama dengan `POST /pengelola/laporan-keuangan/unduh`); buka `resolveFileUrl(url)`. Tipe `ReceiptFile` di `types/tagihan.ts`.
+- **Dikerjakan (tahap 1):** tombol Unduh Kuitansi di bilah aksi (hanya transaksi `berhasil`), toast + "Coba lagi" bila gagal. BE membuat file PDF baru di setiap permintaan, jadi kuitansi hanya diminta saat tombol ditekan.
+- **Uji di browser (`sari.wulandari`, `TRX-20261128-8843`):** field #54 dari BE tampil (nomor, dicatat oleh, sisa setelah transaksi, nama siswa) ✅; Unduh Kuitansi → `GET …/kuitansi` 200 dan PDF terunduh ✅. Pembayaran manual dari pengelola (`source: "pengelola"`, `proof`) belum diuji karena seed tidak punya transaksi manual untuk wali ini.
 
 ## 4. Tujuan notifikasi baru (`to`) ↔ route FE
 

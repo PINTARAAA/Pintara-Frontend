@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
+import { DownloadIcon } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
@@ -14,9 +15,11 @@ import {
   CardHeader,
   CardTitle,
   DataState,
+  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
+  getPaymentReceipt,
   isNotFoundError,
   paymentResultQuery,
   remainingOf,
@@ -25,7 +28,7 @@ import {
 import { PAYMENT_STATUS, formatPeriod } from "@/features/tagihan/lib"
 import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import type { Bill, Payment } from "@/types/tagihan"
+import type { Bill, Payment, ReceiptFile } from "@/types/tagihan"
 
 /*
  * W6 · Detail Pembayaran · dibuka dari baris tab "Riwayat Pembayaran".
@@ -34,9 +37,10 @@ import type { Bill, Payment } from "@/types/tagihan"
  * Kartu ringkas (nominal, status transaksi, waktu bayar) → "Rincian
  * Transaksi" (nomor, waktu, metode, [dicatat oleh], [bukti]) → "Tagihan"
  * (periode, invoice · siswa, total, [sisa setelah transaksi], status
- * tagihan sekarang). Bilah aksi: Lihat Tagihan.
+ * tagihan sekarang). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
+ * transaksi berhasil; GET /wali/pembayaran/:trxId/kuitansi).
  *
- * Field bertanda [ ] baru tampil setelah BE mengirimnya (temuan #54).
+ * Field bertanda [ ] tampil bila dikirim BE (temuan #54).
  *
  * Desktop: Page header (kembali "Tagihan") dengan tombol di kanan; kartu
  * ringkas selebar konten, lalu dua kartu berdampingan.
@@ -46,11 +50,30 @@ const RIWAYAT = "/wali/tagihan?tab=riwayat"
 const formatDateTime = (date: Date) =>
   format(date, "d MMMM yyyy, HH.mm", { locale: localeId })
 
+/* PDF dibuka lewat tautan unduh agar tetap jalan di peramban seluler */
+function openReceipt(file: ReceiptFile) {
+  const link = document.createElement("a")
+  link.href = file.url
+  link.download = file.name
+  link.target = "_blank"
+  link.rel = "noopener"
+  link.click()
+}
+
 function DetailPembayaran() {
   const { trxId = "" } = useParams()
   const navigate = useNavigate()
   const query = useQuery(paymentResultQuery(trxId))
   const result = query.data
+  const receipt = useMutation({
+    mutationFn: () => getPaymentReceipt(trxId),
+    onSuccess: openReceipt,
+    onError: () =>
+      toast.error("Kuitansi gagal dibuat", {
+        description: "Periksa koneksi Anda, lalu coba lagi.",
+        action: { label: "Coba lagi", onClick: () => receipt.mutate() },
+      }),
+  })
 
   return (
     <DetailScreen
@@ -63,13 +86,24 @@ function DetailPembayaran() {
       className="lg:pt-ns-3xl"
       footer={
         result && (
-          <Button
-            variant="secondary"
-            nativeButton={false}
-            render={<Link to={`/wali/tagihan/${result.bill.id}`} />}
-          >
-            Lihat Tagihan
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              nativeButton={false}
+              render={<Link to={`/wali/tagihan/${result.bill.id}`} />}
+            >
+              Lihat Tagihan
+            </Button>
+            {result.payment.status === "berhasil" && (
+              <Button
+                disabled={receipt.isPending}
+                onClick={() => receipt.mutate()}
+              >
+                <DownloadIcon aria-hidden="true" />
+                {receipt.isPending ? "Menyiapkan…" : "Unduh Kuitansi"}
+              </Button>
+            )}
+          </>
         )
       }
     >
