@@ -13,9 +13,9 @@ Dari: tim Frontend · Sumber BE: `Pintara-Backend` @ `ec98d21` · 3 Desember 202
 
 | Status | Arti | Jumlah endpoint |
 | --- | --- | --- |
-| ✅ | Fungsi API dan layar sudah ada dan tersambung ke BE (termasuk yang dikerjakan di tahap 1–2) | 19 |
+| ✅ | Fungsi API dan layar sudah ada dan tersambung ke BE (termasuk yang dikerjakan di tahap 1–4) | 29 |
 | 🟡 | Sebagian ada (layar atau fungsi), field atau tipe perlu ditambah | 3 |
-| ⬜ | Belum ada di FE | 29 |
+| ⬜ | Belum ada di FE | 19 |
 | | **Total baris mapping (endpoint baru + endpoint lama yang berubah)** | **51** |
 
 ### Konvensi
@@ -33,8 +33,8 @@ Mengikuti pola yang sudah dipakai di `features/*/api/*.ts`:
 | --- | --- | --- |
 | 1 | #41, #54 | FE sudah siap; cukup uji dengan BE dan bersihkan komentar "masih dikerjakan BE" · **selesai** |
 | 2 | #52, #48, #39, #53 | Perubahan kecil di layar yang sudah ada (Akun, Riwayat Notifikasi, ikon notifikasi) · **selesai** |
-| 3 | #51 | Sambungkan SSE ke `notification-watcher.tsx` agar tahap berikutnya langsung terasa realtime |
-| 4 | #46, #47, #50 | Alur tutor baru di layar presensi dan honor |
+| 3 | #51 | Sambungkan SSE ke `notification-watcher.tsx` agar tahap berikutnya langsung terasa realtime · **selesai di FE**; event belum sampai karena BUG-12 |
+| 4 | #46, #47, #50 | Alur tutor baru di layar presensi dan honor · **selesai** |
 | 5 | #45, #49 | Alur wali ↔ pengelola (usulan jadwal, berhenti/cuti) |
 | 6 | #42 | Tarif + terbitkan tagihan, **setelah BUG-05 dan BUG-09 diperbaiki** |
 | 7 | #36, #44 | Kredensial dan konsultasi, **setelah BUG-01 s.d. BUG-04 dan BUG-06 diperbaiki** |
