@@ -3,6 +3,9 @@ import { format, startOfMonth } from "date-fns"
 
 import { httpClient } from "@/lib/api"
 import type {
+  AttendanceCorrection,
+  CorrectionDecision,
+  CorrectionStatus,
   FinalOverview,
   ObjectionResolution,
   TutorSession,
@@ -17,6 +20,8 @@ import type {
  *   finalizeAttendance(bulan)     → POST /pengelola/presensi/final
  *   getObjection(sessionId)       → GET /pengelola/presensi/:id/keberatan
  *   reviewObjection(sessionId, …) → POST /pengelola/presensi/:id/keberatan
+ *   getCorrections(status?)       → GET /pengelola/koreksi-presensi (temuan #46)
+ *   decideCorrection(id, …)       → POST /pengelola/koreksi-presensi/:id
  */
 
 /* "Kak Budi" dari "Kak Budi Santoso"; null bila BE tidak mengirim tutor */
@@ -94,6 +99,40 @@ export async function reviewObjection(
   const { data } = await httpClient.post<TutorSession>(
     `/pengelola/presensi/${encodeURIComponent(sessionId)}/keberatan`,
     body
+  )
+  return data
+}
+
+/* ---------- Koreksi presensi dari tutor (temuan #46) ---------- */
+
+/* Menunggu dulu, lalu terbaru (urutan dari BE) */
+export async function getCorrections(
+  status?: CorrectionStatus
+): Promise<AttendanceCorrection[]> {
+  const { data } = await httpClient.get<AttendanceCorrection[]>(
+    "/pengelola/koreksi-presensi",
+    { params: status ? { status } : {} }
+  )
+  return data
+}
+
+export const correctionsQuery = (status?: CorrectionStatus) =>
+  queryOptions({
+    queryKey: ["presensi", "koreksi", status ?? "semua"],
+    queryFn: () => getCorrections(status),
+  })
+
+/*
+ * Setujui → BE menerapkan perubahan dan presensi kembali menunggu validasi
+ * wali. 409 already_processed / already_finalized.
+ */
+export async function decideCorrection(
+  id: string,
+  input: CorrectionDecision
+): Promise<AttendanceCorrection> {
+  const { data } = await httpClient.post<AttendanceCorrection>(
+    `/pengelola/koreksi-presensi/${encodeURIComponent(id)}`,
+    { decision: input.decision, ...(input.note?.trim() && { note: input.note.trim() }) }
   )
   return data
 }

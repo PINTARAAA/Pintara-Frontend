@@ -10,6 +10,7 @@ import { id as localeId } from "date-fns/locale"
 import {
   ClipboardCheckIcon,
   ClockIcon,
+  PencilLineIcon,
   TriangleAlertIcon,
   UserIcon,
 } from "lucide-react"
@@ -30,6 +31,7 @@ import {
   DashboardSection,
 } from "@/features/dashboard/components"
 import {
+  correctionsQuery,
   finalizeAttendance,
   finalOverviewQuery,
   tutorShortName,
@@ -52,6 +54,9 @@ import { cn } from "@/lib/styles"
  * Desktop (Figma "… (Desktop)"): Page header tanpa tautan kembali; pil
  * periode dan tombol aksi di kanan header. Kolom kiri: Siap diverifikasi →
  * Keberatan wali; kolom kanan 420px: ringkasan → Belum lengkap (jarak 40).
+ *
+ * Temuan #46: "Koreksi dari tutor" (pengajuan menunggu, semua bulan) di
+ * atas Keberatan wali; ketuk → Tinjau Koreksi.
  */
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
@@ -67,6 +72,7 @@ function VerifikasiPresensi() {
     placeholderData: keepPreviousData,
   })
   const data = query.data
+  const corrections = useQuery(correctionsQuery("menunggu")).data ?? []
   const [confirmOpen, setConfirmOpen] = React.useState(false)
 
   const periodPill = data && (
@@ -163,6 +169,26 @@ function VerifikasiPresensi() {
 
           <div className="gap-ns-2xl grid lg:contents">
             <div className="gap-ns-2xl flex flex-col wide:col-start-1 wide:row-span-2 wide:row-start-1">
+              {corrections.length > 0 && (
+                <DashboardSection title={`Koreksi dari tutor · ${corrections.length}`}>
+                  <DashboardList>
+                    {corrections.map((c) => (
+                      <ListItem
+                        key={c.id}
+                        icon={<PencilLineIcon />}
+                        title={`${c.subject} · ${firstName(c.studentName)} × ${c.tutorName
+                          .split(" ")
+                          .slice(0, 2)
+                          .join(" ")}`}
+                        description={`${c.start ? `${formatWeekdayDate(c.start)} · ` : ""}“${shortReason(c.reason)}”`}
+                        chevron
+                        render={<Link to={`/pengelola/koreksi-presensi/${c.id}`} />}
+                      />
+                    ))}
+                  </DashboardList>
+                </DashboardSection>
+              )}
+
               {data.objections.length > 0 && (
                 <DashboardSection title="Keberatan wali">
                   <DashboardList>

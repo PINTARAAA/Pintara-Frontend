@@ -138,24 +138,29 @@ Terdampak BUG-01, BUG-04, BUG-06.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/tutor/presensi/:id/koreksi` | `submitCorrection` | `features/presensi/api/presensi.ts` | tombol "Ajukan koreksi" di Detail Presensi tutor (ganti teks di `isi-presensi.tsx:128`) | ⬜ |
-| GET | `/pengelola/koreksi-presensi?status=` | `getCorrections` / `correctionsQuery` | `features/presensi/api/verifikasi-presensi.ts` | daftar koreksi di Verifikasi Presensi | ⬜ |
-| POST | `/pengelola/koreksi-presensi/:id` | `decideCorrection` | sama | **baru** `/pengelola/koreksi-presensi/:correctionId` (tujuan notifikasi) | ⬜ |
+| POST | `/tutor/presensi/:id/koreksi` | `submitCorrection` | `features/presensi/api/presensi.ts` | tombol "Ajukan koreksi" di Detail Presensi tutor → **baru** `/tutor/presensi/status/:sessionId/koreksi` | ✅ |
+| GET | `/pengelola/koreksi-presensi?status=` | `getCorrections` / `correctionsQuery` | `features/presensi/api/verifikasi-presensi.ts` | daftar "Koreksi dari tutor" di Verifikasi Presensi | ✅ |
+| POST | `/pengelola/koreksi-presensi/:id` | `decideCorrection` | sama | **baru** `/pengelola/koreksi-presensi/:correctionId` (tujuan notifikasi) | ✅ |
 
 - **Body:** `submitCorrection(sessionId, { changes: { held?, actualStart?, actualEnd?, studentPresent?, topic?, notes?, cancelReason? }, reason })` → detail sesi tutor. `decideCorrection(id, { decision: "setujui" | "tolak", note? })`.
 - **Error:** `409 not_filled`, `409 already_finalized`, `409 correction_pending`, `409 already_processed`; `422` field `changes`.
+- **Dikerjakan (tahap 4):** tipe `CorrectionChanges`, `CorrectionSummary`, `AttendanceCorrection`; `record.correction`. Layar `AjukanKoreksi` berisi data presensi saat ini dan hanya mengirim field yang berubah (FE juga menolak bila tidak ada perubahan). Detail Presensi: tombol "Ajukan Koreksi" (bila belum final dan tidak ada yang menunggu) dan kartu "Pengajuan koreksi" (status, perubahan, alasan, catatan pengelola). Pengelola: bagian "Koreksi dari tutor" di Verifikasi Presensi dan layar `TinjauKoreksi` (data lama dicoret vs diajukan, catatan opsional, Tolak · Setujui Koreksi). Kode 409 dipetakan ke pesan lewat `presensiConflictMessage`.
+- **Uji di browser:** `budi.santoso` kirim tanpa perubahan → banner "Belum ada perubahan" + galat alasan ✅; ubah materi + alasan → toast, kartu "Menunggu keputusan", tombol Ajukan Koreksi hilang ✅. `ila` → "Koreksi dari tutor · 1" ✅ → Tinjau Koreksi → Tolak dengan catatan → toast "Koreksi ditolak", daftar kosong lagi ✅. Setujui belum diuji agar presensi seed tidak berubah.
+- **Celah kontrak BE:** belum ada `GET /pengelola/koreksi-presensi/:id`; layar detail mengambil seluruh daftar lalu memilih berdasarkan ID. Notifikasi keputusan untuk tutor menuju `/tutor/presensi/:id` (layar Isi Presensi), bukan Detail Presensi `/tutor/presensi/status/:id`.
 - **Tipe (`types/presensi.ts`):** `AttendanceCorrection = { id, sessionId, tutorId, tutorName, studentName, subject, start, changes, reason, status: "menunggu" | "disetujui" | "ditolak", submittedAt, decidedAt?, note?, current }`; detail sesi + `correction?: { status, changes, reason, submittedAt, decidedAt? }`.
 
 ### #47 · Klarifikasi tutor atas keberatan
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/tutor/presensi/:id/klarifikasi` | `submitClarification` | `features/presensi/api/presensi.ts` | form klarifikasi di Detail Presensi tutor (ganti teks di `detail-presensi.tsx:149`) | ⬜ |
-| GET | `/pengelola/presensi/:id/keberatan` | `getObjection` (+ `clarification`) | `features/presensi/api/verifikasi-presensi.ts` | kartu klarifikasi di Tinjau Keberatan | ⬜ |
+| POST | `/tutor/presensi/:id/klarifikasi` | `submitClarification` | `features/presensi/api/presensi.ts` | form klarifikasi di Detail Presensi tutor | ✅ |
+| GET | `/pengelola/presensi/:id/keberatan` | `getObjection` (+ `clarification`) | `features/presensi/api/verifikasi-presensi.ts` | "Klarifikasi tutor" di kartu Data dari tutor, Tinjau Keberatan | ✅ |
 
 - **Body:** `submitClarification(sessionId, { message })` → detail sesi tutor.
 - **Error:** `409 not_objected`, `409 already_processed`, `409 already_filled`.
 - **Tipe:** `clarification?: { message: string; submittedAt: Date }` di detail sesi tutor dan `Objection`.
+- **Dikerjakan (tahap 4):** `record.clarification`; `submitClarification`. Detail Presensi: saat keberatan belum diputuskan dan belum ada klarifikasi, kartu "Beri klarifikasi" (maks. 500 karakter, sekali kirim); sesudahnya kartu "Klarifikasi Anda". Tinjau Keberatan menampilkan klarifikasi atau "Tutor belum mengirim klarifikasi."
+- **Uji di browser:** belum. Data lokal tidak punya sesi berstatus keberatan, dan membuatnya berarti mengubah presensi seed. Typecheck + lint lolos.
 
 ### #48 · Pengguna memperbarui data sendiri
 

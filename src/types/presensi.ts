@@ -21,6 +21,59 @@ export type AttendanceRecord = {
   validatedAt?: Date
   review?: { corrected: boolean; note: string; at: Date }
   finalAt?: Date
+  /* Pengajuan koreksi terakhir dari tutor (temuan #46) */
+  correction?: CorrectionSummary
+  /* Klarifikasi tutor atas keberatan wali (temuan #47) */
+  clarification?: { message: string; submittedAt: Date }
+}
+
+/* Field presensi yang boleh dikoreksi; hanya yang berubah yang dikirim */
+export type CorrectionChanges = Partial<{
+  held: boolean
+  actualStart: string
+  actualEnd: string
+  studentPresent: boolean
+  topic: string
+  notes: string
+  cancelReason: string
+}>
+
+export type CorrectionStatus = "menunggu" | "disetujui" | "ditolak"
+
+export type CorrectionSummary = {
+  id: string
+  status: CorrectionStatus
+  changes: CorrectionChanges
+  reason: string
+  submittedAt: Date
+  decidedAt?: Date
+  note?: string
+}
+
+/* Pengajuan koreksi di sisi pengelola (GET /pengelola/koreksi-presensi) */
+export type AttendanceCorrection = CorrectionSummary & {
+  sessionId: string
+  tutorId: string
+  tutorName: string
+  studentName: string
+  subject: string
+  start: Date | null
+  /* Data presensi saat ini (sebelum koreksi diterapkan) */
+  current: {
+    held: boolean
+    actualStart: string | null
+    actualEnd: string | null
+    studentPresent: boolean | null
+    topic: string | null
+    notes: string | null
+    cancelReason: string | null
+    validation: ValidationStatus
+  } | null
+}
+
+export type CorrectionDecision = {
+  decision: "setujui" | "tolak"
+  note?: string
 }
 
 export type TutorSession = {

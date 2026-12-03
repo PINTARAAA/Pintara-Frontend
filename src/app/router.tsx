@@ -126,6 +126,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Tinjau Keberatan", hideBottomNav: true },
       lazy: () => import("@/pages/presensi/tinjau-keberatan").then(toRoute),
     },
+    {
+      /* Temuan #46 · Tinjau koreksi presensi dari tutor */
+      path: "koreksi-presensi/:correctionId",
+      handle: { title: "Tinjau Koreksi", hideBottomNav: true },
+      lazy: () => import("@/pages/presensi/tinjau-koreksi").then(toRoute),
+    },
     /* P7 · Rekap & Pembayaran Honor (:month = YYYY-MM) */
     {
       path: "keuangan/honor/:month/:tutorId",
@@ -322,6 +328,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       path: "presensi/status/:sessionId",
       handle: { title: "Detail Presensi", hideBottomNav: true },
       lazy: () => import("@/pages/presensi/detail-presensi").then(toRoute),
+    },
+    {
+      /* Temuan #46 · Ajukan koreksi presensi */
+      path: "presensi/status/:sessionId/koreksi",
+      handle: { title: "Ajukan Koreksi", hideBottomNav: true },
+      lazy: () => import("@/pages/presensi/ajukan-koreksi").then(toRoute),
     },
     {
       path: "presensi/:sessionId",
