@@ -38,6 +38,11 @@ import { cn } from "@/lib/styles"
  *     label kecil). Tombol "Buka" membuka Sidebar penuh sebagai laci yang
  *     melayang di atas konten (dengan scrim), jadi konten tidak terjepit.
  *     Laci menutup saat menu dipilih, scrim diketuk, atau Esc ditekan.
+ *     Selama laci terbuka konten di belakangnya `inert` (tidak bisa
+ *     difokus/di-Tab) dan halaman tidak bisa di-scroll; setelah ditutup lewat
+ *     Esc/scrim fokus kembali ke tombol yang membukanya.
+ * Layar sangat lebar: area konten dibatasi 1360px di tengah agar baris daftar
+ *   tidak terlalu panjang (tidak berpengaruh sampai layar 1440px).
  *
  * Navigasi tidak ikut di-render ulang saat berpindah halaman.
  */
@@ -77,6 +82,15 @@ function useShellSidebar({ collapsible }: { collapsible: boolean }) {
   const [desktopCollapsed, setDesktopCollapsed] =
     React.useState(readStoredCollapsed)
   const [drawerOpen, setDrawerOpen] = React.useState(false)
+  /* Elemen yang membuka laci (tombol "Buka"), untuk mengembalikan fokus */
+  const returnFocusRef = React.useRef<HTMLElement | null>(null)
+  const restoreFocusRef = React.useRef(false)
+
+  /* Tutup lewat Esc/scrim: fokus kembali ke pembuka laci */
+  const dismissDrawer = React.useCallback(() => {
+    restoreFocusRef.current = true
+    setDrawerOpen(false)
+  }, [])
 
   /* Tutup laci saat berpindah halaman atau melewati batas 1024px */
   const [prev, setPrev] = React.useState({ pathname, isWide })
@@ -88,14 +102,32 @@ function useShellSidebar({ collapsible }: { collapsible: boolean }) {
   React.useEffect(() => {
     if (!drawerOpen) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawerOpen(false)
+      /* Esc yang sudah ditangani popup lain (dialog, menu Tema) diabaikan */
+      if (event.key === "Escape" && !event.defaultPrevented) dismissDrawer()
     }
+    /* Kunci scroll halaman di belakang laci */
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
+    root.style.overflow = "hidden"
     document.addEventListener("keydown", onKeyDown)
-    return () => document.removeEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("keydown", onKeyDown)
+      root.style.overflow = previousOverflow
+    }
+  }, [drawerOpen, dismissDrawer])
+
+  React.useEffect(() => {
+    if (drawerOpen || !restoreFocusRef.current) return
+    restoreFocusRef.current = false
+    returnFocusRef.current?.focus()
   }, [drawerOpen])
 
   const setCollapsed = (next: boolean) => {
     if (!isWide) {
+      if (!next && document.activeElement instanceof HTMLElement) {
+        returnFocusRef.current = document.activeElement
+      }
+      if (next) restoreFocusRef.current = true
       setDrawerOpen(!next)
       return
     }
@@ -112,7 +144,7 @@ function useShellSidebar({ collapsible }: { collapsible: boolean }) {
     collapsed: isWide ? collapsible && desktopCollapsed : !drawerOpen,
     setCollapsed,
     drawer: !isWide && drawerOpen,
-    closeDrawer: () => setDrawerOpen(false),
+    closeDrawer: dismissDrawer,
   }
 }
 
@@ -285,7 +317,10 @@ function AppShell({
         />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        inert={drawer}
+        className="flex w-full min-w-0 flex-1 flex-col lg:mx-auto lg:max-w-340"
+      >
         <Outlet />
       </div>
 
