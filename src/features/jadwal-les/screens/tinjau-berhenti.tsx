@@ -183,7 +183,7 @@ function DecisionForm({ request }: { request: StopRequest }) {
   const impact =
     request.type === "berhenti"
       ? `Les ${request.studentName} selesai dan sesi mulai ${formatDateLong(request.effectiveFrom)} dibatalkan.`
-      : `Sesi ${request.studentName} pada ${stopPeriod(request).toLowerCase()} dibatalkan, lalu les berjalan lagi.`
+      : `Sesi ${request.studentName} pada ${stopPeriod(request)} dibatalkan, lalu les berjalan lagi.`
 
   return (
     <DetailScreen
