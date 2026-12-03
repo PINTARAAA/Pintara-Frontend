@@ -142,7 +142,11 @@ function MobileDashboard({ data }: { data: TutorDashboardData }) {
             ))}
           </DashboardList>
         ) : (
-          <EmptyNote>Belum ada jadwal berikutnya.</EmptyNote>
+          <EmptyNote
+            icon={<CalendarIcon />}
+            title="Belum ada jadwal berikutnya"
+            description="Les yang sudah diatur akan muncul di sini."
+          />
         )}
       </DashboardSection>
 
@@ -245,7 +249,14 @@ function AgendaList({ data }: { data: TutorDashboardData }) {
   const next = data.nextSession
 
   if (!next && data.upcoming.length === 0) {
-    return <EmptyNote>Belum ada jadwal berikutnya.</EmptyNote>
+    return (
+      <EmptyNote
+        variant="plain"
+        icon={<CalendarIcon />}
+        title="Belum ada jadwal berikutnya"
+        description="Les yang sudah diatur akan muncul di sini."
+      />
+    )
   }
 
   const nextBadge = !next
