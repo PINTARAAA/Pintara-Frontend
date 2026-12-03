@@ -16,7 +16,8 @@ import {
 } from "@/features/pendaftaran/schemas"
 
 /* Langkah 3 · Jadwal Belajar */
-function StepJadwalBelajar() {
+/* `showNote`: banner "Jadwal belum final" (hanya untuk wali yang mendaftar) */
+function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
   const { control, formState } = useFormContext<PendaftaranInput>()
   const { errors } = formState
   const frequency = useWatch({ control, name: "frequency" })
@@ -94,11 +95,13 @@ function StepJadwalBelajar() {
         </Field>
       </FormGroup>
 
-      <AlertBanner
-        status="info"
-        title="Jadwal belum final"
-        description="Jadwal akan dikonfirmasi Pengelola LBB setelah tutor yang sesuai ditemukan."
-      />
+      {showNote && (
+        <AlertBanner
+          status="info"
+          title="Jadwal belum final"
+          description="Jadwal akan dikonfirmasi Pengelola LBB setelah tutor yang sesuai ditemukan."
+        />
+      )}
     </>
   )
 }

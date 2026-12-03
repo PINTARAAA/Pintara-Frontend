@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import type { RegistrationEditInput } from "@/features/verifikasi/schemas"
 import { httpClient, isApiError } from "@/lib/api"
 import type {
   Level,
@@ -107,6 +108,34 @@ export async function verifyRegistration(
 ): Promise<PengelolaRegistration> {
   const { data } = await httpClient.post<PengelolaRegistration>(
     `/pengelola/pendaftaran/${encodeURIComponent(id)}/verifikasi`
+  )
+  return data
+}
+
+/*
+ * Perbaiki data sebelum verifikasi. 409 already_processed bila pendaftaran
+ * sudah diverifikasi/ditolak (data terkunci). `grade` seperti "7 SMP".
+ */
+export async function updateRegistration(
+  id: string,
+  input: RegistrationEditInput
+): Promise<PengelolaRegistration> {
+  const { data } = await httpClient.put<PengelolaRegistration>(
+    `/pengelola/pendaftaran/${encodeURIComponent(id)}`,
+    {
+      studentName: input.studentName.trim(),
+      grade: input.grade,
+      school: input.school.trim(),
+      address: input.address.trim(),
+      parentName: input.parentName.trim(),
+      parentSalutation: input.parentSalutation,
+      parentPhone: input.parentPhone.trim(),
+      subjects: input.subjects,
+      days: input.days,
+      startTime: input.startTime,
+      frequency: input.frequency,
+      notes: input.notes.trim(),
+    }
   )
   return data
 }
