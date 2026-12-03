@@ -5,7 +5,7 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react"
 
-import pintaraLogo from "@/assets/pintara-logo.png"
+import pintaraLogo from "@/assets/pintara-logo-transparent.png"
 import { useControllableState } from "@/hooks/state/use-controllable-state"
 import { cn } from "@/lib/styles"
 
@@ -80,9 +80,12 @@ function Sidebar({
   )
 }
 
-/* Logo Pintara 48px + nama produk (Headline/Bold) */
+/*
+ * Logo PINTARA 48px + nama produk (Headline/Bold). Logo berlatar transparan
+ * agar menyatu dengan latar Sidebar di mode gelap.
+ */
 function SidebarBrand({
-  name = "Pintara",
+  name = "PINTARA",
   logo = pintaraLogo,
   className,
   ...props
