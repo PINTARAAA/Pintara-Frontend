@@ -61,6 +61,7 @@ function LainnyaPengelola() {
               size="compact"
               name={data.name}
               initials={data.initials}
+              avatarUrl={data.avatarUrl}
               role={data.role}
               email={data.email}
             />

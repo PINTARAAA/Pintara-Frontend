@@ -166,6 +166,7 @@ function ReviewForm({ session }: { session: AttendanceSession }) {
         <div className="flex flex-col items-center gap-ns-s text-center leading-normal">
           <InitialsAvatar
             initials={session.tutor.initials}
+            src={session.tutor.avatarUrl}
             className="size-16 text-body"
           />
           <h2 className="text-body font-bold text-grayscale-text-title">

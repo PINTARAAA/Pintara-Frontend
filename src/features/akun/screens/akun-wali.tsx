@@ -53,6 +53,7 @@ function AkunWali() {
             <AccountProfile
               name={account.name}
               initials={account.initials}
+              avatarUrl={account.avatarUrl}
               role={account.role}
               email={account.email}
             />

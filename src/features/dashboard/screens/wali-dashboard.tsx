@@ -159,6 +159,7 @@ function MobileDashboard({
               leading={
                 <InitialsAvatar
                   initials={data.nextSession.tutor.initials}
+                  src={data.nextSession.tutor.avatarUrl}
                   tone="inverse"
                 />
               }
@@ -445,6 +446,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
             <div className="flex items-center gap-ns-s">
               <InitialsAvatar
                 initials={next.tutor.initials}
+                src={next.tutor.avatarUrl}
                 tone="inverse"
                 className="size-6 text-footnote"
               />

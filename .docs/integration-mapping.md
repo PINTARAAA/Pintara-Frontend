@@ -219,6 +219,8 @@ Terdampak BUG-10.
 - **Error:** `400` file kosong; `422` format/ukuran.
 - **Tipe:** `avatarUrl: string | null` pada `SessionUser`, akun wali/tutor/pengelola, objek `tutor` (dashboard, jadwal, data master, pencocokan, penawaran), `student`/`parent` di sesi tutor, dan item Manajemen Akun.
 - **Komponen:** `components/ui/avatar.tsx` menampilkan `resolveFileUrl(avatarUrl)` bila ada, selain itu tetap inisial. Setelah unggah, invalidate `["auth", "me"]` dan query akun.
+- **Dikerjakan (tahap 2) · tampilan foto:** `InitialsAvatar` (`features/dashboard/components/initials-avatar.tsx`) menerima `src` dan kembali ke inisial bila foto gagal dimuat. `avatarUrl` ditambahkan ke `AuthUser` (login & `/auth/me`), `WaliAccount`, `TutorAccount`, `PengelolaMenu`, `Person` (dashboard), tutor di sesi absensi, dan `Tutor` (Data Master). Foto dipakai di kartu Akun ketiga peran, Beranda wali (tutor), Beranda tutor (wali), Beri Ulasan, dan Profil Tutor.
+- **Celah kontrak BE:** `avatarUrl` belum dikirim di `GET /pengelola/tutor` (daftar), `GET /pengelola/akun` dan `/:id`, `GET /pengelola/pencocokan/:id`, serta daftar jadwal tutor. Di objek tutor/wali/siswa BE hanya mengirimnya bila foto ada (field tidak muncul bila `null`). Layar yang memakai endpoint tersebut tetap menampilkan inisial.
 
 ### #53 · Notifikasi baru untuk pengelola
 

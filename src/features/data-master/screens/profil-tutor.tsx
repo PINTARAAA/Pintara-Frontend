@@ -113,6 +113,7 @@ function ProfilTutor() {
           <ProfileHeader
             name={tutor.name}
             initials={initialsOf(tutor.name)}
+            avatarUrl={tutor.avatarUrl}
             caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })} · ${tutor.activeStudents} siswa aktif`}
             status={tutor.status}
           />

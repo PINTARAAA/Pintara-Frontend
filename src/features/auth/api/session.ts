@@ -15,6 +15,7 @@ type MeResponse = {
   username: string
   email: string | null
   whatsapp: string | null
+  avatarUrl: string | null
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
@@ -22,7 +23,11 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
   try {
     const { data } = await httpClient.get<MeResponse>("/auth/me")
-    return { name: data.name, role: data.role }
+    return {
+      name: data.name,
+      role: data.role,
+      avatarUrl: data.avatarUrl ?? null,
+    }
   } catch (error) {
     if (
       isApiError(error) &&

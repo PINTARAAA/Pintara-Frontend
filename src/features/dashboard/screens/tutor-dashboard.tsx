@@ -105,6 +105,7 @@ function MobileDashboard({ data }: { data: TutorDashboardData }) {
               leading={
                 <InitialsAvatar
                   initials={data.nextSession.student.initials}
+                  src={data.nextSession.student.avatarUrl}
                   tone="inverse"
                 />
               }

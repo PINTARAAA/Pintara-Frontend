@@ -34,11 +34,17 @@ import { getErrorMessage } from "@/lib/api"
 function ProfileHeader({
   name,
   initials,
+  avatarUrl,
+  avatarSlot,
   caption,
   status,
 }: {
   name: string
   initials: string
+  /* Foto profil (temuan #52); kosong = inisial */
+  avatarUrl?: string | null
+  /* Pengganti avatar, mis. avatar yang bisa diketuk untuk ganti foto */
+  avatarSlot?: React.ReactNode
   caption: React.ReactNode
   status: AccountStatus
 }) {
@@ -47,7 +53,13 @@ function ProfileHeader({
       aria-label="Identitas"
       className="gap-ns-l border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex items-center rounded-(--comp-radius-md) border leading-normal"
     >
-      <InitialsAvatar initials={initials} className="text-subtitle size-14" />
+      {avatarSlot ?? (
+        <InitialsAvatar
+          initials={initials}
+          src={avatarUrl}
+          className="text-subtitle size-14"
+        />
+      )}
       <div className="gap-ns-2xs flex min-w-0 flex-col items-start">
         <h2 className="text-body text-grayscale-text-title font-bold">{name}</h2>
         <p className="text-caption text-grayscale-text-caption">{caption}</p>
