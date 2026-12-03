@@ -121,24 +121,43 @@ export const studentBillQuery = (id: string) =>
     queryFn: () => getStudentBill(id),
   })
 
+/* Unggahan bukti (maks. 5 MB) butuh waktu lebih lama dari batas umum 15 detik */
+const UPLOAD_TIMEOUT_MS = 120_000
+
 /*
- * Catat pembayaran yang diterima di luar payment gateway. Bukti hanya
- * dicatat nama & ukurannya (BE tidak menerima file). 422 bila nominal ≤ 0
- * atau melebihi sisa; wali mendapat notifikasi dari BE.
+ * Catat pembayaran yang diterima di luar payment gateway. Bila ada bukti,
+ * dikirim multipart dengan file `proof` (BE menyimpannya); tanpa bukti cukup
+ * JSON. 400 bila nominal ≤ 0 atau melebihi sisa; wali mendapat notifikasi.
  */
 export async function recordManualPayment(
   id: string,
-  input: ManualPaymentInput
+  input: ManualPaymentInput,
+  onProgress?: (percent: number) => void
 ): Promise<StudentBill> {
-  const { data } = await httpClient.post<StudentBill>(
-    `/pengelola/tagihan/${encodeURIComponent(id)}/pembayaran`,
-    {
+  const url = `/pengelola/tagihan/${encodeURIComponent(id)}/pembayaran`
+  const fields = {
+    amount: String(input.amount),
+    paidAt: input.paidAt.toISOString(),
+    method: input.method,
+  }
+  if (!input.proof) {
+    const { data } = await httpClient.post<StudentBill>(url, {
+      ...fields,
       amount: input.amount,
-      paidAt: input.paidAt.toISOString(),
-      method: input.method,
-      ...(input.proof && { proof: input.proof }),
-    }
-  )
+    })
+    return data
+  }
+  const form = new FormData()
+  for (const [key, value] of Object.entries(fields)) form.append(key, value)
+  form.append("proof", input.proof)
+  const { data } = await httpClient.post<StudentBill>(url, form, {
+    timeout: UPLOAD_TIMEOUT_MS,
+    onUploadProgress: (event) => {
+      if (event.total && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100))
+      }
+    },
+  })
   return data
 }
 

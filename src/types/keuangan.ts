@@ -90,7 +90,7 @@ export type BillPayment = {
   method: BillPaymentMethod
   status: "berhasil" | "kedaluwarsa" | "gagal"
   createdAt: Date
-  manual?: { proof?: { name: string; size: number } }
+  manual?: { proof?: { name: string; size: number; url?: string } }
 }
 
 export type StudentBill = {
@@ -155,7 +155,8 @@ export type ManualPaymentInput = {
   amount: number
   paidAt: Date
   method: ManualMethod
-  proof?: { name: string; size: number }
+  /* Berkas bukti (opsional), dikirim sebagai multipart `proof` */
+  proof?: File
 }
 
 export type ReportType = "ringkasan" | "tagihan" | "honor" | "lengkap"

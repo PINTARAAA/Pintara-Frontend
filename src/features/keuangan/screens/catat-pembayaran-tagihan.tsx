@@ -121,7 +121,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const clear = (key: keyof Errors) =>
     setErrors((e) => ({ ...e, [key]: undefined }))
 
-  /* BE hanya mencatat nama & ukuran bukti, jadi file cukup divalidasi di sini */
+  /* File divalidasi di sini; diunggah bersama pembayaran saat disimpan */
   const selectFile = (file: File) => {
     const invalid = validateDocumentation(file)
     if (invalid) {
@@ -149,16 +149,16 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   }
 
   const save = useMutation({
-    mutationFn: () =>
-      recordManualPayment(bill.id, {
-        amount,
-        paidAt: paidAt ?? new Date(),
-        method,
-        proof:
-          doc.file && doc.status === "success"
-            ? { name: doc.file.name, size: doc.file.size }
-            : undefined,
-      }),
+    mutationFn: () => {
+      const proof = doc.file && doc.status === "success" ? doc.file : undefined
+      /* Progres unggah bukti tampil di kotak file selama menyimpan */
+      if (proof) setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
+      return recordManualPayment(
+        bill.id,
+        { amount, paidAt: paidAt ?? new Date(), method, proof },
+        (progress) => setDoc((d) => ({ ...d, progress }))
+      )
+    },
     networkMode: "always",
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
@@ -170,7 +170,8 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       navigate(-1)
     },
     onError: (error) => {
-      /* Sisa tagihan mungkin sudah berubah (mis. 422 nominal tidak valid) */
+      if (doc.file) setDoc((d) => ({ ...d, status: "success", progress: 100 }))
+      /* Sisa tagihan mungkin sudah berubah (mis. 400 nominal tidak valid) */
       void queryClient.invalidateQueries({
         queryKey: studentBillQuery(bill.id).queryKey,
       })
