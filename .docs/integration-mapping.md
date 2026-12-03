@@ -1,0 +1,291 @@
+# Mapping Integrasi Endpoint Fase 6 · PINTARA
+
+Dari: tim Frontend · Sumber BE: `Pintara-Backend` @ `ec98d21` · 3 Desember 2026
+
+## 1. Konteks
+
+- **Cakupan.** Endpoint dan field baru yang dikerjakan BE untuk 15 temuan terbuka di `api-docs.md` (#36–#54). 105 endpoint yang sudah terintegrasi tidak dibahas ulang (lihat `api-docs.md` Lampiran A).
+- **Isi.** Untuk setiap endpoint: fungsi API FE, file tempatnya, layar dan route yang memakainya, tipe yang perlu ditambah, dan status FE saat ini.
+- **Bug BE** yang memengaruhi integrasi ditandai `BUG-NN` dan dirinci di `bug-reports.md`. Endpoint yang terdampak bug kritis sebaiknya diintegrasikan setelah BE memperbaikinya.
+- **Path** file FE relatif terhadap `pintara-frontend/src/`.
+
+### Status FE
+
+| Status | Arti | Jumlah endpoint |
+| --- | --- | --- |
+| ✅ | Fungsi API dan layar sudah ada (dibuat lebih dulu dari BE atau kontraknya tidak berubah); tinggal uji dengan BE | 9 |
+| 🟡 | Sebagian ada (layar atau fungsi), field atau tipe perlu ditambah | 5 |
+| ⬜ | Belum ada di FE | 37 |
+| | **Total baris mapping (endpoint baru + endpoint lama yang berubah)** | **51** |
+
+### Konvensi
+
+Mengikuti pola yang sudah dipakai di `features/*/api/*.ts`:
+
+- Satu fungsi `async` per endpoint memakai `httpClient` dari `@/lib/api`; GET juga punya `xxxQuery()` (`queryOptions`) dengan `queryKey` diawali nama fitur.
+- Parameter path di-`encodeURIComponent`.
+- Error dibaca lewat helper `isXxxError` di `@/lib/api` (mis. `isAlreadyProcessedError`); kode baru ditambahkan di sana.
+- Mutasi meng-invalidate `queryKey` fitur terkait. Mutasi yang memengaruhi notifikasi juga meng-invalidate `["notifikasi"]`.
+
+## 2. Urutan pengerjaan yang disarankan
+
+| Tahap | Temuan | Alasan |
+| --- | --- | --- |
+| 1 | #41, #54 | FE sudah siap; cukup uji dengan BE dan bersihkan komentar "masih dikerjakan BE" |
+| 2 | #52, #48, #39, #53 | Perubahan kecil di layar yang sudah ada (Akun, Riwayat Notifikasi, ikon notifikasi) |
+| 3 | #51 | Sambungkan SSE ke `notification-watcher.tsx` agar tahap berikutnya langsung terasa realtime |
+| 4 | #46, #47, #50 | Alur tutor baru di layar presensi dan honor |
+| 5 | #45, #49 | Alur wali ↔ pengelola (usulan jadwal, berhenti/cuti) |
+| 6 | #42 | Tarif + terbitkan tagihan, **setelah BUG-05 dan BUG-09 diperbaiki** |
+| 7 | #36, #44 | Kredensial dan konsultasi, **setelah BUG-01 s.d. BUG-04 dan BUG-06 diperbaiki** |
+
+## 3. Mapping per temuan
+
+### #36 · Kredensial akun
+
+Terdampak BUG-02, BUG-03, BUG-04, BUG-06, BUG-11.
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/auth/login` | `login` (ubah tipe respons) | `features/auth/api/login.ts` | Masuk → arahkan ke Ganti Password bila `mustChangePassword` | 🟡 |
+| GET | `/auth/me` | `getCurrentUser` (ubah tipe respons) | `features/auth/api/session.ts`, `app/auth-guards.ts` | guard: paksa ke Ganti Password bila `mustChangePassword` | 🟡 |
+| POST | `/auth/ganti-password` | `changePassword` | **baru** `features/auth/api/password.ts` | **baru** `/{peran}/akun/ganti-password` (wali, tutor, pengelola) | ⬜ |
+| POST | `/auth/lupa-password` | `forgotPassword` | **baru** `features/auth/api/password.ts` | **baru** `/masuk/lupa-password` (publik) | ⬜ |
+| POST | `/pengelola/tutor` | `saveTutor` (baca `credentialDelivery`) | `features/data-master/api/data-master.ts` | toast di Form Tutor | ⬜ |
+| POST | `/pengelola/akun` | `saveAccount` (baca `credentialDelivery`) | `features/manajemen-akun/api/akun.ts` | toast di Form Akun | ⬜ |
+| POST | `/pengelola/akun/:id/reset-password` | `resetPassword` (respons `{ email, credentialDelivery }`) | `features/manajemen-akun/api/akun.ts` | toast di Detail Akun | ⬜ |
+
+- **Body:** `changePassword({ currentPassword, newPassword })` → `204`. `forgotPassword({ identifier })` → selalu `204`.
+- **Error:** `400 invalid_password` (field `currentPassword`); `422 VALIDATION_ERROR` field `newPassword` (min. 8 karakter / sama dengan lama).
+- **Tipe (`types/auth.ts`):** `SessionUser` + `mustChangePassword: boolean`, `avatarUrl: string | null`. **Tipe baru:** `CredentialDelivery = { channel: "email" | "whatsapp"; to: string; status: "terkirim" | "gagal"; reason?: string; logId?: string; simulated?: boolean }` (`simulated` menunggu BUG-06).
+- **Toast:** `terkirim` → "Password sementara dikirim ke {to}"; `gagal` → "Gagal mengirim password sementara" + tautan ke `/pengelola/riwayat-notifikasi/{logId}`.
+- **Teks yang disesuaikan:** "Lupa password?" di halaman masuk (kini ke layar baru, bukan WhatsApp), FAQ landing page, dan kartu Akun wali.
+
+### #39 · Pengiriman WhatsApp/email
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/pengelola/riwayat-notifikasi` | `getNotificationLogs` (field baru) | `features/riwayat-notifikasi/api/riwayat-notifikasi.ts` | Riwayat Notifikasi: lencana "Simulasi" | 🟡 |
+| GET | `/pengelola/riwayat-notifikasi/:id` | `getNotificationLog` (field baru) | sama | Detail Notifikasi: lencana "Simulasi" | 🟡 |
+| POST | `/pengelola/riwayat-notifikasi/:id/kirim-ulang` | `resendNotification` | sama | tanpa perubahan kontrak | ✅ |
+| POST | `/pengelola/riwayat-notifikasi/kirim-ulang` | `resendAllFailed` | sama | tanpa perubahan kontrak | ✅ |
+
+- **Tipe (`types/riwayat-notifikasi.ts`):** `NotificationLog` + `simulated: boolean`; `kind` + `"kredensial-akun"`.
+- **Catatan:** detail log `kredensial-akun` saat ini menampilkan password plaintext (BUG-03). Sampai diperbaiki, FE sebaiknya menyembunyikan isi `message` untuk jenis ini.
+
+### #41 · Penawaran tutor
+
+FE sudah siap (`penawaran-tutor.ts`, 3 layar, route, tipe `TutorOfferList` + `answeredBy`, ikon `user-plus`).
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/tutor/penawaran` | `getTutorOffers` / `tutorOffersQuery` | `features/penawaran/api/penawaran-tutor.ts` | `/tutor/penawaran` (`pages/penawaran/penawaran-tutor`) | ✅ |
+| GET | `/tutor/penawaran/:id` | `getTutorOffer` / `tutorOfferQuery` | sama | `/tutor/penawaran/:offerId` | ✅ |
+| POST | `/tutor/penawaran/:id/terima` | `acceptTutorOffer` | sama | Detail Penawaran | ✅ |
+| POST | `/tutor/penawaran/:id/tolak` | `declineTutorOffer` | sama | `/tutor/penawaran/:offerId/tolak` | ✅ |
+| GET | `/tutor/dashboard` | `getTutorDashboard` (tugas `penawaran`) | `features/dashboard/api/tutor-dashboard.ts` | Beranda tutor | ✅ |
+
+- **Yang perlu diubah:** komentar di `penawaran-tutor.ts` ("Endpoint /tutor/penawaran masih dikerjakan BE") dan komentar error `400` → `422 VALIDATION_ERROR`.
+- **Uji:** 404 untuk penawaran tutor lain; `409 already_answered` bila pengelola sudah mencatat jawaban; Detail Penawaran pengelola menampilkan "Dijawab oleh tutor".
+
+### #42 · Tarif & penerbitan tagihan
+
+Terdampak BUG-05, BUG-09.
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/pengelola/tarif` | `getTariffs` / `tariffsQuery` | **baru** `features/keuangan/api/tarif.ts` | **baru** `/pengelola/tarif` (menu Lainnya) | ⬜ |
+| PUT | `/pengelola/tarif` | `saveTariffs` | sama | layar Tarif | ⬜ |
+| POST | `/pengelola/tagihan/terbitkan` | `issueBills` | `features/keuangan/api/laporan.ts` | tombol "Terbitkan tagihan" di Laporan Keuangan / Tagihan Siswa | ⬜ |
+| GET | `/pengelola/tagihan?periode=YYYY-MM` | `getStudentBills` (+ `generatedAt`) | `features/keuangan/api/laporan.ts` | "Diterbitkan {tanggal}" di Tagihan Siswa | 🟡 |
+
+- **Body:** `saveTariffs({ rates: [{ level: "SD" | "SMP" | "SMA", subject: string | null, pricePerSession: number }] })` → `{ rates }`. `issueBills({ month: "2026-12" })` → `{ month, created, skipped: [{ studentId, reason: "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi" }], generatedAt }`.
+- **Error:** `409 already_generated` (`details: { month, skipped }`); `422 VALIDATION_ERROR` field `rates.N.level` / `rates.N.pricePerSession`.
+- **Tipe baru (`types/keuangan.ts`):** `Tariff`, `IssueBillsResult`; `StudentBillList` + `generatedAt: Date | null`.
+
+### #44 · Konsultasi calon wali
+
+Terdampak BUG-01, BUG-04, BUG-06.
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/publik/konsultasi` | `submitConsultation` | **baru** `features/landing/api/konsultasi.ts` | formulir "Konsultasi gratis" di landing (`features/landing/screens/landing.tsx`) | ⬜ |
+| GET | `/pengelola/konsultasi?status=` | `getConsultations` / `consultationsQuery` | **baru** `features/konsultasi/api/konsultasi.ts` | **baru** `/pengelola/konsultasi` (menu Lainnya) | ⬜ |
+| PATCH | `/pengelola/konsultasi/:id` | `updateConsultation` | sama | **baru** `/pengelola/konsultasi/:consultationId` | ⬜ |
+| POST | `/pengelola/konsultasi/:id/akun` | `createAccountFromConsultation` | sama | tombol "Buat akun wali" di detail | ⬜ |
+
+- **Body:** `submitConsultation({ parentName, whatsapp, email?, studentLevel?, subjects?, district?, message? })` → `201 { id }`. `updateConsultation(id, { status?, note? })`.
+- **Respons buat akun:** item konsultasi + `account: { id, username, email }` + `credentialDelivery`.
+- **Error:** `429` (pesan FE sendiri); `422` field `email` bila konsultasi belum punya email; `409 duplicate_field`; `409 already_processed` (`details.accountId` → tautan ke Detail Akun).
+- **Tipe baru (`types/konsultasi.ts`):** `Consultation = { id, parentName, whatsapp, email, studentLevel, subjects, district, message, status: "baru" | "dihubungi" | "jadi_akun" | "ditutup", note?, accountId?, studentName?, createdAt, updatedAt }`.
+
+### #45 · Usulan jadwal saat tidak ada tutor cocok
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/pengelola/pendaftaran/:id/usulan-jadwal` | `proposeSchedule` | `features/pencocokan/api/pencocokan.ts` | form usulan di Cocokkan Tutor (`features/pencocokan/screens/cocokkan-tutor.tsx:303`, ganti tautan WhatsApp) | ⬜ |
+| GET | `/wali/pendaftaran/:id` | `getRegistrationStatus` (+ `scheduleProposal`) | `features/pendaftaran/api/pendaftaran.ts` | banner usulan di Status Pendaftaran | ⬜ |
+| POST | `/wali/pendaftaran/:id/usulan-jadwal/terima` | `acceptScheduleProposal` | `features/pendaftaran/api/pendaftaran.ts` | tombol Terima di banner | ⬜ |
+| POST | `/wali/pendaftaran/:id/usulan-jadwal/tolak` | `declineScheduleProposal` | sama | tombol Tolak + catatan opsional | ⬜ |
+
+- **Body:** `proposeSchedule(id, { days: ["Selasa", "Kamis"], startTime: "16.00", note? })` → detail pendaftaran pengelola. `declineScheduleProposal(id, { note? })`. Terima/tolak → detail status pendaftaran wali.
+- **Error:** `409 already_processed` (sudah dipasangkan / usulan sudah dijawab); `409 proposal_pending`; `422` field `days`.
+- **Tipe (`types/pendaftaran.ts`, `types/verifikasi.ts`):** `ScheduleProposal = { days: string[]; startTime: string; note?: string; status: "menunggu" | "diterima" | "ditolak"; proposedAt: Date; decidedAt?: Date }`; tambahkan `scheduleProposal?` di detail pendaftaran wali dan pengelola.
+
+### #46 · Koreksi presensi
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/tutor/presensi/:id/koreksi` | `submitCorrection` | `features/presensi/api/presensi.ts` | tombol "Ajukan koreksi" di Detail Presensi tutor (ganti teks di `isi-presensi.tsx:128`) | ⬜ |
+| GET | `/pengelola/koreksi-presensi?status=` | `getCorrections` / `correctionsQuery` | `features/presensi/api/verifikasi-presensi.ts` | daftar koreksi di Verifikasi Presensi | ⬜ |
+| POST | `/pengelola/koreksi-presensi/:id` | `decideCorrection` | sama | **baru** `/pengelola/koreksi-presensi/:correctionId` (tujuan notifikasi) | ⬜ |
+
+- **Body:** `submitCorrection(sessionId, { changes: { held?, actualStart?, actualEnd?, studentPresent?, topic?, notes?, cancelReason? }, reason })` → detail sesi tutor. `decideCorrection(id, { decision: "setujui" | "tolak", note? })`.
+- **Error:** `409 not_filled`, `409 already_finalized`, `409 correction_pending`, `409 already_processed`; `422` field `changes`.
+- **Tipe (`types/presensi.ts`):** `AttendanceCorrection = { id, sessionId, tutorId, tutorName, studentName, subject, start, changes, reason, status: "menunggu" | "disetujui" | "ditolak", submittedAt, decidedAt?, note?, current }`; detail sesi + `correction?: { status, changes, reason, submittedAt, decidedAt? }`.
+
+### #47 · Klarifikasi tutor atas keberatan
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/tutor/presensi/:id/klarifikasi` | `submitClarification` | `features/presensi/api/presensi.ts` | form klarifikasi di Detail Presensi tutor (ganti teks di `detail-presensi.tsx:149`) | ⬜ |
+| GET | `/pengelola/presensi/:id/keberatan` | `getObjection` (+ `clarification`) | `features/presensi/api/verifikasi-presensi.ts` | kartu klarifikasi di Tinjau Keberatan | ⬜ |
+
+- **Body:** `submitClarification(sessionId, { message })` → detail sesi tutor.
+- **Error:** `409 not_objected`, `409 already_processed`, `409 already_filled`.
+- **Tipe:** `clarification?: { message: string; submittedAt: Date }` di detail sesi tutor dan `Objection`.
+
+### #48 · Pengguna memperbarui data sendiri
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| PUT | `/wali/akun` | `updateWaliAccount` | `features/akun/api/akun.ts` | mode ubah di Akun wali (`akun-wali.tsx:98`) | ⬜ |
+| PUT | `/tutor/akun` | `updateTutorAccount` | sama | mode ubah di Akun tutor (`akun-tutor.tsx:88`) | ⬜ |
+| PUT | `/tutor/ketersediaan` | `updateAvailability` | sama | **baru** `/tutor/akun/ketersediaan` | ⬜ |
+
+- **Body:** `{ whatsapp?, email? }`; ketersediaan `{ days?, availableFrom?, availableUntil?, subjects?, levels? }` (semua opsional, yang tidak dikirim tetap). Respons: bentuk `GET /wali/akun` / `GET /tutor/akun`.
+- **Error:** `409 duplicate_field` (`details.field = "email"`); `409 active_schedule` (`details.schedules: [{ id, day, startTime, endTime, subject, studentName }]`, tampilkan daftar jadwal yang bentrok); `422` field `days` / `availableFrom` / `availableUntil`.
+
+### #49 · Berhenti / cuti les
+
+Terdampak BUG-07.
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/wali/jadwal/:routineId/berhenti` | `submitStopRequest` | `features/jadwal/api/jadwal.ts` | menu "Berhenti / cuti les" di Detail Jadwal wali → **baru** `/wali/jadwal/:routineId/berhenti` | ⬜ |
+| GET | `/pengelola/pengajuan-berhenti?status=` | `getStopRequests` / `stopRequestsQuery` | `features/jadwal-les/api/jadwal-les.ts` | daftar di Jadwal Les pengelola (tab Les) | ⬜ |
+| POST | `/pengelola/pengajuan-berhenti/:id` | `decideStopRequest` | sama | **baru** `/pengelola/les/berhenti/:requestId` | ⬜ |
+
+- **Body:** `submitStopRequest(routineId, { type: "berhenti" | "cuti", effectiveFrom: "2027-01-01", until?: string | null, reason })`; `decideStopRequest(id, { decision: "setujui" | "tolak", note? })`.
+- **Error:** `409 request_pending` (`details.requestId`), `409 already_processed`; `422` field `effectiveFrom` / `until`.
+- **Tipe baru (`types/jadwal-les.ts`):** `StopRequest = { id, studentId, studentName, tutorName, pairId, type, effectiveFrom, until, reason, status: "menunggu" | "disetujui" | "ditolak", submittedAt, decidedAt?, note? }`.
+
+### #50 · Honor tutor
+
+Terdampak BUG-10.
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/tutor/honor` | `getTutorHonors` / `tutorHonorsQuery` | **baru** `features/keuangan/api/honor-tutor.ts` | **baru** `/tutor/honor` (menu Akun tutor) | ⬜ |
+| GET | `/tutor/honor/:bulan` | `getTutorHonor` / `tutorHonorQuery` | sama | **baru** `/tutor/honor/:month` (pakai ulang komponen Rincian Honor) | ⬜ |
+| POST | `/tutor/honor/:bulan/konfirmasi` | `confirmTutorHonor` | sama | form konfirmasi di rincian | ⬜ |
+| GET | `/pengelola/honor/:bulan/:tutorId` | `getHonorDetail` (+ `confirmation`) | `features/keuangan/api/honor.ts` | status konfirmasi di Rincian Honor pengelola | ⬜ |
+
+- **Respons daftar:** `[{ month, total, paidAmount, status: "belum_bayar" | "sebagian" | "lunas", sessions, confirmedAt }]`. Rincian: bentuk `HonorDetail` + `confirmation: { received, note?, confirmedAt } | null`.
+- **Body:** `confirmTutorHonor(month, { received: boolean, note? })` (`note` wajib bila `received = false`).
+- **Error:** `404` (honor bulan itu belum dihitung → tampilan kosong); `409 not_paid`; `422` field `note`.
+- **Tipe (`types/keuangan.ts`):** `TutorHonorSummary`; `HonorDetail` + `confirmation`.
+
+### #51 · Realtime (SSE)
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/events` | `openEventStream` | **baru** `src/lib/api/events.ts` | dipakai `features/notifikasi/components/notification-watcher.tsx` | ⬜ |
+
+- **Cara sambung:** `fetch` dengan header `Authorization: Bearer` dan `Accept: text/event-stream`, baca `response.body` per baris (bukan `EventSource`). Sambung ulang dengan backoff bila putus; berhenti dan kembali ke polling bila `401`.
+- **Event:** `notification` → jalankan langkah yang sama dengan polling (toast + invalidate). `invalidate` (`data.scope`, mis. `"jadwal"`) → invalidate `queryKey` yang cocok. Baris `: ping` diabaikan.
+- **Polling:** `POLL_MS` di `notification-watcher.tsx:34` diperlambat (mis. 5 menit) selama stream tersambung.
+- **Catatan:** event dari `notifyRole` (semua notifikasi pengelola) belum membawa `id`; deduplikasi toast pakai `kind + title + createdAt`.
+
+### #52 · Foto profil
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| PUT | `/auth/me/foto` | `uploadAvatar` | **baru** `features/akun/api/foto.ts` | avatar di Akun wali/tutor/pengelola → "Ganti foto" | ⬜ |
+| DELETE | `/auth/me/foto` | `deleteAvatar` | sama | "Hapus foto" | ⬜ |
+| PUT | `/pengelola/tutor/:id/foto` | `uploadTutorPhoto` | `features/data-master/api/data-master.ts` | Profil Tutor / Form Tutor | ⬜ |
+
+- **Body:** multipart, field `file` (JPG/PNG/WebP, maks. 2 MB; validasi juga di FE). Respons `{ avatarUrl }`; DELETE → `204`.
+- **Error:** `400` file kosong; `422` format/ukuran.
+- **Tipe:** `avatarUrl: string | null` pada `SessionUser`, akun wali/tutor/pengelola, objek `tutor` (dashboard, jadwal, data master, pencocokan, penawaran), `student`/`parent` di sesi tutor, dan item Manajemen Akun.
+- **Komponen:** `components/ui/avatar.tsx` menampilkan `resolveFileUrl(avatarUrl)` bila ada, selain itu tetap inisial. Setelah unggah, invalidate `["auth", "me"]` dan query akun.
+
+### #53 · Notifikasi baru untuk pengelola
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/pengelola/notifikasi` | `getPengelolaNotifications` (jenis baru) | `features/notifikasi/api/notifikasi-pengelola.ts` | Notifikasi pengelola | ⬜ |
+
+- **Tipe (`types/notifikasi.ts`):** `PengelolaNotificationKind` + `"tagihan" | "presensi" | "ulasan" | "akun"`; ikon untuk masing-masing (sementara jatuh ke ikon lonceng).
+- **Catatan:** BE bisa mengirim ringkasan yang sama beberapa kali sehari (BUG-08).
+
+### #54 · Detail riwayat pembayaran wali
+
+FE sudah siap (layar `tagihan/pembayaran/:trxId`, tipe `Payment` dengan `number`, `studentName`, `paidAt`, `source`, `balanceAfter`).
+
+| Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/wali/pembayaran` | `getPayments` | `features/tagihan/api/tagihan.ts` | tab Riwayat Pembayaran (nama siswa) | ✅ |
+| GET | `/wali/pembayaran/:trxId` | `getPaymentResult` | sama | `/wali/tagihan/pembayaran/:trxId` (`pages/tagihan/detail-pembayaran`) | ✅ |
+| GET | `/wali/pembayaran/:trxId/kuitansi` | `getPaymentReceipt` | sama | tombol "Unduh Kuitansi" di Detail Pembayaran | ⬜ |
+
+- **Respons kuitansi:** `{ name, size, url }` (sama dengan `POST /pengelola/laporan-keuangan/unduh`); buka `resolveFileUrl(url)`.
+- **Uji:** pembayaran manual dari pengelola kini punya `number` `TRX-…`, `source: "pengelola"`, dan `proof`.
+
+## 4. Tujuan notifikasi baru (`to`) ↔ route FE
+
+Notifikasi yang dibuat BE fase 6 dan route FE tujuannya. Route bertanda ⬜ perlu dibuat bersama layar terkait; ❌ berarti BE perlu mengubah path.
+
+| Penerima | `to` dari BE | Route FE | Status |
+| --- | --- | --- | --- |
+| Tutor | `/tutor/penawaran/:id` | `tutor/penawaran/:offerId` | ✅ |
+| Tutor | `/tutor/penawaran` | `tutor/penawaran` | ✅ |
+| Tutor | `/tutor/presensi/:sessionId` (keputusan koreksi) | `tutor/presensi/:sessionId` membuka **Isi Presensi**; lebih tepat `tutor/presensi/status/:sessionId` | ❌ minta BE ubah ke `/tutor/presensi/status/:sessionId` |
+| Tutor | `/tutor/jadwal` | tab Jadwal | ✅ |
+| Wali | `/wali/tagihan/:billId` | `wali/tagihan/:billId` | ✅ |
+| Wali | `/wali/absensi/:sessionId` | `wali/absensi/:sessionId` | ✅ |
+| Wali | `/wali/jadwal` | tab Jadwal | ✅ |
+| Wali | `/wali/pendaftaran/status` | `wali/pendaftaran/status` | ✅ |
+| Wali | `/wali/pendaftaran/:id` (usulan jadwal) | wali memakai `wali/pendaftaran/status?id=` | ❌ minta BE ubah ke `/wali/pendaftaran/status?id=:id` |
+| Pengelola | `/pengelola/les/penawaran/:offerId` | `pengelola/les/penawaran/:offerId` | ✅ |
+| Pengelola | `/pengelola/pendaftaran/:id` | `pengelola/pendaftaran/:registrationId` | ✅ |
+| Pengelola | `/pengelola/pendaftaran` | tab Pendaftaran | ✅ |
+| Pengelola | `/pengelola/presensi` | `pengelola/presensi` | ✅ |
+| Pengelola | `/pengelola/presensi/keberatan/:sessionId` | `pengelola/presensi/keberatan/:sessionId` | ✅ |
+| Pengelola | `/pengelola/laporan-keuangan/tagihan` | `pengelola/laporan-keuangan/tagihan` | ✅ |
+| Pengelola | `/pengelola/laporan-keuangan/tagihan/:billId` | `pengelola/laporan-keuangan/tagihan/:billId` | ✅ |
+| Pengelola | `/pengelola/tutor/:tutorId` | `pengelola/tutor/:tutorId` | ✅ |
+| Pengelola | `/pengelola/honor/:bulan/:tutorId` | `pengelola/keuangan/honor/:month/:tutorId` | ❌ BUG-10 |
+| Pengelola | `/pengelola/konsultasi/:id` | **baru** `pengelola/konsultasi/:consultationId` | ⬜ |
+| Pengelola | `/pengelola/koreksi-presensi/:id` | **baru** `pengelola/koreksi-presensi/:correctionId` | ⬜ |
+| Pengelola | `/pengelola/pengajuan-berhenti/:id` | rencana FE `pengelola/les/berhenti/:requestId` | ❌ samakan path dengan BE (pilih salah satu) |
+
+## 5. Kode error baru untuk `@/lib/api`
+
+| Kode | HTTP | Endpoint | `details` |
+| --- | --- | --- | --- |
+| `invalid_password` | 400 | `POST /auth/ganti-password` | - |
+| `already_generated` | 409 | `POST /pengelola/tagihan/terbitkan` | `month`, `skipped` |
+| `proposal_pending` | 409 | `POST /pengelola/pendaftaran/:id/usulan-jadwal` | - |
+| `not_filled` | 409 | `POST /tutor/presensi/:id/koreksi` | - |
+| `already_finalized` | 409 | `POST /tutor/presensi/:id/koreksi`, `POST /pengelola/koreksi-presensi/:id` | - |
+| `correction_pending` | 409 | `POST /tutor/presensi/:id/koreksi` | - |
+| `not_objected` | 409 | `POST /tutor/presensi/:id/klarifikasi` | - |
+| `request_pending` | 409 | `POST /wali/jadwal/:routineId/berhenti` | `requestId` |
+| `not_paid` | 409 | `POST /tutor/honor/:bulan/konfirmasi` | - |
+| `already_answered` | 409 | `POST /tutor/penawaran/:id/terima`, `/tolak` | - |
+| `duplicate_field` | 409 | `PUT /wali/akun`, `PUT /tutor/akun`, `POST /pengelola/konsultasi/:id/akun` | `field` |
+| `active_schedule` | 409 | `PUT /tutor/ketersediaan` | `schedules[]` (objek, bukan angka seperti di endpoint pengelola) |
+| `already_processed` | 409 | usulan jadwal, berhenti/cuti, koreksi, klarifikasi, konsultasi → akun | konsultasi: `accountId` |
+
+Perhatikan `active_schedule`: di `PATCH /pengelola/*/status` `details.schedules` berisi **angka**, sedangkan di `PUT /tutor/ketersediaan` berisi **daftar objek**. Helper FE perlu menangani keduanya.
