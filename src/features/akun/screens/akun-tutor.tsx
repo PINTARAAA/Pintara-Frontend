@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
-import { WalletIcon } from "lucide-react"
+import { UserPlusIcon, WalletIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import {
   TabScreen,
+  Badge,
   Card,
   CardContent,
   CardHeader,
@@ -25,6 +26,7 @@ import {
 } from "@/features/dashboard/components"
 
 import { useTutorUnreadNotifications } from "@/features/notifikasi/api"
+import { tutorOffersQuery } from "@/features/penawaran/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatRupiah } from "@/lib/format"
 
@@ -35,7 +37,9 @@ import { formatRupiah } from "@/lib/format"
  * "Ubah kontak", temuan #48) → Profil mengajar (kartu "Kualifikasi &
  * ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif; "Ubah
  * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Honor
- * (tautan ke /tutor/honor, temuan #50) → Bantuan (Hubungi Pengelola LBB,
+ * (tautan ke /tutor/honor, temuan #50) dan Penawaran mengajar (tautan
+ * permanen ke /tutor/penawaran + jumlah yang menunggu jawaban; sebelumnya
+ * hanya bisa dibuka dari tugas Beranda) → Bantuan (Hubungi Pengelola LBB,
  * Tentang PINTARA) → Keluar (Confirmation modal seperti W8).
  *
  * Desktop (≥ lg, frame "Akun / Tutor (Desktop)"): halaman putih, Page header
@@ -46,6 +50,8 @@ function AkunTutor() {
   const query = useQuery(tutorAccountQuery())
   const account = query.data
   const unread = useTutorUnreadNotifications()
+  const offers = useQuery(tutorOffersQuery())
+  const waitingOffers = offers.data?.waiting.length ?? 0
 
   return (
     <TabScreen
@@ -142,7 +148,7 @@ function AkunTutor() {
               </p>
             </DashboardSection>
 
-            <DashboardSection title="Honor">
+            <DashboardSection title="Honor & penawaran">
               <DashboardList>
                 <ListItem
                   icon={<WalletIcon />}
@@ -150,6 +156,20 @@ function AkunTutor() {
                   description="Rincian, status pembayaran, dan konfirmasi"
                   chevron
                   render={<Link to="/tutor/honor" />}
+                />
+                <ListItem
+                  icon={<UserPlusIcon />}
+                  title="Penawaran mengajar"
+                  description="Penawaran yang menunggu jawaban dan riwayatnya"
+                  badge={
+                    waitingOffers > 0 ? (
+                      <Badge tone="warning">{waitingOffers} menunggu</Badge>
+                    ) : undefined
+                  }
+                  chevron
+                  render={
+                    <Link to="/tutor/penawaran" state={{ from: "akun" }} />
+                  }
                 />
               </DashboardList>
             </DashboardSection>
