@@ -67,11 +67,35 @@ export type HonorRecap =
       skipped: string[]
     }
 
-export type HonorDetail = TutorHonor & {
-  month: Date
-  status: "lunas" | "sebagian" | "belum_bayar"
-  sessionList?: TutorSession[]
+export type HonorStatus = "lunas" | "sebagian" | "belum_bayar"
+
+/* Konfirmasi tutor atas honor yang dibayarkan (temuan #50) */
+export type HonorConfirmation = {
+  received: boolean
+  note?: string
+  confirmedAt: Date
 }
+
+export type HonorDetail = TutorHonor & {
+  /* BE mengirim "YYYY-MM"; API FE mengubahnya ke Date awal bulan */
+  month: Date
+  status: HonorStatus
+  sessionList?: TutorSession[]
+  /* null = tutor belum mengonfirmasi */
+  confirmation?: HonorConfirmation | null
+}
+
+/* Satu baris di daftar honor tutor (GET /tutor/honor) */
+export type TutorHonorSummary = {
+  month: string
+  total: number
+  paidAmount: number
+  status: HonorStatus
+  sessions: number
+  confirmedAt: Date | null
+}
+
+export type HonorConfirmInput = { received: boolean; note?: string }
 
 export type HonorPaymentInput = {
   method: HonorPaymentMethod

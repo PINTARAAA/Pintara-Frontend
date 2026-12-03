@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
+import { WalletIcon } from "lucide-react"
+import { Link } from "react-router"
 
 import {
   TabScreen,
@@ -7,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
   DataState,
+  ListItem,
 } from "@/components"
 import { tutorAccountQuery } from "@/features/akun/api"
 import {
@@ -16,6 +19,7 @@ import {
 } from "@/features/akun/components"
 
 import {
+  DashboardList,
   DashboardSection,
   NotificationButton,
 } from "@/features/dashboard/components"
@@ -30,7 +34,8 @@ import { formatRupiah } from "@/lib/format"
  * Profil (avatar 56px, nama, Tutor · email) → Data akun (Kontak & login,
  * "Ubah kontak", temuan #48) → Profil mengajar (kartu "Kualifikasi &
  * ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif; "Ubah
- * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Bantuan (Hubungi Pengelola LBB,
+ * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Honor
+ * (tautan ke /tutor/honor, temuan #50) → Bantuan (Hubungi Pengelola LBB,
  * Tentang PINTARA) → Keluar (Confirmation modal seperti W8).
  *
  * Desktop (≥ lg, frame "Akun / Tutor (Desktop)"): halaman putih, Page header
@@ -135,6 +140,18 @@ function AkunTutor() {
                 Tarif per sesi dikelola Pengelola LBB. Perubahan ketersediaan
                 dikirim ke Pengelola sebagai pemberitahuan.
               </p>
+            </DashboardSection>
+
+            <DashboardSection title="Honor">
+              <DashboardList>
+                <ListItem
+                  icon={<WalletIcon />}
+                  title="Honor per bulan"
+                  description="Rincian, status pembayaran, dan konfirmasi"
+                  chevron
+                  render={<Link to="/tutor/honor" />}
+                />
+              </DashboardList>
             </DashboardSection>
           </div>
 

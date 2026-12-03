@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -7,6 +7,14 @@ import { Link, useNavigate, useParams } from "react-router"
 import {
   Link as TextLink,
   DetailScreen,
+  Badge,
+  ConfirmDialog,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Textarea,
+  toast,
   StatusBadge,
   Button,
   Card,
@@ -16,10 +24,14 @@ import {
   DataState,
 } from "@/components"
 import {
+  confirmTutorHonor,
   honorDetailQuery,
+  isNotPaidError,
   METHOD_LABEL,
   isHonorNotFoundError,
+  tutorHonorQuery,
 } from "@/features/keuangan/api"
+import { getErrorMessage, isApiError } from "@/lib/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
 import {
@@ -40,26 +52,38 @@ import {
  * Desktop (Figma "Honor / Rincian tutor (Desktop)"): Page header "←
  * Keuangan" dengan Catat Pembayaran di kanan; kartu judul selebar konten,
  * lalu Perhitungan di kiri dan Pengambilan/Pembayaran 420px di kanan.
+ *
+ * Temuan #50: dipakai juga oleh tutor (`/tutor/honor/:month`,
+ * perspective="tutor") tanpa Catat Pembayaran. Kartu "Konfirmasi tutor":
+ * tutor menandai honor diterima atau melaporkan selisih (setelah ada
+ * pembayaran); pengelola melihat status konfirmasinya.
  */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
-function RincianHonor() {
+type Perspective = "pengelola" | "tutor"
+
+function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective }) {
   const { month = "", tutorId = "" } = useParams()
   const navigate = useNavigate()
-  const query = useQuery(honorDetailQuery(month, tutorId))
+  const isTutor = perspective === "tutor"
+  const query = useQuery(
+    isTutor ? tutorHonorQuery(month) : honorDetailQuery(month, tutorId)
+  )
   const honor = query.data
   const [showSessions, setShowSessions] = React.useState(false)
+  const backTo = isTutor ? "/tutor/honor" : "/pengelola/keuangan"
 
   return (
     <DetailScreen
       title="Rincian Honor"
-      backLabel="Keuangan"
-      backTo="/pengelola/keuangan"
+      backLabel={isTutor ? "Honor" : "Keuangan"}
+      backTo={backTo}
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"
       footer={
         honor &&
+        !isTutor &&
         honor.status !== "lunas" && (
           <Button
             nativeButton={false}
@@ -83,8 +107,8 @@ function RincianHonor() {
             title="Rincian honor tidak ditemukan"
             description="Rekap honor bulan ini mungkin belum dihitung."
             action={{
-              label: "Kembali ke Keuangan",
-              onClick: () => navigate("/pengelola/keuangan", { replace: true }),
+              label: isTutor ? "Kembali ke Honor" : "Kembali ke Keuangan",
+              onClick: () => navigate(backTo, { replace: true }),
             }}
           />
         ) : (
@@ -103,7 +127,7 @@ function RincianHonor() {
           >
             <div className="gap-ns-m flex items-start justify-between">
               <h2 className="text-subtitle text-grayscale-text-title font-bold">
-                {honor.name} · {monthLabel(honor.month)}
+                {isTutor ? monthLabel(honor.month) : `${honor.name} · ${monthLabel(honor.month)}`}
               </h2>
               <StatusBadge category="pembayaran" status={honor.status} />
             </div>
@@ -232,6 +256,12 @@ function RincianHonor() {
               </Card>
             )}
           </div>
+
+          <HonorConfirmationCard
+            honor={honor}
+            monthParam={month}
+            perspective={perspective}
+          />
         </>
       ) : null}
     </DetailScreen>
@@ -303,6 +333,186 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
             </li>
           ))}
         </ol>
+      </CardContent>
+    </Card>
+  )
+}
+
+const NOTE_MAX = 500
+const stamp = (d: Date) => format(d, "d MMM yyyy, HH.mm", { locale: localeId })
+
+/*
+ * Konfirmasi tutor (temuan #50). Tutor: belum dibayar → info; sudah ada
+ * pembayaran → "Sudah diterima" (konfirmasi) atau "Ada selisih" (catatan
+ * wajib). Konfirmasi bisa diperbarui; yang terakhir berlaku. Pengelola:
+ * status saja.
+ */
+function HonorConfirmationCard({
+  honor,
+  monthParam,
+  perspective,
+}: {
+  honor: HonorDetail
+  monthParam: string
+  perspective: Perspective
+}) {
+  const isTutor = perspective === "tutor"
+  const queryClient = useQueryClient()
+  const [reporting, setReporting] = React.useState(false)
+  const [note, setNote] = React.useState("")
+  const [error, setError] = React.useState<string | null>(null)
+  const confirmation = honor.confirmation ?? null
+  const paid = (honor.paidAmount ?? honor.payment?.amount ?? 0) > 0
+
+  const confirm = useMutation({
+    mutationFn: (received: boolean) =>
+      confirmTutorHonor(monthParam, { received, note: received ? undefined : note }),
+    networkMode: "always",
+    onSuccess: (updated, received) => {
+      queryClient.setQueryData(tutorHonorQuery(monthParam).queryKey, updated)
+      void queryClient.invalidateQueries({ queryKey: ["honor", "tutor", "daftar"] })
+      setReporting(false)
+      setNote("")
+      toast.success(received ? "Honor dikonfirmasi diterima" : "Laporan selisih terkirim", {
+        description: received ? undefined : "Pengelola LBB akan menindaklanjuti laporan Anda.",
+      })
+    },
+    onError: (err) => {
+      if (isNotPaidError(err)) {
+        toast.warning("Honor belum dibayarkan", {
+          description: "Konfirmasi bisa dilakukan setelah Pengelola LBB mencatat pembayaran.",
+        })
+        return
+      }
+      if (isApiError(err) && err.fieldErrors.note) {
+        setError(err.fieldErrors.note)
+        return
+      }
+      toast.error("Konfirmasi gagal dikirim", { description: getErrorMessage(err) })
+    },
+  })
+
+  if (!isTutor && !confirmation) {
+    return (
+      <p className="text-caption text-grayscale-text-caption leading-normal">
+        Tutor belum mengonfirmasi penerimaan honor ini.
+      </p>
+    )
+  }
+
+  return (
+    <Card size="compact">
+      <CardHeader>
+        <CardTitle>{isTutor ? "Konfirmasi penerimaan" : "Konfirmasi tutor"}</CardTitle>
+      </CardHeader>
+      <CardContent className="gap-ns-m flex flex-col items-start">
+        {confirmation ? (
+          <>
+            <Badge tone={confirmation.received ? "success" : "warning"}>
+              {confirmation.received ? "Sudah diterima" : "Ada selisih"}
+            </Badge>
+            <dl className="gap-ns-m flex w-full flex-col">
+              <SummaryRow label="Dikonfirmasi" align="between">
+                {stamp(confirmation.confirmedAt)}
+              </SummaryRow>
+              {confirmation.note && (
+                <SummaryRow label="Catatan" align="between">
+                  {confirmation.note}
+                </SummaryRow>
+              )}
+            </dl>
+          </>
+        ) : isTutor && !paid ? (
+          <p className="text-subtitle text-grayscale-text-body leading-normal">
+            Konfirmasi bisa dilakukan setelah Pengelola LBB mencatat pembayaran
+            honor ini.
+          </p>
+        ) : (
+          <p className="text-subtitle text-grayscale-text-body leading-normal">
+            Sudah menerima honor bulan ini? Konfirmasi agar Pengelola LBB tahu
+            pembayarannya sampai.
+          </p>
+        )}
+
+        {isTutor && paid && !reporting && (
+          <div className="gap-ns-m flex flex-wrap">
+            <ConfirmDialog
+              title="Konfirmasi honor diterima?"
+              description={`Anda menyatakan sudah menerima ${formatRupiah(honor.paidAmount ?? 0)} untuk ${monthLabel(honor.month)}.`}
+              confirmLabel="Ya, sudah diterima"
+              onConfirm={() => confirm.mutateAsync(true).then(() => undefined)}
+              trigger={
+                <Button size="sm" disabled={confirm.isPending}>
+                  {confirmation?.received ? "Konfirmasi ulang" : "Sudah Diterima"}
+                </Button>
+              }
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={confirm.isPending}
+              onClick={() => setReporting(true)}
+            >
+              Ada Selisih
+            </Button>
+          </div>
+        )}
+
+        {isTutor && reporting && (
+          <form
+            noValidate
+            aria-label="Formulir laporan selisih honor"
+            className="gap-ns-m flex w-full flex-col"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!note.trim()) {
+                setError("Jelaskan selisih atau alasan honor belum diterima.")
+                return
+              }
+              confirm.mutate(false)
+            }}
+          >
+            <Field>
+              <FieldLabel htmlFor="honor-note" required>
+                Catatan selisih
+              </FieldLabel>
+              <Textarea
+                id="honor-note"
+                value={note}
+                maxLength={NOTE_MAX}
+                placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
+                aria-invalid={error ? true : undefined}
+                onChange={(e) => {
+                  setNote(e.target.value)
+                  setError(null)
+                }}
+              />
+              {error ? (
+                <FieldError counter={`${note.length}/${NOTE_MAX}`}>{error}</FieldError>
+              ) : (
+                <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
+                  Dikirim ke Pengelola LBB.
+                </FieldDescription>
+              )}
+            </Field>
+            <div className="gap-ns-m flex justify-end">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setReporting(false)
+                  setError(null)
+                }}
+              >
+                Batal
+              </Button>
+              <Button type="submit" size="sm" disabled={confirm.isPending}>
+                {confirm.isPending ? "Mengirim…" : "Kirim Laporan"}
+              </Button>
+            </div>
+          </form>
+        )}
       </CardContent>
     </Card>
   )

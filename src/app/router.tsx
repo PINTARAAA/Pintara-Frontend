@@ -143,6 +143,15 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Catat Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
     },
+    {
+      /*
+       * BUG-10: notifikasi "selisih honor" dari BE menuju /pengelola/honor/…;
+       * alihkan ke Rincian Honor sampai BE memakai path yang benar.
+       */
+      path: "honor/:month/:tutorId",
+      loader: ({ params }) =>
+        redirect(`/pengelola/keuangan/honor/${params.month}/${params.tutorId}`),
+    },
     /* P8 · Laporan Keuangan (?bulan=YYYY-MM) */
     {
       path: "laporan-keuangan",
@@ -270,6 +279,17 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     })),
   ],
   tutor: [
+    /* T9 · Honor (temuan #50) */
+    {
+      path: "honor",
+      handle: { title: "Honor", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/honor-tutor").then(toRoute),
+    },
+    {
+      path: "honor/:month",
+      handle: { title: "Rincian Honor", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/rincian-honor-tutor").then(toRoute),
+    },
     /* T6 · Ubah kontak & ketersediaan sendiri (temuan #48) */
     {
       path: "akun/ubah",

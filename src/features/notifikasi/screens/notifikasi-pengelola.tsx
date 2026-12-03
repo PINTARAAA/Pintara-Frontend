@@ -4,6 +4,7 @@ import {
   BellIcon,
   CircleCheckIcon,
   ClipboardCheckIcon,
+  HandCoinsIcon,
   ReceiptIcon,
   RotateCwIcon,
   StarIcon,
@@ -41,6 +42,7 @@ const ICONS: Record<PengelolaNotificationKind, React.ReactNode> = {
   presensi: <ClipboardCheckIcon />,
   ulasan: <StarIcon />,
   akun: <UserCogIcon />,
+  honor: <HandCoinsIcon />,
 }
 
 function NotifikasiPengelola() {

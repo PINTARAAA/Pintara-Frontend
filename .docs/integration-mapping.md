@@ -197,15 +197,18 @@ Terdampak BUG-10.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/tutor/honor` | `getTutorHonors` / `tutorHonorsQuery` | **baru** `features/keuangan/api/honor-tutor.ts` | **baru** `/tutor/honor` (menu Akun tutor) | ⬜ |
-| GET | `/tutor/honor/:bulan` | `getTutorHonor` / `tutorHonorQuery` | sama | **baru** `/tutor/honor/:month` (pakai ulang komponen Rincian Honor) | ⬜ |
-| POST | `/tutor/honor/:bulan/konfirmasi` | `confirmTutorHonor` | sama | form konfirmasi di rincian | ⬜ |
-| GET | `/pengelola/honor/:bulan/:tutorId` | `getHonorDetail` (+ `confirmation`) | `features/keuangan/api/honor.ts` | status konfirmasi di Rincian Honor pengelola | ⬜ |
+| GET | `/tutor/honor` | `getTutorHonors` / `tutorHonorsQuery` | **baru** `features/keuangan/api/honor-tutor.ts` | **baru** `/tutor/honor` (menu Akun tutor) | ✅ |
+| GET | `/tutor/honor/:bulan` | `getTutorHonor` / `tutorHonorQuery` | sama | **baru** `/tutor/honor/:month` (pakai ulang komponen Rincian Honor) | ✅ |
+| POST | `/tutor/honor/:bulan/konfirmasi` | `confirmTutorHonor` | sama | form konfirmasi di rincian | ✅ |
+| GET | `/pengelola/honor/:bulan/:tutorId` | `getHonorDetail` (+ `confirmation`) | `features/keuangan/api/honor.ts` | status konfirmasi di Rincian Honor pengelola | ✅ |
 
 - **Respons daftar:** `[{ month, total, paidAmount, status: "belum_bayar" | "sebagian" | "lunas", sessions, confirmedAt }]`. Rincian: bentuk `HonorDetail` + `confirmation: { received, note?, confirmedAt } | null`.
 - **Body:** `confirmTutorHonor(month, { received: boolean, note? })` (`note` wajib bila `received = false`).
 - **Error:** `404` (honor bulan itu belum dihitung → tampilan kosong); `409 not_paid`; `422` field `note`.
 - **Tipe (`types/keuangan.ts`):** `TutorHonorSummary`; `HonorDetail` + `confirmation`.
+- **Dikerjakan (tahap 4):** `features/keuangan/api/honor-tutor.ts` (`getTutorHonors`, `getTutorHonor`, `confirmTutorHonor`, `isNotPaidError`). Layar baru `HonorTutor` (`/tutor/honor`, tautan "Honor per bulan" di Akun tutor): bulan, sesi, total, status, lencana "Perlu konfirmasi" bila sudah dibayar tetapi belum dikonfirmasi. `RincianHonor` menerima `perspective="tutor"` (tanpa Catat Pembayaran, kembali ke Honor). Kartu konfirmasi: tutor memilih "Sudah Diterima" (dialog konfirmasi) atau "Ada Selisih" (catatan wajib); pengelola melihat status konfirmasi, atau teks "Tutor belum mengonfirmasi". `month` "YYYY-MM" dari BE kini diubah ke `Date` di `withProofUrls`. Jenis notifikasi pengelola `honor` (ikon `HandCoinsIcon`) dan route pengalih untuk BUG-10.
+- **Uji di browser:** `budi.santoso` → daftar Oktober 2026 "Perlu konfirmasi" ✅ → rincian; "Ada Selisih" tanpa catatan → galat field ✅; "Sudah Diterima" → dialog → lencana "Sudah diterima" + waktu ✅. `ila` → `/pengelola/honor/2026-10/tt-budi` dialihkan ke Rincian Honor, kartu "Konfirmasi tutor: Sudah diterima" ✅. Laporan selisih ke BE belum dikirim agar tidak membuat notifikasi pengelola tambahan.
+- **Catatan data:** rincian Oktober menulis "Dari 13 presensi terverifikasi final" (`sessions` di rekap) tetapi `sessionList` berisi 15 sesi final. Kemungkinan rekap dihitung sebelum 2 sesi difinalkan; perlu dicek BE apakah rekap seharusnya dihitung ulang.
 
 ### #51 · Realtime (SSE)
 

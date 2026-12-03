@@ -35,5 +35,7 @@ export type PengelolaNotificationKind =
   | "presensi"
   | "ulasan"
   | "akun"
+  /* Temuan #50: tutor melaporkan selisih honor */
+  | "honor"
 
 export type PengelolaNotification = AppNotification<PengelolaNotificationKind>
