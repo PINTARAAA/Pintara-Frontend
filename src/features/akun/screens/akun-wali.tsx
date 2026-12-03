@@ -29,7 +29,8 @@ import { SummaryRow } from "@/features/pendaftaran/components"
  *
  * Profil (avatar 56px, nama, peran · email) → Siswa tertaut (+ tautan
  * "Daftarkan anak lain" ke W2, tambahan di luar Figma) → Data akun
- * (Kontak & login, hanya baca) → Bantuan (Hubungi Pengelola LBB, Tentang
+ * (Kontak & login; WhatsApp dan email bisa diubah lewat "Ubah kontak",
+ * temuan #48) → Bantuan (Hubungi Pengelola LBB, Tentang
  * PINTARA) → Keluar (Confirmation modal, lalu ke /masuk?alasan=keluar).
  *
  * Desktop (≥ lg, frame "Akun / Wali (Desktop)"): halaman putih, Page header
@@ -88,7 +89,10 @@ function AkunWali() {
               </DashboardList>
             </DashboardSection>
 
-            <DashboardSection title="Data akun">
+            <DashboardSection
+              title="Data akun"
+              action={{ label: "Ubah kontak", to: "/wali/akun/ubah" }}
+            >
               <Card size="compact">
                 <CardHeader>
                   <CardTitle>Kontak &amp; login</CardTitle>
@@ -108,7 +112,8 @@ function AkunWali() {
                 </CardContent>
               </Card>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Perlu mengubah data atau password? Hubungi Pengelola LBB.
+                Perlu mengubah nama, username, atau password? Hubungi
+                Pengelola LBB.
               </p>
             </DashboardSection>
           </div>

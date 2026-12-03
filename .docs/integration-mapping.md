@@ -159,12 +159,15 @@ Terdampak BUG-01, BUG-04, BUG-06.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| PUT | `/wali/akun` | `updateWaliAccount` | `features/akun/api/akun.ts` | mode ubah di Akun wali (`akun-wali.tsx:98`) | ⬜ |
-| PUT | `/tutor/akun` | `updateTutorAccount` | sama | mode ubah di Akun tutor (`akun-tutor.tsx:88`) | ⬜ |
-| PUT | `/tutor/ketersediaan` | `updateAvailability` | sama | **baru** `/tutor/akun/ketersediaan` | ⬜ |
+| PUT | `/wali/akun` | `updateWaliAccount` | `features/akun/api/akun.ts` | **baru** `/wali/akun/ubah` (tautan "Ubah kontak" di Akun wali) | ✅ |
+| PUT | `/tutor/akun` | `updateTutorAccount` | sama | **baru** `/tutor/akun/ubah` (tautan "Ubah kontak" di Akun tutor) | ✅ |
+| PUT | `/tutor/ketersediaan` | `updateAvailability` | sama | **baru** `/tutor/akun/ketersediaan` | ✅ |
 
 - **Body:** `{ whatsapp?, email? }`; ketersediaan `{ days?, availableFrom?, availableUntil?, subjects?, levels? }` (semua opsional, yang tidak dikirim tetap). Respons: bentuk `GET /wali/akun` / `GET /tutor/akun`.
 - **Error:** `409 duplicate_field` (`details.field = "email"`); `409 active_schedule` (`details.schedules: [{ id, day, startTime, endTime, subject, studentName }]`, tampilkan daftar jadwal yang bentrok); `422` field `days` / `availableFrom` / `availableUntil`.
+
+- **Dikerjakan (tahap 2):** layar `UbahKontak` (wali/tutor, WhatsApp + email; 409 `duplicate_field` → galat di field email; 422 → galat per field) dan `UbahKetersediaan` (hari, jam, mapel, jenjang; 409 `active_schedule` → banner + daftar jadwal bentrok). `TutorAccount` + `whatsapp`, `username`, `availability`. Akun tutor kini menampilkan kartu Kontak & login. Sukses → `setQueryData(["akun", peran])`.
+- **Uji di browser:** belum (typecheck + lint lolos).
 
 ### #49 · Berhenti / cuti les
 

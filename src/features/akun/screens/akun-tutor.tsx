@@ -27,9 +27,10 @@ import { formatRupiah } from "@/lib/format"
 /*
  * T6 · Akun (tutor) · Figma "Akun / Tutor"
  *
- * Profil (avatar 56px, nama, Tutor · email) → Profil mengajar (kartu
- * "Kualifikasi & ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif,
- * hanya baca, dikelola Pengelola LBB) → Bantuan (Hubungi Pengelola LBB,
+ * Profil (avatar 56px, nama, Tutor · email) → Data akun (Kontak & login,
+ * "Ubah kontak", temuan #48) → Profil mengajar (kartu "Kualifikasi &
+ * ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif; "Ubah
+ * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Bantuan (Hubungi Pengelola LBB,
  * Tentang PINTARA) → Keluar (Confirmation modal seperti W8).
  *
  * Desktop (≥ lg, frame "Akun / Tutor (Desktop)"): halaman putih, Page header
@@ -75,7 +76,37 @@ function AkunTutor() {
               email={account.email}
             />
 
-            <DashboardSection title="Profil mengajar">
+            <DashboardSection
+              title="Data akun"
+              action={{ label: "Ubah kontak", to: "/tutor/akun/ubah" }}
+            >
+              <Card size="compact">
+                <CardHeader>
+                  <CardTitle>Kontak &amp; login</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <dl className="flex flex-col gap-ns-m">
+                    <SummaryRow label="Email" labelClassName="w-[104px]">
+                      <span className="break-all">{account.email}</span>
+                    </SummaryRow>
+                    <SummaryRow label="WhatsApp" labelClassName="w-[104px]">
+                      {account.whatsapp || "–"}
+                    </SummaryRow>
+                    <SummaryRow label="Username" labelClassName="w-[104px]">
+                      {account.username || "–"}
+                    </SummaryRow>
+                  </dl>
+                </CardContent>
+              </Card>
+            </DashboardSection>
+
+            <DashboardSection
+              title="Profil mengajar"
+              action={{
+                label: "Ubah ketersediaan",
+                to: "/tutor/akun/ketersediaan",
+              }}
+            >
               <Card size="compact">
                 <CardHeader>
                   <CardTitle>Kualifikasi &amp; ketersediaan</CardTitle>
@@ -101,8 +132,8 @@ function AkunTutor() {
                 </CardContent>
               </Card>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Data di atas dikelola Pengelola LBB. Hubungi Pengelola untuk
-                perubahan.
+                Tarif per sesi dikelola Pengelola LBB. Perubahan ketersediaan
+                dikirim ke Pengelola sebagai pemberitahuan.
               </p>
             </DashboardSection>
           </div>

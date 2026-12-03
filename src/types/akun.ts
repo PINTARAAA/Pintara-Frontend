@@ -20,6 +20,10 @@ export type TutorAccount = {
   role: string
   email: string
   avatarUrl: string | null
+  /* Kontak & ketersediaan yang bisa diubah tutor sendiri (temuan #48) */
+  whatsapp: string
+  username: string
+  availability: TutorAvailability
   teaching: {
     subjects: string[]
     levels: string
@@ -28,6 +32,28 @@ export type TutorAccount = {
   }
   lbbContact: LbbContact
   appVersion: string
+}
+
+/* Isian mentah ketersediaan tutor; jam "HH.MM" */
+export type TutorAvailability = {
+  days: string[]
+  availableFrom: string
+  availableUntil: string
+  subjects: string[]
+  levels: string[]
+}
+
+/* Kontak yang bisa diubah wali/tutor sendiri (PUT /wali/akun, /tutor/akun) */
+export type AccountContactInput = { whatsapp: string; email: string }
+
+/* Jadwal aktif yang bentrok dengan ketersediaan baru (409 active_schedule) */
+export type ScheduleConflict = {
+  id: string
+  day: string
+  startTime: string
+  endTime: string
+  subject: string
+  studentName: string
 }
 
 export type PengelolaMenu = {

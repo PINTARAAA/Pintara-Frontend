@@ -264,6 +264,17 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     })),
   ],
   tutor: [
+    /* T6 · Ubah kontak & ketersediaan sendiri (temuan #48) */
+    {
+      path: "akun/ubah",
+      handle: { title: "Ubah Kontak", hideBottomNav: true },
+      lazy: () => import("@/pages/akun/ubah-kontak-tutor").then(toRoute),
+    },
+    {
+      path: "akun/ketersediaan",
+      handle: { title: "Ubah Ketersediaan", hideBottomNav: true },
+      lazy: () => import("@/pages/akun/ubah-ketersediaan").then(toRoute),
+    },
     /* T8 · Penawaran Mengajar (temuan #41) */
     {
       path: "penawaran",
@@ -319,6 +330,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   wali: [
+    /* W8 · Ubah kontak sendiri (temuan #48) */
+    {
+      path: "akun/ubah",
+      handle: { title: "Ubah Kontak", hideBottomNav: true },
+      lazy: () => import("@/pages/akun/ubah-kontak-wali").then(toRoute),
+    },
     /* W9 · Notifikasi */
     {
       path: "notifikasi",
