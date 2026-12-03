@@ -120,9 +120,8 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ["data-master", "tutor"] })
       toast.success(tutor ? "Profil tutor diperbarui" : "Tutor ditambahkan", {
-        description: tutor
-          ? undefined
-          : `Undangan login dikirim ke ${saved.email}.`,
+        /* BE membuat akun login, tetapi belum mengirim undangan (tanpa layanan email) */
+        description: tutor ? undefined : `Akun login dibuat untuk ${saved.email}.`,
       })
       /* Ubah → kembali ke profil; Tambah → ganti formulir dengan profil baru */
       if (tutor) navigate(-1)
