@@ -197,6 +197,15 @@ Terdampak BUG-07.
 - **BUG-07 di FE:** bila jenisnya berhenti dan tanggal berlaku masih nanti, banner dampak berubah menjadi peringatan bahwa les langsung ditandai selesai begitu disetujui.
 - **Uji di browser:** `sari.wulandari` kirim form kosong → galat jenis, tanggal, alasan ✅; tanggal sebelum hari ini tidak bisa dipilih ✅; berhenti IPA mulai 31 Des 2026 → toast, kembali ke Detail Jadwal ✅; ajukan lagi di jadwal Matematika (pasangan sama) → banner "Masih ada pengajuan yang menunggu" ✅. `ila` → tab Jadwal menampilkan pengajuan (counter +1) ✅ → Tinjau → peringatan BUG-07 tampil ✅, dialog Setujui terbuka lalu dibatalkan ✅ → Tolak dengan catatan → toast, kembali ke tab Jadwal, counter turun ✅. Setujui dan cuti belum diuji agar pasangan seed tidak berubah.
 - **Celah kontrak BE:** belum ada `GET /pengelola/pengajuan-berhenti/:id` (layar detail memilih dari daftar). Wali tidak punya cara melihat pengajuan berhenti/cuti miliknya: `GET /wali/jadwal/:id` tidak menyertakannya, jadi status menunggu baru diketahui lewat 409 saat mengajukan ulang. Notifikasi keputusan untuk wali menuju `/wali/jadwal` (daftar), bukan detail.
+- **Lanjutan (status untuk wali, Figma Changelog grup 16):** wali kini punya tempat melihat pengajuannya. Bagian "Pengajuan" di tab Jadwal memuat pengajuan berhenti/cuti (menunggu, atau diputuskan ≤ 14 hari lalu); Detail Jadwal menampilkan banner "Pengajuan … sedang ditinjau" + "Lihat pengajuan"; layar baru `DetailBerhenti` di `/wali/jadwal/berhenti/:requestId` (Ringkasan, Alasan, Progres, banner keputusan + catatan Pengelola). Form Berhenti/Cuti: banner 409 `request_pending` kini bertautan ke pengajuan itu (`details.requestId`). **FE dibuat terhadap kontrak usulan di bawah; selama BE belum menyediakannya, daftar dianggap kosong dan layar detail menampilkan galat BE.**
+- **Permintaan ke BE (kontrak usulan):**
+
+| Method | Endpoint | Respons | Catatan |
+| --- | --- | --- | --- |
+| GET | `/wali/pengajuan-berhenti?siswa=:studentId` | `WaliStopRequest[]`, terbaru dulu | hanya milik wali yang login |
+| GET | `/wali/pengajuan-berhenti/:id` | `WaliStopRequest` | 404 bila bukan milik wali |
+
+  `WaliStopRequest = { id, pairId, studentId, studentName, tutorName, type, effectiveFrom, until, reason, status, submittedAt, decidedAt?, note?, routines: [{ id, subject, weekday, startTime, durationMinutes }] }` (`routines` = semua jadwal rutin pasangan les, `id` sama dengan `routineId` di `GET /wali/jadwal`). Notifikasi keputusan untuk wali sebaiknya menuju `/wali/jadwal/berhenti/:id`, bukan `/wali/jadwal`.
 
 ### #50 · Honor tutor
 
@@ -287,6 +296,7 @@ Notifikasi yang dibuat BE fase 6 dan route FE tujuannya. Route bertanda ⬜ perl
 | Wali | `/wali/tagihan/:billId` | `wali/tagihan/:billId` | ✅ |
 | Wali | `/wali/absensi/:sessionId` | `wali/absensi/:sessionId` | ✅ |
 | Wali | `/wali/jadwal` | tab Jadwal | ✅ |
+| Wali | `/wali/jadwal` (keputusan berhenti/cuti) | tab Jadwal; detail ada di `wali/jadwal/berhenti/:requestId` | ❌ minta BE ubah ke `/wali/jadwal/berhenti/:id` |
 | Wali | `/wali/pendaftaran/status` | `wali/pendaftaran/status` | ✅ |
 | Wali | `/wali/pendaftaran/:id` (usulan jadwal) | wali memakai `wali/pendaftaran/status?id=`; FE menambah route pengalih (tahap 5) | ❌ minta BE ubah ke `/wali/pendaftaran/status?id=:id` |
 | Pengelola | `/pengelola/les/penawaran/:offerId` | `pengelola/les/penawaran/:offerId` | ✅ |

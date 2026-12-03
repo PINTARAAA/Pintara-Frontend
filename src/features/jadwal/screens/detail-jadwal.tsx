@@ -13,9 +13,13 @@ import {
   CardTitle,
   DataState,
 } from "@/components"
-import { isNotFoundError, routineQuery } from "@/features/jadwal/api"
+import {
+  isNotFoundError,
+  routineQuery,
+  stopRequestsQuery,
+} from "@/features/jadwal/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { formatChangeTitle } from "@/features/jadwal/lib"
+import { formatChangeTitle, formatStopPeriod } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatDate } from "@/lib/format"
@@ -36,6 +40,12 @@ function DetailJadwal() {
   const navigate = useNavigate()
   const query = useQuery(routineQuery(routineId))
   const routine = query.data
+  /* Lanjutan #49: pengajuan berhenti/cuti yang menunggu untuk jadwal ini */
+  const stops = useQuery(stopRequestsQuery(routine?.studentId ?? ""))
+  const pendingStop = stops.data?.find(
+    (r) =>
+      r.status === "menunggu" && r.routines.some((x) => x.id === routine?.id),
+  )
 
   return (
     <DetailScreen
@@ -147,20 +157,33 @@ function DetailJadwal() {
             </p>
           )}
 
-          {/* Temuan #49 */}
-          <div className="gap-ns-2xs flex flex-col items-start">
-            <Button
-              variant="tertiary"
-              nativeButton={false}
-              className="-ml-ns-s"
-              render={<Link to={`/wali/jadwal/${routine.id}/berhenti`} />}
-            >
-              Berhenti atau cuti les
-            </Button>
-            <p className="text-caption leading-normal text-grayscale-text-caption">
-              Ajukan bila anak ingin berhenti atau libur les untuk sementara.
-            </p>
-          </div>
+          {/* Temuan #49 · Figma "Detail - Ada pengajuan cuti" */}
+          {pendingStop ? (
+            <AlertBanner
+              status="info"
+              title={`Pengajuan ${pendingStop.type === "cuti" ? "cuti" : "berhenti"} sedang ditinjau`}
+              description={`${pendingStop.type === "cuti" ? "Cuti" : "Berhenti"} ${formatStopPeriod(pendingStop).replace(/^Mulai/, "mulai")}. Les tetap berjalan sampai Pengelola LBB menyetujui.`}
+              action={{
+                label: "Lihat pengajuan",
+                onClick: () =>
+                  navigate(`/wali/jadwal/berhenti/${pendingStop.id}`),
+              }}
+            />
+          ) : (
+            <div className="gap-ns-2xs flex flex-col items-start">
+              <Button
+                variant="tertiary"
+                nativeButton={false}
+                className="-ml-ns-s"
+                render={<Link to={`/wali/jadwal/${routine.id}/berhenti`} />}
+              >
+                Berhenti atau cuti les
+              </Button>
+              <p className="text-caption leading-normal text-grayscale-text-caption">
+                Ajukan bila anak ingin berhenti atau libur les untuk sementara.
+              </p>
+            </div>
+          )}
         </div>
       ) : null}
     </DetailScreen>

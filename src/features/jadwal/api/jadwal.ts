@@ -8,6 +8,7 @@ import type {
   ChangeRequest,
   RoutineDetail,
   WaliSchedule,
+  WaliStopRequest,
 } from "@/types/jadwal"
 import type { StopRequest, StopRequestInput } from "@/types/jadwal-les"
 
@@ -23,7 +24,9 @@ export const isOpenRequest = (r: ChangeRequest) =>
 /* ---------- Daftar jadwal ---------- */
 
 /* Jadwal minggu ini, jadwal rutin, dan pengajuan terbuka untuk satu anak */
-export async function getWaliSchedule(studentId?: string): Promise<WaliSchedule> {
+export async function getWaliSchedule(
+  studentId?: string,
+): Promise<WaliSchedule> {
   const { data } = await httpClient.get<WaliSchedule>("/wali/jadwal", {
     params: studentId ? { siswa: studentId } : undefined,
   })
@@ -45,7 +48,7 @@ export const isNotFoundError = (error: unknown) =>
 /* Jadwal rutin + sesi berikutnya + pengajuan terbuka; 404 bila bukan milik wali */
 export async function getRoutine(id: string): Promise<RoutineDetail> {
   const { data } = await httpClient.get<RoutineDetail>(
-    `/wali/jadwal/${encodeURIComponent(id)}`
+    `/wali/jadwal/${encodeURIComponent(id)}`,
   )
   return data
 }
@@ -60,7 +63,7 @@ export const routineQuery = (id: string) =>
 
 export async function getChangeRequest(id: string): Promise<ChangeRequest> {
   const { data } = await httpClient.get<ChangeRequest>(
-    `/wali/pengajuan-jadwal/${encodeURIComponent(id)}`
+    `/wali/pengajuan-jadwal/${encodeURIComponent(id)}`,
   )
   return data
 }
@@ -74,7 +77,7 @@ export const changeRequestQuery = (id: string) =>
 /* Pengajuan masuk ke Pengelola (status ditinjau_pengelola) */
 export async function submitScheduleChange(
   routineId: string,
-  input: ScheduleChangeInput
+  input: ScheduleChangeInput,
 ): Promise<ChangeRequest> {
   const { data } = await httpClient.post<ChangeRequest>(
     "/wali/pengajuan-jadwal",
@@ -84,7 +87,7 @@ export async function submitScheduleChange(
       day: input.day,
       startTime: input.startTime,
       reason: input.reason.trim(),
-    }
+    },
   )
   return data
 }
@@ -94,7 +97,7 @@ export async function submitScheduleChange(
 /* Pengajuan masuk ke Pengelola; tanggal dikirim sebagai "YYYY-MM-DD" */
 export async function submitStopRequest(
   routineId: string,
-  input: StopRequestInput
+  input: StopRequestInput,
 ): Promise<StopRequest> {
   const { data } = await httpClient.post<StopRequest>(
     `/wali/jadwal/${encodeURIComponent(routineId)}/berhenti`,
@@ -106,7 +109,7 @@ export async function submitStopRequest(
           ? format(input.until, "yyyy-MM-dd")
           : null,
       reason: input.reason.trim(),
-    }
+    },
   )
   return data
 }
@@ -118,3 +121,45 @@ export const isStopRequestPendingError = (error: unknown) =>
 /* 409 already_processed: jadwal les sudah tidak aktif */
 export const isRoutineInactiveError = (error: unknown) =>
   isApiError(error) && error.serverCode === "already_processed"
+
+/*
+ * Status pengajuan berhenti/cuti (lanjutan #49). Endpoint GET belum ada di
+ * BE (kontrak usulan di api-docs); selama itu daftar diperlakukan kosong
+ * dan layar detail menampilkan galat dari BE.
+ */
+export async function getStopRequests(
+  studentId: string,
+): Promise<WaliStopRequest[]> {
+  const { data } = await httpClient.get<WaliStopRequest[]>(
+    "/wali/pengajuan-berhenti",
+    { params: { siswa: studentId } },
+  )
+  return data
+}
+
+export const stopRequestsQuery = (studentId: string) =>
+  queryOptions({
+    queryKey: ["jadwal", "berhenti", "siswa", studentId],
+    queryFn: () => getStopRequests(studentId),
+    enabled: !!studentId,
+    retry: false,
+  })
+
+export async function getStopRequest(id: string): Promise<WaliStopRequest> {
+  const { data } = await httpClient.get<WaliStopRequest>(
+    `/wali/pengajuan-berhenti/${encodeURIComponent(id)}`,
+  )
+  return data
+}
+
+export const stopRequestQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["jadwal", "berhenti", id],
+    queryFn: () => getStopRequest(id),
+  })
+
+/* Tampil di daftar: masih menunggu, atau diputuskan ≤ 14 hari lalu */
+const RECENT_MS = 14 * 24 * 60 * 60 * 1000
+export const isRecentStopRequest = (r: WaliStopRequest, now = Date.now()) =>
+  r.status === "menunggu" ||
+  (!!r.decidedAt && now - r.decidedAt.getTime() <= RECENT_MS)

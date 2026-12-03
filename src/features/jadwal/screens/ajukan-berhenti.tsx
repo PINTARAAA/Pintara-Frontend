@@ -43,18 +43,19 @@ import type { StopRequestType } from "@/types/jadwal-les"
  */
 const REASON_MAX = 500
 
-const TYPE_OPTIONS: { value: StopRequestType; label: string; hint: string }[] = [
-  {
-    value: "berhenti",
-    label: "Berhenti les",
-    hint: "Les selesai mulai tanggal berlaku. Sesi sesudahnya dibatalkan.",
-  },
-  {
-    value: "cuti",
-    label: "Cuti sementara",
-    hint: "Les libur dalam rentang tanggal, lalu berjalan lagi seperti biasa.",
-  },
-]
+const TYPE_OPTIONS: { value: StopRequestType; label: string; hint: string }[] =
+  [
+    {
+      value: "berhenti",
+      label: "Berhenti les",
+      hint: "Les selesai mulai tanggal berlaku. Sesi sesudahnya dibatalkan.",
+    },
+    {
+      value: "cuti",
+      label: "Cuti sementara",
+      hint: "Les libur dalam rentang tanggal, lalu berjalan lagi seperti biasa.",
+    },
+  ]
 
 function AjukanBerhenti() {
   const { routineId = "" } = useParams()
@@ -95,7 +96,9 @@ function AjukanBerhenti() {
   )
 }
 
-type Errors = Partial<Record<"type" | "effectiveFrom" | "until" | "reason", string>>
+type Errors = Partial<
+  Record<"type" | "effectiveFrom" | "until" | "reason", string>
+>
 
 function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
   const goBack = useGoBack(back)
@@ -107,8 +110,11 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
   const [until, setUntil] = React.useState<Date | null>(null)
   const [reason, setReason] = React.useState("")
   const [errors, setErrors] = React.useState<Errors>({})
-  /* 409 request_pending: tampilkan banner dan kunci tombol kirim */
-  const [pending, setPending] = React.useState(false)
+  /* 409 request_pending: banner (+ tautan ke pengajuan itu) dan kunci tombol kirim */
+  const [pending, setPending] = React.useState<{ requestId?: string } | null>(
+    null,
+  )
+  const navigate = useNavigate()
 
   const clear = (field: keyof Errors) =>
     setErrors((prev) => ({ ...prev, [field]: undefined }))
@@ -131,13 +137,16 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         {
           description:
             "Pengelola LBB akan meninjaunya. Jadwal tetap berjalan sampai disetujui.",
-        }
+        },
       )
       goBack()
     },
     onError: (error) => {
       if (isStopRequestPendingError(error)) {
-        setPending(true)
+        const details = isApiError(error)
+          ? (error.details as { requestId?: string } | undefined)
+          : undefined
+        setPending({ requestId: details?.requestId })
         window.scrollTo({ top: 0, behavior: "smooth" })
         return
       }
@@ -199,7 +208,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           >
             Batal
           </Button>
-          <Button onClick={submit} disabled={send.isPending || pending}>
+          <Button onClick={submit} disabled={send.isPending || !!pending}>
             {send.isPending ? "Mengirim…" : "Kirim Pengajuan"}
           </Button>
         </>
@@ -210,6 +219,15 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           status="warning"
           title="Masih ada pengajuan yang menunggu"
           description="Pengajuan berhenti/cuti sebelumnya belum diputuskan Pengelola LBB. Tunggu keputusannya atau hubungi Pengelola LBB."
+          action={
+            pending.requestId
+              ? {
+                  label: "Lihat pengajuan",
+                  onClick: () =>
+                    navigate(`/wali/jadwal/berhenti/${pending.requestId}`),
+                }
+              : undefined
+          }
         />
       )}
 
@@ -261,7 +279,9 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
               />
             ))}
           </RadioGroup>
-          {errors.type && <FieldError id="type-error">{errors.type}</FieldError>}
+          {errors.type && (
+            <FieldError id="type-error">{errors.type}</FieldError>
+          )}
         </FormGroup>
 
         <div className="gap-ns-m grid lg:grid-cols-2">
@@ -279,7 +299,9 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
               }}
               calendarProps={{ disabled: { before: today } }}
             />
-            {errors.effectiveFrom && <FieldError>{errors.effectiveFrom}</FieldError>}
+            {errors.effectiveFrom && (
+              <FieldError>{errors.effectiveFrom}</FieldError>
+            )}
           </Field>
 
           {type === "cuti" && (
