@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { UserIcon } from "lucide-react"
+import { BookOpenIcon, SearchIcon, UserIcon } from "lucide-react"
 import { useSearchParams } from "react-router"
 
 import {
@@ -491,6 +491,7 @@ function NotFound({
     <div className="gap-ns-l flex flex-col items-center">
       <DataState
         state="empty"
+        icon={filtered ? <SearchIcon /> : <BookOpenIcon />}
         className="w-full"
         title={
           filtered

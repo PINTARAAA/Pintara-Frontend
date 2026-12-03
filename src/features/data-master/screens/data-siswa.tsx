@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { UserIcon } from "lucide-react"
+import { SearchIcon, UserIcon, UsersIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { DetailScreen, StatusBadge, DataState, ListItem } from "@/components"
@@ -81,6 +81,7 @@ function DataSiswa() {
       ) : query.data.length === 0 ? (
         <DataState
           state="empty"
+          icon={filtered ? <SearchIcon /> : <UsersIcon />}
           title={filtered ? "Siswa tidak ditemukan" : "Belum ada siswa"}
           description={
             filtered

@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query"
-import { UserIcon } from "lucide-react"
+import { UserIcon, UsersIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
 import {
@@ -130,6 +130,7 @@ function MatchingPanel({
     return (
       <DataState
         state="empty"
+        icon={<UsersIcon />}
         title="Semua siswa sudah punya tutor"
         description="Siswa yang baru diverifikasi akan muncul di sini untuk dicocokkan."
       />

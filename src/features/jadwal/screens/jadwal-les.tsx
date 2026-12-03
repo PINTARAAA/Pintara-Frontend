@@ -7,7 +7,6 @@ import { TabScreen, DataState, ListItem } from "@/components"
 import {
   DashboardList,
   DashboardSection,
-  EmptyNote,
   NotificationButton,
   StudentSwitcher,
 } from "@/features/dashboard/components"
@@ -15,11 +14,14 @@ import {
 import { useUnreadNotifications } from "@/features/notifikasi/api"
 
 import { waliScheduleQuery } from "@/features/jadwal/api"
+import { NoScheduleCard, NoSessionThisWeek } from "@/features/jadwal/components"
+import { registrationStatusQuery } from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import { CHANGE_STATUS_LABEL, formatChangeTitle } from "@/features/jadwal/lib"
 import {
   formatDateRange,
+  firstName,
   formatDayMonth,
   formatTimeRange,
   formatWeekdayDate,
@@ -38,6 +40,12 @@ import { cn } from "@/lib/styles"
  * Les" dengan Student switcher di kanan (lonceng ada di sidebar). Kolom
  * utama: [Pengajuan perubahan] + Minggu ini (jarak 32); kolom samping 400px:
  * Jadwal rutin; jarak antar kolom 40.
+ *
+ * Kosong (Figma "Jadwal Les / Kosong"): anak belum punya jadwal rutin →
+ * satu kartu kosong + progres dari status pendaftaran terbaru (hanya bila
+ * pendaftaran itu milik anak yang dipilih). "Kosong - Minggu ini": ada
+ * jadwal rutin tapi tidak ada sesi minggu ini → kartu ringkas "Les
+ * berikutnya".
  */
 function JadwalLes() {
   const unreadNotifications = useUnreadNotifications()
@@ -48,6 +56,23 @@ function JadwalLes() {
     placeholderData: keepPreviousData,
   })
   const data = query.data
+  const noRoutine = data?.routines.length === 0
+  /* BE baru punya pendaftaran terbaru (bukan per anak); hanya untuk progres */
+  const registrationQuery = useQuery({
+    ...registrationStatusQuery(),
+    enabled: noRoutine,
+  })
+  const activeStudent = data?.students.find(
+    (student) => student.id === data.activeStudentId
+  )
+  const registration = registrationQuery.data?.registration
+  const studentRegistration =
+    registration &&
+    activeStudent &&
+    registration.studentName.trim().toLowerCase() ===
+      activeStudent.name.trim().toLowerCase()
+      ? registration
+      : null
 
   return (
     <TabScreen
@@ -97,60 +122,70 @@ function JadwalLes() {
             />
           </div>
 
-          <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-ns-4xl">
-            <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
-              {data.pendingRequests.length > 0 && (
-                <DashboardSection title="Pengajuan perubahan">
-                  <DashboardList>
-                    {data.pendingRequests.map((request) => (
-                      <ListItem
-                        key={request.id}
-                        icon={<RotateCwIcon />}
-                        title={formatChangeTitle(request)}
-                        description={`${CHANGE_STATUS_LABEL[request.status]} · diajukan ${formatDayMonth(request.submittedAt)}`}
-                        chevron
-                        render={
-                          <Link to={`/wali/jadwal/pengajuan/${request.id}`} />
-                        }
-                      />
-                    ))}
-                  </DashboardList>
+          {noRoutine ? (
+            <NoScheduleCard
+              studentName={
+                activeStudent ? firstName(activeStudent.name) : "anak Anda"
+              }
+              registration={studentRegistration}
+            />
+          ) : (
+            <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-ns-4xl">
+              <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
+                {data.pendingRequests.length > 0 && (
+                  <DashboardSection title="Pengajuan perubahan">
+                    <DashboardList>
+                      {data.pendingRequests.map((request) => (
+                        <ListItem
+                          key={request.id}
+                          icon={<RotateCwIcon />}
+                          title={formatChangeTitle(request)}
+                          description={`${CHANGE_STATUS_LABEL[request.status]} · diajukan ${formatDayMonth(request.submittedAt)}`}
+                          chevron
+                          render={
+                            <Link to={`/wali/jadwal/pengajuan/${request.id}`} />
+                          }
+                        />
+                      ))}
+                    </DashboardList>
+                  </DashboardSection>
+                )}
+
+                <DashboardSection
+                  title="Minggu ini"
+                  description={formatDateRange(data.week.from, data.week.to)}
+                >
+                  {data.week.sessions.length > 0 ? (
+                    <DashboardList>
+                      {data.week.sessions.map((session) => (
+                        <ListItem
+                          key={session.id}
+                          icon={<CalendarIcon />}
+                          title={`${session.subject} · ${formatWeekdayDate(session.start)}`}
+                          description={`${formatTimeRange(session.start, session.end)} · ${session.tutorName}`}
+                          trailingText={
+                            isToday(session.start)
+                              ? "Hari ini"
+                              : isTomorrow(session.start)
+                                ? "Besok"
+                                : undefined
+                          }
+                        />
+                      ))}
+                    </DashboardList>
+                  ) : (
+                    <NoSessionThisWeek
+                      routines={data.routines}
+                      weekEnd={data.week.to}
+                    />
+                  )}
                 </DashboardSection>
-              )}
+              </div>
 
               <DashboardSection
-                title="Minggu ini"
-                description={formatDateRange(data.week.from, data.week.to)}
+                title="Jadwal rutin"
+                description="Ketuk untuk melihat detail atau mengajukan perubahan"
               >
-                {data.week.sessions.length > 0 ? (
-                  <DashboardList>
-                    {data.week.sessions.map((session) => (
-                      <ListItem
-                        key={session.id}
-                        icon={<CalendarIcon />}
-                        title={`${session.subject} · ${formatWeekdayDate(session.start)}`}
-                        description={`${formatTimeRange(session.start, session.end)} · ${session.tutorName}`}
-                        trailingText={
-                          isToday(session.start)
-                            ? "Hari ini"
-                            : isTomorrow(session.start)
-                              ? "Besok"
-                              : undefined
-                        }
-                      />
-                    ))}
-                  </DashboardList>
-                ) : (
-                  <EmptyNote>Tidak ada les minggu ini.</EmptyNote>
-                )}
-              </DashboardSection>
-            </div>
-
-            <DashboardSection
-              title="Jadwal rutin"
-              description="Ketuk untuk melihat detail atau mengajukan perubahan"
-            >
-              {data.routines.length > 0 ? (
                 <DashboardList>
                   {data.routines.map((routine) => (
                     <ListItem
@@ -163,13 +198,9 @@ function JadwalLes() {
                     />
                   ))}
                 </DashboardList>
-              ) : (
-                <EmptyNote>
-                  Jadwal les akan tampil setelah diatur oleh Pengelola LBB.
-                </EmptyNote>
-              )}
-            </DashboardSection>
-          </div>
+              </DashboardSection>
+            </div>
+          )}
         </div>
       ) : null}
     </TabScreen>

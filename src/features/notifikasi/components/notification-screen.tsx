@@ -174,6 +174,7 @@ function NotificationScreen<Kind extends string>({
         <div className="flex flex-1 flex-col justify-center">
           <DataState
             state="empty"
+            icon={<BellIcon />}
             title="Belum ada notifikasi"
             description={emptyDescription}
           />

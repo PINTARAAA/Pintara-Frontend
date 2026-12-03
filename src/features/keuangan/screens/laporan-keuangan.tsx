@@ -131,6 +131,7 @@ function LaporanKeuangan() {
           {data.state === "kosong" ? (
             <DataState
               state="empty"
+              icon={<WalletIcon />}
               title="Belum ada data keuangan"
               description={`Tagihan dan rekap honor ${monthLabel(data.month)} akan muncul setelah periode berjalan.`}
             />

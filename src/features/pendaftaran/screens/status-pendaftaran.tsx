@@ -1,3 +1,4 @@
+import { UserPlusIcon } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -97,12 +98,14 @@ function StatusPendaftaran() {
           {/* Mobile: tombol di bawah kartu; desktop: tombol di dalam kartu */}
           <DataState
             state="empty"
+            icon={<UserPlusIcon />}
             title="Belum ada pendaftaran"
             description="Daftarkan siswa untuk mulai les privat di LBB Jelajah Ilmu."
             className="lg:hidden"
           />
           <DataState
             state="empty"
+            icon={<UserPlusIcon />}
             title="Belum ada pendaftaran"
             description="Daftarkan siswa untuk mulai les privat di LBB Jelajah Ilmu."
             action={{

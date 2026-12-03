@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { PlusIcon, UserIcon } from "lucide-react"
+import { GraduationCapIcon, PlusIcon, SearchIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate } from "react-router"
 
 import {
@@ -78,6 +78,7 @@ function DataTutor() {
       ) : query.data.length === 0 ? (
         <DataState
           state="empty"
+          icon={filtered ? <SearchIcon /> : <GraduationCapIcon />}
           title={filtered ? "Tutor tidak ditemukan" : "Belum ada tutor"}
           description={
             filtered

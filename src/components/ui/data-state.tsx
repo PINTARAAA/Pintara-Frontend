@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CircleAlertIcon, InboxIcon } from "lucide-react"
+import { FileTextIcon, TriangleAlertIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -12,6 +12,11 @@ import { cn } from "@/lib/styles"
  * agar layout tidak bergeser saat state berganti. Loading memakai 4 baris
  * skeleton statis; empty & error berisi ikon, judul (Body/Bold), deskripsi
  * dan tombol primary medium opsional.
+ *
+ * Ikon 28px di lingkaran 64px: empty memakai ikon kontekstual berwarna
+ * Primary di atas Primary/Surface/subtitle (Figma: properti "Empty icon",
+ * default File Text; ganti lewat prop `icon`), error memakai Alert Triangle
+ * merah di atas Error-Subtle.
  *
  * <DataState state="empty" title="Belum ada data"
  *   description="Data akan ditampilkan di sini setelah ditambahkan."
@@ -34,12 +39,12 @@ const defaults = {
   empty: {
     title: "Belum ada data",
     description: "Data akan ditampilkan di sini setelah ditambahkan.",
-    icon: <InboxIcon />,
+    icon: <FileTextIcon />,
   },
   error: {
     title: "Data gagal dimuat",
     description: "Terjadi kendala saat mengambil data. Silakan coba lagi.",
-    icon: <CircleAlertIcon />,
+    icon: <TriangleAlertIcon />,
   },
 }
 
@@ -129,8 +134,10 @@ function DataState({
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-10 items-center justify-center rounded-md bg-grayscale-surface-subtitle [&_svg]:size-5",
-            state === "error" ? "text-grayscale-text-negative" : "text-grayscale-text-body"
+            "flex size-16 shrink-0 items-center justify-center rounded-full [&_svg]:size-7",
+            state === "error"
+              ? "bg-error-subtle text-error"
+              : "bg-primary-surface-subtitle text-primary-surface-default"
           )}
         >
           {shownIcon}

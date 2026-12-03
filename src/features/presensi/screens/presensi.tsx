@@ -64,6 +64,7 @@ function Presensi() {
             <div className="flex flex-1 flex-col justify-center gap-ns-l wide:col-span-2">
               <DataState
                 state="empty"
+                icon={<ClipboardCheckIcon />}
                 title="Tidak ada jadwal les hari ini"
                 description="Presensi bisa diisi saat ada sesi les yang terjadwal."
               />

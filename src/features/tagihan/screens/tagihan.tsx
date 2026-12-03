@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
   ReceiptIcon,
   TriangleAlertIcon,
+  WalletIcon,
 } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
@@ -138,6 +139,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
       <div className="flex flex-1 flex-col justify-center">
         <DataState
           state="empty"
+          icon={<WalletIcon />}
           title="Belum ada tagihan"
           description="Tagihan les akan muncul di sini setiap awal periode."
         />
@@ -284,6 +286,7 @@ function PaymentsPanel() {
       <div className="flex flex-1 flex-col justify-center">
         <DataState
           state="empty"
+          icon={<WalletIcon />}
           title="Belum ada pembayaran"
           description="Pembayaran yang Anda lakukan akan tersimpan di sini."
         />
