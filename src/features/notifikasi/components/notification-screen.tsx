@@ -85,7 +85,11 @@ function NotificationScreen<Kind extends string>({
 
   const open = async (notification: AppNotification<Kind>) => {
     if (!notification.read) {
-      await markRead(notification.id)
+      /*
+       * 404 bila notifikasi sudah tidak ada (temuan #38); tujuan tetap
+       * dibuka, daftar disegarkan agar baris usang hilang.
+       */
+      await markRead(notification.id).catch(() => undefined)
       void queryClient.invalidateQueries({ queryKey })
     }
     navigate(notification.to)
