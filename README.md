@@ -1,75 +1,133 @@
-# React + TypeScript + Vite
+# PINTARA · Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi web **PINTARA**, Sistem Informasi Manajemen LBB Jelajah Ilmu. Satu aplikasi untuk tiga peran: **Wali Murid**, **Tutor**, dan **Pengelola LBB**, mulai dari pendaftaran siswa, pencocokan tutor, jadwal les, presensi, sampai tagihan dan honor.
 
-Currently, two official plugins are available:
+Dibangun mobile-first dengan versi desktop untuk setiap alur, dan bisa dipasang sebagai PWA.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Daftar isi
 
-## React Compiler
+- [Teknologi](#teknologi)
+- [Prasyarat](#prasyarat)
+- [Menjalankan secara lokal](#menjalankan-secara-lokal)
+- [Variabel lingkungan](#variabel-lingkungan)
+- [Script](#script)
+- [Struktur folder](#struktur-folder)
+- [Peran dan menu](#peran-dan-menu)
+- [Desain dan tampilan](#desain-dan-tampilan)
+- [Konvensi pengembangan](#konvensi-pengembangan)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Teknologi
 
-## Expanding the ESLint configuration
+| Bagian           | Pustaka                                               |
+| ---------------- | ----------------------------------------------------- |
+| Framework        | React 19, TypeScript, Vite                            |
+| Routing          | React Router (data router, lazy route)                |
+| Data dari API    | TanStack Query, Axios                                 |
+| Form & validasi  | React Hook Form, Zod                                  |
+| Styling          | Tailwind CSS v4, komponen gaya shadcn di atas Base UI |
+| Ikon & tanggal   | Lucide, date-fns, React Day Picker                    |
+| Notifikasi layar | Sonner                                                |
+| PWA              | vite-plugin-pwa                                       |
+| Test             | Vitest, Testing Library                               |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Prasyarat
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- [Bun](https://bun.sh) 1.x. Proyek ini memakai **Bun** sebagai package manager (`bun.lock`); jangan memakai `npm install` agar tidak muncul `package-lock.json`.
+- Backend PINTARA (repo `Pintara-Backend`) berjalan, secara default di `http://localhost:4000`.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Menjalankan secara lokal
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+# 1. Pasang dependensi
+bun install
 
+# 2. Siapkan variabel lingkungan
+cp .env.example .env
+# lalu sesuaikan VITE_API_URL dengan alamat backend
+
+# 3. Jalankan server pengembangan
+bun run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Buka `http://localhost:5173`. Pengunjung tanpa sesi melihat landing page; masuk lewat **Masuk ke Akun** (`/masuk`). Akun dibuat oleh Pengelola LBB, jadi untuk pengembangan gunakan akun dari seed backend.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+> Backend mengizinkan origin `http://localhost:5173` lewat `CORS_ORIGIN`. Bila Vite memakai port lain (mis. 5174 karena 5173 sedang dipakai), sesuaikan `CORS_ORIGIN` di backend.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Variabel lingkungan
+
+| Nama           | Wajib | Keterangan                                                                          |
+| -------------- | ----- | ----------------------------------------------------------------------------------- |
+| `VITE_API_URL` | Ya    | URL dasar API backend, tanpa garis miring di akhir. Contoh: `http://localhost:4000` |
+
+Semua variabel yang dibaca di browser harus berawalan `VITE_`. File `.env` tidak ikut di-commit.
+
+## Script
+
+| Perintah          | Fungsi                                                   |
+| ----------------- | -------------------------------------------------------- |
+| `bun run dev`     | Server pengembangan Vite dengan HMR                      |
+| `bun run build`   | Cek TypeScript (`tsc -b`) lalu build produksi ke `dist/` |
+| `bun run preview` | Menjalankan hasil build secara lokal                     |
+| `bun run lint`    | ESLint untuk seluruh proyek                              |
+| `bun run test`    | Vitest                                                   |
+
+Format kode dengan Prettier (tanpa titik koma, trailing comma `es5`, urutan class Tailwind lewat `prettier-plugin-tailwindcss`):
+
+```bash
+bunx prettier --no-semi --trailing-comma es5 --write <file>
+```
+
+## Struktur folder
 
 ```
+src/
+├── app/          # router, provider, auth guard, menu tiap peran, tema, layar memuat
+├── components/
+│   ├── ui/       # komponen dasar dari Figma (Button, Sidebar, DataState, …)
+│   └── layouts/  # AppFrame, AppShell (sidebar/bottom nav), TabScreen, DetailScreen, AuthLayout
+├── features/     # satu folder per modul: api/, components/, screens/, schema
+├── pages/        # entri route (lazy) yang merangkai screen dari features
+├── hooks/        # hook bersama (useMediaQuery, state UI, …)
+├── lib/          # http client, query client, format, konstanta, utilitas style
+├── styles/       # tokens.css: Style Tokens PINTARA (warna, tipografi, spacing, mode gelap)
+└── types/
+```
+
+Gunakan path alias `@/` (mis. `@/components`, `@/lib/api`) dan impor lewat barrel `index.ts` bila tersedia.
+
+## Peran dan menu
+
+Menu tiap peran didefinisikan di `src/app/navigation.ts` dan dipakai bersama oleh bottom navigation (mobile) serta sidebar (tablet & desktop).
+
+| Peran         | Menu utama                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wali Murid    | Beranda, Jadwal, Absensi, Tagihan, Riwayat les, Notifikasi, Akun                                                                                              |
+| Tutor         | Beranda, Jadwal, Presensi, Riwayat les, Notifikasi, Akun                                                                                                      |
+| Pengelola LBB | Beranda, Pendaftaran, Les, Presensi, Keuangan, Data tutor, Data siswa, Manajemen akun, Rekap & riwayat les, Laporan keuangan, Riwayat & pengaturan notifikasi |
+
+Route tiap peran berada di bawah `/wali`, `/tutor`, dan `/pengelola`; halaman `/` menampilkan beranda sesuai peran pengguna yang masuk.
+
+## Desain dan tampilan
+
+- Sumber desain: file Figma **PINTARA** (page _Design System_, _Components_, _Icons_, _UI Screen_). Komponen di `components/ui` mencantumkan lokasi Figma-nya di komentar.
+- Perubahan desain yang belum diimplementasikan dicatat di page Figma **Changelog · Perlu Implementasi**.
+- Warna, tipografi, dan spacing memakai Style Tokens di `src/styles/tokens.css`. Hindari nilai hex langsung.
+- Tema terang, gelap, dan mengikuti sistem.
+
+**Breakpoint**
+
+| Lebar             | Tata letak                                                     |
+| ----------------- | -------------------------------------------------------------- |
+| < 768px           | Mobile: bottom navigation, satu kolom selebar layar            |
+| 768–1023px (`lg`) | Tablet: sidebar berupa rail 80px, dibuka sebagai laci melayang |
+| ≥ 1024px (`wide`) | Desktop: sidebar penuh, grid dua panel berdampingan            |
+
+Untuk grid dua panel dengan kolom kanan tetap gunakan prefix `wide:`, bukan `lg:`. Lebar konten di layar sangat lebar diatur oleh `TabScreen`/`DetailScreen`.
+
+## Konvensi pengembangan
+
+- Branch dibuat dari `develop` dan PR ditujukan ke `develop`. Nama branch: `feature/...` atau `fix/...`.
+- Pesan commit mengikuti Conventional Commits: `feat(scope): ...`, `fix(scope): ...`, `chore: ...`, `docs: ...`, `refactor: ...`.
+- Sebelum membuka PR, pastikan `bun run build` dan `bun run lint` lulus, dan tampilan sudah dicek di mobile, tablet, dan desktop.
+- Isi template PR (`.github/pull_request_template.md`), sertakan screenshot untuk perubahan UI.
+- Catatan endpoint dan temuan integrasi API ada di `.docs/api-docs.md`.
