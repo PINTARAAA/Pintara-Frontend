@@ -59,7 +59,7 @@ function Presensi() {
           action={{ label: "Coba lagi", onClick: () => query.refetch() }}
         />
       ) : data ? (
-        <div className="flex flex-1 flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl">
+        <div className="flex flex-1 flex-col gap-ns-2xl lg:grid lg:content-start lg:items-start lg:gap-x-ns-4xl wide:content-normal wide:grid-cols-[minmax(0,1fr)_420px]">
           {data.toFill.length + data.laterToday.length === 0 ? (
             <div className="flex flex-1 flex-col justify-center gap-ns-l wide:col-span-2">
               <DataState

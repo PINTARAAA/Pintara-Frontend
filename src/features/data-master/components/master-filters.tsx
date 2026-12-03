@@ -107,7 +107,7 @@ function SearchField({
   }, [draft, value])
 
   return (
-    <div className="relative lg:w-90 lg:shrink-0">
+    <div className="relative wide:w-90 wide:shrink-0">
       <Input
         type="search"
         aria-label={label}

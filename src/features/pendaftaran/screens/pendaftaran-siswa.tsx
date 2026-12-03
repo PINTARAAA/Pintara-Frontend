@@ -219,7 +219,7 @@ function PendaftaranSiswa() {
       footer={footer}
       className="gap-ns-2xl pt-ns-2xl lg:flex-1 lg:pt-ns-3xl lg:pb-ns-4xl"
     >
-      <div className="contents lg:grid lg:flex-1 wide:grid-cols-[minmax(0,1fr)_18.75rem] lg:gap-ns-4xl">
+      <div className="contents lg:grid lg:flex-1 lg:content-start lg:gap-ns-4xl wide:content-normal wide:grid-cols-[minmax(0,1fr)_18.75rem]">
         <FormProvider {...form}>
           <form
             noValidate

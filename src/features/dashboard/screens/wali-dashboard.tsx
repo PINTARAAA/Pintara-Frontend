@@ -230,7 +230,7 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
   const taskCount = data.tasks.length
 
   return (
-    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:gap-ns-4xl">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:content-normal wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
         <DashboardSection
           title={

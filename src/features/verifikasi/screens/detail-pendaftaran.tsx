@@ -289,7 +289,7 @@ function RegistrationDetails({
       )}
 
       {/* Mobile: ditumpuk; desktop: tiga kolom sama tinggi, gap 24 */}
-      <div className="contents lg:grid lg:grid-cols-3 lg:gap-ns-2xl">
+      <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3">
         <Card size="compact">
           <CardHeader>
             <CardTitle>Data Siswa</CardTitle>

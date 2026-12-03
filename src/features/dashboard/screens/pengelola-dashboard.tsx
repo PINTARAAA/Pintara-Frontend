@@ -127,7 +127,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
   ]
 
   return (
-    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:gap-ns-4xl">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:content-normal wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
         <DashboardSection title="Perlu tindakan" headingClassName="text-headline">
           <TaskActionList
