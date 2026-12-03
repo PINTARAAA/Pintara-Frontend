@@ -15,10 +15,9 @@ import type {
  *   markAllTutorRead()      → POST /tutor/notifikasi/dibaca-semua
  *
  * Notifikasi dibuat BE saat terjadi aksi (wali menyetujui / mengajukan
- * keberatan presensi, penawaran & jadwal dari pengelola, rekap honor).
- * Notifikasi turunan mock ("Isi presensi yang terlewat" dari data presensi,
- * "Pengingat jadwal" 2 jam sebelum sesi) tidak dihitung lagi di FE dan belum
- * dibuat otomatis oleh BE (temuan #37).
+ * keberatan presensi, penawaran & jadwal dari pengelola, rekap honor), dan
+ * oleh job pengingat BE ("Isi presensi yang terlewat", "Pengingat jadwal")
+ * sesuai Pengaturan Notifikasi.
  */
 
 /* ---------- Query ---------- */

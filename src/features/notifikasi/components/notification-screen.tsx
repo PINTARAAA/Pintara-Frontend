@@ -96,7 +96,7 @@ function NotificationScreen<Kind extends string>({
       {items.map((n) => (
         <ListItem
           key={n.id}
-          /* BE bisa mengirim jenis di luar daftar ikon peran ini (temuan #37) */
+          /* Cadangan bila BE kelak menambah jenis di luar daftar ikon peran ini */
           icon={icons[n.kind] ?? <BellIcon />}
           title={n.title}
           description={`${n.body} · ${n.status ?? formatWhen(n.createdAt)}`}

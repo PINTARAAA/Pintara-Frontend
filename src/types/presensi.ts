@@ -33,7 +33,7 @@ export type TutorSession = {
   start: Date
   end: Date
   record: AttendanceRecord | null
-  /* Hanya relevan untuk pengelola; BE belum mengirimnya (temuan #31) */
+  /* Dikirim BE di endpoint pengelola (presensi semua tutor) */
   tutor?: { name: string }
 }
 
