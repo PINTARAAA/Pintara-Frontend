@@ -18,7 +18,10 @@ import {
   Timeline,
   TimelineItem,
 } from "@/components"
-import { registrationStatusQuery } from "@/features/pendaftaran/api"
+import {
+  isRegistrationNotFoundError,
+  registrationStatusQuery,
+} from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
 import type {
   RegistrationLbbContact,
@@ -86,6 +89,16 @@ function StatusPendaftaran() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat status pendaftaran…" />
+      ) : isRegistrationNotFoundError(query.error) ? (
+        <DataState
+          state="empty"
+          title="Pendaftaran tidak ditemukan"
+          description="Pendaftaran ini mungkin sudah tidak tersedia atau tautannya keliru."
+          action={{
+            label: "Kembali ke Beranda",
+            onClick: () => navigate("/", { replace: true }),
+          }}
+        />
       ) : query.isError ? (
         <DataState
           state="error"

@@ -44,6 +44,10 @@ export async function submitPendaftaran(
   return data
 }
 
+/* 404 not_found: ?id= tidak dikenal atau milik wali lain */
+export const isRegistrationNotFoundError = (error: unknown) =>
+  isApiError(error) && error.code === "not_found"
+
 export async function getRegistrationStatus(
   id?: string
 ): Promise<RegistrationStatusResult> {
