@@ -13,17 +13,20 @@ import {
   SidebarNavItem,
   SidebarToggle,
 } from "@/components/ui/sidebar"
+import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks"
 
 /*
  * AppShell · layout route untuk area satu peran (Wali Murid, Tutor,
  * Pengelola). Halaman dirender di <Outlet />.
  *
- * Mobile (< lg, sesuai Figma): BottomNavigation menempel di bawah, berisi
+ * Mobile (< lg 768px, sesuai Figma): BottomNavigation menempel di bawah, berisi
  *   menu utama + menu utilitas (Akun/Lainnya). Layar detail/formulir
  *   menyembunyikannya lewat `handle: { hideBottomNav: true }` pada route.
- * Desktop (≥ lg): Sidebar di kiri (Figma → Components → Sidebar): menu
- *   utama di atas, menu utilitas di grup bawah, bisa diciutkan. Sidebar
- *   tetap tampil di layar detail.
+ * Tablet & desktop (≥ lg 768px): Sidebar di kiri (Figma → Components →
+ *   Sidebar): menu utama di atas, menu utilitas di grup bawah, bisa
+ *   diciutkan. Sidebar tetap tampil di layar detail. Di tablet (< 1024px)
+ *   Sidebar mulai dalam keadaan diciutkan (80px) agar konten tetap lega;
+ *   sidebar berkelompok pengelola (tanpa tombol ciutkan) selalu ciut di sana.
  *
  * Navigasi tidak ikut di-render ulang saat berpindah halaman.
  */
@@ -112,6 +115,7 @@ function AppShell({
    */
   sidebarToggleLead?: React.ReactNode
 }) {
+  const isWide = useMediaQuery(WIDE_DESKTOP_QUERY)
   const hideBottomNav = useMatches().some(
     (match) => (match.handle as RouteHandle | undefined)?.hideBottomNav
   )
@@ -120,7 +124,10 @@ function AppShell({
     <div className="flex flex-1 flex-col lg:flex-row">
       {sidebarGroups ? (
         /* Figma Sidebar / Pengelola: jarak antargrup 8px agar muat 900px */
-        <Sidebar className="hidden gap-ns-s lg:sticky lg:top-0 lg:flex lg:h-dvh">
+        <Sidebar
+          collapsed={!isWide}
+          className="hidden gap-ns-s lg:sticky lg:top-0 lg:flex lg:h-dvh"
+        >
           <SidebarBrand />
           <SidebarNav aria-label="Menu utama" className="flex-1 gap-ns-s">
             {sidebarGroups.map((group, index) => (
@@ -130,7 +137,7 @@ function AppShell({
                 aria-label={group.label}
                 className="flex flex-col gap-ns-3xs"
               >
-                {group.label && (
+                {group.label && isWide && (
                   <p className="px-ns-m py-ns-2xs text-caption font-bold text-grayscale-text-caption uppercase">
                     {group.label}
                   </p>
@@ -155,7 +162,12 @@ function AppShell({
           )}
         </Sidebar>
       ) : (
-        <Sidebar className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh">
+        /* key: ganti keadaan awal (ciut/terbuka) saat melewati batas 1024px */
+        <Sidebar
+          key={isWide ? "wide" : "tablet"}
+          defaultCollapsed={!isWide}
+          className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh"
+        >
           <SidebarBrand />
           <SidebarNav aria-label="Menu utama" className="flex-1">
             {sidebarItems.map((item) => (

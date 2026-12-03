@@ -6,6 +6,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Breakpoint · `lg` diturunkan ke 768px (default Tailwind 1024px) agar
+ * tablet memakai tata letak desktop (Sidebar, lebar penuh), bukan kolom
+ * mobile 480px. Di 768–1023px Sidebar otomatis diciutkan (lihat AppShell).
+ * `wide` (1024px, batas desktop lama) dipakai grid dua panel berkolom kanan
+ * tetap (mis. `wide:grid-cols-[minmax(0,1fr)_420px]`): di tablet panel
+ * bertumpuk satu kolom. Penyesuaian layar lebar lain memakai `xl` (1280px).
+ */
+@theme {
+    --breakpoint-lg: 48rem;
+    --breakpoint-wide: 64rem;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'DM Sans Variable', sans-serif;

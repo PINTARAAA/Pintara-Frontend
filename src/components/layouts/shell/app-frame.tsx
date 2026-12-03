@@ -5,9 +5,9 @@ import { cn } from "@/lib/styles"
 /*
  * AppFrame · bingkai terluar semua layar.
  *
- * Mobile & tablet (< lg): kolom mobile di tengah (maks. 480px), sesuai
- *   desain Figma PINTARA yang mobile-first (375 × 812).
- * Desktop (≥ lg, 1024px): lebar penuh; navigasi pindah ke Sidebar
+ * Mobile (< lg): kolom mobile di tengah (maks. 480px), sesuai desain
+ *   Figma PINTARA yang mobile-first (375 × 812).
+ * Tablet & desktop (≥ lg, 768px): lebar penuh; navigasi pindah ke Sidebar
  *   (lihat AppShell).
  */
 function AppFrame({ className, children, ...props }: React.ComponentProps<"div">) {

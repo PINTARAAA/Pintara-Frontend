@@ -5,7 +5,10 @@ import * as React from "react"
  * memilih komponen berbeda di desktop (Popover) dan mobile (Sheet).
  * Ikut berubah saat jendela diubah ukurannya.
  */
-export const DESKTOP_QUERY = "(min-width: 64rem)" /* breakpoint lg */
+/* breakpoint lg (768px): tablet & desktop memakai tata letak desktop */
+export const DESKTOP_QUERY = "(min-width: 48rem)"
+/* ≥ 1024px: Sidebar boleh terbuka penuh; di bawahnya (tablet) diciutkan */
+export const WIDE_DESKTOP_QUERY = "(min-width: 64rem)"
 
 export function useMediaQuery(query: string) {
   return React.useSyncExternalStore(
