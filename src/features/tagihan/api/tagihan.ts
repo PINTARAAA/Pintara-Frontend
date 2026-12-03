@@ -20,7 +20,7 @@ import type {
  *   getPayments()            → GET /wali/pembayaran
  *   getPaymentResult(trxId)  → GET /wali/pembayaran/:trxId
  *
- * Payment gateway disimulasikan BE. Tambahkan ?hasil=gagal pada halaman
+ * BE langsung mencatat pembayaran. Tambahkan ?hasil=gagal pada halaman
  * bayar (mode development) untuk menguji "Pembayaran gagal".
  */
 
@@ -77,8 +77,8 @@ export const billQuery = (id: string) =>
 /* ---------- Pembayaran ---------- */
 
 /*
- * Payment gateway disimulasikan BE: transaksi langsung berhasil, atau
- * kedaluwarsa bila simulateFailure. 400 bila nominal ≤ 0 atau melebihi sisa.
+ * BE langsung mencatat transaksi berhasil, atau kedaluwarsa bila
+ * simulateFailure. 400 bila nominal ≤ 0 atau melebihi sisa.
  */
 export async function createPayment(
   billId: string,
@@ -93,8 +93,7 @@ export async function createPayment(
 }
 
 /*
- * Hasil transaksi (dipanggil saat kembali dari payment gateway / halaman
- * hasil dimuat ulang). trxId = nomor TRX-…; 404 bila bukan milik wali.
+ * Hasil transaksi (dipanggil saat halaman hasil dimuat ulang). trxId = nomor TRX-…; 404 bila bukan milik wali.
  */
 export async function getPaymentResult(trxId: string): Promise<PaymentResult> {
   const { data } = await httpClient.get<PaymentResult>(

@@ -107,7 +107,7 @@ export const studentBillsQuery = (month?: Date) =>
 export const isReportNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
-/* Rincian tagihan + semua transaksi (gateway & manual) */
+/* Rincian tagihan + semua transaksi (dari aplikasi wali & manual) */
 export async function getStudentBill(id: string): Promise<StudentBill> {
   const { data } = await httpClient.get<StudentBill>(
     `/pengelola/tagihan/${encodeURIComponent(id)}`
@@ -125,7 +125,7 @@ export const studentBillQuery = (id: string) =>
 const UPLOAD_TIMEOUT_MS = 120_000
 
 /*
- * Catat pembayaran yang diterima di luar payment gateway. Bila ada bukti,
+ * Catat pembayaran yang diterima di luar aplikasi (mis. tunai). Bila ada bukti,
  * dikirim multipart dengan file `proof` (BE menyimpannya); tanpa bukti cukup
  * JSON. 400 bila nominal ≤ 0 atau melebihi sisa; wali mendapat notifikasi.
  */
