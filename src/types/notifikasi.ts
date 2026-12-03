@@ -29,5 +29,11 @@ export type PengelolaNotificationKind =
   | "keberatan"
   | "penawaran"
   | "pembayaran"
+  /* Temuan #53: tagihan terbit/jatuh tempo, presensi (koreksi, keberatan
+   * lanjutan, ringkasan), ulasan wali, dan perubahan data akun tutor */
+  | "tagihan"
+  | "presensi"
+  | "ulasan"
+  | "akun"
 
 export type PengelolaNotification = AppNotification<PengelolaNotificationKind>

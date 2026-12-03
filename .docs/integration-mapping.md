@@ -13,9 +13,9 @@ Dari: tim Frontend · Sumber BE: `Pintara-Backend` @ `ec98d21` · 3 Desember 202
 
 | Status | Arti | Jumlah endpoint |
 | --- | --- | --- |
-| ✅ | Fungsi API dan layar sudah ada (dibuat lebih dulu dari BE atau kontraknya tidak berubah); tinggal uji dengan BE | 9 |
-| 🟡 | Sebagian ada (layar atau fungsi), field atau tipe perlu ditambah | 5 |
-| ⬜ | Belum ada di FE | 37 |
+| ✅ | Fungsi API dan layar sudah ada dan tersambung ke BE (termasuk yang dikerjakan di tahap 1–2) | 19 |
+| 🟡 | Sebagian ada (layar atau fungsi), field atau tipe perlu ditambah | 3 |
+| ⬜ | Belum ada di FE | 29 |
 | | **Total baris mapping (endpoint baru + endpoint lama yang berubah)** | **51** |
 
 ### Konvensi
@@ -31,8 +31,8 @@ Mengikuti pola yang sudah dipakai di `features/*/api/*.ts`:
 
 | Tahap | Temuan | Alasan |
 | --- | --- | --- |
-| 1 | #41, #54 | FE sudah siap; cukup uji dengan BE dan bersihkan komentar "masih dikerjakan BE" |
-| 2 | #52, #48, #39, #53 | Perubahan kecil di layar yang sudah ada (Akun, Riwayat Notifikasi, ikon notifikasi) |
+| 1 | #41, #54 | FE sudah siap; cukup uji dengan BE dan bersihkan komentar "masih dikerjakan BE" · **selesai** |
+| 2 | #52, #48, #39, #53 | Perubahan kecil di layar yang sudah ada (Akun, Riwayat Notifikasi, ikon notifikasi) · **selesai** |
 | 3 | #51 | Sambungkan SSE ke `notification-watcher.tsx` agar tahap berikutnya langsung terasa realtime |
 | 4 | #46, #47, #50 | Alur tutor baru di layar presensi dan honor |
 | 5 | #45, #49 | Alur wali ↔ pengelola (usulan jadwal, berhenti/cuti) |
@@ -236,10 +236,12 @@ Terdampak BUG-10.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/pengelola/notifikasi` | `getPengelolaNotifications` (jenis baru) | `features/notifikasi/api/notifikasi-pengelola.ts` | Notifikasi pengelola | ⬜ |
+| GET | `/pengelola/notifikasi` | `getPengelolaNotifications` (jenis baru) | `features/notifikasi/api/notifikasi-pengelola.ts` | Notifikasi pengelola | ✅ |
 
 - **Tipe (`types/notifikasi.ts`):** `PengelolaNotificationKind` + `"tagihan" | "presensi" | "ulasan" | "akun"`; ikon untuk masing-masing (sementara jatuh ke ikon lonceng).
 - **Catatan:** BE bisa mengirim ringkasan yang sama beberapa kali sehari (BUG-08).
+- **Dikerjakan (tahap 2):** empat jenis baru di `PengelolaNotificationKind` dengan ikon sendiri di `notifikasi-pengelola.tsx`: `tagihan` → `ReceiptIcon`, `presensi` → `ClipboardCheckIcon`, `ulasan` → `StarIcon`, `akun` → `UserCogIcon`.
+- **Uji di browser (`ila`):** notifikasi "4 presensi belum diisi tutor", "11 presensi siap difinalisasi" (presensi), dan "2 tagihan lewat jatuh tempo" (tagihan) tampil dengan ikonnya ✅.
 
 ### #54 · Detail riwayat pembayaran wali
 
