@@ -13,9 +13,9 @@ Dari: tim Frontend · Sumber BE: `Pintara-Backend` @ `ec98d21` · 3 Desember 202
 
 | Status | Arti | Jumlah endpoint |
 | --- | --- | --- |
-| ✅ | Fungsi API dan layar sudah ada dan tersambung ke BE (termasuk yang dikerjakan di tahap 1–4) | 29 |
+| ✅ | Fungsi API dan layar sudah ada dan tersambung ke BE (termasuk yang dikerjakan di tahap 1–5) | 36 |
 | 🟡 | Sebagian ada (layar atau fungsi), field atau tipe perlu ditambah | 3 |
-| ⬜ | Belum ada di FE | 19 |
+| ⬜ | Belum ada di FE | 12 |
 | | **Total baris mapping (endpoint baru + endpoint lama yang berubah)** | **51** |
 
 ### Konvensi
@@ -35,7 +35,7 @@ Mengikuti pola yang sudah dipakai di `features/*/api/*.ts`:
 | 2 | #52, #48, #39, #53 | Perubahan kecil di layar yang sudah ada (Akun, Riwayat Notifikasi, ikon notifikasi) · **selesai** |
 | 3 | #51 | Sambungkan SSE ke `notification-watcher.tsx` agar tahap berikutnya langsung terasa realtime · **selesai di FE**; event belum sampai karena BUG-12 |
 | 4 | #46, #47, #50 | Alur tutor baru di layar presensi dan honor · **selesai** |
-| 5 | #45, #49 | Alur wali ↔ pengelola (usulan jadwal, berhenti/cuti) |
+| 5 | #45, #49 | Alur wali ↔ pengelola (usulan jadwal, berhenti/cuti) · **selesai** |
 | 6 | #42 | Tarif + terbitkan tagihan, **setelah BUG-05 dan BUG-09 diperbaiki** |
 | 7 | #36, #44 | Kredensial dan konsultasi, **setelah BUG-01 s.d. BUG-04 dan BUG-06 diperbaiki** |
 
@@ -186,13 +186,17 @@ Terdampak BUG-07.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/wali/jadwal/:routineId/berhenti` | `submitStopRequest` | `features/jadwal/api/jadwal.ts` | menu "Berhenti / cuti les" di Detail Jadwal wali → **baru** `/wali/jadwal/:routineId/berhenti` | ⬜ |
-| GET | `/pengelola/pengajuan-berhenti?status=` | `getStopRequests` / `stopRequestsQuery` | `features/jadwal-les/api/jadwal-les.ts` | daftar di Jadwal Les pengelola (tab Les) | ⬜ |
-| POST | `/pengelola/pengajuan-berhenti/:id` | `decideStopRequest` | sama | **baru** `/pengelola/les/berhenti/:requestId` | ⬜ |
+| POST | `/wali/jadwal/:routineId/berhenti` | `submitStopRequest` | `features/jadwal/api/jadwal.ts` | tautan "Berhenti atau cuti les" di Detail Jadwal wali → **baru** `/wali/jadwal/:routineId/berhenti` | ✅ |
+| GET | `/pengelola/pengajuan-berhenti?status=` | `getStopRequests` / `stopRequestsQuery` | `features/jadwal-les/api/jadwal-les.ts` | bagian "Pengajuan berhenti / cuti" di tab Jadwal (Les pengelola) | ✅ |
+| POST | `/pengelola/pengajuan-berhenti/:id` | `decideStopRequest` | sama | **baru** `/pengelola/pengajuan-berhenti/:requestId` (sama dengan tujuan notifikasi BE) | ✅ |
 
 - **Body:** `submitStopRequest(routineId, { type: "berhenti" | "cuti", effectiveFrom: "2027-01-01", until?: string | null, reason })`; `decideStopRequest(id, { decision: "setujui" | "tolak", note? })`.
 - **Error:** `409 request_pending` (`details.requestId`), `409 already_processed`; `422` field `effectiveFrom` / `until`.
 - **Tipe baru (`types/jadwal-les.ts`):** `StopRequest = { id, studentId, studentName, tutorName, pairId, type, effectiveFrom, until, reason, status: "menunggu" | "disetujui" | "ditolak", submittedAt, decidedAt?, note? }`.
+- **Dikerjakan (tahap 5):** tipe `StopRequest`, `StopRequestInput`, `StopDecision`. Wali: `submitStopRequest` (tanggal dikirim `YYYY-MM-DD`; `until` hanya untuk cuti), `isStopRequestPendingError`, `isRoutineInactiveError`; layar baru `AjukanBerhenti` (jenis berhenti/cuti, tanggal berlaku mulai hari ini, tanggal selesai untuk cuti, alasan wajib maks. 500, ringkasan dampak). 409 `request_pending` → banner dan tombol kirim dikunci; 409 `already_processed` → toast lalu kembali; 422 → galat per field. Pengelola: `getStopRequests` / `stopRequestsQuery`, `decideStopRequest`, `stopPeriod`; bagian "Pengajuan berhenti / cuti" di tab Jadwal (ikut dihitung di counter tab); layar baru `TinjauBerhenti` (ringkasan, kartu Pengajuan, banner dampak persetujuan, catatan opsional, Tolak · Setujui dengan dialog konfirmasi).
+- **BUG-07 di FE:** bila jenisnya berhenti dan tanggal berlaku masih nanti, banner dampak berubah menjadi peringatan bahwa les langsung ditandai selesai begitu disetujui.
+- **Uji di browser:** `sari.wulandari` kirim form kosong → galat jenis, tanggal, alasan ✅; tanggal sebelum hari ini tidak bisa dipilih ✅; berhenti IPA mulai 31 Des 2026 → toast, kembali ke Detail Jadwal ✅; ajukan lagi di jadwal Matematika (pasangan sama) → banner "Masih ada pengajuan yang menunggu" ✅. `ila` → tab Jadwal menampilkan pengajuan (counter +1) ✅ → Tinjau → peringatan BUG-07 tampil ✅, dialog Setujui terbuka lalu dibatalkan ✅ → Tolak dengan catatan → toast, kembali ke tab Jadwal, counter turun ✅. Setujui dan cuti belum diuji agar pasangan seed tidak berubah.
+- **Celah kontrak BE:** belum ada `GET /pengelola/pengajuan-berhenti/:id` (layar detail memilih dari daftar). Wali tidak punya cara melihat pengajuan berhenti/cuti miliknya: `GET /wali/jadwal/:id` tidak menyertakannya, jadi status menunggu baru diketahui lewat 409 saat mengajukan ulang. Notifikasi keputusan untuk wali menuju `/wali/jadwal` (daftar), bukan detail.
 
 ### #50 · Honor tutor
 
@@ -284,7 +288,7 @@ Notifikasi yang dibuat BE fase 6 dan route FE tujuannya. Route bertanda ⬜ perl
 | Wali | `/wali/absensi/:sessionId` | `wali/absensi/:sessionId` | ✅ |
 | Wali | `/wali/jadwal` | tab Jadwal | ✅ |
 | Wali | `/wali/pendaftaran/status` | `wali/pendaftaran/status` | ✅ |
-| Wali | `/wali/pendaftaran/:id` (usulan jadwal) | wali memakai `wali/pendaftaran/status?id=` | ❌ minta BE ubah ke `/wali/pendaftaran/status?id=:id` |
+| Wali | `/wali/pendaftaran/:id` (usulan jadwal) | wali memakai `wali/pendaftaran/status?id=`; FE menambah route pengalih (tahap 5) | ❌ minta BE ubah ke `/wali/pendaftaran/status?id=:id` |
 | Pengelola | `/pengelola/les/penawaran/:offerId` | `pengelola/les/penawaran/:offerId` | ✅ |
 | Pengelola | `/pengelola/pendaftaran/:id` | `pengelola/pendaftaran/:registrationId` | ✅ |
 | Pengelola | `/pengelola/pendaftaran` | tab Pendaftaran | ✅ |
@@ -295,8 +299,8 @@ Notifikasi yang dibuat BE fase 6 dan route FE tujuannya. Route bertanda ⬜ perl
 | Pengelola | `/pengelola/tutor/:tutorId` | `pengelola/tutor/:tutorId` | ✅ |
 | Pengelola | `/pengelola/honor/:bulan/:tutorId` | `pengelola/keuangan/honor/:month/:tutorId` | ❌ BUG-10 |
 | Pengelola | `/pengelola/konsultasi/:id` | **baru** `pengelola/konsultasi/:consultationId` | ⬜ |
-| Pengelola | `/pengelola/koreksi-presensi/:id` | **baru** `pengelola/koreksi-presensi/:correctionId` | ⬜ |
-| Pengelola | `/pengelola/pengajuan-berhenti/:id` | rencana FE `pengelola/les/berhenti/:requestId` | ❌ samakan path dengan BE (pilih salah satu) |
+| Pengelola | `/pengelola/koreksi-presensi/:id` | `pengelola/koreksi-presensi/:correctionId` (tahap 4) | ✅ |
+| Pengelola | `/pengelola/pengajuan-berhenti/:id` | `pengelola/pengajuan-berhenti/:requestId` (tahap 5, FE mengikuti path BE) | ✅ |
 
 ## 5. Kode error baru untuk `@/lib/api`
 

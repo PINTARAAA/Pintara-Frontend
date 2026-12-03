@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
+import { format } from "date-fns"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
 import { OPEN_STATUSES } from "@/lib/data/jadwal"
@@ -8,6 +9,7 @@ import type {
   RoutineDetail,
   WaliSchedule,
 } from "@/types/jadwal"
+import type { StopRequest, StopRequestInput } from "@/types/jadwal-les"
 
 /*
  * Jadwal Les & Perubahan Jadwal · Figma PINTARA → UI Screen → Wali Murid → W4
@@ -87,3 +89,32 @@ export async function submitScheduleChange(
   return data
 }
 
+/* ---------- Berhenti / cuti les (temuan #49) ---------- */
+
+/* Pengajuan masuk ke Pengelola; tanggal dikirim sebagai "YYYY-MM-DD" */
+export async function submitStopRequest(
+  routineId: string,
+  input: StopRequestInput
+): Promise<StopRequest> {
+  const { data } = await httpClient.post<StopRequest>(
+    `/wali/jadwal/${encodeURIComponent(routineId)}/berhenti`,
+    {
+      type: input.type,
+      effectiveFrom: format(input.effectiveFrom, "yyyy-MM-dd"),
+      until:
+        input.type === "cuti" && input.until
+          ? format(input.until, "yyyy-MM-dd")
+          : null,
+      reason: input.reason.trim(),
+    }
+  )
+  return data
+}
+
+/* 409 request_pending: masih ada pengajuan berhenti/cuti yang menunggu */
+export const isStopRequestPendingError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "request_pending"
+
+/* 409 already_processed: jadwal les sudah tidak aktif */
+export const isRoutineInactiveError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "already_processed"

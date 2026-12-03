@@ -146,6 +146,21 @@ function DetailJadwal() {
               akan mengonfirmasinya dengan tutor.
             </p>
           )}
+
+          {/* Temuan #49 */}
+          <div className="gap-ns-2xs flex flex-col items-start">
+            <Button
+              variant="tertiary"
+              nativeButton={false}
+              className="-ml-ns-s"
+              render={<Link to={`/wali/jadwal/${routine.id}/berhenti`} />}
+            >
+              Berhenti atau cuti les
+            </Button>
+            <p className="text-caption leading-normal text-grayscale-text-caption">
+              Ajukan bila anak ingin berhenti atau libur les untuk sementara.
+            </p>
+          </div>
         </div>
       ) : null}
     </DetailScreen>

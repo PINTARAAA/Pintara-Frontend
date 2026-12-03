@@ -121,6 +121,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal-les/tinjau-pengajuan").then(toRoute),
     },
+    /* Temuan #49 · path sama dengan tujuan notifikasi BE */
+    {
+      path: "pengajuan-berhenti/:requestId",
+      handle: { title: "Pengajuan Berhenti / Cuti", hideBottomNav: true },
+      lazy: () => import("@/pages/jadwal-les/tinjau-berhenti").then(toRoute),
+    },
     /* P6 · Verifikasi Final Presensi (?bulan=YYYY-MM) */
     {
       path: "presensi",
@@ -449,6 +455,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       path: "jadwal/:routineId/ubah",
       handle: { title: "Ajukan Perubahan", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal/ajukan-perubahan").then(toRoute),
+    },
+    /* Temuan #49 · Berhenti / cuti les */
+    {
+      path: "jadwal/:routineId/berhenti",
+      handle: { title: "Berhenti / Cuti Les", hideBottomNav: true },
+      lazy: () => import("@/pages/jadwal/ajukan-berhenti").then(toRoute),
     },
     {
       /* W2 · Pendaftaran Siswa */

@@ -1,5 +1,10 @@
-import type { UseQueryResult } from "@tanstack/react-query"
-import { CalendarIcon, RotateCwIcon, UsersIcon } from "lucide-react"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
+import {
+  CalendarIcon,
+  CalendarOffIcon,
+  RotateCwIcon,
+  UsersIcon,
+} from "lucide-react"
 import { Link } from "react-router"
 
 import { DataState, ListItem } from "@/components"
@@ -8,7 +13,11 @@ import {
   DashboardSection,
 } from "@/features/dashboard/components"
 import { formatChangeTitle } from "@/features/jadwal/lib"
-import { formatSessions } from "@/features/jadwal-les/api"
+import {
+  formatSessions,
+  stopPeriod,
+  stopRequestsQuery,
+} from "@/features/jadwal-les/api"
 import type { ScheduleBoard } from "@/types/jadwal-les"
 import { getErrorMessage } from "@/lib/api"
 import { formatDaysAgo, formatDayMonth } from "@/lib/format"
@@ -27,6 +36,8 @@ import { formatDaysAgo, formatDayMonth } from "@/lib/format"
 const BASE = "/pengelola/les/jadwal"
 
 function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
+  const stops = useQuery(stopRequestsQuery("menunggu"))
+
   if (query.isPending) {
     return <DataState state="loading" loadingLabel="Memuat jadwal…" />
   }
@@ -60,6 +71,27 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
                   description={`${r.subject} · ${formatChangeTitle(r)} · diajukan ${formatDayMonth(r.submittedAt)}`}
                   chevron
                   render={<Link to={`${BASE}/pengajuan/${r.id}`} />}
+                />
+              ))}
+            </DashboardList>
+          </DashboardSection>
+        )}
+
+        {/* Temuan #49 */}
+        {(stops.data?.length ?? 0) > 0 && (
+          <DashboardSection
+            title="Pengajuan berhenti / cuti"
+            description="Diajukan wali, perlu keputusan Anda"
+          >
+            <DashboardList>
+              {stops.data!.map((r) => (
+                <ListItem
+                  key={r.id}
+                  icon={<CalendarOffIcon />}
+                  title={`${r.studentName}${r.tutorName ? ` × ${r.tutorName}` : ""}`}
+                  description={`${r.type === "berhenti" ? "Berhenti" : "Cuti"} · ${stopPeriod(r)} · diajukan ${formatDayMonth(r.submittedAt)}`}
+                  chevron
+                  render={<Link to={`/pengelola/pengajuan-berhenti/${r.id}`} />}
                 />
               ))}
             </DashboardList>
