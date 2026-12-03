@@ -236,7 +236,7 @@ Pesan WhatsApp ke tutor diganti menjadi ajakan membuka penawaran di aplikasi (pe
 
 - **Kode error:** `404 NOT_FOUND` bila penawaran tidak ada atau milik tutor lain; `409 already_answered` bila sudah dijawab (oleh tutor atau pengelola); `400 VALIDATION_ERROR` bila `reason` tidak dikenal.
 - **Opsional:** batas waktu jawab (mis. 2×24 jam) yang diingatkan job pengingat, dengan field `expiresAt` di `Offer`.
-- **Rencana FE:** layar tutor **Daftar Penawaran**, **Detail Penawaran** (Terima/Tolak), dan **form alasan penolakan**; kartu tugas di Beranda tutor; ikon jenis notifikasi `penawaran`; label "Dijawab oleh tutor/pengelola" di Detail Penawaran pengelola. Desain Figma menyusul.
+- **Rencana FE:** layar tutor **Daftar Penawaran**, **Detail Penawaran** (Terima/Tolak), dan **form alasan penolakan**; kartu tugas di Beranda tutor; ikon jenis notifikasi `penawaran`; label "Dijawab oleh tutor/pengelola" di Detail Penawaran pengelola. Desain Figma: UI Screen › Tutor › T8 · Penawaran Mengajar (7 layar, mobile + desktop) dan tugas penawaran di T1 · Beranda; rincian di Changelog Figma grup 14.
 
 #### #39 · Pengiriman WhatsApp/email masih simulasi
 
