@@ -1,3 +1,6 @@
+import { format } from "date-fns"
+import { id as localeId } from "date-fns/locale"
+
 import {
   StatusBadge,
   Card,
@@ -11,15 +14,22 @@ import type { Offer, OfferSummary } from "@/types/penawaran"
 import { formatKm } from "@/features/penawaran/lib"
 import { formatRupiah } from "@/lib/format"
 
-/* Kartu "Ringkasan penawaran" (P4 · Buat penawaran & Detail), label 104px */
+/*
+ * Kartu "Ringkasan penawaran" (P4 · Buat penawaran & Detail), label 104px.
+ * perspective="tutor" (T8 · Penawaran Mengajar): tanpa baris Tutor, "Tarif
+ * tutor" menjadi "Honor", dan baris "Dijawab oleh" bila sudah dijawab.
+ */
 function OfferSummaryCard({
   offer,
+  perspective = "pengelola",
   className,
 }: {
-  offer: OfferSummary
+  offer: OfferSummary & Partial<Pick<Offer, "answeredAt" | "answeredBy">>
+  perspective?: "pengelola" | "tutor"
   className?: string
 }) {
   const row = "w-[104px]"
+  const tutorView = perspective === "tutor"
   return (
     <Card size="compact" className={className}>
       <CardHeader>
@@ -30,9 +40,20 @@ function OfferSummaryCard({
           <SummaryRow label="Siswa" labelClassName={row}>
             {offer.student.name} · {offer.student.grade} {offer.student.level}
           </SummaryRow>
-          <SummaryRow label="Tutor" labelClassName={row}>
-            {offer.tutor.name}
-          </SummaryRow>
+          {tutorView ? (
+            offer.answeredAt && (
+              <SummaryRow label="Dijawab oleh" labelClassName={row}>
+                {offer.answeredBy === "pengelola" ? "Pengelola LBB" : "Anda"} ·{" "}
+                {format(offer.answeredAt, "d MMM yyyy, HH.mm", {
+                  locale: localeId,
+                })}
+              </SummaryRow>
+            )
+          ) : (
+            <SummaryRow label="Tutor" labelClassName={row}>
+              {offer.tutor.name}
+            </SummaryRow>
+          )}
           <SummaryRow label="Mata pelajaran" labelClassName={row}>
             {offer.subjects.join(", ")}
           </SummaryRow>
@@ -42,7 +63,10 @@ function OfferSummaryCard({
           <SummaryRow label="Lokasi" labelClassName={row}>
             {offer.location} · {formatKm(offer.distanceKm)}
           </SummaryRow>
-          <SummaryRow label="Tarif tutor" labelClassName={row}>
+          <SummaryRow
+            label={tutorView ? "Honor" : "Tarif tutor"}
+            labelClassName={row}
+          >
             {formatRupiah(offer.rate)} per sesi
           </SummaryRow>
         </dl>
@@ -51,9 +75,23 @@ function OfferSummaryCard({
   )
 }
 
-/* Kartu "Penawaran" pada layar hasil (Diterima · Ditolak) */
-function ResultOfferCard({ offer }: { offer: Offer }) {
+/*
+ * Kartu "Penawaran" pada layar hasil (Diterima · Ditolak).
+ * perspective="tutor": baris Siswa (dengan kelas) menggantikan Tutor, dan
+ * Mata pelajaran menggantikan Tutor pada hasil diterima.
+ */
+function ResultOfferCard({
+  offer,
+  perspective = "pengelola",
+}: {
+  offer: Offer
+  perspective?: "pengelola" | "tutor"
+}) {
   const row = "w-[104px]"
+  const tutorView = perspective === "tutor"
+  const student = tutorView
+    ? `${offer.student.name} · ${offer.student.grade} ${offer.student.level}`
+    : offer.student.name
   return (
     <Card size="compact" className="w-full">
       <CardHeader>
@@ -63,8 +101,11 @@ function ResultOfferCard({ offer }: { offer: Offer }) {
         <dl className="gap-ns-m flex flex-col">
           {offer.status === "ditolak" ? (
             <>
-              <SummaryRow label="Tutor" labelClassName={row}>
-                {offer.tutor.name}
+              <SummaryRow
+                label={tutorView ? "Siswa" : "Tutor"}
+                labelClassName={row}
+              >
+                {tutorView ? student : offer.tutor.name}
               </SummaryRow>
               <SummaryRow label="Alasan" labelClassName={row}>
                 {offer.decline && declineLabel(offer.decline.reason)}
@@ -73,10 +114,13 @@ function ResultOfferCard({ offer }: { offer: Offer }) {
           ) : (
             <>
               <SummaryRow label="Siswa" labelClassName={row}>
-                {offer.student.name}
+                {student}
               </SummaryRow>
-              <SummaryRow label="Tutor" labelClassName={row}>
-                {offer.tutor.name}
+              <SummaryRow
+                label={tutorView ? "Mata pelajaran" : "Tutor"}
+                labelClassName={row}
+              >
+                {tutorView ? offer.subjects.join(", ") : offer.tutor.name}
               </SummaryRow>
             </>
           )}

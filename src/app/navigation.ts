@@ -50,7 +50,14 @@ export const ROLE_NAV: Record<
   },
   tutor: {
     main: [
-      { label: "Beranda", to: "/", icon: HouseIcon, end: true },
+      {
+        label: "Beranda",
+        to: "/",
+        icon: HouseIcon,
+        end: true,
+        /* T8 · Penawaran Mengajar dibuka dari tugas Beranda */
+        activeOn: ["/tutor/penawaran"],
+      },
       { label: "Jadwal", to: "/tutor/jadwal", icon: CalendarIcon },
       { label: "Presensi", to: "/tutor/presensi", icon: ClipboardCheckIcon },
       {

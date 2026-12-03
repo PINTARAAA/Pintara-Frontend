@@ -264,6 +264,24 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     })),
   ],
   tutor: [
+    /* T8 · Penawaran Mengajar (temuan #41) */
+    {
+      path: "penawaran",
+      handle: { title: "Penawaran Mengajar", hideBottomNav: true },
+      lazy: () => import("@/pages/penawaran/penawaran-tutor").then(toRoute),
+    },
+    {
+      path: "penawaran/:offerId",
+      handle: { title: "Detail Penawaran", hideBottomNav: true },
+      lazy: () =>
+        import("@/pages/penawaran/detail-penawaran-tutor").then(toRoute),
+    },
+    {
+      path: "penawaran/:offerId/tolak",
+      handle: { title: "Tolak Penawaran", hideBottomNav: true },
+      lazy: () =>
+        import("@/pages/penawaran/tolak-penawaran-tutor").then(toRoute),
+    },
     /* T7 · Notifikasi */
     {
       path: "notifikasi",
