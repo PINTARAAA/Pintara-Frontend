@@ -26,6 +26,7 @@ import {
   offerQuery,
   recordDeclined,
 } from "@/features/penawaran/api"
+import { useGoBack } from "@/hooks"
 import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import type { DeclineReason, Offer } from "@/types/penawaran"
 import { ResultOfferCard } from "@/features/penawaran/components"
@@ -123,6 +124,7 @@ function DeclineFormScreen({
   onSaved: (offer: Offer) => void
 }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const form = useForm<DeclineForm>({
     resolver: zodResolver(schema),
@@ -170,7 +172,7 @@ function DeclineFormScreen({
       className="gap-ns-2xl"
       footer={
         <>
-          <Button variant="secondary" onClick={() => navigate(-1)}>
+          <Button variant="secondary" onClick={() => goBack()}>
             Batal
           </Button>
           <Button

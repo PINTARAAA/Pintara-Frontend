@@ -85,7 +85,11 @@ function NotificationScreen<Kind extends string>({
 
   const open = async (notification: AppNotification<Kind>) => {
     if (!notification.read) {
-      await markRead(notification.id)
+      /*
+       * 404 bila notifikasi sudah tidak ada (temuan #38); tujuan tetap
+       * dibuka, daftar disegarkan agar baris usang hilang.
+       */
+      await markRead(notification.id).catch(() => undefined)
       void queryClient.invalidateQueries({ queryKey })
     }
     navigate(notification.to)
@@ -96,7 +100,7 @@ function NotificationScreen<Kind extends string>({
       {items.map((n) => (
         <ListItem
           key={n.id}
-          /* BE bisa mengirim jenis di luar daftar ikon peran ini (temuan #37) */
+          /* Cadangan bila BE kelak menambah jenis di luar daftar ikon peran ini */
           icon={icons[n.kind] ?? <BellIcon />}
           title={n.title}
           description={`${n.body} · ${n.status ?? formatWhen(n.createdAt)}`}
@@ -174,6 +178,7 @@ function NotificationScreen<Kind extends string>({
         <div className="flex flex-1 flex-col justify-center">
           <DataState
             state="empty"
+            icon={<BellIcon />}
             title="Belum ada notifikasi"
             description={emptyDescription}
           />

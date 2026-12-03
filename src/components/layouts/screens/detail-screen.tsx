@@ -1,8 +1,8 @@
 import * as React from "react"
-import { useNavigate } from "react-router"
 
 import { PageHeader } from "@/components/ui/page-header"
 import { TopAppBar } from "@/components/ui/top-app-bar"
+import { useGoBack } from "@/hooks"
 import { cn } from "@/lib/styles"
 
 /*
@@ -40,6 +40,7 @@ const WIDTHS = {
 function DetailScreen({
   title,
   onBack,
+  backTo,
   backLabel = "Kembali",
   action,
   subheader,
@@ -58,6 +59,11 @@ function DetailScreen({
   title: React.ReactNode
   /* Default: kembali ke halaman sebelumnya */
   onBack?: () => void
+  /*
+   * Halaman induk bila layar dibuka langsung (tautan notifikasi/WhatsApp,
+   * tab baru) sehingga tidak ada riwayat untuk kembali; bawaan Beranda
+   */
+  backTo?: string
   /*
    * Label tautan kembali di Page header desktop, mis. "Pendaftaran";
    * null = tanpa tautan kembali (halaman utama menu sidebar)
@@ -99,8 +105,8 @@ function DetailScreen({
   className?: string
   children: React.ReactNode
 }) {
-  const navigate = useNavigate()
-  const back = onBack ?? (() => navigate(-1))
+  const goBack = useGoBack(backTo)
+  const back = onBack ?? goBack
   const page = desktopHeader === "page"
 
   return (

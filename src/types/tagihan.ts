@@ -15,7 +15,13 @@ export type Bill = {
   paid: number
 }
 
-export type PaymentMethod = "QRIS" | "Virtual Account BCA" | "GoPay"
+export type PaymentMethod =
+  | "QRIS"
+  | "Virtual Account BCA"
+  | "GoPay"
+  /* Pembayaran yang dicatat pengelola */
+  | "Tunai di LBB"
+  | "Transfer bank"
 export type PaymentStatus = "berhasil" | "kedaluwarsa" | "gagal"
 
 export type Payment = {
@@ -26,6 +32,21 @@ export type Payment = {
   method: PaymentMethod
   status: PaymentStatus
   createdAt: Date
+  /*
+   * Field di bawah diminta ke BE (temuan #54) dan belum dikirim; layar
+   * Detail Pembayaran menampilkannya bila ada.
+   */
+  /* Nomor transaksi untuk ditampilkan; cadangan: id */
+  number?: string
+  studentName?: string
+  /* Waktu pembayaran diterima; cadangan: createdAt */
+  paidAt?: Date | null
+  /* Dibayar wali di aplikasi atau dicatat pengelola */
+  source?: "aplikasi" | "pengelola"
+  /* Sisa tagihan setelah transaksi ini */
+  balanceAfter?: number
+  /* Bukti pembayaran manual; url sudah absolut setelah withProofUrl */
+  proof?: { name: string; url: string }
 }
 
 export type BillsOverview = {

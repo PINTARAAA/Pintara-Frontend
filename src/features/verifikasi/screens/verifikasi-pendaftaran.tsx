@@ -1,6 +1,6 @@
 import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { FilterIcon, SearchIcon, UserIcon } from "lucide-react"
+import { FilterIcon, SearchIcon, UserIcon, UserPlusIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
 import {
@@ -171,6 +171,7 @@ function VerifikasiPendaftaran() {
         ) : filtered ? (
           <DataState
             state="empty"
+            icon={<SearchIcon />}
             title="Pendaftaran tidak ditemukan"
             description="Tidak ada pendaftaran yang cocok dengan pencarian atau filter jenjang."
             action={{
@@ -179,7 +180,11 @@ function VerifikasiPendaftaran() {
             }}
           />
         ) : (
-          <DataState state="empty" {...EMPTY[tab.value]} />
+          <DataState
+            state="empty"
+            icon={<UserPlusIcon />}
+            {...EMPTY[tab.value]}
+          />
         )}
       </TabScreen>
     </Tabs>

@@ -93,6 +93,7 @@ function DetailPenawaran() {
     <DetailScreen
       title="Detail Penawaran"
       backLabel="Les"
+      backTo="/pengelola/les?tab=penawaran"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

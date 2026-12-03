@@ -9,6 +9,7 @@ import type {
   OfferDraft,
   OfferList,
 } from "@/types/penawaran"
+import type { PengelolaRegistration } from "@/types/verifikasi"
 
 /*
  * Penawaran Tutor · Figma PINTARA → UI Screen → Pengelola LBB →
@@ -91,13 +92,17 @@ export async function sendOffer(
 
 /*
  * Tutor tidak tersedia → lepas pilihan tutor dan kembali ke kandidat P3.
- * BE belum punya endpoint untuk melepas tutor terpilih (temuan #20 di
- * api-docs), jadi untuk sementara aksi ini ditolak dengan pesan yang jelas.
+ * BE memasukkan tutor itu ke declinedTutorIds, jadi tidak muncul lagi sebagai
+ * kandidat. 409 no_match bila belum ada tutor terpilih, 409 already_sent bila
+ * penawaran sudah dikirim (jawaban tutor dicatat di detail penawaran).
  */
-export async function chooseAnotherTutor(): Promise<never> {
-  throw new Error(
-    "Memilih tutor lain belum didukung server. Hubungi tim backend."
+export async function chooseAnotherTutor(
+  registrationId: string
+): Promise<PengelolaRegistration> {
+  const { data } = await httpClient.delete<PengelolaRegistration>(
+    `/pengelola/pencocokan/${encodeURIComponent(registrationId)}`
   )
+  return data
 }
 
 /* ---------- Detail & jawaban tutor ---------- */

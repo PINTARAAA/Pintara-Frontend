@@ -25,6 +25,7 @@ import {
   registrationQuery,
   rejectRegistration,
 } from "@/features/verifikasi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration, RejectReason } from "@/types/verifikasi"
@@ -112,6 +113,7 @@ function RejectFormScreen({
   registration: PengelolaRegistration
 }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const [params] = useSearchParams()
   const initialReason = REASON_VALUES.find((r) => r === params.get("alasan"))
@@ -190,7 +192,7 @@ function RejectFormScreen({
       className="gap-ns-2xl"
       footer={
         <>
-          <Button variant="secondary" onClick={() => navigate(-1)}>
+          <Button variant="secondary" onClick={() => goBack()}>
             Batal
           </Button>
           <Button

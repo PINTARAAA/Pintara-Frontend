@@ -89,7 +89,7 @@ export type WaliDashboardData = {
     id: string
     /*
      * Jadwal rutin asal sesi, untuk "Ajukan perubahan" (/wali/jadwal/:routineId/ubah).
-     * Opsional: BE belum mengirimnya (temuan #40), FE melengkapi dari jadwal mingguan.
+     * Opsional: kosong bila sesi tidak berasal dari jadwal rutin.
      */
     routineId?: string
     subject: string

@@ -42,6 +42,7 @@ function DetailJadwal() {
       title="Detail Jadwal"
       desktopHeader="page"
       backLabel="Jadwal Les"
+      backTo="/wali/jadwal"
       desktopWidth="wide"
       desktopActions="header"
       desktopTitle={

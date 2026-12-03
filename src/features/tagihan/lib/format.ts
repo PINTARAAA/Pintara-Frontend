@@ -3,11 +3,28 @@ import { id as localeId } from "date-fns/locale"
 
 import { daysUntilDue } from "@/features/tagihan/api"
 import { formatDate, formatDayMonth } from "@/lib/format"
-import type { Bill } from "@/types/tagihan"
+import type { Bill, PaymentMethod, PaymentStatus } from "@/types/tagihan"
 
 /* "November 2026" */
 export const formatPeriod = (date: Date) =>
   format(date, "MMMM yyyy", { locale: localeId })
+
+/* Label status transaksi + warna teks (daftar riwayat & detail) */
+export const PAYMENT_STATUS: Record<
+  PaymentStatus,
+  { label: string; className: string }
+> = {
+  berhasil: { label: "Berhasil", className: "text-grayscale-text-caption" },
+  kedaluwarsa: {
+    label: "Kedaluwarsa",
+    className: "text-grayscale-text-negative",
+  },
+  gagal: { label: "Gagal", className: "text-grayscale-text-negative" },
+}
+
+/* Nama metode ringkas untuk daftar: "Virtual Account BCA" → "VA BCA" */
+export const shortMethod = (method: PaymentMethod) =>
+  method === "Virtual Account BCA" ? "VA BCA" : method
 
 /* "November" */
 export const formatMonth = (date: Date) =>

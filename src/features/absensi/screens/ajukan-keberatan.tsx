@@ -16,12 +16,14 @@ import {
   toast,
 } from "@/components"
 import {
+  isAlreadyProcessedError,
   isNotFoundError,
   sessionQuery,
   submitObjection,
 } from "@/features/absensi/api"
 import type { AttendanceSession } from "@/types/absensi"
 import { formatSessionTitle } from "@/features/absensi/lib"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
@@ -90,6 +92,7 @@ function AjukanKeberatan() {
 
 function ObjectionForm({ session }: { session: AttendanceSession }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const form = useForm<ObjectionInput>({
     resolver: zodResolver(schema),
@@ -112,18 +115,29 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
       })
       navigate(`/wali/absensi/${session.id}`, { replace: true })
     },
-    onError: (error) =>
+    onError: (error) => {
+      /* Presensi sudah disetujui/ditinjau → kembali ke detail sesi */
+      if (isAlreadyProcessedError(error)) {
+        toast.error("Presensi sudah diproses", {
+          description: "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
+        })
+        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
+        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        navigate(`/wali/absensi/${session.id}`, { replace: true })
+        return
+      }
       toast.error("Keberatan gagal dikirim", {
         /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Data Anda tetap tersimpan di formulir.`,
-      }),
+      })
+    },
   })
 
   const counter = `${reason.length}/${REASON_MAX}`
 
   const actions = (
     <>
-      <Button variant="secondary" onClick={() => navigate(-1)}>
+      <Button variant="secondary" onClick={() => goBack()}>
         Batal
       </Button>
       <Button

@@ -46,6 +46,7 @@ function DetailRiwayat() {
       title="Detail Sesi"
       desktopHeader="page"
       backLabel="Riwayat Les"
+      backTo="/wali/riwayat"
       desktopWidth="wide"
       className="lg:pt-ns-3xl"
     >

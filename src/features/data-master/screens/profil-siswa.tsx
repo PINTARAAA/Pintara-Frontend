@@ -33,6 +33,7 @@ function ProfilSiswa() {
     <DetailScreen
       title="Profil Siswa"
       backLabel="Data Siswa"
+      backTo="/pengelola/siswa"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

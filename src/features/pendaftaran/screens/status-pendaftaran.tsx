@@ -1,3 +1,4 @@
+import { UserPlusIcon } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -17,7 +18,10 @@ import {
   Timeline,
   TimelineItem,
 } from "@/components"
-import { registrationStatusQuery } from "@/features/pendaftaran/api"
+import {
+  isRegistrationNotFoundError,
+  registrationStatusQuery,
+} from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
 import type {
   RegistrationLbbContact,
@@ -85,6 +89,16 @@ function StatusPendaftaran() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat status pendaftaran…" />
+      ) : isRegistrationNotFoundError(query.error) ? (
+        <DataState
+          state="empty"
+          title="Pendaftaran tidak ditemukan"
+          description="Pendaftaran ini mungkin sudah tidak tersedia atau tautannya keliru."
+          action={{
+            label: "Kembali ke Beranda",
+            onClick: () => navigate("/", { replace: true }),
+          }}
+        />
       ) : query.isError ? (
         <DataState
           state="error"
@@ -97,12 +111,14 @@ function StatusPendaftaran() {
           {/* Mobile: tombol di bawah kartu; desktop: tombol di dalam kartu */}
           <DataState
             state="empty"
+            icon={<UserPlusIcon />}
             title="Belum ada pendaftaran"
             description="Daftarkan siswa untuk mulai les privat di LBB Jelajah Ilmu."
             className="lg:hidden"
           />
           <DataState
             state="empty"
+            icon={<UserPlusIcon />}
             title="Belum ada pendaftaran"
             description="Daftarkan siswa untuk mulai les privat di LBB Jelajah Ilmu."
             action={{

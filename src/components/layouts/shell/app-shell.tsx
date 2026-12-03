@@ -52,6 +52,11 @@ type NavItem = {
   end?: boolean
   /* Label di sidebar desktop bila berbeda dari bottom navigation, mis. "Riwayat les" */
   sidebarLabel?: string
+  /*
+   * Awalan path lain yang juga menandai menu ini aktif, mis. Beranda tutor
+   * tetap aktif di /tutor/penawaran (dibuka dari tugas Beranda)
+   */
+  activeOn?: string[]
 }
 
 /* Grup menu sidebar desktop; label opsional tampil sebagai judul kecil */
@@ -147,7 +152,15 @@ function useShellSidebar({ collapsible }: { collapsible: boolean }) {
 }
 
 function useIsActive(item: NavItem) {
-  return useMatch({ path: item.to, end: item.end ?? false }) != null
+  const match = useMatch({ path: item.to, end: item.end ?? false }) != null
+  const { pathname } = useLocation()
+  return (
+    match ||
+    (item.activeOn?.some(
+      (path) => pathname === path || pathname.startsWith(`${path}/`)
+    ) ??
+      false)
+  )
 }
 
 function BottomItem({ item }: { item: NavItem }) {

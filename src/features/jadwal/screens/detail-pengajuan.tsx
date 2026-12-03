@@ -39,6 +39,7 @@ function DetailPengajuan() {
       title="Pengajuan Perubahan"
       desktopHeader="page"
       backLabel="Jadwal Les"
+      backTo="/wali/jadwal"
       desktopWidth="wide"
       desktopDescription={
         request &&

@@ -67,12 +67,18 @@ export const lessonHistoryQuery = (studentId?: string, month?: Date) =>
 /* ---------- Detail & aksi ---------- */
 
 /*
- * 404 (sesi tidak ada) atau 403 (sesi milik wali lain) dari BE.
- * Keduanya ditampilkan "Sesi tidak ditemukan" agar data tidak bocor.
+ * 404: sesi tidak ada, milik wali lain, atau presensinya belum diisi tutor.
+ * Ditampilkan "Sesi tidak ditemukan".
  */
 export const isNotFoundError = (error: unknown) =>
-  isApiError(error) &&
-  (error.code === "not_found" || error.code === "forbidden")
+  isApiError(error) && error.code === "not_found"
+
+/*
+ * 409 already_processed: status presensi sudah berubah (mis. disetujui dari
+ * tab lain, sedang ditinjau pengelola, atau ulasan sudah dikirim).
+ */
+export const isAlreadyProcessedError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "already_processed"
 
 export async function getSession(id: string): Promise<AttendanceSession> {
   const { data } = await httpClient.get<AttendanceSession>(

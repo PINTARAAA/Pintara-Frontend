@@ -29,6 +29,7 @@ import {
   saveTutor,
   tutorQuery,
 } from "@/features/data-master/api"
+import { useGoBack } from "@/hooks"
 import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
 import type { Level, Tutor } from "@/types/data-master"
 import {
@@ -104,6 +105,7 @@ function FormTutor() {
 
 function TutorForm({ tutor }: { tutor?: Tutor }) {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const form = useForm<TutorFormInput>({
     resolver: zodResolver(tutorSchema),
@@ -120,12 +122,11 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ["data-master", "tutor"] })
       toast.success(tutor ? "Profil tutor diperbarui" : "Tutor ditambahkan", {
-        description: tutor
-          ? undefined
-          : `Undangan login dikirim ke ${saved.email}.`,
+        /* BE membuat akun login, tetapi belum mengirim undangan (tanpa layanan email) */
+        description: tutor ? undefined : `Akun login dibuat untuk ${saved.email}.`,
       })
       /* Ubah → kembali ke profil; Tambah → ganti formulir dengan profil baru */
-      if (tutor) navigate(-1)
+      if (tutor) goBack()
       else navigate(`/pengelola/tutor/${saved.id}`, { replace: true })
     },
     onError: (error) => {
@@ -160,7 +161,7 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

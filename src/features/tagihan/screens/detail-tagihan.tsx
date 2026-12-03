@@ -43,6 +43,7 @@ function DetailTagihan() {
       title="Detail Tagihan"
       desktopHeader="page"
       backLabel="Tagihan"
+      backTo="/wali/tagihan"
       desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"

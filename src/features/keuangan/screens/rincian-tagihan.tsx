@@ -82,6 +82,7 @@ function RincianTagihan() {
     <DetailScreen
       title="Rincian Tagihan"
       backLabel="Tagihan Siswa"
+      backTo="/pengelola/laporan-keuangan/tagihan"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

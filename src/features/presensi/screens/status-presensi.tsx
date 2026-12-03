@@ -1,3 +1,4 @@
+import { ClipboardCheckIcon } from "lucide-react"
 import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
@@ -78,6 +79,7 @@ function StatusPresensi() {
       title="Status Presensi"
       desktopHeader="page"
       backLabel="Presensi"
+      backTo="/tutor/presensi"
       desktopWidth="wide"
       desktopHeaderActions={periodPill}
       /* Kosong: isi mengisi sisa halaman agar kartu tepat di tengah */
@@ -107,6 +109,7 @@ function StatusPresensi() {
             <div className="flex flex-col lg:flex-1 lg:justify-center">
               <DataState
                 state="empty"
+                icon={<ClipboardCheckIcon />}
                 title="Belum ada presensi"
                 description={`Presensi ${monthLabel(data.month)} akan muncul setelah Anda mengisi sesi pertama.`}
               />

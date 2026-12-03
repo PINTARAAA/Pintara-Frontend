@@ -34,6 +34,7 @@ import {
 } from "@/features/keuangan/api"
 import type { ManualMethod, StudentBill } from "@/types/keuangan"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatRupiah } from "@/lib/format"
 
@@ -108,7 +109,7 @@ function CatatPembayaranTagihan() {
 type Errors = Partial<Record<"amount" | "date" | "file", string>>
 
 function PaymentForm({ bill }: { bill: StudentBill }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const remaining = billRemaining(bill)
 
@@ -121,7 +122,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const clear = (key: keyof Errors) =>
     setErrors((e) => ({ ...e, [key]: undefined }))
 
-  /* BE hanya mencatat nama & ukuran bukti, jadi file cukup divalidasi di sini */
+  /* File divalidasi di sini; diunggah bersama pembayaran saat disimpan */
   const selectFile = (file: File) => {
     const invalid = validateDocumentation(file)
     if (invalid) {
@@ -149,16 +150,16 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   }
 
   const save = useMutation({
-    mutationFn: () =>
-      recordManualPayment(bill.id, {
-        amount,
-        paidAt: paidAt ?? new Date(),
-        method,
-        proof:
-          doc.file && doc.status === "success"
-            ? { name: doc.file.name, size: doc.file.size }
-            : undefined,
-      }),
+    mutationFn: () => {
+      const proof = doc.file && doc.status === "success" ? doc.file : undefined
+      /* Progres unggah bukti tampil di kotak file selama menyimpan */
+      if (proof) setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
+      return recordManualPayment(
+        bill.id,
+        { amount, paidAt: paidAt ?? new Date(), method, proof },
+        (progress) => setDoc((d) => ({ ...d, progress }))
+      )
+    },
     networkMode: "always",
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
@@ -167,10 +168,11 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         description: `Tagihan ${bill.studentName} sekarang ${status === "lunas" ? "Lunas" : `Dibayar Sebagian, sisa ${formatRupiah(billRemaining(updated))}`}.`,
       })
       /* Kembali ke Rincian Tagihan (layar sebelumnya) */
-      navigate(-1)
+      goBack()
     },
     onError: (error) => {
-      /* Sisa tagihan mungkin sudah berubah (mis. 422 nominal tidak valid) */
+      if (doc.file) setDoc((d) => ({ ...d, status: "success", progress: 100 }))
+      /* Sisa tagihan mungkin sudah berubah (mis. 400 nominal tidak valid) */
       void queryClient.invalidateQueries({
         queryKey: studentBillQuery(bill.id).queryKey,
       })
@@ -195,7 +197,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

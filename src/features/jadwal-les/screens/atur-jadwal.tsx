@@ -34,6 +34,7 @@ import {
   TimePicker,
   toast,
 } from "@/components"
+import { useGoBack } from "@/hooks"
 import { addMinutesToTime } from "@/lib/data/jadwal"
 import {
   DAYS,
@@ -98,7 +99,12 @@ function AturJadwal() {
   }
 
   return (
-    <DetailScreen title="Atur Jadwal Les" backLabel="Les" desktopHeader="page">
+    <DetailScreen
+      title="Atur Jadwal Les"
+      backLabel="Les"
+      backTo={LES_JADWAL}
+      desktopHeader="page"
+    >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Menyiapkan jadwal…" />
       ) : isNotFoundError(query.error) ? (
@@ -135,7 +141,7 @@ function ScheduleForm({
   onSaved: (pair: Pair) => void
 }) {
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const [sessions, setSessions] = React.useState<ScheduleSession[]>(
     draft.sessions
   )
@@ -207,6 +213,7 @@ function ScheduleForm({
     <DetailScreen
       title="Atur Jadwal Les"
       backLabel="Les"
+      backTo={LES_JADWAL}
       desktopHeader="page"
       desktopWidth="wide"
       surface="default"
@@ -217,7 +224,7 @@ function ScheduleForm({
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

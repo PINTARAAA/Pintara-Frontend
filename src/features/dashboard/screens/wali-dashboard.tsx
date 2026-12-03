@@ -1,7 +1,7 @@
 import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { isToday, isTomorrow } from "date-fns"
-import { CalendarIcon, UserPlusIcon } from "lucide-react"
+import { BookOpenIcon, CalendarIcon, UserPlusIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import {
@@ -198,7 +198,11 @@ function MobileDashboard({
             ))}
           </DashboardList>
         ) : (
-          <EmptyNote>Tidak ada les minggu ini.</EmptyNote>
+          <EmptyNote
+            icon={<CalendarIcon />}
+            title="Tidak ada les minggu ini"
+            description="Jadwal les lainnya bisa dilihat di menu Jadwal."
+          />
         )}
       </DashboardSection>
 
@@ -219,7 +223,11 @@ function MobileDashboard({
             ))}
           </DashboardList>
         ) : (
-          <EmptyNote>Belum ada sesi yang selesai.</EmptyNote>
+          <EmptyNote
+            icon={<BookOpenIcon />}
+            title="Belum ada sesi yang selesai"
+            description="Sesi yang sudah berlangsung akan tampil di sini."
+          />
         )}
       </DashboardSection>
     </div>
@@ -292,7 +300,12 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
               ))}
             </ul>
           ) : (
-            <EmptyNote>Belum ada sesi yang selesai.</EmptyNote>
+            <EmptyNote
+              variant="plain"
+              icon={<BookOpenIcon />}
+              title="Belum ada sesi yang selesai"
+              description="Sesi yang sudah berlangsung akan tampil di sini."
+            />
           )}
         </DashboardSection>
       </aside>
@@ -391,7 +404,14 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
   const next = data.nextSession
 
   if (!next && data.weekSchedule.length === 0) {
-    return <EmptyNote>Tidak ada les minggu ini.</EmptyNote>
+    return (
+      <EmptyNote
+        variant="plain"
+        icon={<CalendarIcon />}
+        title="Tidak ada les minggu ini"
+        description="Jadwal les lainnya bisa dilihat di menu Jadwal."
+      />
+    )
   }
 
   const nextBadge =
@@ -468,7 +488,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
   )
 }
 
-/* Tanpa routineId (sesi di luar jadwal 7 hari, temuan #40) → halaman Jadwal */
+/* Tanpa routineId (sesi tidak berasal dari jadwal rutin) → halaman Jadwal */
 function routineLink(routineId: string | undefined, suffix = "") {
   return routineId ? `/wali/jadwal/${routineId}${suffix}` : "/wali/jadwal"
 }

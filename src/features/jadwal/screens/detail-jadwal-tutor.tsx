@@ -58,6 +58,7 @@ function DetailJadwalTutor() {
       title="Detail Jadwal"
       desktopHeader="page"
       backLabel="Jadwal"
+      backTo="/tutor/jadwal"
       desktopWidth="wide"
       desktopActions="header"
       desktopTitle={session && `${session.subject} · ${session.student.name}`}

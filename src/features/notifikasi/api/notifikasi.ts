@@ -39,7 +39,7 @@ export function useUnreadNotifications() {
 
 /* ---------- Aksi ---------- */
 
-/* BE membalas { ok: true }, termasuk untuk ID yang tidak dikenal (temuan #38) */
+/* 404 bila ID tidak dikenal atau milik pengguna lain (temuan #38) */
 export async function markRead(id: string) {
   await httpClient.post(`/wali/notifikasi/${id}/dibaca`)
 }

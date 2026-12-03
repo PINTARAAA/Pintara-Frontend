@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { differenceInCalendarDays, startOfDay } from "date-fns"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, resolveFileUrl } from "@/lib/api"
 import type {
   Bill,
   BillsOverview,
@@ -20,7 +20,7 @@ import type {
  *   getPayments()            → GET /wali/pembayaran
  *   getPaymentResult(trxId)  → GET /wali/pembayaran/:trxId
  *
- * Payment gateway disimulasikan BE. Tambahkan ?hasil=gagal pada halaman
+ * BE langsung mencatat pembayaran. Tambahkan ?hasil=gagal pada halaman
  * bayar (mode development) untuk menguji "Pembayaran gagal".
  */
 
@@ -77,8 +77,8 @@ export const billQuery = (id: string) =>
 /* ---------- Pembayaran ---------- */
 
 /*
- * Payment gateway disimulasikan BE: transaksi langsung berhasil, atau
- * kedaluwarsa bila simulateFailure. 400 bila nominal ≤ 0 atau melebihi sisa.
+ * BE langsung mencatat transaksi berhasil, atau kedaluwarsa bila
+ * simulateFailure. 400 bila nominal ≤ 0 atau melebihi sisa.
  */
 export async function createPayment(
   billId: string,
@@ -93,14 +93,23 @@ export async function createPayment(
 }
 
 /*
- * Hasil transaksi (dipanggil saat kembali dari payment gateway / halaman
- * hasil dimuat ulang). trxId = nomor TRX-…; 404 bila bukan milik wali.
+ * Satu transaksi + tagihannya: halaman hasil bayar dan Detail Pembayaran.
+ * trxId = nomor TRX-… (atau id transaksi); 404 bila bukan milik wali.
  */
 export async function getPaymentResult(trxId: string): Promise<PaymentResult> {
   const { data } = await httpClient.get<PaymentResult>(
     `/wali/pembayaran/${encodeURIComponent(trxId)}`
   )
-  return data
+  const { proof } = data.payment
+  return proof?.url
+    ? {
+        ...data,
+        payment: {
+          ...data.payment,
+          proof: { ...proof, url: resolveFileUrl(proof.url) },
+        },
+      }
+    : data
 }
 
 export const paymentResultQuery = (trxId: string) =>

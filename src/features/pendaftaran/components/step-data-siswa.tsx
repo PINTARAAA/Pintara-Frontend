@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { Controller, useFormContext } from "react-hook-form"
 
 import {
@@ -24,8 +25,18 @@ const GRADE_SELECT_OPTIONS = GRADE_OPTIONS.map((grade) => {
   return { value: grade, label: `Kelas ${number}`, group: level }
 })
 
-/* Langkah 1 · Data Wali & Siswa */
-function StepDataSiswa() {
+/*
+ * Langkah 1 · Data Wali & Siswa. `parentDescription` mengganti keterangan
+ * Data Wali (pengelola memakai formulir ini untuk memperbaiki data);
+ * `parentExtra` disisipkan di bawah isian wali (mis. pilihan sapaan).
+ */
+function StepDataSiswa({
+  parentDescription = "Diambil dari akun Anda. Ubah jika nomor WhatsApp berbeda.",
+  parentExtra,
+}: {
+  parentDescription?: string
+  parentExtra?: React.ReactNode
+} = {}) {
   const { register, control, formState } = useFormContext<PendaftaranInput>()
   const { errors } = formState
 
@@ -43,7 +54,7 @@ function StepDataSiswa() {
     <>
       <FormGroup
         title="Data Wali"
-        description="Diambil dari akun Anda. Ubah jika nomor WhatsApp berbeda."
+        description={parentDescription}
       >
         {/* Desktop: dua kolom sejajar (Figma "Row") */}
         <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
@@ -72,6 +83,7 @@ function StepDataSiswa() {
             {error("parentPhone")}
           </Field>
         </div>
+        {parentExtra}
       </FormGroup>
 
       <FormGroup title="Data Siswa">

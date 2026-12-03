@@ -121,6 +121,7 @@ function ValidasiAbsensi() {
                 <div className="flex flex-1 flex-col justify-center">
                   <DataState
                     state="empty"
+                    icon={<ClipboardCheckIcon />}
                     title="Semua sesi sudah divalidasi"
                     description="Sesi les baru akan muncul di sini setelah tutor mengisi presensi."
                   />
@@ -150,6 +151,7 @@ function ValidasiAbsensi() {
                 <div className="flex flex-1 flex-col justify-center">
                   <DataState
                     state="empty"
+                    icon={<ClipboardCheckIcon />}
                     title="Belum ada riwayat"
                     description="Sesi yang sudah Anda validasi akan tampil di sini."
                   />

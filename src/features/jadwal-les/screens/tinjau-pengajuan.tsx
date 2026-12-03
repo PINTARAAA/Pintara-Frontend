@@ -65,6 +65,7 @@ function TinjauPengajuan() {
     <DetailScreen
       title="Pengajuan Perubahan"
       backLabel="Les"
+      backTo={LES_JADWAL}
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -159,6 +160,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
     <DetailScreen
       title="Pengajuan Perubahan"
       backLabel="Les"
+      backTo={LES_JADWAL}
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

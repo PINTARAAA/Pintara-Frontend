@@ -20,6 +20,7 @@ import {
   resendNotification,
   resendFailureReason,
 } from "@/features/riwayat-notifikasi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
@@ -39,6 +40,7 @@ const stamp = (d: Date) => format(d, "EEEE, d MMM yyyy · HH.mm", { locale: loca
 function DetailNotifikasi() {
   const { logId = "" } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const query = useQuery(notificationLogQuery(logId))
   const log = query.data
@@ -53,7 +55,7 @@ function DetailNotifikasi() {
       toast.success("Notifikasi terkirim ulang", {
         description: `Status ke ${updated.recipients.map((r) => r.name).join(", ")} diperbarui menjadi Terkirim.`,
       })
-      navigate(-1)
+      goBack()
     },
     onError: (error) => {
       void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
@@ -70,6 +72,7 @@ function DetailNotifikasi() {
     <DetailScreen
       title="Detail Notifikasi"
       backLabel="Riwayat Notifikasi"
+      backTo="/pengelola/riwayat-notifikasi"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

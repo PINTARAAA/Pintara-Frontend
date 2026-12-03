@@ -39,6 +39,7 @@ import {
 } from "@/features/presensi/api"
 import type { AttendanceInput, TutorSession } from "@/types/presensi"
 import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
+import { useGoBack } from "@/hooks"
 import { firstName, formatDateTime, formatTimeRange } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
 
@@ -83,6 +84,7 @@ function IsiPresensi() {
       title="Isi Presensi"
       desktopHeader="page"
       backLabel="Presensi"
+      backTo="/tutor/presensi"
       desktopWidth="form"
       className="lg:pt-ns-3xl"
       footer={
@@ -170,7 +172,7 @@ function AttendanceForm({
   session: TutorSession
   onSaved: (session: TutorSession) => void
 }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const queryClient = useQueryClient()
   const scheduled = {
     start: format(session.start, "HH.mm"),
@@ -185,6 +187,8 @@ function AttendanceForm({
   const [notes, setNotes] = React.useState("")
   const [reason, setReason] = React.useState("")
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
+  /* URL berkas hasil unggah, dikirim bersama presensi */
+  const [docUrl, setDocUrl] = React.useState<string | undefined>()
   const [errors, setErrors] = React.useState<Errors>({})
   const [attempted, setAttempted] = React.useState(false)
   const cancelUpload = React.useRef<(() => void) | null>(null)
@@ -208,10 +212,14 @@ function AttendanceForm({
       return
     }
     clearError("file")
+    setDocUrl(undefined)
     setDoc({ file, status: "uploading", progress: 0, error: null })
     cancelUpload.current = uploadDocumentation(file, {
       onProgress: (progress) => setDoc((d) => ({ ...d, progress })),
-      onDone: () => setDoc((d) => ({ ...d, status: "success", progress: 100 })),
+      onDone: (uploaded) => {
+        setDocUrl(uploaded.url)
+        setDoc((d) => ({ ...d, status: "success", progress: 100 }))
+      },
       onError: (reason) => {
         const message = `Unggahan gagal. ${reason}`
         setDoc((d) => ({ ...d, status: "error", error: message }))
@@ -223,6 +231,7 @@ function AttendanceForm({
   const removeFile = () => {
     cancelUpload.current?.()
     setDoc(EMPTY_DOC)
+    setDocUrl(undefined)
     clearError("file")
   }
 
@@ -291,7 +300,7 @@ function AttendanceForm({
             notes,
             attachment:
               doc.file && doc.status === "success"
-                ? { name: doc.file.name, size: doc.file.size }
+                ? { name: doc.file.name, size: doc.file.size, url: docUrl }
                 : undefined,
           }
         : { held: false, cancelReason: reason }
@@ -305,9 +314,10 @@ function AttendanceForm({
       title="Isi Presensi"
       surface="default"
       className="gap-ns-2xl lg:pt-ns-3xl"
-      onBack={() => navigate(-1)}
+      onBack={() => goBack()}
       desktopHeader="page"
       backLabel="Presensi"
+      backTo="/tutor/presensi"
       desktopWidth="wide"
       /* Desktop: [Batal] [Simpan Presensi] dirender sendiri di akhir form */
       desktopActions="none"
@@ -504,7 +514,7 @@ function AttendanceForm({
       </form>
 
       <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-2xl lg:flex">
-        <Button variant="secondary" onClick={() => navigate(-1)}>
+        <Button variant="secondary" onClick={() => goBack()}>
           Batal
         </Button>
         <Button onClick={handleSubmit} disabled={submit.isPending}>

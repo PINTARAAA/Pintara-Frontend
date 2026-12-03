@@ -10,7 +10,7 @@ import type { PengelolaDashboardData } from "@/types/dashboard"
  * Sudah memakai BE:
  *   getPengelolaDashboard() → GET /pengelola/dashboard
  *
- * Label tombol tugas "Perlu tindakan" diturunkan di FE (temuan #40).
+ * Label tombol tugas "Perlu tindakan" dilengkapi di FE (presentTasks).
  */
 
 export async function getPengelolaDashboard(): Promise<PengelolaDashboardData> {

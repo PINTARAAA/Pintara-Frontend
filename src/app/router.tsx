@@ -72,6 +72,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Tolak Pendaftaran", hideBottomNav: true },
       lazy: () => import("@/pages/verifikasi/tolak-pendaftaran").then(toRoute),
     },
+    {
+      path: "pendaftaran/:registrationId/ubah",
+      handle: { title: "Perbaiki Data", hideBottomNav: true },
+      lazy: () => import("@/pages/verifikasi/perbaiki-pendaftaran").then(toRoute),
+    },
     /* P3 · Pencocokan Tutor (?sebagian=1 → kecocokan sebagian) */
     {
       path: "les/pencocokan/:registrationId",
@@ -248,10 +253,9 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
     /*
      * SEMENTARA: layar yang belum dibuat memakai placeholder —
-     * perbaiki data (P2) dan ubah profil siswa (belum ada di Figma P9)
+     * ubah profil siswa (belum ada di Figma P9)
      */
     ...[
-      ["pendaftaran/:registrationId/ubah", "Perbaiki Data"],
       ["siswa/:studentId/ubah", "Ubah Profil Siswa"],
     ].map(([path, title]) => ({
       path,
@@ -260,6 +264,24 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     })),
   ],
   tutor: [
+    /* T8 · Penawaran Mengajar (temuan #41) */
+    {
+      path: "penawaran",
+      handle: { title: "Penawaran Mengajar", hideBottomNav: true },
+      lazy: () => import("@/pages/penawaran/penawaran-tutor").then(toRoute),
+    },
+    {
+      path: "penawaran/:offerId",
+      handle: { title: "Detail Penawaran", hideBottomNav: true },
+      lazy: () =>
+        import("@/pages/penawaran/detail-penawaran-tutor").then(toRoute),
+    },
+    {
+      path: "penawaran/:offerId/tolak",
+      handle: { title: "Tolak Penawaran", hideBottomNav: true },
+      lazy: () =>
+        import("@/pages/penawaran/tolak-penawaran-tutor").then(toRoute),
+    },
     /* T7 · Notifikasi */
     {
       path: "notifikasi",
@@ -324,6 +346,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       path: "tagihan/:billId/bayar",
       handle: { title: "Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/bayar-tagihan").then(toRoute),
+    },
+    {
+      path: "tagihan/pembayaran/:trxId",
+      handle: { title: "Detail Pembayaran", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/detail-pembayaran").then(toRoute),
     },
     /* W5 · Validasi Absensi & Ulasan */
     {

@@ -104,8 +104,9 @@ function ManajemenAkun() {
               {ROLES.map((r) => (
                 <TabsTrigger key={r.value} value={r.value}>
                   {r.label}
-                  {list.data && (
-                    <TabsCount>{list.data.counts[r.value]}</TabsCount>
+                  {/* Figma "Manajemen Akun / Kosong": counter 0 disembunyikan */}
+                  {(list.data?.counts[r.value] ?? 0) > 0 && (
+                    <TabsCount>{list.data?.counts[r.value]}</TabsCount>
                   )}
                 </TabsTrigger>
               ))}
@@ -156,6 +157,7 @@ function AccountItems({
     return (
       <DataState
         state="empty"
+        icon={searching ? <SearchIcon /> : <UserIcon />}
         title={searching ? "Akun tidak ditemukan" : "Belum ada akun"}
         description={
           searching

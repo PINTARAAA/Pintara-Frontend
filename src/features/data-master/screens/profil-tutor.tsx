@@ -45,6 +45,7 @@ function ProfilTutor() {
     <DetailScreen
       title="Profil Tutor"
       backLabel="Data Tutor"
+      backTo="/pengelola/tutor"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

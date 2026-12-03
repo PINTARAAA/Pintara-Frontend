@@ -49,7 +49,7 @@ export function usePengelolaUnreadNotifications() {
 
 /* ---------- Aksi ---------- */
 
-/* BE membalas { ok: true }, termasuk untuk ID yang tidak dikenal (temuan #38) */
+/* 404 bila ID tidak dikenal atau milik pengguna lain (temuan #38) */
 export async function markPengelolaRead(id: string) {
   await httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)
 }

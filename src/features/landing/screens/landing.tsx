@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import { Link as RouterLink } from "react-router"
 
-import pintaraLogo from "@/assets/pintara-logo.png"
+import pintaraLogo from "@/assets/pintara-logo-transparent.png"
 import { Badge, Button, Link as TextLink } from "@/components"
 import {
   CheckItem,

@@ -111,6 +111,7 @@ function JadwalTutor() {
           ) : (
             <DataState
               state="empty"
+              icon={<CalendarIcon />}
               title="Tidak ada les minggu ini"
               description="Jadwal les akan tampil setelah diatur oleh Pengelola LBB."
             />

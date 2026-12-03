@@ -1,3 +1,4 @@
+import { BellIcon, SearchIcon } from "lucide-react"
 import {
   keepPreviousData,
   useMutation,
@@ -181,6 +182,7 @@ function RiwayatNotifikasi() {
         <div className="gap-ns-l flex flex-col items-center">
           <DataState
             state="empty"
+            icon={filtered ? <SearchIcon /> : <BellIcon />}
             className="w-full"
             title={filtered ? "Data log tidak ditemukan" : "Belum ada notifikasi"}
             description={

@@ -18,7 +18,7 @@ export type NotificationList<Kind extends string = NotificationKind> = {
 }
 
 export type TutorNotificationKind =
-  "presensi" | "keberatan" | "pengingat" | "rekap" | "honor"
+  "presensi" | "keberatan" | "pengingat" | "rekap" | "honor" | "penawaran"
 
 export type TutorNotification = AppNotification<TutorNotificationKind>
 

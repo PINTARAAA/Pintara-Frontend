@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query"
 import { formatDistanceToNowStrict } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { SendIcon, UsersIcon } from "lucide-react"
+import { GraduationCapIcon, SendIcon, UsersIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { StatusBadge, DataState, ListItem } from "@/components"
@@ -54,7 +54,7 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
     return (
       <DataState
         state="empty"
-        icon={<SendIcon />}
+        icon={<GraduationCapIcon />}
         title="Belum ada penawaran"
         description="Penawaran ke tutor akan muncul di sini setelah Anda mencocokkan siswa."
       />

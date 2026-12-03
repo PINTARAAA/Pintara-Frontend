@@ -1,3 +1,4 @@
+import { BookOpenIcon } from "lucide-react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -163,6 +164,7 @@ function RiwayatLes() {
           ) : (
             <DataState
               state="empty"
+              icon={<BookOpenIcon />}
               title="Belum ada sesi"
               description={`Belum ada sesi les di ${monthLabel(data.month)}.`}
             />

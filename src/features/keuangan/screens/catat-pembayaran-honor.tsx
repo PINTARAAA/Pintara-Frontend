@@ -37,6 +37,7 @@ import {
 import type { HonorDetail, HonorPaymentMethod } from "@/types/keuangan"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
+import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatRupiah, formatDate } from "@/lib/format"
 
@@ -123,7 +124,7 @@ function PaymentForm({
 }) {
   const { month = "", tutorId = "" } = useParams()
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const remaining = honor.total - (honor.payment?.amount ?? 0)
 
   const [method, setMethod] = React.useState<HonorPaymentMethod>(honor.method)
@@ -207,7 +208,7 @@ function PaymentForm({
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
           >
             Batal
           </Button>

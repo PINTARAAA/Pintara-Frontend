@@ -11,6 +11,16 @@ export type HonorPayment = {
   recordedAt: Date
 }
 
+/* Satu cicilan honor (riwayat dari BE); `proof.url` bila berkas tersimpan */
+export type HonorPaymentRecord = {
+  id: string
+  amount: number
+  method: HonorPaymentMethod
+  paidAt: Date
+  proof: { name: string; size: number; url?: string }
+  recordedAt: Date
+}
+
 export type HonorLine = {
   subject: string
   sessions: number
@@ -27,7 +37,11 @@ export type TutorHonor = {
   total: number
   method: HonorPaymentMethod
   methodNote?: string
+  /* Ringkasan kumulatif: amount = total dibayar, sisanya dari cicilan terakhir */
   payment?: HonorPayment
+  /* Riwayat cicilan, terlama dulu */
+  payments?: HonorPaymentRecord[]
+  paidAmount?: number
 }
 
 export type HonorRecap =
@@ -76,7 +90,7 @@ export type BillPayment = {
   method: BillPaymentMethod
   status: "berhasil" | "kedaluwarsa" | "gagal"
   createdAt: Date
-  manual?: { proof?: { name: string; size: number } }
+  manual?: { proof?: { name: string; size: number; url?: string } }
 }
 
 export type StudentBill = {
@@ -141,7 +155,8 @@ export type ManualPaymentInput = {
   amount: number
   paidAt: Date
   method: ManualMethod
-  proof?: { name: string; size: number }
+  /* Berkas bukti (opsional), dikirim sebagai multipart `proof` */
+  proof?: File
 }
 
 export type ReportType = "ringkasan" | "tagihan" | "honor" | "lengkap"

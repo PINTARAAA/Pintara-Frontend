@@ -5,6 +5,7 @@ import {
   ClipboardCheckIcon,
   ClockIcon,
   TriangleAlertIcon,
+  UserPlusIcon,
   WalletIcon,
 } from "lucide-react"
 
@@ -21,7 +22,8 @@ import type { TutorNotificationKind } from "@/types/notifikasi"
  *
  * Baru: presensi terlewat (→ isi presensi), keberatan dari wali (→ detail
  * presensi), pengingat jadwal (→ detail jadwal). Sebelumnya: rekap
- * presensi terverifikasi, honor dibayar. Kerangka daftar di
+ * presensi terverifikasi, honor dibayar, penawaran mengajar baru (→ detail
+ * penawaran, temuan #41). Kerangka daftar di
  * NotificationScreen (sama dengan W9).
  * Desktop: Figma "Notifikasi / Tutor (Desktop)" lewat `desktopPage`.
  */
@@ -31,6 +33,7 @@ const ICONS: Record<TutorNotificationKind, React.ReactNode> = {
   pengingat: <ClockIcon />,
   rekap: <CircleCheckIcon />,
   honor: <WalletIcon />,
+  penawaran: <UserPlusIcon />,
 }
 
 function NotifikasiTutor() {
@@ -42,7 +45,7 @@ function NotifikasiTutor() {
       icons={ICONS}
       markRead={markTutorRead}
       markAllRead={markAllTutorRead}
-      emptyDescription="Kabar soal jadwal, presensi, dan honor akan muncul di sini."
+      emptyDescription="Kabar soal penawaran, jadwal, presensi, dan honor akan muncul di sini."
       desktopPage
     />
   )

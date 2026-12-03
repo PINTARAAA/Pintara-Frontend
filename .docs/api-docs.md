@@ -1,311 +1,593 @@
 # Laporan Integrasi FE ↔ BE · PINTARA
 
-Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Per 30 November 2026
+Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 3 Desember 2026
 
 ## 1. Konteks
 
-- **Integrasi selesai.** Ke-102 endpoint BE yang dibutuhkan layar sudah disambungkan ke FE dan tidak ada lagi data mock (`pintara-frontend` cabang `develop` @ `066cd3b`, PR #8–#25). 10 endpoint lain tidak dipakai karena alias/duplikat atau cek server (Lampiran A).
-- **Cara uji.** Setiap endpoint diuji manual di browser terhadap BE lokal (`Pintara-Backend` @ `2ca594c`) dengan data seed `prisma/seed.ts`, mengikuti alur tiap peran (wali, tutor, pengelola), termasuk kasus error (404, 409, 422, 429).
-- **Isi dokumen.** 40 temuan di sisi BE: bug, kontrak yang tidak konsisten, dan hal kecil. Sebagian temuan sudah ditambal sementara di FE; tambalan itu akan dihapus setelah BE diperbaiki.
-- **Penomoran.** Nomor temuan (`#1`–`#40`) sama dengan catatan FE dan komentar `temuan #N` di kode FE, jadi tidak berurutan menurut prioritas. Mohon tetap pakai nomor ini saat membahas atau membuat commit.
-- **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `2ca594c`.
+- **Integrasi selesai.** 105 endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock; 11 endpoint lain tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
+- **Revisi API 3 Desember 2026.** 38 dari 41 temuan sudah diperbaiki BE (`Pintara-Backend` @ `c5c850a`) dan disesuaikan FE di cabang `feature/api-revision`. Temuan yang selesai dihapus dari dokumen ini; riwayatnya ada di `Pintara-Backend/docs/CONTRACT.md` (Lampiran · Status 40 Temuan) dan di riwayat git dokumen ini.
+- **Isi dokumen.** Bagian 3–4: **15 pekerjaan BE yang masih terbuka**, lengkap dengan endpoint dan payload yang dibutuhkan FE. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
+- **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42 dan #44–#51 adalah proses bisnis yang belum terdigitalisasi, #52–#54 permintaan fitur dari tim (dicatat 3 Desember 2026). Nomor #43 tidak dipakai. Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
+- **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `c5c850a`.
 
 ## 2. Cara membaca
 
 | Prioritas | Arti |
 | --- | --- |
-| 🔴 Kritis | Alur pengguna terhambat atau data bisa rusak. Mohon diperbaiki lebih dulu. |
-| 🟡 Penting | Perilaku salah atau tidak konsisten yang terlihat pengguna, atau memaksa FE menambal. |
+| 🔴 Kritis | Alur pengguna terhambat, data bisa rusak, atau ada celah keamanan. Mohon dikerjakan lebih dulu. |
+| 🟡 Penting | Proses bisnis belum lengkap atau perilaku yang terlihat pengguna tidak sesuai kenyataan. |
 | 🟢 Kecil | Kerapian kontrak, dokumentasi, lingkungan lokal. |
 
-Setiap temuan di bagian 4 berisi **Masalah**, **Dampak**, **Usulan**, dan bila ada **Tambalan FE** (yang akan dihapus FE setelah perbaikan). Kolom **Status** di bagian 3 mohon diisi tim BE (mis. `✅ diperbaiki di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak diperbaiki + alasan`).
+Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpoint yang perlu dikerjakan**, **Payload yang dibutuhkan FE**, **Kode error**, dan **Rencana FE**. Kolom **Status** di bagian 3 mohon diisi tim BE (mis. `✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
 
-**Mohon kabari tim FE** bila perbaikan mengubah bentuk respons atau kode error yang tercantum di bagian 5, supaya tambalan FE bisa dihapus bersamaan.
+**Mohon kabari tim FE** bila bentuk respons atau kode error berbeda dari usulan di bagian 4, atau bila mengubah kontrak yang tercantum di bagian 5.
 
 ## 3. Ringkasan & pelacakan
 
 | Prioritas | Jumlah | Nomor |
 | --- | --- | --- |
-| 🔴 Kritis | 4 | #1, #13, #20, #22 |
-| 🟡 Penting | 17 | #4, #5, #6, #8, #14, #18, #19, #21, #23, #25, #28, #31, #33, #34, #37, #39, #40 |
-| 🟢 Kecil | 19 | #2, #3, #7, #9, #10, #11, #12, #15, #16, #17, #24, #26, #27, #29, #30, #32, #35, #36, #38 |
+| 🔴 Kritis | 2 | #36, #42 |
+| 🟡 Penting | 12 | #41, #39, #44, #45, #46, #47, #48, #49, #50, #51, #52, #53 |
+| 🟢 Kecil | 1 | #54 |
 
-| # | Prioritas | Area | Ringkasan | Lokasi utama | Status |
+| # | Prioritas | Area | Pekerjaan BE | Endpoint | Status |
 | --- | --- | --- | --- | --- | --- |
-| 13 | 🔴 | Rate limit | Throttler `auth` (20 req/15 menit) berlaku untuk semua route | `app.module.ts:19` | |
-| 1 | 🔴 | Pendaftaran | Tidak ada endpoint daftar pendaftaran berjalan milik wali | `modules/wali/wali.service.ts:304` | |
-| 20 | 🔴 | Pencocokan | Tidak ada endpoint untuk melepas tutor terpilih | `modules/pengelola/pengelola.service.ts:426` | |
-| 22 | 🔴 | Jadwal | Tinjau pengajuan jadwal tidak memeriksa bentrok dengan pasangan lain | `modules/pengelola/pengelola.service.ts:2522` | |
-| 14 | 🟡 | Pendaftaran | Nomor pendaftaran dari `count() + 1`, bisa bentrok → 500 | `modules/wali/wali.service.ts:247` | |
-| 18 | 🟡 | Pendaftaran | Tidak ada endpoint perbaiki data pendaftaran | - | |
-| 19 | 🟡 | Pencocokan | Skor kandidat tidak memperhitungkan jadwal yang sudah terisi | `modules/pengelola/pengelola.service.ts:2653` | |
-| 21 | 🟡 | Penawaran | `POST /pengelola/penawaran` tidak mencegah penawaran ganda / tanpa tutor | `modules/pengelola/pengelola.service.ts:523` | |
-| 23 | 🟡 | Jadwal tutor | Detail sesi tutor tanpa kelas, alamat, `routineId` | `modules/tutor/tutor.service.ts:422` | |
-| 25 | 🟡 | Jadwal tutor | Pengajuan perubahan tutor mencatat sesi asal & tanggal berlaku yang salah | `modules/tutor/tutor.service.ts:426` | |
-| 28 | 🟡 | Absensi wali | Setujui/keberatan/ulasan tidak memeriksa status presensi | `modules/wali/wali.service.ts:567` | |
-| 31 | 🟡 | Presensi pengelola | Data keberatan tidak membawa nama tutor | `modules/shared/serializers.ts:45` | |
-| 33 | 🟡 | Tagihan | Nomor transaksi dari `8841 + count`, `externalId` tidak unik | `modules/wali/wali.service.ts:744` | |
-| 34 | 🟡 | Honor | Pembayaran honor kedua menimpa yang pertama; bukti tanpa file | `modules/pengelola/pengelola.service.ts:1368` | |
-| 37 | 🟡 | Notifikasi | `kind` tidak sesuai peran; notifikasi pengingat tidak dibuat otomatis | `modules/shared/notifications.service.ts` | |
-| 39 | 🟡 | Pengaturan notifikasi | `timing` tidak divalidasi; kirim ulang hanya simulasi | `modules/pengelola/pengelola.dto.ts:118` | |
-| 40 | 🟡 | Dashboard | `routineId` hilang, sesi dobel, tugas tanpa atribut tampilan | `modules/wali/wali.service.ts:53` | |
-| 4 | 🟡 | Format error | Penulisan `error.code` campur `UPPER_CASE` dan `snake_case` | `common/all-exceptions.filter.ts` | |
-| 5 | 🟡 | Format error | Bentuk `error.details` berbeda-beda per error | `common/errors.ts` | |
-| 6 | 🟡 | Format error | Pesan validasi DTO masih bahasa Inggris | `modules/**/*.dto.ts` | |
-| 8 | 🟡 | Akun | Tutor bisa dibuat tanpa email, padahal password dikirim lewat email | `modules/pengelola/pengelola.dto.ts:74` | |
-| 2 | 🟢 | Pendaftaran | `GET /wali/profil` duplikat `GET /wali/pendaftaran/defaults` | `modules/wali/wali.service.ts` | |
-| 3 | 🟢 | Kontrak | Endpoint alias ganda (`read`/`dibaca`, `bayar`/`pembayaran`, …) | controller wali/tutor/pengelola | |
-| 7 | 🟢 | Auth | Akun dinonaktifkan saat login aktif → `FORBIDDEN`, bukan `account_inactive` | `modules/auth/jwt.strategy.ts:10` | |
-| 9 | 🟢 | Auth | Logout tidak mencabut token (JWT 7 hari) | `modules/auth/auth.service.ts:72` | |
-| 10 | 🟢 | Lingkungan | Port Postgres tetap di `docker-compose.yml` | `docker-compose.yml:11` | |
-| 11 | 🟢 | Lingkungan | `CORS_ORIGIN` default hanya port 5173 | `config/env.ts:11` | |
-| 12 | 🟢 | Lingkungan | Konfigurasi `package.json#prisma` akan dihapus di Prisma 7 | `package.json` | |
-| 15 | 🟢 | Pendaftaran | `GET /wali/pendaftaran/:id` tak dikenal → 200 `null`, bukan 404 | `modules/wali/wali.service.ts:304` | |
-| 16 | 🟢 | Verifikasi | Urutan tab terverifikasi/ditolak memakai `updatedAt` | `modules/pengelola/pengelola.service.ts:228` | |
-| 17 | 🟢 | Pendaftaran | Sapaan wali ditebak dari nama | `modules/shared/serializers.ts:326` | |
-| 24 | 🟢 | Jadwal wali | `pendingRequest.tutor` kosong di detail jadwal | `modules/wali/wali.service.ts:450` | |
-| 26 | 🟢 | Presensi tutor | Pilihan bulan memuat bulan yang belum berjalan; dokumentasi `students` salah | `modules/tutor/tutor.service.ts:197` | |
-| 27 | 🟢 | Presensi tutor | Berkas dokumentasi tidak tertaut ke presensi (`attachmentId` kosong) | `modules/tutor/tutor.service.ts:311` | |
-| 29 | 🟢 | Absensi wali | Detail sesi belum diisi tampil "Hadir"; sesi wali lain → 403 | `modules/wali/wali.service.ts:562` | |
-| 30 | 🟢 | Absensi wali | Sesi tidak terlaksana tanpa `cancelReason` | `modules/shared/serializers.ts:3` | |
-| 32 | 🟢 | Presensi pengelola | Endpoint keberatan: 200 untuk sesi apa pun, kode `already_filled`, data lama terbawa | `modules/pengelola/pengelola.service.ts:1064` | |
-| 35 | 🟢 | Tagihan | Pembayaran manual: bukti tanpa file, tanggal pakai `createdAt`, kode error beda | `modules/pengelola/pengelola.service.ts:2102` | |
-| 36 | 🟢 | Data master | Tutor baru tanpa undangan; `lessons` siswa memuat pasangan selesai | `modules/pengelola/pengelola.service.ts:1432` | |
-| 38 | 🟢 | Notifikasi | Tandai dibaca ID tak dikenal tetap 200 | `modules/shared/notifications.service.ts:155` | |
+| 36 | 🔴 | Akun | Password sementara acak per akun, dikirim ke pengguna, wajib diganti saat pertama masuk | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /auth/login`, `GET /auth/me`, **baru** `POST /auth/ganti-password`, `POST /auth/lupa-password` | ⏳ |
+| 42 | 🔴 | Tagihan | Tagihan bulanan diterbitkan sistem dari jadwal + tarif | **baru** `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`; `GET /pengelola/tagihan` | ⏳ |
+| 41 | 🟡 | Penawaran | Tutor melihat dan menjawab penawaran di aplikasi | **baru** `GET /tutor/penawaran`, `GET /tutor/penawaran/:id`, `POST /tutor/penawaran/:id/terima`, `POST /tutor/penawaran/:id/tolak`; `GET /tutor/dashboard` | ⏳ |
+| 39 | 🟡 | Notifikasi | Pesan WhatsApp/email benar-benar dikirim, termasuk kirim ulang | `POST /pengelola/riwayat-notifikasi/:id/kirim-ulang`, `POST /pengelola/riwayat-notifikasi/kirim-ulang` | ⏳ |
+| 44 | 🟡 | Konsultasi | Formulir konsultasi calon wali dan pembuatan akun dari permintaan | **baru** `POST /publik/konsultasi`, `GET /pengelola/konsultasi`, `PATCH /pengelola/konsultasi/:id`, `POST /pengelola/konsultasi/:id/akun` | ⏳ |
+| 45 | 🟡 | Pencocokan | Usulan jadwal lain ke wali saat tidak ada tutor cocok | **baru** `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima`, `/tolak`; `GET /wali/pendaftaran/:id` | ⏳ |
+| 46 | 🟡 | Presensi | Pengajuan koreksi presensi oleh tutor | **baru** `POST /tutor/presensi/:id/koreksi`, `GET /pengelola/koreksi-presensi`, `POST /pengelola/koreksi-presensi/:id` | ⏳ |
+| 47 | 🟡 | Presensi | Klarifikasi tutor atas keberatan wali | **baru** `POST /tutor/presensi/:id/klarifikasi`; `GET /pengelola/presensi/:id/keberatan` | ⏳ |
+| 48 | 🟡 | Akun | Wali/tutor memperbarui kontak dan ketersediaan sendiri | **baru** `PUT /wali/akun`, `PUT /tutor/akun`, `PUT /tutor/ketersediaan` | ⏳ |
+| 49 | 🟡 | Jadwal | Pengajuan berhenti/cuti les oleh wali | **baru** `POST /wali/jadwal/:routineId/berhenti`, `GET /pengelola/pengajuan-berhenti`, `POST /pengelola/pengajuan-berhenti/:id` | ⏳ |
+| 50 | 🟡 | Honor | Tutor melihat dan mengonfirmasi honor sendiri | **baru** `GET /tutor/honor`, `GET /tutor/honor/:bulan`, `POST /tutor/honor/:bulan/konfirmasi` | ⏳ |
+| 51 | 🟡 | Realtime | Server push notifikasi/perubahan data | **baru** `GET /events` (SSE) | ⏳ |
+| 52 | 🟡 | Akun | Unggah dan hapus foto profil; `avatarUrl` di semua respons yang menampilkan orang | **baru** `PUT`/`DELETE /auth/me/foto`, `PUT /pengelola/tutor/:id/foto` | ⏳ |
+| 53 | 🟡 | Notifikasi | Notifikasi pengelola untuk pembayaran, tagihan lewat jatuh tempo, presensi, ulasan rendah, penawaran dan pendaftaran yang tertunda | (tanpa endpoint baru; `GET /pengelola/notifikasi`) | ⏳ |
+| 54 | 🟢 | Tagihan | Detail riwayat pembayaran wali: field tambahan di respons pembayaran (tanpa endpoint wajib baru) | `GET /wali/pembayaran`, `GET /wali/pembayaran/:trxId`; **baru, opsional** `GET /wali/pembayaran/:trxId/kuitansi` | ⏳ |
 
-## 4. Detail temuan
+**Ketergantungan.** Pengiriman kredensial dan lupa password (#36) serta pesan penawaran (#41) memakai saluran pengiriman yang sama dengan #39. Berhenti les (#49) memengaruhi tagihan (#42) serta honor. Kontrak endpoint #36 dan #41 bisa dikerjakan lebih dulu; selama #39 belum selesai, hasil pengiriman dilaporkan apa adanya lewat `credentialDelivery.status` dan Riwayat Notifikasi.
+
+## 4. Detail pekerjaan
 
 ### 4.1 🔴 Kritis
 
-#### #13 · Throttler `auth` berlaku untuk semua route
+#### #36 · Kredensial akun: password sementara sama untuk semua akun dan tidak pernah dikirim
 
-- **Lokasi:** `app.module.ts:19` (dua throttler bernama `default` dan `auth`), `modules/auth/auth.controller.ts:13` (`@Throttle` di login).
-- **Masalah:** Throttler bernama di NestJS berlaku global. `@Throttle` di login hanya mengubah nilai untuk route itu, jadi batas `auth` (20 request / 15 menit per IP) ikut berlaku di semua endpoint. Bukti: `GET /health` mengirim header `X-RateLimit-Limit-auth: 20`.
-- **Dampak:** Satu sesi pemakaian normal cepat terkena `429`. Contoh nyata saat uji: setelah tambah lalu ubah akun, `GET /pengelola/akun` membalas 429 dan layar menampilkan "Daftar akun gagal dimuat". Beranda wali saja memanggil 4 endpoint sekaligus.
-- **Usulan:** Batasi throttler `auth` hanya untuk login, mis. `@SkipThrottle({ auth: true })` di controller lain, atau `skipIf` pada throttler `auth` yang hanya aktif untuk `POST /auth/login`.
-- **Tambalan FE:** 429 ditampilkan sebagai "Terlalu banyak permintaan…" + tombol coba lagi. Selama uji, penghitung direset manual: `docker exec pintara-redis sh -c "redis-cli --scan --pattern 'throttle:*' | xargs -r redis-cli del"`.
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:78` (`TEMP_PASSWORD = 'pintara123'`), `:1584` (`createTutor`), `:1823` (`createAccount`), `:1892` (`resetAccountPassword`); `modules/auth/` (belum ada ganti password).
+- **Masalah:** Setiap akun baru (tutor dari Data Master, akun dari Manajemen Akun) dan setiap reset password memakai password yang sama, `pintara123`. Password itu tidak dikirim ke mana pun karena belum ada pengiriman email/WhatsApp, padahal komentar `resetAccountPassword` menyatakan password dikirim ke email. Pengguna juga tidak punya cara mengganti password sendiri, dan "Lupa password?" di halaman masuk hanya mengarahkan ke WhatsApp pengelola.
+- **Dampak:** Siapa pun yang tahu pola ini bisa masuk ke akun mana pun, dan pemilik akun tidak bisa mengamankannya. FE terpaksa menampilkan "Password sementara dikirim ke …" (Detail Akun) dan landing page menjanjikan "informasi masuknya dikirim ke email Anda", keduanya tidak sesuai kenyataan.
 
-#### #1 · Tidak ada endpoint daftar pendaftaran berjalan milik wali
+**Endpoint yang perlu dikerjakan**
 
-- **Lokasi:** `modules/wali/wali.service.ts:304` (`registrationStatus`), `modules/wali/wali.service.ts:53` (`dashboard`).
-- **Masalah:** Kartu "Pendaftaran berjalan" di Beranda wali butuh semua pendaftaran wali yang masih `menunggu_verifikasi`/`pencocokan_tutor`. Tidak ada `GET /wali/pendaftaran?status=berjalan`, dan respons `GET /wali/dashboard` juga tidak memuat data pendaftaran.
-- **Dampak:** Bila wali mendaftarkan dua siswa berturut-turut, hanya yang terbaru yang tampil di Beranda.
-- **Usulan:** Tambah `GET /wali/pendaftaran?status=berjalan` → `Registration[]` (bentuk sama dengan `registration` di `GET /wali/pendaftaran/terbaru`, terbaru dulu), **atau** field `ongoingRegistrations` di `GET /wali/dashboard`.
-- **Tambalan FE:** `ongoingRegistrationsQuery` (`features/pendaftaran/api/pendaftaran.ts`) memakai `GET /wali/pendaftaran/terbaru`. Tampilan kartu sudah mendukung banyak baris; setelah endpoint ada, cukup ganti `queryFn`.
+| Method | Endpoint | Perubahan |
+| --- | --- | --- |
+| POST | `/pengelola/tutor` | Buat password acak per akun, kirim ke email (cadangan: WhatsApp), set `mustChangePassword = true`, tambahkan `credentialDelivery` di respons |
+| POST | `/pengelola/akun` | Sama dengan `/pengelola/tutor` |
+| POST | `/pengelola/akun/:id/reset-password` | Password acak baru, kirim, set `mustChangePassword = true`, tambahkan `credentialDelivery` di respons |
+| POST | `/auth/login` | Tambahkan `mustChangePassword` di respons |
+| GET | `/auth/me` | Tambahkan `mustChangePassword` di respons |
+| POST | `/auth/ganti-password` | **Baru.** Semua peran, butuh token |
+| POST | `/auth/lupa-password` | **Baru, tanpa token.** Body `{ identifier }` (email/username); selalu `204` agar keberadaan akun tidak terbuka. Kirim password sementara baru lewat saluran #39 dan set `mustChangePassword` |
 
-#### #20 · Tidak ada endpoint untuk melepas tutor terpilih
+**Payload yang dibutuhkan FE**
 
-- **Lokasi:** `modules/pengelola/pengelola.service.ts:426` (`selectTutor`), `:523` (`sendOffer`).
-- **Masalah:** Satu-satunya yang mengosongkan `matchedTutorId` adalah `POST /pengelola/penawaran/:id/ditolak`, yang butuh penawaran sudah terkirim.
-- **Dampak:** Saat `POST /pengelola/penawaran` membalas `409 tutor_unavailable` (slot tutor bentrok), siswa terjebak dengan tutor itu dan tidak bisa dicocokkan ulang.
-- **Usulan:** Tambah `DELETE /pengelola/pencocokan/:id` (hanya bila belum ada penawaran aktif) yang mengosongkan `matchedTutorId`/`matchedAt`. Opsional: masukkan tutor itu ke `declinedTutorIds`.
-- **Tambalan FE:** Tombol "Pilih Tutor Lain" menampilkan toast "Memilih tutor lain belum didukung server" (`features/penawaran/api/penawaran.ts`).
+Respons `POST /pengelola/tutor` dan `POST /pengelola/akun`: bentuk yang sekarang, ditambah
 
-#### #22 · Tinjau pengajuan jadwal tidak memeriksa bentrok dengan pasangan lain
+```json
+{
+  "credentialDelivery": {
+    "channel": "email",
+    "to": "tutor@contoh.id",
+    "status": "terkirim"
+  }
+}
+```
 
-- **Lokasi:** `modules/pengelola/pengelola.service.ts:2522` (`buildChangeReview`, dipakai `GET`/`POST /pengelola/pengajuan-jadwal/:id` di `:855` dan `:880`); bandingkan dengan `findScheduleConflict` di `:2453`.
-- **Masalah:** `buildChangeReview` hanya memeriksa bentrok antarsesi **di pasangan yang sama**, tidak memeriksa jadwal tutor/siswa di pasangan lain (berbeda dengan `PUT /pengelola/jadwal`). Terbukti: pengajuan pindah ke Sabtu 11.00 dibalas `conflict: null`, padahal Kak Laila sudah mengajar siswa lain Sabtu 11.00–12.30.
-- **Dampak:** Pengelola bisa menyetujui perubahan yang membuat tutor atau siswa punya dua les di jam yang sama. Banner bentrok di layar Tinjau Pengajuan tidak pernah muncul.
-- **Usulan:** Pakai `findScheduleConflict({ pairId, tutor, student }, [...remaining, toSession])` di `buildChangeReview`, lalu set `index: 0`.
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `credentialDelivery.channel` | `"email"` \| `"whatsapp"` | Saluran yang dipakai |
+| `credentialDelivery.to` | `string` | Alamat email atau nomor WhatsApp tujuan |
+| `credentialDelivery.status` | `"terkirim"` \| `"gagal"` | Hasil pengiriman. Gagal kirim **bukan** error HTTP: akun tetap dibuat |
+| `credentialDelivery.reason` | `string?` | Alasan singkat bila `gagal` |
+| `credentialDelivery.logId` | `string?` | ID baris Riwayat Notifikasi (jenis `kredensial-akun`) agar bisa dikirim ulang |
+
+Respons `POST /pengelola/akun/:id/reset-password`:
+
+```json
+{
+  "email": "tutor@contoh.id",
+  "credentialDelivery": { "channel": "email", "to": "tutor@contoh.id", "status": "terkirim" }
+}
+```
+
+Respons `POST /auth/login` dan `GET /auth/me`: bentuk yang sekarang, ditambah `"mustChangePassword": true | false`.
+
+Body `POST /auth/ganti-password`:
+
+```json
+{ "currentPassword": "password-sementara", "newPassword": "password-baru-min-8" }
+```
+
+Respons `204`. Setelah berhasil `mustChangePassword` menjadi `false`. Password sementara tidak pernah dikembalikan API.
+
+- **Kode error:** `400 invalid_password` bila `currentPassword` salah; `400 VALIDATION_ERROR` dengan `details: [{ field: "newPassword", message }]` bila kurang dari 8 karakter atau sama dengan password lama.
+- **Rencana FE:** toast mengikuti `credentialDelivery` ("Password sementara dikirim ke …" atau "Gagal mengirim password sementara" + tautan ke Riwayat Notifikasi); layar **Ganti Password** yang wajib dibuka setelah login bila `mustChangePassword`, dan tersedia dari menu Akun ketiga peran; layar Lupa Password dari halaman masuk; teks landing page dan Akun wali disesuaikan.
+
+#### #42 · Tagihan bulanan wali tidak pernah dibuat sistem
+
+- **Lokasi:** tidak ada kode yang membuat `Bill`/`BillItem` di `src/` (hanya `prisma/seed.ts:310`); `modules/shared/reminders.service.ts:53` (satu-satunya job terjadwal).
+- **Masalah:** Semua tagihan berasal dari seed. Setelah pasangan les aktif, tidak ada proses yang menerbitkan tagihan bulan berikutnya, dan tidak ada data tarif per sesi untuk siswa (`unitPrice` hanya diisi seed; `TutorProfile.ratePerSession` adalah honor tutor, bukan harga ke wali).
+- **Dampak:** Siklus keuangan tidak berjalan di aplikasi: wali tidak menerima tagihan baru, Laporan Keuangan dan pengingat tagihan hanya berisi data seed.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/pengelola/tarif` | **Baru.** Daftar tarif per sesi ke wali, per jenjang (opsional per mapel) |
+| PUT | `/pengelola/tarif` | **Baru.** Simpan tarif |
+| POST | `/pengelola/tagihan/terbitkan` | **Baru.** Terbitkan tagihan satu bulan (juga dijalankan job tiap tanggal 1); idempoten per siswa + periode |
+| GET | `/pengelola/tagihan` | Tambah filter `periode=YYYY-MM` dan info `generatedAt` |
+
+**Payload yang dibutuhkan FE**
+
+Tarif:
+
+```json
+{ "rates": [ { "level": "SD", "subject": null, "pricePerSession": 60000 }, { "level": "SMP", "subject": null, "pricePerSession": 75000 } ] }
+```
+
+Body `POST /pengelola/tagihan/terbitkan`: `{ "month": "2026-12" }`. Respons:
+
+```json
+{ "month": "2026-12", "created": 12, "skipped": [ { "studentId": "s-aisyah", "reason": "sudah_ada" } ] }
+```
+
+Setiap tagihan baru memakai bentuk `Bill` yang sudah dipakai FE (`items[]` berisi `subject`, `sessions` = sesi terjadwal bulan itu, `unitPrice` dari tarif), dan wali menerima notifikasi `tagihan` dengan `to: "/wali/tagihan/:id"`.
+
+- **Perlu diskusi:** dasar jumlah sesi (terjadwal di awal bulan, atau terlaksana di akhir bulan seperti honor) dan perlakuan sesi batal (dikurangi di tagihan berikutnya). Tanggal jatuh tempo mengikuti seed (tanggal 16).
+- **Kode error:** `409 already_generated` bila semua siswa periode itu sudah punya tagihan; `400 VALIDATION_ERROR` untuk tarif tidak valid.
+- **Rencana FE:** layar Tarif di menu Lainnya pengelola; tombol "Terbitkan tagihan" + ringkasan hasil di Laporan Keuangan.
 
 ### 4.2 🟡 Penting
 
-#### #14 · Nomor pendaftaran bisa bentrok
+#### #41 · Tutor tidak bisa melihat dan menjawab penawaran di aplikasi
 
-- **Lokasi:** `modules/wali/wali.service.ts:247` (`registration.count() + 1`).
-- **Masalah:** Kolom `number` `@unique`, dan seed sudah memakai `REG-2026-0100`–`0104`. Pendaftaran baru di data demo mendapat `REG-2026-0011` dst. Saat jumlah baris mencapai 99, nomor berikutnya bentrok dengan seed → `500`. Dua submit bersamaan juga bisa mendapat nomor sama.
-- **Dampak:** Submit pendaftaran gagal dengan "Terjadi kendala pada server".
-- **Usulan:** Sequence/kolom autoincrement, atau nomor terbesar tahun berjalan + 1 di dalam transaksi dengan retry saat `P2002`.
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:638` (`sendOffer`: notifikasi tutor `to: '/tutor'`, pesan WA "Konfirmasi di PINTARA"), `:724` (`acceptOffer`), `:740` (`declineOffer`); `modules/tutor/tutor.controller.ts` (belum ada route penawaran).
+- **Masalah:** Penawaran hanya bisa dijawab lewat `POST /pengelola/penawaran/:id/diterima` / `/ditolak`, jadi tutor menjawab di luar aplikasi (WA/telepon) lalu pengelola mencatatnya. Tutor hanya menerima notifikasi "Penawaran mengajar baru" yang membuka Beranda tanpa informasi penawaran, sementara pesan WA justru meminta "Konfirmasi di PINTARA".
+- **Dampak:** Salah satu langkah proses bisnis PINTARA belum terdigitalisasi. Tutor tidak bisa melihat detail atau menjawab sendiri, jawaban bergantung pada pengelola, dan tidak tercatat siapa yang sebenarnya menjawab.
 
-#### #18 · Tidak ada endpoint perbaiki data pendaftaran
+**Endpoint yang perlu dikerjakan**
 
-- **Masalah:** Menu ⋯ "Perbaiki data" di detail pendaftaran pengelola (`/pengelola/pendaftaran/:id/ubah`) tidak punya endpoint (tidak ada `PUT /pengelola/pendaftaran/:id`).
-- **Dampak:** Pengelola tidak bisa memperbaiki data pendaftaran sebelum verifikasi, padahal layar menyarankannya. Layar FE masih placeholder.
-- **Usulan:** Tambah `PUT /pengelola/pendaftaran/:id` (hanya saat `menunggu_verifikasi`), atau sepakati untuk menyembunyikan menu itu.
+Semua endpoint tutor hanya untuk penawaran milik tutor yang login; penawaran tutor lain dibalas `404`.
 
-#### #19 · Skor kandidat tidak memperhitungkan jadwal yang sudah terisi
+| Method | Endpoint | Body | Respons |
+| --- | --- | --- | --- |
+| GET | `/tutor/penawaran` | - | `{ waiting: Offer[], history: Offer[] }` |
+| GET | `/tutor/penawaran/:id` | - | `Offer` |
+| POST | `/tutor/penawaran/:id/terima` | - | `Offer` |
+| POST | `/tutor/penawaran/:id/tolak` | `{ reason, note? }` | `Offer` |
+| GET | `/tutor/dashboard` | - | Tambah tugas `penawaran` (lihat di bawah) |
 
-- **Lokasi:** `modules/pengelola/pengelola.service.ts:2653` (`evaluateTutor`).
-- **Masalah:** Hanya mencocokkan hari/jam **ketersediaan** tutor; `pairs` aktif diambil tapi tidak dipakai. Contoh: Kak Budi ditandai "Tersedia Jumat, 16.00" padahal sudah mengajar Aisyah Rabu & Jumat 16.00. Bentrok baru ketahuan di draf penawaran.
-- **Dampak:** Pengelola memilih tutor yang ternyata bentrok, lalu terjebak (lihat #20).
-- **Usulan:** Tandai kriteria hari dengan `met: false` bila slot sudah terisi, mis. label "Jumat 16.00 sudah terisi".
+`terima` dan `tolak` memakai ulang `acceptOffer`/`declineOffer`, sehingga dampaknya sama dengan jawaban yang dicatat pengelola: wali diberi tahu dan siswa masuk antrean Atur Jadwal, atau tutor dilepas dan siswa kembali ke antrean pencocokan. Endpoint pengelola `/diterima` dan `/ditolak` tetap ada sebagai cadangan bila tutor menjawab lewat telepon.
 
-#### #21 · `POST /pengelola/penawaran` tidak mencegah penawaran ganda
+**Payload yang dibutuhkan FE**
 
-- **Lokasi:** `modules/pengelola/pengelola.service.ts:523` (`sendOffer`); pemeriksaan yang benar ada di `offerDraft` (`:494`).
-- **Masalah:** Tidak memeriksa penawaran aktif maupun `no_match`. Terbukti: kirim dua kali untuk siswa yang sama → dua penawaran `menunggu_konfirmasi` (200), padahal `docs/API.md` menjanjikan `409 already_sent`. Tanpa tutor terpilih, Prisma dipanggil dengan `id: null` → `500`.
-- **Dampak:** Klik ganda atau dua pengelola bersamaan membuat penawaran ganda ke tutor yang sama.
-- **Usulan:** Jalankan pemeriksaan yang sama dengan `offerDraft` (status, `matchedTutorId`, penawaran aktif → `409 already_sent` + `details.offerId`) di awal `sendOffer`.
+`Offer` sama dengan respons `/pengelola/penawaran/:id` (`serializeOffer`), ditambah satu field:
 
-#### #23 · Detail sesi tutor tanpa kelas, alamat, dan `routineId`
+```json
+{
+  "id": "offer-id",
+  "registrationId": "registration-id",
+  "student": { "name": "Aisyah Putri", "grade": "8", "level": "SMP" },
+  "tutor": { "id": "tt-dimas", "name": "Kak Dimas Arya", "shortName": "Kak Dimas" },
+  "subjects": ["Matematika"],
+  "schedule": "Senin, 16.00",
+  "location": "Jl. Trunojoyo",
+  "distanceKm": 4.2,
+  "rate": 60000,
+  "message": "Pesan dari pengelola",
+  "sentAt": "2026-12-03T09:41:29.118Z",
+  "status": "ditolak",
+  "answeredAt": "2026-12-03T10:05:00.000Z",
+  "answeredBy": "tutor",
+  "decline": { "reason": "jadwal_bentrok", "note": "Senin sore sudah ada les lain" }
+}
+```
 
-- **Lokasi:** `modules/tutor/tutor.service.ts:422` (`scheduleSession`).
-- **Masalah:** `GET /tutor/jadwal/:id` memakai ulang bentuk detail presensi: `student` hanya `{ name, parentName, parentSalutation }`, tanpa `grade`, `address`, `shortAddress`, `routineId` (yang ada di item `GET /tutor/jadwal`).
-- **Usulan:** Tambahkan field tersebut, sama dengan item daftar.
-- **Tambalan FE:** `getTutorScheduleSession` (`features/jadwal/api/jadwal-tutor.ts`) memanggil `GET /tutor/jadwal?minggu=` lagi untuk melengkapi field yang hilang (1 request tambahan).
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `answeredBy` | `"tutor"` \| `"pengelola"` | **Baru**, kolom baru di `TutorOffer`. Ada bila `answeredAt` ada |
+| `waiting` | `Offer[]` | `status = menunggu_konfirmasi`, terbaru dulu |
+| `history` | `Offer[]` | `diterima`/`ditolak`, urut `answeredAt` terbaru dulu |
 
-#### #25 · Pengajuan perubahan jadwal dari tutor mencatat data yang salah
+Body `POST /tutor/penawaran/:id/tolak`, nilai `reason` sama dengan pilihan alasan di FE pengelola:
 
-- **Lokasi:** `modules/tutor/tutor.service.ts:426` (`submitChange`); bandingkan dengan `modules/wali/wali.service.ts:456`.
-- **Masalah:** (a) `routineId` diartikan sebagai **ID pasangan**, lalu sesi asal selalu diambil dari mapel pertama pasangan, jadi tutor tidak bisa memilih sesi mana yang dipindah (Rizky: IPA Selasa tercatat sebagai Matematika Sabtu). (b) `effectiveDate` dihitung dari hari **tujuan**, berbeda dengan wali (dari sesi asal berikutnya); terlihat "Berlaku: Sesi Senin, 2 Des" padahal 2 Des hari Rabu. (c) Tidak ada pengecekan pengajuan terbuka ganda (sama seperti wali).
-- **Dampak:** Untuk pasangan dengan lebih dari satu sesi per minggu, pengajuan tutor mencatat sesi asal yang salah.
-- **Usulan:** Terima `routineId` = ID `PairSession` (seperti wali, dan kirim `routineId` itu di item `GET /tutor/jadwal`), hitung `effectiveDate` dengan `nextSessionFor(pairSession.dayOfWeek, pairSession.startTime)`, tolak bila sudah ada pengajuan terbuka untuk sesi itu.
+```json
+{ "reason": "jadwal_bentrok", "note": "opsional" }
+```
 
-#### #28 · Aksi wali atas presensi tidak memeriksa status
+`reason`: `jadwal_bentrok` \| `lokasi_jauh` \| `tidak_menguasai` \| `lainnya`.
 
-- **Lokasi:** `modules/wali/wali.service.ts:567` (`approveSession`), `:585` (`objection`), `:636` (`reviewSession`).
-- **Masalah:** Hanya menolak bila presensi belum diisi tutor. Presensi berstatus keberatan bisa disetujui lagi, keberatan bisa diajukan atas presensi yang sudah divalidasi/final, dan ulasan bisa dikirim berulang (menimpa) atau untuk sesi yang belum disetujui.
-- **Dampak:** FE menyembunyikan tombol sesuai status, tapi dua tab/perangkat atau request langsung tetap bisa mengubah status diam-diam, termasuk presensi yang sedang ditinjau pengelola.
-- **Usulan:** `409 already_processed` bila status bukan `belum_divalidasi` (setujui/keberatan) atau bukan `sudah_divalidasi` / ulasan sudah ada (ulasan), seperti pola verifikasi pendaftaran.
+Tugas baru di `GET /tutor/dashboard` (bentuk sama dengan tugas lain):
 
-#### #31 · Data keberatan tidak membawa nama tutor
+```json
+{
+  "id": "penawaran",
+  "icon": "user-plus",
+  "title": "1 penawaran menunggu jawaban",
+  "description": "Matematika · Aisyah Putri",
+  "count": 1,
+  "to": "/tutor/penawaran",
+  "actionLabel": "Lihat Penawaran"
+}
+```
 
-- **Lokasi:** `modules/shared/serializers.ts:45` (`serializeTutorSession`), dipakai `GET /pengelola/presensi` (`objections`) dan `GET/POST /pengelola/presensi/:id/keberatan`.
-- **Masalah:** Untuk tutor sendiri tidak masalah, tapi pengelola melihat presensi semua tutor.
-- **Dampak:** Judul keberatan hanya "Matematika · Aisyah", kartu data tutor menulis "Diisi tutor".
-- **Usulan:** Tambahkan `tutor: { name }` (dari `pair.tutor.user.name`), minimal di endpoint pengelola.
-- **Tambalan FE:** Tipe FE sudah punya `tutor?: { name }` opsional; nama langsung tampil begitu BE mengirimnya.
+Notifikasi:
 
-#### #33 · Nomor transaksi pembayaran bisa ganda
+| Penerima | `kind` | `title` | `to` |
+| --- | --- | --- | --- |
+| Tutor (saat dikirim) | `penawaran` (jenis tutor baru) | "Penawaran mengajar baru" | `/tutor/penawaran/:id` |
+| Pengelola (saat tutor menjawab) | `penawaran` | "Kak Dimas menerima penawaran" / "Kak Dimas menolak penawaran" | `/pengelola/les/penawaran/:id` |
 
-- **Lokasi:** `modules/wali/wali.service.ts:744` (`createPayment`), `prisma/schema.prisma` (`PaymentTransaction.externalId`).
-- **Masalah:** Nomor dibentuk dari `8841 + jumlah seluruh PaymentTransaction` (bukan per hari, tanpa transaksi DB), dan `externalId` tidak `@unique`. `GET /wali/pembayaran/:trxId` memakai `findFirst`, jadi nomor ganda mengembalikan transaksi yang salah.
-- **Dampak:** Halaman hasil pembayaran (`?trx=`) dan riwayat bisa menampilkan transaksi lain.
-- **Usulan:** Nomor dari sequence/ID unik atau dalam transaksi, plus `@unique` pada `externalId`.
+Pesan WhatsApp ke tutor diganti menjadi ajakan membuka penawaran di aplikasi (pengiriman nyata mengikuti #39).
 
-#### #34 · Pembayaran honor bertahap menimpa riwayat
+- **Kode error:** `404 NOT_FOUND` bila penawaran tidak ada atau milik tutor lain; `409 already_answered` bila sudah dijawab (oleh tutor atau pengelola); `400 VALIDATION_ERROR` bila `reason` tidak dikenal.
+- **Opsional:** batas waktu jawab (mis. 2×24 jam) yang diingatkan job pengingat, dengan field `expiresAt` di `Offer`.
+- **Rencana FE:** layar tutor **Daftar Penawaran**, **Detail Penawaran** (Terima/Tolak), dan **form alasan penolakan**; kartu tugas di Beranda tutor; ikon jenis notifikasi `penawaran`; label "Dijawab oleh tutor/pengelola" di Detail Penawaran pengelola. Desain Figma: UI Screen › Tutor › T8 · Penawaran Mengajar (7 layar, mobile + desktop) dan tugas penawaran di T1 · Beranda; rincian di Changelog Figma grup 14.
 
-- **Lokasi:** `modules/pengelola/pengelola.service.ts:1368` (`honorPayment.upsert`), `:1245` (`honorLine.deleteMany` di `calculateHonor`).
-- **Masalah:** Satu `HonorPayment` per honor dengan `upsert`: pembayaran kedua menimpa nominal, tanggal, metode, dan bukti yang pertama. `proofFileId` tidak diisi (hanya `proofName`/`proofSize`), sehingga berkas bukti tertinggal tanpa referensi di `uploads/`. `POST /pengelola/honor/hitung` juga menghapus lalu membuat ulang semua `HonorLine`.
-- **Dampak:** Riwayat cicilan honor hilang; bukti tidak bisa dibuka dari aplikasi.
-- **Usulan:** Satu baris per pembayaran (atau tabel riwayat), isi `proofFileId` dan kembalikan URL bukti, terima `amount` per pembayaran.
-- **Tambalan FE:** FE mengirim `amount` kumulatif (sudah dibayar + pembayaran baru) agar total tetap benar. **Bila diubah menjadi per pembayaran, FE perlu disesuaikan bersamaan.**
+#### #39 · Pengiriman WhatsApp/email masih simulasi
 
-#### #37 · Notifikasi: `kind` tidak sesuai peran, pengingat tidak dibuat otomatis
+- **Lokasi:** `modules/shared/notifications.service.ts` (`logEvent`), `modules/pengelola/pengelola.service.ts:2439` (`resendNotification`), `:2470` (`resendAllNotifications`).
+- **Masalah:** Semua pesan WhatsApp/email hanya dicatat di `NotificationLog` dengan status `terkirim`, tanpa benar-benar dikirim. Kirim ulang hanya mengubah status menjadi `terkirim`; status `gagal` hanya berasal dari seed.
+- **Dampak:** Riwayat Notifikasi menampilkan "Terkirim" padahal tidak ada pesan yang sampai. Pengiriman kredensial (#36) dan pesan penawaran (#41) bergantung pada saluran ini.
 
-- **Lokasi:** `modules/shared/notifications.service.ts`, pemanggil `notifications.create`/`notifyRole` di service wali/tutor/pengelola, `prisma/seed.ts` (±baris 397).
-- **Masalah:** (a) `kind` tidak selalu sesuai daftar jenis peran penerima: seed memberi tutor `validasi` dan pengelola `les`; penawaran baru ke tutor dikirim sebagai `pengingat`. (b) Notifikasi yang dulu dihitung FE tidak dibuat BE: "Isi presensi yang terlewat" & "Pengingat jadwal" (tutor), "N sesi perlu divalidasi" (wali; hanya dari seed atau saat tutor mengisi presensi), "N notifikasi gagal terkirim" (pengelola). (c) Notifikasi tidak ikut berubah saat sumbernya selesai (tagihan sudah lunas tetap "belum lunas").
-- **Dampak:** Tutor tidak lagi diingatkan presensi yang terlewat atau jadwal yang akan dimulai.
-- **Usulan:** (a) Samakan `kind` dengan daftar per peran (lihat komentar `NotificationKind` di `notifications.service.ts`); penawaran ke tutor sebaiknya jenis tersendiri. (b) Job terjadwal yang membuat notifikasi pengingat & presensi terlewat sesuai Pengaturan Notifikasi. (c) Opsional: tandai dibaca/hapus notifikasi terkait saat aksinya selesai.
-- **Tambalan FE:** `kind` yang tidak dikenal ditampilkan dengan ikon lonceng.
+**Endpoint yang perlu dikerjakan**
 
-#### #39 · Pengaturan & riwayat notifikasi
+Tidak ada endpoint baru. Yang berubah adalah perilaku `logEvent` dan kedua endpoint kirim ulang:
 
-- **Lokasi:** `modules/pengelola/pengelola.dto.ts:118` (`SettingInputDto`), `modules/pengelola/pengelola.service.ts:2263` (`resendNotification`), `:2294` (`resendAllNotifications`).
-- **Masalah:** (a) `timing` hanya `@IsObject()`, jadi bentuk apa pun diterima (mis. `{ kind: "sebelum_sesi" }` tanpa `hoursBefore`) dan disimpan. (b) Kirim ulang hanya mengubah status log menjadi `terkirim` tanpa benar-benar mengirim pesan; status `gagal` awal pun hanya dari seed. (c) Kirim ulang semua mengabaikan `status` di body dan menyaring periode dari `sentAt`, sedangkan daftar memakai `resentAt ?? sentAt`.
-- **Dampak:** (a) Ringkasan waktu di layar menjadi kosong/`undefined jam`. (b) Riwayat bisa menampilkan "Terkirim" padahal tidak ada pesan terkirim.
-- **Usulan:** (a) DTO bertingkat per `kind` (`hoursBefore` 1–72, `time` HH.mm, `daysAfter`/`maxRepeat` ≥ 1). (b) Sambungkan ke penyedia pesan, atau dokumentasikan bahwa pengiriman masih simulasi. (c) Samakan dasar periode dan hapus `status` dari `ResendAllDto`.
+| Method | Endpoint | Perubahan |
+| --- | --- | --- |
+| POST | `/pengelola/riwayat-notifikasi/:id/kirim-ulang` | Kirim ulang lewat penyedia; status dari hasil penyedia |
+| POST | `/pengelola/riwayat-notifikasi/kirim-ulang` | Sama, per log |
 
-#### #40 · Dashboard: `routineId` hilang, sesi dobel, tugas tanpa atribut tampilan
+Kebutuhan di luar kode: penyedia pengiriman WhatsApp dan SMTP/email, kredensialnya di env dan `.env.example`.
 
-- **Lokasi:** `modules/wali/wali.service.ts:53`, `modules/tutor/tutor.service.ts:45`, `modules/pengelola/pengelola.service.ts:96`; helper `findRoutineId` sudah ada di `modules/wali/wali.service.ts:839`.
-- **Masalah:** (a) `GET /wali/dashboard` tidak mengirim `routineId` di `nextSession` & `weekSchedule`. (b) `weekSchedule` (wali) dan `upcoming` (tutor) ikut memuat les berikutnya yang sudah ada di `nextSession`. (c) Tugas "Perlu tindakan" tidak membawa `actionLabel`/`primary`/`urgent`/`highlight`, dan jumlah lewat jatuh tempo ditulis di dalam `description` (termasuk "· 0 lewat jatuh tempo"). (d) Dashboard pengelola menghitung sesi hari ini dari semua pasangan, termasuk yang tidak aktif.
-- **Dampak:** (a) Les berikutnya di luar 7 hari tidak punya tautan "Ajukan perubahan". (b) Sesi tampil dua kali. (c) FE harus mengurai teks deskripsi.
-- **Usulan:** (a) `routineId: findRoutineId(lesson, pairs)` di kedua daftar. (b) Kecualikan `nextSession` dari `weekSchedule`/`upcoming`. (c) Kirim `highlight` & `urgent` (opsional `actionLabel`) dan jangan tulis jumlah 0. (d) Filter `pair.status = 'aktif'` dan sesi tidak dibatalkan.
-- **Tambalan FE:** `features/dashboard/api/tasks.ts` (`presentTasks`: label dari `id` tugas, urai "· N lewat jatuh tempo"), `wali-dashboard.ts` (1 request tambahan ke `GET /wali/jadwal` untuk `routineId`, buang sesi dobel), `tutor-dashboard.ts` (buang sesi dobel).
+**Payload yang dibutuhkan FE**
 
-#### #4 · Penulisan `error.code` tidak seragam
+Bentuk respons tetap (`NotificationLog` dan `{ sent, stillFailed }`). Yang dibutuhkan FE adalah isinya jujur:
 
-- **Lokasi:** `common/all-exceptions.filter.ts` (kode umum), `common/errors.ts` (kode fitur).
-- **Masalah:** Error umum `UPPER_CASE` (`NOT_FOUND`, `VALIDATION_ERROR`, `FORBIDDEN`), error fitur `snake_case` (`invalid_credentials`, `active_schedule`, …).
-- **Usulan:** Sepakati satu gaya; paling mudah semua `snake_case` karena kode fitur sudah dipakai FE (bagian 5). **Mohon kabari FE sebelum mengubah kode yang sudah tercantum di bagian 5.**
+| Field | Keterangan |
+| --- | --- |
+| `status` | `terkirim` hanya bila penyedia menerima pesan; selain itu `gagal` |
+| `reason` / `reasonShort` | Pesan dari penyedia bila `gagal` (mis. "Nomor tidak terdaftar di WhatsApp") |
+| `permanent` | `true` bila gagal permanen (kontak tidak valid), sehingga kirim ulang tidak dicoba |
+| `simulated` | **Baru, sementara.** `true` selama penyedia belum disambungkan, agar FE bisa menandai log "Simulasi" |
 
-#### #5 · Bentuk `error.details` berbeda-beda
+- **Kode error:** tetap `409 resend_failed` dengan `details: { reason, permanent }`.
+- **Rencana FE:** tidak ada perubahan kontrak; bila `simulated` dikirim, Riwayat Notifikasi menandai log tersebut "Simulasi".
 
-- **Masalah:** Validasi DTO berupa `[{ field, message }]`, error lain objek bebas (`{ schedules }`, `{ variables }`, `{ conflict }`, `{ offerId }`, `{ reason }`, …).
-- **Dampak:** FE hanya bisa membaca bentuk daftar sebagai error per field; bentuk lain ditangani khusus per layar.
-- **Usulan:** Dokumentasikan bentuk `details` per kode error di `docs/API.md` (bagian 5 bisa jadi titik awal). Validasi template notifikasi sebaiknya `[{ field: "template", message }]`.
+#### #44 · Calon wali belum bisa mendaftar atau berkonsultasi di aplikasi
 
-#### #6 · Pesan validasi DTO masih bahasa Inggris
+- **Lokasi:** FE `features/landing/screens/landing.tsx` (FAQ: "Hubungi Pengelola LBB melalui WhatsApp … Pengelola membuatkan akun"); BE tidak punya endpoint publik selain `POST /auth/login` dan `GET /health`.
+- **Masalah:** Konsultasi awal dan pembuatan akun wali terjadi lewat WhatsApp, lalu pengelola mengetik ulang data di Manajemen Akun.
+- **Dampak:** Calon pelanggan tidak tercatat; tidak ada jejak permintaan yang belum ditindaklanjuti.
 
-- **Masalah:** Mis. `"identifier must be longer than or equal to 1 characters"`.
-- **Dampak:** Bila sampai ke pengguna, bahasa bercampur.
-- **Usulan:** Opsi `message` berbahasa Indonesia di setiap decorator DTO, atau `exceptionFactory` global.
+**Endpoint yang perlu dikerjakan**
 
-#### #8 · Tutor bisa dibuat tanpa email
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/publik/konsultasi` | **Baru, tanpa token.** Formulir minat dari landing page (dibatasi rate limit) |
+| GET | `/pengelola/konsultasi` | **Baru.** Daftar permintaan: `baru`, `dihubungi`, `jadi_akun`, `ditutup` |
+| PATCH | `/pengelola/konsultasi/:id` | **Baru.** Ubah status + catatan |
+| POST | `/pengelola/konsultasi/:id/akun` | **Baru.** Buat akun wali dari permintaan (kredensial mengikuti #36) |
 
-- **Lokasi:** `modules/pengelola/pengelola.dto.ts:74` (`TutorInputDto`), `modules/pengelola/pengelola.service.ts:1432` (`createTutor`).
-- **Masalah:** BE tetap membuat akun login (username dari nama) dengan password sementara yang "dikirim ke email".
-- **Dampak:** Tutor tanpa email tidak pernah menerima password sementara dan tidak bisa login.
-- **Usulan:** Jadikan `email` wajib (seperti `AccountInputDto`), atau kirim password sementara lewat WhatsApp.
+**Payload yang dibutuhkan FE**
+
+```json
+{ "parentName": "Sari Wulandari", "whatsapp": "0812-3456-7890", "email": "opsional@contoh.id", "studentLevel": "SMP", "subjects": ["Matematika"], "district": "Bangkalan", "message": "opsional" }
+```
+
+Respons `201 { "id": "…" }`. Pengelola menerima notifikasi `pendaftaran`.
+
+- **Kode error:** `400 VALIDATION_ERROR`; `429` bila terlalu sering.
+- **Rencana FE:** formulir "Konsultasi gratis" di landing page; daftar Konsultasi di pengelola dengan tombol "Buat akun wali".
+
+#### #45 · Usulan jadwal lain saat tidak ada tutor yang cocok
+
+- **Lokasi:** FE `features/pencocokan/screens/cocokkan-tutor.tsx:303` ("Hubungi wali untuk ubah jadwal", tautan WhatsApp).
+- **Masalah:** Bila tidak ada tutor untuk hari/jam yang diminta, pengelola menghubungi wali lewat WhatsApp dan mengubah jadwal di luar sistem.
+- **Dampak:** Kesepakatan jadwal tidak tercatat dan pendaftaran tertahan tanpa status yang jelas di sisi wali.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/pengelola/pendaftaran/:id/usulan-jadwal` | **Baru.** Pengelola mengusulkan hari/jam lain |
+| GET | `/wali/pendaftaran/:id` | Tambah `scheduleProposal` (bila ada) |
+| POST | `/wali/pendaftaran/:id/usulan-jadwal/terima` | **Baru.** Jadwal pendaftaran diganti, kembali ke antrean pencocokan |
+| POST | `/wali/pendaftaran/:id/usulan-jadwal/tolak` | **Baru.** Body `{ note? }` |
+
+**Payload yang dibutuhkan FE**
+
+```json
+{ "days": ["Selasa", "Kamis"], "startTime": "16.00", "note": "Tutor Matematika tersedia Selasa & Kamis sore" }
+```
+
+`scheduleProposal`: `{ "days", "startTime", "note?", "status": "menunggu" | "diterima" | "ditolak", "proposedAt" }`. Notifikasi `les` ke wali dan `pendaftaran` ke pengelola saat dijawab.
+
+- **Kode error:** `409 already_processed` bila pendaftaran sudah dipasangkan; `409 proposal_pending` bila masih ada usulan menunggu.
+- **Rencana FE:** form usulan di Cocokkan Tutor; banner usulan + Terima/Tolak di Status Pendaftaran wali.
+
+#### #46 · Tutor belum bisa mengajukan koreksi presensi
+
+- **Lokasi:** FE `features/presensi/screens/isi-presensi.tsx:128` ("Hubungi Pengelola LBB untuk koreksi presensi"); BE `POST /tutor/presensi/:id` menolak isian kedua dengan `409 already_filled`.
+- **Masalah:** Presensi yang salah isi hanya bisa dikoreksi lewat pengelola di luar sistem.
+- **Dampak:** Koreksi tidak tercatat, dan honor bisa dihitung dari data yang salah.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/tutor/presensi/:id/koreksi` | **Baru.** Ajukan koreksi selama presensi belum final |
+| GET | `/pengelola/koreksi-presensi` | **Baru.** Daftar pengajuan |
+| POST | `/pengelola/koreksi-presensi/:id` | **Baru.** Setujui (data presensi diganti, validasi wali diulang) atau tolak |
+
+**Payload yang dibutuhkan FE**
+
+Body pengajuan: field presensi yang ingin diubah (bentuk sama dengan `POST /tutor/presensi/:id`) + alasan:
+
+```json
+{ "changes": { "actualStart": "16.10", "actualEnd": "17.40", "topic": "Persamaan linear" }, "reason": "Salah ketik jam selesai" }
+```
+
+Keputusan pengelola: `{ "decision": "setujui" | "tolak", "note?": "…" }`. Detail presensi tutor/wali/pengelola menambah `correction: { status, changes, reason, decidedAt? }`.
+
+- **Kode error:** `409 already_finalized`; `409 correction_pending`.
+- **Rencana FE:** tombol "Ajukan koreksi" di Detail Presensi tutor; daftar koreksi di Verifikasi Presensi pengelola.
+
+#### #47 · Tutor belum bisa menanggapi keberatan wali
+
+- **Lokasi:** FE `features/presensi/screens/detail-presensi.tsx:149` ("Hubungi Pengelola LBB bila ingin memberi klarifikasi"); BE `GET/POST /pengelola/presensi/:id/keberatan`.
+- **Masalah:** Klarifikasi tutor atas keberatan wali disampaikan lewat WhatsApp, sehingga pengelola memutuskan tanpa keterangan tutor di sistem.
+- **Dampak:** Keputusan keberatan tidak punya jejak dari kedua pihak.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/tutor/presensi/:id/klarifikasi` | **Baru.** Selama `validation = keberatan` dan belum diputuskan |
+| GET | `/pengelola/presensi/:id/keberatan` | Tambah `clarification` |
+
+**Payload yang dibutuhkan FE**
+
+Body `{ "message": "Les dimulai 16.10 karena siswa baru pulang sekolah" }`. `clarification`: `{ "message", "submittedAt" }`, juga ditampilkan di detail presensi tutor. Pengelola menerima notifikasi `keberatan`.
+
+- **Kode error:** `409 already_processed` bila keberatan sudah diputuskan; `409 already_filled` bila klarifikasi sudah dikirim.
+- **Rencana FE:** form klarifikasi di Detail Presensi tutor; kartu klarifikasi di Tinjau Keberatan pengelola.
+
+#### #48 · Pengguna belum bisa memperbarui data sendiri
+
+- **Lokasi:** FE `features/akun/screens/akun-wali.tsx:98`, `akun-tutor.tsx:88` (data hanya baca, "Hubungi Pengelola"); BE tidak punya `PUT /wali/akun` atau `PUT /tutor/akun`.
+- **Masalah:** Perubahan nomor WhatsApp, email, alamat, serta hari/jam tersedia tutor harus disampaikan ke pengelola.
+- **Dampak:** Data ketersediaan tutor yang dipakai pencocokan cepat usang; pengelola mengetik ulang perubahan.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| PUT | `/wali/akun` | **Baru.** Kontak wali |
+| PUT | `/tutor/akun` | **Baru.** Kontak tutor |
+| PUT | `/tutor/ketersediaan` | **Baru.** Hari, jam, mapel, jenjang yang bersedia diajar |
+
+**Payload yang dibutuhkan FE**
+
+```json
+{ "whatsapp": "0812-3456-7890", "email": "nama@contoh.id" }
+```
+
+```json
+{ "days": ["Senin", "Rabu"], "availableFrom": "15.00", "availableUntil": "20.00", "subjects": ["Matematika"], "levels": ["SMP"] }
+```
+
+Respons: bentuk `GET /wali/akun` / `GET /tutor/akun` yang sudah ada. Pengelola menerima notifikasi bila ketersediaan tutor berubah.
+
+- **Kode error:** `409 duplicate_field` (`details.field`); `409 active_schedule` (`details.schedules`) bila ketersediaan baru bentrok dengan jadwal aktif.
+- **Rencana FE:** mode ubah di layar Akun wali dan tutor; layar Ketersediaan Mengajar tutor.
+
+#### #49 · Wali belum bisa mengajukan berhenti atau cuti les
+
+- **Lokasi:** BE: tidak ada endpoint yang mengubah `Pair.status` menjadi `selesai`/`batal`; hanya `PATCH /pengelola/siswa/:id/status`.
+- **Masalah:** Permintaan berhenti atau cuti disampaikan lewat WhatsApp, lalu pengelola menonaktifkan siswa secara manual.
+- **Dampak:** Tidak ada tanggal efektif yang tercatat; sesi, tagihan (#42), dan honor setelah tanggal berhenti tidak otomatis disesuaikan.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/wali/jadwal/:routineId/berhenti` | **Baru.** Ajukan berhenti atau cuti per pasangan les |
+| GET | `/pengelola/pengajuan-berhenti` | **Baru.** Daftar pengajuan |
+| POST | `/pengelola/pengajuan-berhenti/:id` | **Baru.** Setujui (pasangan `selesai` per tanggal efektif, sesi setelahnya dibatalkan, tutor diberi tahu) atau tolak |
+
+**Payload yang dibutuhkan FE**
+
+```json
+{ "type": "berhenti", "effectiveFrom": "2027-01-01", "until": null, "reason": "Fokus ujian sekolah" }
+```
+
+`type`: `berhenti` \| `cuti` (`until` wajib untuk cuti). Keputusan: `{ "decision": "setujui" | "tolak", "note?" }`.
+
+- **Kode error:** `409 request_pending`; `400 VALIDATION_ERROR` bila tanggal sebelum hari ini.
+- **Rencana FE:** menu "Berhenti / cuti les" di Detail Jadwal wali; daftar pengajuan di Jadwal Les pengelola.
+
+#### #50 · Tutor belum bisa melihat honor sendiri
+
+- **Lokasi:** BE `GET /pengelola/honor/:bulan/:tutorId` (hanya pengelola); notifikasi tutor berjenis `honor` tanpa layar tujuan.
+- **Masalah:** Tutor tidak bisa melihat rincian honor, status pembayaran, atau bukti transfer, dan tidak bisa mengonfirmasi honor sudah diterima.
+- **Dampak:** Pertanyaan dan selisih honor diselesaikan lewat WhatsApp.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/tutor/honor` | **Baru.** Daftar honor per bulan |
+| GET | `/tutor/honor/:bulan` | **Baru.** Rincian (bentuk sama dengan `HonorDetail` pengelola, tanpa data tutor lain) |
+| POST | `/tutor/honor/:bulan/konfirmasi` | **Baru.** Tutor mengonfirmasi diterima atau melaporkan selisih |
+
+**Payload yang dibutuhkan FE**
+
+Daftar: `[{ "month": "2026-11", "total": 480000, "paidAmount": 480000, "status": "lunas", "confirmedAt": null }]`. Body konfirmasi:
+
+```json
+{ "received": true, "note": "opsional, wajib bila received = false" }
+```
+
+Rincian menambah `confirmation: { "received", "note?", "confirmedAt" }`; pengelola melihat field yang sama di Rincian Honor dan menerima notifikasi bila tutor melaporkan selisih.
+
+- **Kode error:** `404` bila honor bulan itu belum dihitung; `409 not_paid` bila belum ada pembayaran.
+- **Rencana FE:** menu Honor di tutor (daftar + rincian + konfirmasi); status konfirmasi di Rincian Honor pengelola.
+
+#### #51 · Pembaruan data realtime (server push)
+
+- **Lokasi:** `modules/shared/notifications.service.ts` (`create`); `infrastructure/redis/redis.service.ts` (Redis sudah tersedia).
+- **Masalah:** BE tidak punya WebSocket/SSE. FE hanya bisa tahu ada notifikasi atau data baru dengan memuat ulang secara berkala. Tahap 1 sudah dipasang FE (`6f73082`): notifikasi diambil ulang tiap 30 detik dan saat tab kembali difokus; notifikasi baru memunculkan toast dan memuat ulang data yang sedang tampil.
+- **Dampak:** Notifikasi dan perubahan status (pendaftaran, penawaran, jadwal, presensi) tampil dengan jeda hingga ±30 detik, dan setiap tab terbuka mengirim request berkala.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/events` | **Baru.** Stream SSE (`text/event-stream`) per pengguna; `Authorization: Bearer` (FE memakai stream berbasis `fetch`, bukan `EventSource`) |
+
+**Payload yang dibutuhkan FE**
+
+Satu event per notifikasi yang dibuat untuk pengguna tersebut (dikirim dari `notifications.create`, lewat Redis pub/sub bila BE lebih dari satu instance):
+
+```text
+event: notification
+data: {"id":"…","kind":"penawaran","title":"Penawaran mengajar baru","to":"/tutor/penawaran/…","createdAt":"…"}
+```
+
+Opsional, untuk perubahan tanpa notifikasi: `event: invalidate` dengan `data: {"scope":"jadwal"}`. Komentar `: ping` tiap 25 detik agar koneksi tidak diputus proxy.
+
+- **Kode error:** `401` bila token tidak valid (FE berhenti menyambung dan kembali ke polling).
+- **Rencana FE:** saat event `notification` diterima, FE langsung menjalankan langkah yang sama dengan polling (toast + muat ulang data yang sedang tampil); polling diperlambat selama stream tersambung.
+
+#### #52 · Unggah foto profil
+
+- **Lokasi:** `prisma/schema.prisma` (`User.avatarUrl` sudah ada, tetapi tidak pernah diisi atau dikirim di respons mana pun); `infrastructure/storage/storage.service.ts:44` (`save`, sudah menangani unggahan JPG/PNG/PDF maks. 5 MB).
+- **Masalah:** Belum ada endpoint untuk mengunggah foto profil. Semua avatar di FE (kartu Akun, dashboard, data tutor, manajemen akun, penawaran) memakai inisial nama.
+- **Dampak:** Wali tidak bisa mengenali tutornya dari foto, dan pengguna tidak bisa melengkapi profilnya sendiri.
+
+**Endpoint yang perlu dikerjakan**
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| PUT | `/auth/me/foto` | **Baru.** Semua peran, butuh token. Multipart, field `file` |
+| DELETE | `/auth/me/foto` | **Baru.** Hapus foto, kembali ke inisial |
+| PUT | `/pengelola/tutor/:id/foto` | **Baru, opsional.** Pengelola mengunggah foto tutor dari Data Master |
+
+**Payload yang dibutuhkan FE**
+
+Respons `PUT /auth/me/foto` dan `PUT /pengelola/tutor/:id/foto`:
+
+```json
+{ "avatarUrl": "/uploads/3f2a….jpg" }
+```
+
+`DELETE /auth/me/foto` → `204`. `avatarUrl` relatif terhadap host BE, sama seperti `url` berkas lain (FE sudah menyelesaikannya dengan `resolveFileUrl`).
+
+Field `avatarUrl: string | null` perlu ikut dikirim di setiap tempat yang menampilkan orang:
+
+| Respons | Objek |
+| --- | --- |
+| `POST /auth/login`, `GET /auth/me` | pengguna yang login |
+| `GET /wali/akun`, `GET /tutor/akun`, `GET /pengelola/lainnya` | profil pada layar Akun |
+| `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /wali/jadwal/:id` | `tutor` |
+| `GET /tutor/dashboard`, `GET /tutor/jadwal/:id` | `student`/`parent` (bila wali punya foto) |
+| `GET /pengelola/tutor`, `GET /pengelola/tutor/:id`, `GET /pengelola/pencocokan/:id`, `GET /pengelola/penawaran/:id` | `tutor` |
+| `GET /pengelola/akun`, `GET /pengelola/akun/:id` | akun |
+
+- **Validasi:** hanya gambar (`image/jpeg`, `image/png`, `image/webp`), maks. 2 MB; disarankan BE memotong persegi dan mengecilkan ke 256×256. Foto lama dihapus dari storage saat diganti.
+- **Kode error:** `400` bila `file` kosong; `422` bila format atau ukuran tidak sesuai (pesan seperti unggahan lain).
+- **Rencana FE:** di layar Akun ketiga peran, avatar bisa diketuk untuk "Ganti foto" / "Hapus foto" (dengan pratinjau dan progres unggah); komponen avatar menampilkan foto bila `avatarUrl` ada, selain itu tetap inisial.
+
+#### #53 · Notifikasi baru untuk pengelola
+
+- **Lokasi:** `modules/shared/notifications.service.ts:86` (`notifyRole`), `modules/shared/reminders.service.ts` (job pengingat tiap 10 menit), `modules/wali/wali.service.ts:934` (notifikasi pembayaran saat ini hanya ke wali).
+- **Masalah:** Pengelola saat ini hanya menerima notifikasi pendaftaran baru, pengajuan perubahan jadwal, keberatan presensi, dan notifikasi gagal kirim. Jenis `pembayaran` dan `penawaran` sudah disiapkan FE tetapi tidak pernah dikirim BE ke pengelola, dan pekerjaan yang tertunda (presensi siap final, tagihan lewat jatuh tempo, penawaran tak dijawab) hanya terlihat bila pengelola membuka layarnya satu per satu.
+- **Dampak:** Pengelola harus memeriksa setiap menu secara manual untuk tahu apa yang perlu ditindaklanjuti.
+
+**Notifikasi yang perlu ditambahkan**
+
+Bentuk notifikasi sama dengan yang sudah ada (`{ id, kind, title, body, to, createdAt, read }` di `GET /pengelola/notifikasi`), dikirim ke semua pengelola aktif lewat `notifyRole('pengelola', …)`.
+
+| Peristiwa | Pemicu | `kind` | `title` | `body` (contoh) | `to` |
+| --- | --- | --- | --- | --- | --- |
+| Wali membayar tagihan | saat pembayaran wali tercatat berhasil | `pembayaran` | "Pembayaran tagihan diterima" | "Aisyah Putri · Rp150.000 · Lunas" | `/pengelola/laporan-keuangan/tagihan/:billId` |
+| Tagihan lewat jatuh tempo | job harian | `tagihan` (baru) | "3 tagihan lewat jatuh tempo" | "Sisa total Rp1.200.000" | `/pengelola/laporan-keuangan/tagihan` |
+| Presensi siap difinalisasi | job harian, bila ada presensi `sudah_divalidasi` yang belum final | `presensi` (baru) | "12 presensi siap difinalisasi" | "Bulan Desember 2026" | `/pengelola/presensi` |
+| Presensi terlambat diisi tutor | job harian, sesi lewat > 2 hari tanpa presensi | `presensi` (baru) | "4 presensi belum diisi tutor" | "Kak Budi (2), Kak Nadia (2)" | `/pengelola/presensi` |
+| Ulasan rendah dari wali | saat ulasan dengan `rating ≤ 2` dikirim | `ulasan` (baru) | "Ulasan rendah untuk Kak Budi" | "★2 · Matematika · Aisyah Putri" | `/pengelola/tutor/:tutorId` |
+| Penawaran belum dijawab | job harian, `menunggu_konfirmasi` > 2 hari | `penawaran` | "Penawaran belum dijawab" | "Kak Dimas · Matematika · Siti" | `/pengelola/les/penawaran/:offerId` |
+| Pendaftaran menunggu lama | job harian, `menunggu_verifikasi` > 2 hari | `pendaftaran` | "2 pendaftaran menunggu lebih dari 2 hari" | "REG-2026-0014, REG-2026-0015" | `/pengelola/pendaftaran` |
+
+Notifikasi dari job dikirim **sekali per hari per kelompok** (bukan setiap 10 menit) dan tidak dikirim bila jumlahnya 0. Notifikasi pengelola untuk alur baru lain sudah dirinci di temuan masing-masing: tutor menjawab penawaran (#41), konsultasi baru (#44), jawaban usulan jadwal (#45), koreksi presensi (#46), klarifikasi keberatan (#47), perubahan ketersediaan tutor (#48), pengajuan berhenti/cuti (#49), dan laporan selisih honor (#50).
+
+- **Kode error:** tidak ada endpoint baru.
+- **Rencana FE:** jenis baru `tagihan`, `presensi`, `ulasan` ditambahkan ke `PengelolaNotificationKind` beserta ikonnya (sementara jenis tak dikenal tampil dengan ikon lonceng); notifikasi ikut tampil sebagai toast lewat polling (#51).
 
 ### 4.3 🟢 Kecil
 
-#### #2 · `GET /wali/profil` duplikat
+#### #54 · Detail riwayat pembayaran wali
 
-Respons dan implementasinya identik dengan `GET /wali/pendaftaran/defaults` (yang dipakai FE). **Usulan:** hapus atau jadikan alias.
+- **Lokasi:** `modules/wali/wali.service.ts:951` (`payments`), `:960` (`paymentResult`), `modules/shared/serializers.ts:327` (`serializePayment`).
+- **Masalah:** Daftar Riwayat Pembayaran wali belum punya layar detail. Endpoint `GET /wali/pembayaran/:trxId` sudah ada dan membalas `{ payment, bill }`, jadi **tidak perlu endpoint baru**, tetapi `payment` hanya berisi `id`, `billId`, `billPeriod`, `amount`, `method`, `status`, `createdAt`. Tanggal bayar sebenarnya (`paidAt`), asal transaksi (dibayar wali di aplikasi atau dicatat pengelola), bukti pembayaran manual, nama siswa, dan sisa tagihan setelah transaksi tidak dikirim.
+- **Dampak:** Wali tidak bisa melihat rincian satu transaksi (mis. pembayaran tunai yang dicatat pengelola beserta buktinya), dan wali dengan lebih dari satu anak tidak bisa membedakan transaksi di daftar karena nama siswa tidak ada.
 
-#### #3 · Endpoint alias ganda
+**Endpoint yang perlu dikerjakan**
 
-`notifikasi/:id/read` = `notifikasi/:id/dibaca` dan `notifikasi/read-all` = `notifikasi/dibaca-semua` (ketiga peran), `wali/tagihan/:id/bayar` = `wali/tagihan/:id/pembayaran`, `wali/jadwal/:id` = `wali/jadwal/rutin/:id`. FE memakai `dibaca`, `dibaca-semua`, `bayar`, `wali/jadwal/:id`. **Usulan:** sepakati satu path kanonik per aksi; bila alias dihapus, pertahankan yang dipakai FE.
+| Method | Endpoint | Perubahan |
+| --- | --- | --- |
+| GET | `/wali/pembayaran` | Tambah field baru di setiap item (lihat di bawah) |
+| GET | `/wali/pembayaran/:trxId` | Tambah field baru di `payment` |
+| GET | `/wali/pembayaran/:trxId/kuitansi` | **Baru, opsional.** Unduh kuitansi PDF (memakai generator laporan yang sudah ada); respons `{ name, size, url }` seperti `POST /pengelola/laporan-keuangan/unduh` |
 
-#### #7 · Akun dinonaktifkan saat login aktif
+**Payload yang dibutuhkan FE**
 
-`modules/auth/jwt.strategy.ts:10` menolak dengan `403 FORBIDDEN`, sedangkan login memakai `account_inactive`. FE tidak bisa membedakan "akun dinonaktifkan" dari "tidak punya akses". **Usulan:** pakai `account_inactive` juga di `JwtStrategy` supaya FE bisa langsung logout dan menampilkan banner.
+`payment` di kedua endpoint, bentuk yang sekarang ditambah field bertanda **baru**:
 
-#### #9 · Logout tidak mencabut token
+```json
+{
+  "id": "TRX-20261128-8843",
+  "number": "TRX-20261128-8843",
+  "billId": "bill-aisyah-current",
+  "billPeriod": "2026-11-01T00:00:00.000Z",
+  "studentName": "Aisyah Putri",
+  "amount": 150000,
+  "method": "QRIS",
+  "status": "berhasil",
+  "createdAt": "2026-11-28T09:39:14.298Z",
+  "paidAt": "2026-11-28T09:39:14.301Z",
+  "source": "aplikasi",
+  "balanceAfter": 0
+}
+```
 
-`modules/auth/auth.service.ts:72`: JWT tetap sah sampai kedaluwarsa (`JWT_EXPIRES_IN=7d`), belum ada refresh token. FE hanya menghapus token di localStorage. **Usulan:** untuk tahap tugas mungkin cukup; bila perlu, blacklist token di Redis saat logout atau token pendek + refresh token.
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `number` | `string` | **Baru.** Nomor transaksi yang ditampilkan. Pembayaran manual dari pengelola saat ini tidak punya `externalId`, sehingga `id` berisi cuid; mohon beri nomor `TRX-…` juga |
+| `studentName` | `string` | **Baru.** Nama siswa pemilik tagihan |
+| `paidAt` | `string \| null` | **Baru.** Waktu pembayaran diterima (pembayaran manual: tanggal yang diisi pengelola). `null` bila belum berhasil |
+| `source` | `"aplikasi"` \| `"pengelola"` | **Baru.** Dibayar wali di aplikasi atau dicatat pengelola |
+| `balanceAfter` | `number` | **Baru.** Sisa tagihan setelah transaksi ini (dihitung dari transaksi berhasil sampai `paidAt`) |
+| `proof` | `{ name, url }?` | **Baru.** Bukti pembayaran manual bila ada (`url` relatif terhadap host BE) |
+| `method` | `string` | Sudah ada. Untuk pembayaran manual berisi `Tunai di LBB` atau `Transfer bank` |
 
-#### #10 · Port Postgres tetap di `docker-compose.yml`
-
-Di laptop yang juga punya PostgreSQL Windows, Prisma tersambung ke Postgres yang salah (`P1000`). **Usulan:** `"${POSTGRES_PORT:-5432}:5432"` + `POSTGRES_PORT` di `.env.example`. Perubahan ini sudah dicoba di salinan repo BE milik tim FE (tidak di-commit) dan berjalan baik.
-
-#### #11 · `CORS_ORIGIN` default hanya port 5173
-
-`config/env.ts:11`. Bila 5173 terpakai, Vite pindah ke 5174 dan semua request diblokir CORS (terlihat seperti BE mati). **Usulan:** `.env.example`: `CORS_ORIGIN=http://localhost:5173,http://localhost:5174`.
-
-#### #12 · Peringatan Prisma 7
-
-Konfigurasi `package.json#prisma` akan dihapus di Prisma 7. **Usulan:** pindahkan konfigurasi seed ke `prisma.config.ts` sebelum naik versi.
-
-#### #15 · `GET /wali/pendaftaran/:id` tak dikenal → 200
-
-ID tidak ada / milik wali lain dibalas `200 { registration: null }`. FE menampilkan "Belum ada pendaftaran", masih bisa diterima. **Usulan (opsional):** `404` bila `id` diberikan tetapi tidak ditemukan.
-
-#### #16 · Urutan tab terverifikasi/ditolak
-
-`modules/pengelola/pengelola.service.ts:228`: diurutkan `updatedAt desc`; data seed punya `updatedAt` sama, jadi urutan acak padahal layar menulis "Diurutkan dari yang terbaru". **Usulan:** `verifiedAt desc` / `rejectedAt desc`.
-
-#### #17 · Sapaan wali ditebak dari nama
-
-`guessSalutation` (`modules/shared/serializers.ts:326`, dipanggil `modules/wali/wali.service.ts:260`): "Yuni Lestari" ditebak "Bapak", sehingga template penolakan menyapa salah. **Usulan:** ambil dari profil wali (seed sudah punya `salutation`) atau tambah field sapaan di form.
-
-#### #24 · `pendingRequest.tutor` kosong di detail jadwal wali
-
-`modules/wali/wali.service.ts:450`: `{ name: "", shortName: "" }` karena relasi tutor tidak di-include (di `GET /wali/jadwal` terisi). Belum terlihat di layar. **Usulan:** include relasi tutor.
-
-#### #26 · Pilihan bulan presensi tutor
-
-`modules/tutor/tutor.service.ts:197` dan `:251`: `months` diisi dari semua sesi termasuk yang dijadwalkan ke depan, jadi bulan depan (selalu kosong) ikut muncul. `docs/API.md` juga menulis `students` di riwayat sebagai `{ id, name }`, padahal BE mengirim array nama dan `siswa` difilter per nama. **Usulan:** batasi `months` ≤ bulan berjalan; perbarui dokumentasi (`students: string[]`, `siswa=<nama>`).
-
-#### #27 · Berkas dokumentasi tidak tertaut ke presensi
-
-`modules/tutor/tutor.service.ts:311` (`submitAttendance`) hanya menyimpan `attachmentName`/`attachmentSize`; `attachmentId` (FK ke `File` hasil `POST /tutor/dokumentasi`) tidak diisi. Berkas tidak bisa dibuka dan file yatim menumpuk. **Usulan:** terima `attachment.url` atau `attachmentId` di `AttendanceDto` (FE bisa mengirim hasil unggah `{ name, size, url }`).
-
-#### #29 · Detail sesi wali yang belum diisi tutor
-
-`modules/wali/wali.service.ts:562`: sesi tanpa presensi tetap 200 dengan nilai default (`belum_divalidasi`, tutor & siswa "Hadir"), sehingga lewat URL langsung tombol "Setujui Kehadiran" muncul lalu gagal 400. Sesi milik wali lain dibalas `403` (bukan `404`), sehingga keberadaan ID terbuka. **Usulan:** `404` (atau `filled: false`) untuk sesi tanpa presensi; samakan sesi milik orang lain menjadi `404`. **Tambalan FE:** 403 diperlakukan seperti 404.
-
-#### #30 · Sesi tidak terlaksana tanpa `cancelReason`
-
-`GET /wali/riwayat-les` menghitung `cancelled` dari `held = false`, tetapi `serializeAttendanceSession` (`modules/shared/serializers.ts:3`) hanya menandai batal lewat `cancelReason`. Seed punya presensi `held = false` tanpa `cancelReason` (Fikri, 15 Okt), sehingga ringkasan "1 tidak terlaksana" tapi kartunya "Sudah Divalidasi". **Usulan:** seed: isi `cancelReason`; serializer: `cancelReason ?? "Tidak terlaksana"` bila `held === false`.
-
-#### #32 · Endpoint keberatan pengelola
-
-`modules/pengelola/pengelola.service.ts:1064` dan `:1081`: (a) `GET /pengelola/presensi/:id/keberatan` membalas 200 untuk sesi apa pun, termasuk yang tidak pernah dikeberatkan (`record: null`); (b) `POST` yang sudah ditinjau membalas `409 already_filled` (kode milik "presensi sudah diisi" tutor); (c) `objectionCorrected`/`objectionNote` tidak dikosongkan saat wali mengajukan keberatan baru, sehingga hasil tinjauan lama ikut terkirim. **Usulan:** (a) `404` bila sesi tidak punya keberatan; (b) kode khusus mis. `already_reviewed` (kabari FE); (c) kosongkan kolom tinjauan di `POST /wali/presensi/:id/keberatan`.
-
-#### #35 · Pencatatan pembayaran tagihan manual
-
-`modules/pengelola/pengelola.service.ts:2102` (`recordManualPayment`) dan `modules/shared/pengelola.serializers.ts:185` (`serializeBillPayment`): bukti hanya JSON `{ name, size }` tanpa file; riwayat memakai `createdAt`, bukan `paidAt` yang diisi pengelola; nominal tidak valid dibalas `422`, sedangkan `POST /wali/tagihan/:id/bayar` membalas `400` untuk kasus sama. **Usulan:** terima file multipart `proof` seperti endpoint honor; tampilkan `paidAt ?? createdAt`; samakan kode error.
-
-#### #36 · Data master: undangan & jumlah jadwal siswa
-
-(a) `POST /pengelola/tutor` (`modules/pengelola/pengelola.service.ts:1432`) membuat akun dengan password sementara tetapi tidak mengirim undangan; toast FE "Undangan login dikirim ke …" jadi tidak sesuai kenyataan. (b) `GET /pengelola/siswa/:id` (`:1574`) mengisi `lessons` dari sesi **semua** pasangan termasuk yang selesai, sedangkan `PATCH /pengelola/siswa/:id/status` (`:1591`) hanya menghitung pasangan aktif; FE memakai `lessons.length` untuk pemeriksaan awal, sehingga siswa dengan pasangan lama bisa terblokir di UI. **Usulan:** (a) kirim undangan/notifikasi, atau sepakati teks toast FE diubah; (b) kirim hanya sesi pasangan aktif atau tambahkan `activeSchedules` seperti profil tutor.
-
-#### #38 · Tandai dibaca ID tak dikenal tetap 200
-
-`modules/shared/notifications.service.ts:155`: `updateMany` selalu membalas `200 { ok: true }`, termasuk ID yang tidak ada atau milik pengguna lain. Tidak berdampak di UI. **Usulan (opsional):** `404` bila tidak ada baris milik pengguna dengan ID tersebut.
+- **Kode error:** tetap `404 NOT_FOUND` bila transaksi tidak ada atau bukan milik wali.
+- **Rencana FE:** baris di tab Riwayat Pembayaran bisa diketuk dan membuka layar baru **Detail Pembayaran** (nomor transaksi, status, tanggal bayar, metode, nominal, tagihan & siswa, sisa setelah transaksi, bukti, tombol Unduh Kuitansi bila endpoint opsional tersedia); nama siswa ditampilkan di daftar. Layar ini bisa dibuat FE lebih dulu dengan data yang sudah ada, lalu dilengkapi saat field baru tersedia.
 
 ## 5. Kontrak yang sudah dipakai FE
 
@@ -326,9 +608,9 @@ Mohon tidak diubah tanpa koordinasi (atau ubah bersama dengan perbaikan temuan t
 | `invalid_credentials` | 401 | `POST /auth/login` | - | `modules/auth/auth.service.ts:27` |
 | `account_inactive` | 403 | `POST /auth/login` | - | `modules/auth/auth.service.ts:30` |
 | `already_registered` | 409 | `POST /wali/pendaftaran` | `registrationId` | `modules/wali/wali.service.ts:210` |
-| `already_processed` | 409 | `POST /pengelola/pendaftaran/:id/verifikasi`, `/tolak`, `POST /pengelola/pencocokan/:id`, `POST /pengelola/pengajuan-jadwal/:id` | - | `modules/pengelola/pengelola.service.ts:291`, `:351`, `:433`, `:876` |
-| `no_match` | 409 | `GET /pengelola/penawaran/draf/:registrationId` | - | `modules/pengelola/pengelola.service.ts:502` |
-| `already_sent` | 409 | `GET /pengelola/penawaran/draf/:registrationId` | `offerId` | `modules/pengelola/pengelola.service.ts:515` |
+| `already_processed` | 409 | `POST /pengelola/pendaftaran/:id/verifikasi`, `/tolak`, `PUT /pengelola/pendaftaran/:id` (#18), `POST /pengelola/pencocokan/:id`, `POST /pengelola/pengajuan-jadwal/:id`, `POST /wali/presensi/:id/setujui`, `/keberatan`, `/ulasan` (#28), `POST /tutor/pengajuan-jadwal` (#25) | - | `modules/pengelola/pengelola.service.ts:291`, `:351`, `:433`, `:876` |
+| `no_match` | 409 | `GET /pengelola/penawaran/draf/:registrationId`, `DELETE /pengelola/pencocokan/:id` (#20) | - | `modules/pengelola/pengelola.service.ts:502` |
+| `already_sent` | 409 | `GET /pengelola/penawaran/draf/:registrationId`, `POST /pengelola/penawaran` (#21), `DELETE /pengelola/pencocokan/:id` (#20) | `offerId` | `modules/pengelola/pengelola.service.ts:515` |
 | `tutor_unavailable` | 409 | `POST /pengelola/penawaran` | - | `modules/pengelola/pengelola.service.ts:532` |
 | `already_answered` | 409 | `POST /pengelola/penawaran/:id/diterima`, `/ditolak` | - | `modules/pengelola/pengelola.service.ts:2402` |
 | `schedule_conflict` | 409 | `PUT /pengelola/jadwal`, `POST /pengelola/pengajuan-jadwal/:id` | `conflict` | `modules/pengelola/pengelola.service.ts:726`, `:883` |
@@ -339,20 +621,18 @@ Mohon tidak diubah tanpa koordinasi (atau ubah bersama dengan perbaikan temuan t
 | `resend_failed` | 409 | `POST /pengelola/riwayat-notifikasi/:id/kirim-ulang` | `reason` | `modules/pengelola/pengelola.service.ts:2275` |
 | (422) | 422 | `PUT /pengelola/pengaturan-notifikasi/:id` | `variables` (#5) | `modules/pengelola/pengelola.service.ts:2196` |
 
-**Field yang sudah siap dibaca FE begitu BE menambahkannya** (tidak perlu menunggu rilis FE): `tutor.name` di sesi keberatan (#31); `routineId` di `nextSession`/`weekSchedule` dashboard wali dan `highlight`/`urgent`/`actionLabel` di tugas dashboard (#40); `student.grade`, `address`, `routineId` di `GET /tutor/jadwal/:id` (#23). Endpoint baru (#1, #18, #20) dan perubahan kontrak (#25, #32b, #34) butuh penyesuaian FE.
-
 ## Lampiran A. Status endpoint per peran
 
 Kolom **File FE** relatif terhadap `pintara-frontend/src/features/`; berguna untuk melihat layar mana yang terdampak bila sebuah endpoint diubah.
 
 | Status | Arti | Jumlah |
 | --- | --- | --- |
-| ✅ | Terhubung ke BE (mock sudah dihapus) | 102 |
+| ✅ | Terhubung ke BE (mock sudah dihapus) | 105 |
 | ⬜ | Belum, fungsi FE masih memakai data mock | 0 |
-| ➖ | Tidak perlu disambungkan (alias, duplikat, kanonik dari alias yang dipakai FE, atau cek server) | 10 |
-| | **Total endpoint BE** | **112** |
+| ➖ | Tidak perlu disambungkan (alias, duplikat, kanonik dari alias yang dipakai FE, cek server, atau pemicu manual) | 11 |
+| | **Total endpoint BE** | **116** |
 
-Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `POST /wali/tagihan/:id/pembayaran`, dan alias `notifikasi/:id/read` + `notifikasi/read-all` untuk ketiga peran (6).
+Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `POST /wali/tagihan/:id/pembayaran`, `POST /pengelola/pengingat/jalankan` (pemicu manual job pengingat, temuan #37b), dan alias `notifikasi/:id/read` + `notifikasi/read-all` untuk ketiga peran (6).
 
 ### Auth
 
@@ -377,18 +657,19 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | GET | `/wali/akun` | ✅ | `akun/api/akun.ts` | `getWaliAccount` |
 | GET | `/wali/pendaftaran/defaults` | ✅ | `pendaftaran/api/pendaftaran.ts` | `getPendaftaranDefaults` (isian awal nama & WhatsApp wali) |
 | POST | `/wali/pendaftaran` | ✅ | `pendaftaran/api/pendaftaran.ts` | `submitPendaftaran`; 409 `already_registered` (`details.registrationId`) → banner "Siswa sudah terdaftar"; 422 → `applyFieldErrors` + pindah ke langkah field tsb. |
-| GET | `/wali/pendaftaran/terbaru` | ✅ | `pendaftaran/api/pendaftaran.ts` | `getRegistrationStatus()`; `registration: null` → tampilan kosong. Juga dipakai `ongoingRegistrationsQuery` (kartu "Pendaftaran berjalan" di Beranda, temuan #1) |
-| GET | `/wali/pendaftaran/:id` | ✅ | `pendaftaran/api/pendaftaran.ts` | `getRegistrationStatus(id)`; ID tak dikenal → `registration: null` (temuan #15) |
+| GET | `/wali/pendaftaran` | ✅ | `pendaftaran/api/pendaftaran.ts` | `getOngoingRegistrations`; `?status=berjalan` → kartu "Pendaftaran berjalan" di Beranda (temuan #1, `3b4b345`) |
+| GET | `/wali/pendaftaran/terbaru` | ✅ | `pendaftaran/api/pendaftaran.ts` | `getRegistrationStatus()`; `registration: null` → tampilan kosong |
+| GET | `/wali/pendaftaran/:id` | ✅ | `pendaftaran/api/pendaftaran.ts` | `getRegistrationStatus(id)`; 404 → "Pendaftaran tidak ditemukan" (temuan #15, `e892351`) |
 | GET | `/wali/jadwal` | ✅ | `jadwal/api/jadwal.ts` | `getWaliSchedule` |
 | GET | `/wali/jadwal/rutin/:id` | ➖ | - | kanonik dari alias `GET /wali/jadwal/:id` yang dipakai FE |
 | GET | `/wali/jadwal/:id` | ✅ | `jadwal/api/jadwal.ts` | `getRoutine`; alias dari `/wali/jadwal/rutin/:id` |
 | POST | `/wali/pengajuan-jadwal` | ✅ | `jadwal/api/jadwal.ts` | `submitScheduleChange` |
 | GET | `/wali/pengajuan-jadwal/:id` | ✅ | `jadwal/api/jadwal.ts` | `getChangeRequest` |
 | GET | `/wali/presensi` | ✅ | `absensi/api/absensi.ts` | `getAttendance` |
-| GET | `/wali/presensi/:id` | ✅ | `absensi/api/absensi.ts` | `getSession` |
-| POST | `/wali/presensi/:id/setujui` | ✅ | `absensi/api/absensi.ts` | `approveSession` |
-| POST | `/wali/presensi/:id/keberatan` | ✅ | `absensi/api/absensi.ts` | `submitObjection` |
-| POST | `/wali/presensi/:id/ulasan` | ✅ | `absensi/api/absensi.ts` | `submitReview` |
+| GET | `/wali/presensi/:id` | ✅ | `absensi/api/absensi.ts` | `getSession`; 404 bila presensi belum diisi atau milik wali lain (temuan #29) |
+| POST | `/wali/presensi/:id/setujui` | ✅ | `absensi/api/absensi.ts` | `approveSession`; 409 `already_processed` → toast + muat ulang (temuan #28) |
+| POST | `/wali/presensi/:id/keberatan` | ✅ | `absensi/api/absensi.ts` | `submitObjection`; 409 `already_processed` (temuan #28) |
+| POST | `/wali/presensi/:id/ulasan` | ✅ | `absensi/api/absensi.ts` | `submitReview`; 409 `already_processed` (temuan #28) |
 | GET | `/wali/riwayat-les` | ✅ | `absensi/api/absensi.ts` | `getLessonHistory` |
 | GET | `/wali/tagihan` | ✅ | `tagihan/api/tagihan.ts` | `getBills` |
 | GET | `/wali/tagihan/:id` | ✅ | `tagihan/api/tagihan.ts` | `getBill` |
@@ -399,7 +680,7 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | GET | `/wali/notifikasi` | ✅ | `notifikasi/api/notifikasi.ts` | `getNotifications` |
 | POST | `/wali/notifikasi/:id/read` | ➖ | - | alias bahasa Inggris dari `dibaca`/`dibaca-semua` |
 | POST | `/wali/notifikasi/read-all` | ➖ | - | alias bahasa Inggris dari `dibaca`/`dibaca-semua` |
-| POST | `/wali/notifikasi/:id/dibaca` | ✅ | `notifikasi/api/notifikasi.ts` | `markRead` (temuan #38) |
+| POST | `/wali/notifikasi/:id/dibaca` | ✅ | `notifikasi/api/notifikasi.ts` | `markRead`; 404 ID asing → tujuan tetap dibuka (temuan #38, `8384f72`) |
 | POST | `/wali/notifikasi/dibaca-semua` | ✅ | `notifikasi/api/notifikasi.ts` | `markAllRead` |
 
 ### Tutor (`/tutor/*`)
@@ -412,13 +693,13 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | GET | `/tutor/presensi/status` | ✅ | `presensi/api/presensi.ts` | `getAttendanceStatus` |
 | GET | `/tutor/presensi/:id` | ✅ | `presensi/api/presensi.ts` | `getTutorSession` |
 | POST | `/tutor/presensi/:id` | ✅ | `presensi/api/presensi.ts` | `submitAttendance`; 409 `already_filled`, 400 `not_started` |
-| POST | `/tutor/dokumentasi` | ✅ | `presensi/api/presensi.ts` | `uploadDocumentation`; multipart, field `file` |
+| POST | `/tutor/dokumentasi` | ✅ | `presensi/api/presensi.ts` | `uploadDocumentation`; multipart, field `file`; `url` dikirim ulang di `attachment` presensi (temuan #27, `7a1f9f4`) |
 | GET | `/tutor/riwayat` | ✅ | `presensi/api/presensi.ts` | `getTutorHistory` |
 | GET | `/tutor/jadwal` | ✅ | `jadwal/api/jadwal-tutor.ts` | `getTutorSchedule` |
-| GET | `/tutor/jadwal/:id` | ✅ | `jadwal/api/jadwal-tutor.ts` | `getTutorScheduleSession` (temuan #23) |
-| POST | `/tutor/pengajuan-jadwal` | ✅ | `jadwal/api/jadwal-tutor.ts` | `submitTutorScheduleChange` (layar baru, temuan #25) |
+| GET | `/tutor/jadwal/:id` | ✅ | `jadwal/api/jadwal-tutor.ts` | `getTutorScheduleSession`; tanpa request tambahan (temuan #23, `4868bad`) |
+| POST | `/tutor/pengajuan-jadwal` | ✅ | `jadwal/api/jadwal-tutor.ts` | `submitTutorScheduleChange`; `routineId` = `PairSession`, 409 `already_processed` → "Pengajuan sudah ada" (temuan #25, `d1413a0`) |
 | GET | `/tutor/notifikasi` | ✅ | `notifikasi/api/notifikasi-tutor.ts` | `getTutorNotifications` |
-| POST | `/tutor/notifikasi/:id/dibaca` | ✅ | `notifikasi/api/notifikasi-tutor.ts` | `markTutorRead` (temuan #38) |
+| POST | `/tutor/notifikasi/:id/dibaca` | ✅ | `notifikasi/api/notifikasi-tutor.ts` | `markTutorRead`; 404 ID asing → tujuan tetap dibuka (temuan #38) |
 | POST | `/tutor/notifikasi/dibaca-semua` | ✅ | `notifikasi/api/notifikasi-tutor.ts` | `markAllTutorRead` |
 | POST | `/tutor/notifikasi/:id/read` | ➖ | - | alias bahasa Inggris dari `dibaca`/`dibaca-semua` |
 | POST | `/tutor/notifikasi/read-all` | ➖ | - | alias bahasa Inggris dari `dibaca`/`dibaca-semua` |
@@ -431,11 +712,13 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | GET | `/pengelola/lainnya` | ✅ | `akun/api/akun.ts` | `getPengelolaMenu` |
 | GET | `/pengelola/pendaftaran` | ✅ | `verifikasi/api/verifikasi.ts` | `getRegistrations` |
 | GET | `/pengelola/pendaftaran/:id` | ✅ | `verifikasi/api/verifikasi.ts` | `getRegistration` |
+| PUT | `/pengelola/pendaftaran/:id` | ✅ | `verifikasi/api/verifikasi.ts` | `updateRegistration` (layar Perbaiki Data); 409 `already_processed` → kembali ke detail; 400 → error per field (temuan #18, `9048856`) |
 | POST | `/pengelola/pendaftaran/:id/verifikasi` | ✅ | `verifikasi/api/verifikasi.ts` | `verifyRegistration`; 409 `already_processed` |
 | POST | `/pengelola/pendaftaran/:id/tolak` | ✅ | `verifikasi/api/verifikasi.ts` | `rejectRegistration`; 409 `already_processed` |
 | GET | `/pengelola/pencocokan` | ✅ | `pencocokan/api/pencocokan.ts` | `getMatchingQueue` |
 | GET | `/pengelola/pencocokan/:id` | ✅ | `pencocokan/api/pencocokan.ts` | `getMatchingCandidates` |
 | POST | `/pengelola/pencocokan/:id` | ✅ | `pencocokan/api/pencocokan.ts` | `selectTutor`; 409 `already_processed` |
+| DELETE | `/pengelola/pencocokan/:id` | ✅ | `penawaran/api/penawaran.ts` | `chooseAnotherTutor` ("Pilih Tutor Lain"); 409 `already_sent` → detail penawaran, `no_match` → daftar kandidat (temuan #20, `6aaab05`) |
 | GET | `/pengelola/penawaran` | ✅ | `penawaran/api/penawaran.ts` | `getOffers` |
 | GET | `/pengelola/penawaran/draf/:registrationId` | ✅ | `penawaran/api/penawaran.ts` | `getOfferDraft`; 409 `no_match`/`already_sent` |
 | POST | `/pengelola/penawaran` | ✅ | `penawaran/api/penawaran.ts` | `sendOffer`; 409 `tutor_unavailable` |
@@ -455,9 +738,9 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | GET | `/pengelola/honor` | ✅ | `keuangan/api/honor.ts` | `getHonorRecap` |
 | POST | `/pengelola/honor/hitung` | ✅ | `keuangan/api/honor.ts` | `calculateHonor` |
 | GET | `/pengelola/honor/:bulan/:tutorId` | ✅ | `keuangan/api/honor.ts` | `getHonorDetail` |
-| POST | `/pengelola/honor/:bulan/:tutorId/bayar` | ✅ | `keuangan/api/honor.ts` | `recordHonorPayment`; multipart, field `proof` |
+| POST | `/pengelola/honor/:bulan/:tutorId/bayar` | ✅ | `keuangan/api/honor.ts` | `recordHonorPayment`; multipart, field `proof`; `amount` tetap kumulatif, riwayat dari `payments[]` (temuan #34, `f2bb249`) |
 | GET | `/pengelola/tutor` | ✅ | `data-master/api/data-master.ts` | `getTutors` |
-| POST | `/pengelola/tutor` | ✅ | `data-master/api/data-master.ts` | `saveTutor` |
+| POST | `/pengelola/tutor` | ✅ | `data-master/api/data-master.ts` | `saveTutor`; `email` wajib, toast "Akun login dibuat untuk …" (temuan #8, #36a) |
 | GET | `/pengelola/tutor/:id` | ✅ | `data-master/api/data-master.ts` | `getTutor` |
 | PUT | `/pengelola/tutor/:id` | ✅ | `data-master/api/data-master.ts` | `saveTutor` |
 | PATCH | `/pengelola/tutor/:id/status` | ✅ | `data-master/api/data-master.ts` | `setTutorStatus`; 409 `active_schedule` bila masih ada jadwal |
@@ -477,7 +760,7 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | POST | `/pengelola/laporan-keuangan/unduh` | ✅ | `keuangan/api/laporan.ts` | `generateReport` |
 | GET | `/pengelola/tagihan` | ✅ | `keuangan/api/laporan.ts` | `getStudentBills` |
 | GET | `/pengelola/tagihan/:id` | ✅ | `keuangan/api/laporan.ts` | `getStudentBill` |
-| POST | `/pengelola/tagihan/:id/pembayaran` | ✅ | `keuangan/api/laporan.ts` | `recordManualPayment` |
+| POST | `/pengelola/tagihan/:id/pembayaran` | ✅ | `keuangan/api/laporan.ts` | `recordManualPayment`; multipart dengan field `proof` bila ada bukti, JSON bila tidak (temuan #35, `31e8b69`) |
 | GET | `/pengelola/pengaturan-notifikasi` | ✅ | `pengaturan-notifikasi/api/pengaturan-notifikasi.ts` | `getNotificationSettings` |
 | GET | `/pengelola/pengaturan-notifikasi/:id` | ✅ | `pengaturan-notifikasi/api/pengaturan-notifikasi.ts` | `getNotificationSetting` |
 | PUT | `/pengelola/pengaturan-notifikasi/:id` | ✅ | `pengaturan-notifikasi/api/pengaturan-notifikasi.ts` | `saveNotificationSetting`; 422 `{ variables }` (temuan #5) |
@@ -486,10 +769,11 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | GET | `/pengelola/riwayat-notifikasi/:id` | ✅ | `riwayat-notifikasi/api/riwayat-notifikasi.ts` | `getNotificationLog` |
 | POST | `/pengelola/riwayat-notifikasi/:id/kirim-ulang` | ✅ | `riwayat-notifikasi/api/riwayat-notifikasi.ts` | `resendNotification`; 409 `resend_failed` |
 | GET | `/pengelola/notifikasi` | ✅ | `notifikasi/api/notifikasi-pengelola.ts` | `getPengelolaNotifications` |
-| POST | `/pengelola/notifikasi/:id/dibaca` | ✅ | `notifikasi/api/notifikasi-pengelola.ts` | `markPengelolaRead` (temuan #38) |
+| POST | `/pengelola/notifikasi/:id/dibaca` | ✅ | `notifikasi/api/notifikasi-pengelola.ts` | `markPengelolaRead`; 404 ID asing → tujuan tetap dibuka (temuan #38) |
 | POST | `/pengelola/notifikasi/dibaca-semua` | ✅ | `notifikasi/api/notifikasi-pengelola.ts` | `markAllPengelolaRead` |
 | POST | `/pengelola/notifikasi/:id/read` | ➖ | - | alias bahasa Inggris dari `dibaca`/`dibaca-semua` |
 | POST | `/pengelola/notifikasi/read-all` | ➖ | - | alias bahasa Inggris dari `dibaca`/`dibaca-semua` |
+| POST | `/pengelola/pengingat/jalankan` | ➖ | - | pemicu manual job pengingat (temuan #37b), tidak dipakai UI |
 
 ## Lampiran B. Riwayat integrasi FE per branch
 
@@ -525,7 +809,8 @@ Semua branch sudah di-merge ke `develop` (PR #8–#25, terakhir 30 Nov 2026). Mu
 | 16 | `feature/notifikasi-integration` | ✅ merged (PR #23) | 9 | `notifikasi` |
 | 17 | `feature/pengaturan-notifikasi-integration` | ✅ merged (PR #24) | 7 | `pengaturan-notifikasi`, `riwayat-notifikasi` |
 | 18 | `feature/dashboard-integration` | ✅ merged (PR #25) | 3 | `dashboard` |
-| | | | **102** (102 ✅ + 0 ⬜) | 10 endpoint ➖ tidak masuk branch mana pun |
+| 19 | `feature/api-revision` | ⏳ belum di-push (15 commit, `3b4b345`–`8384f72`) | 3 baru (+ penyesuaian kontrak) | `pendaftaran`, `penawaran`, `verifikasi`, `jadwal`, `absensi`, `dashboard`, `keuangan`, `presensi`, `data-master`, `notifikasi` |
+| | | | **105** (105 ✅ + 0 ⬜) | 11 endpoint ➖ tidak masuk branch mana pun |
 
 Branch lain (`slicing/ui/*`, `ui/*`, `chore/code-improvements`) adalah pekerjaan UI/refactor, tidak menyambungkan endpoint.
 
@@ -568,7 +853,6 @@ Juga: refactor alur auth & `role-shell` (navigasi ke beranda per peran).
 | GET | `/wali/pendaftaran/terbaru` | `pendaftaran/api/pendaftaran.ts` (+ kartu "Pendaftaran berjalan" di `dashboard/screens/wali-dashboard.tsx`) |
 | GET | `/wali/pendaftaran/:id` | `pendaftaran/api/pendaftaran.ts` |
 
-Temuan terkait (lihat bagian 4): #1 (endpoint daftar pendaftaran berjalan belum ada), #2 (`/wali/profil` duplikat), #14 (nomor pendaftaran), #15 (`:id` tak dikenal → `null`).
 Mock `src/lib/data/pendaftaran.ts` sudah dihapus. Di-merge lewat PR #11.
 
 **Hasil uji manual di browser (28 Nov 2026, BE + FE lokal, akun seed `yuni.lestari`):**
@@ -576,13 +860,13 @@ Mock `src/lib/data/pendaftaran.ts` sudah dihapus. Di-merge lewat PR #11.
 | Skenario | Hasil |
 | --- | --- |
 | Form dibuka → `GET /defaults` | ✅ Nama & WhatsApp wali terisi otomatis |
-| Submit lengkap → `POST` 200 | ✅ Layar "Pendaftaran terkirim" (REG-2026-0013, temuan #14 terkonfirmasi), tombol "Pantau Status Pendaftaran" ke `status?id=…` |
+| Submit lengkap → `POST` 200 | ✅ Layar "Pendaftaran terkirim" (REG-2026-0013), tombol "Pantau Status Pendaftaran" ke `status?id=…` |
 | Status tanpa `?id` → `GET /terbaru` | ✅ Sebelum submit: pendaftaran ditolak (REG-2026-0107) + alasan; sesudah submit: pendaftaran baru |
 | Status `?id` milik sendiri | ✅ Detail + progres tampil |
-| Status `?id` milik wali lain (`reg-0121`) | ✅ "Belum ada pendaftaran", data tidak bocor (temuan #15) |
+| Status `?id` milik wali lain (`reg-0121`) | ✅ 404 → "Pendaftaran tidak ditemukan", data tidak bocor |
 | Kartu "Pendaftaran berjalan" di Beranda | ✅ Tidak tampil saat terakhir ditolak; tampil setelah submit |
 | Nama siswa sama (beda huruf besar/kecil) → 409 | ✅ Banner "Siswa sudah terdaftar", tautan ke status pendaftaran yang ada |
-| 422 (body diubah lewat devtools, `studentName: 123`) | ✅ Pindah ke langkah 1, field merah, toast. Pesan masih bahasa Inggris (temuan #6). Lewat UI normal 422 tidak bisa muncul karena zod FE lebih ketat dari DTO BE |
+| 422 (body diubah lewat devtools, `studentName: 123`) | ✅ Pindah ke langkah 1, field merah, toast. Lewat UI normal 422 tidak bisa muncul karena zod FE lebih ketat dari DTO BE |
 | Console | Hanya error jaringan 409/422 yang memang diharapkan |
 
 Catatan UI (bukan integrasi): di lebar layar ~800px, kartu Ringkasan langkah 4 terlalu sempit sehingga nama/nomor terpotong per kata.
@@ -607,13 +891,13 @@ Mock pendaftaran (`src/lib/data/verifikasi.ts`, `snapshotRegistrations`, `assign
 | --- | --- |
 | Daftar tab Menunggu | ✅ Data BE, urut paling lama menunggu, hitungan tab sesuai |
 | Pencarian `q` & filter jenjang `level` | ✅ Parameter terkirim ke BE, hasil tersaring |
-| Tab Terverifikasi | ⚠️ Label "Diurutkan dari yang terbaru", tetapi tampil dari yang terlama (temuan #16) |
+| Tab Terverifikasi | ✅ Data BE, urut terbaru dulu (`verifiedAt`) |
 | Detail ID tidak ada → 404 | ✅ "Pendaftaran tidak ditemukan" |
 | Verifikasi lewat UI | ✅ Status jadi Terverifikasi + toast |
 | Verifikasi saat sudah diproses pengelola lain → 409 | ✅ Toast "Pendaftaran sudah diproses", status dimuat ulang |
 | Tolak (terverifikasi tanpa tutor) lewat UI | ✅ Status Ditolak, alasan & pesan tampil; sisi wali `GET /wali/pendaftaran/terbaru` ikut `ditolak` |
 | Tolak saat sudah ditolak → 409 | ✅ Toast + kembali ke detail berstatus Ditolak |
-| Tab Ditolak | ✅ Data BE, urut terbaru dulu. Sempat gagal karena 429 dari throttler global (temuan #13), berhasil setelah penghitung throttle di Redis direset |
+| Tab Ditolak | ✅ Data BE, urut terbaru dulu |
 | 429 Too Many Requests | ✅ Setelah perbaikan `toApiError` (`src/lib/api/api-error.ts`): pesan "Terlalu banyak permintaan…", bukan pesan mentah BE `ThrottlerException: Too Many Requests`. Tombol "Coba lagi" memuat ulang daftar |
 | Console | Hanya error jaringan 404/409/429 yang memang diharapkan |
 
@@ -637,7 +921,6 @@ Mock yang masih dipertahankan: data tutor `src/lib/data/pencocokan.ts` (dipakai 
 | Pilih tutor lewat UI | ✅ Layar "Kak Budi dipilih …"; muat ulang → "Siswa sudah punya tutor" |
 | ID tidak ada → 404 | ✅ "Pendaftaran tidak ditemukan" |
 | Pilih saat sudah dicocokkan pengelola lain → 409 | ✅ Toast + kembali ke Les, antrean dimuat ulang |
-| Tab Penawaran | ⚠️ Masih mock, siswa hasil pencocokan BE belum muncul (sesuai rencana, branch #7) |
 | Console | Hanya error jaringan 404/409/429 yang memang diharapkan |
 
 #### 7. `feature/penawaran-integration` ✅
@@ -653,7 +936,6 @@ Mock yang masih dipertahankan: data tutor `src/lib/data/pencocokan.ts` (dipakai 
 
 Error 409 dibaca lewat `offerErrorCode(error)` / `alreadySentOfferId(error)`.
 Mock yang dihapus: data tutor `src/lib/data/pencocokan.ts`, `getOfferTutorInfo`, kelas `OfferError`, `releaseMatch`. Yang masih dipertahankan: `snapshotOffers` + data `src/lib/data/penawaran.ts` (dan `snapshotRegistrations`) untuk modul jadwal-les, serta `DECLINE_REASONS` (konstanta).
-**"Pilih Tutor Lain" (`chooseAnotherTutor`) tidak punya endpoint BE** (temuan #20). Sementara tombolnya menampilkan toast "Memilih tutor lain belum didukung server", bukan mengubah data mock diam-diam.
 
 **Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji Claude Tiga–Tujuh" milik `yuni.lestari`, disiapkan lewat API):**
 
@@ -661,14 +943,13 @@ Mock yang dihapus: data tutor `src/lib/data/pencocokan.ts`, `getOfferTutorInfo`,
 | --- | --- |
 | Tab Penawaran | ✅ Data BE: "Belum dikirim" berisi siswa hasil pencocokan, riwayat dari BE |
 | Buat penawaran, slot tutor bentrok → 409 `tutor_unavailable` | ✅ Banner "Kak Budi tidak lagi tersedia" + tombol "Pilih Tutor Lain" |
-| "Pilih Tutor Lain" | ⚠️ Toast "belum didukung server" (temuan #20) |
+| "Pilih Tutor Lain" | ✅ Tutor dilepas lewat `DELETE /pengelola/pencocokan/:id`, kembali ke daftar kandidat (`6aaab05`) |
 | Kirim penawaran + pesan | ✅ Pindah ke detail, status Menunggu Konfirmasi, pesan tampil |
 | Buka lagi halaman buat → 409 `already_sent` | ✅ Redirect ke detail penawaran yang sudah ada |
 | Catat Diterima | ✅ Layar "Kak Laila menerima penawaran" |
 | Catat Penolakan | ✅ "Penolakan tercatat"; siswa kembali ke `GET /pengelola/pencocokan` |
 | Catat Diterima saat sudah dijawab → 409 `already_answered` | ✅ Toast + status dimuat ulang |
 | ID penawaran tidak ada → 404 | ✅ "Penawaran tidak ditemukan" |
-| "Atur jadwal" setelah diterima | ⚠️ "Penawaran tidak ditemukan" karena jadwal-les masih membaca mock (beres di branch #8) |
 | Console | Hanya error jaringan 404/409 yang memang diharapkan |
 
 #### 8. `feature/jadwal-les-integration` ✅
@@ -694,7 +975,6 @@ Bentrok kini dihitung BE; `findConflict`, `buildReview`, `ScheduleConflictError`
 | Ubah jadwal aktif → simpan (`PUT` dengan `pairId`) | ✅ Tersimpan, tidak bentrok dengan dirinya sendiri |
 | ID jadwal tidak ada → 404 | ✅ "Jadwal tidak ditemukan" |
 | Tinjau pengajuan → setujui | ✅ Toast "Perubahan disetujui" |
-| Tinjau pengajuan yang seharusnya bentrok | ⚠️ BE membalas `conflict: null` (temuan #22) |
 | Tolak pengajuan | ✅ Toast "Pengajuan ditolak" |
 | Tolak saat sudah diputuskan → 409 `already_processed` | ✅ Toast "Pengajuan sudah diputuskan" + kembali ke Jadwal |
 | ID pengajuan tidak ada → 404 | ✅ "Pengajuan tidak ditemukan" |
@@ -709,9 +989,8 @@ Bentrok kini dihitung BE; `findConflict`, `buildReview`, `ScheduleConflictError`
 | POST | `/wali/pengajuan-jadwal` | `jadwal/api/jadwal.ts` (`submitScheduleChange`) | `222f9b2` |
 | GET | `/wali/pengajuan-jadwal/:id` | `jadwal/api/jadwal.ts` (`getChangeRequest`) | `4d1d069` |
 | GET | `/tutor/jadwal` | `jadwal/api/jadwal-tutor.ts` (`getTutorSchedule`; query `minggu`) | `1675a88` |
-| GET | `/tutor/jadwal/:id` | `jadwal/api/jadwal-tutor.ts` (`getTutorScheduleSession`; kelas & alamat opsional, temuan #23) | `bdf704c` |
+| GET | `/tutor/jadwal/:id` | `jadwal/api/jadwal-tutor.ts` (`getTutorScheduleSession`) | `bdf704c` |
 | POST | `/tutor/pengajuan-jadwal` | `jadwal/api/jadwal-tutor.ts` (`submitTutorScheduleChange`; layar baru `jadwal/screens/ajukan-perubahan-tutor.tsx`, route `/tutor/jadwal/:sessionId/ubah`) | `8f32a2d` |
-| - | (perbaikan) detail sesi tutor | `jadwal/api/jadwal-tutor.ts` (`routineId`, kelas, alamat dilengkapi dari `GET /tutor/jadwal`, sementara untuk temuan #23) | `20e3f4f` |
 
 Error 404 dibaca lewat `isNotFoundError` di `jadwal/api`. Kelas mock `NotFoundError` jadwal dihapus.
 Mock yang masih dipertahankan: data `@/lib/data/jadwal` (+ `countUpcomingSessions` untuk riwayat les/absensi, `listRequestsForReview` untuk notifikasi pengelola) dan `@/lib/data/jadwal-tutor` (`tutorSessionsOn` untuk pengingat notifikasi tutor). Dihapus di branch #11 dan #16.
@@ -728,7 +1007,7 @@ Mock yang masih dipertahankan: data `@/lib/data/jadwal` (+ `countUpcomingSession
 | Jadwal/pengajuan tidak ada → 404 | ✅ "… tidak ditemukan" |
 | Jadwal milik wali lain → 403 | ✅ "Anda tidak memiliki akses ke jadwal ini" (tombol "Coba lagi" tetap tampil) |
 | Jadwal tutor minggu ini & minggu depan (`?minggu=1`) | ✅ Data BE + hari kosong |
-| Detail sesi tutor | ✅ Siswa, wali, pertemuan sebelumnya; kelas & alamat tidak tampil (temuan #23) |
+| Detail sesi tutor | ✅ Siswa, wali, pertemuan sebelumnya |
 | Sesi tidak ada / milik tutor lain → 404 | ✅ "Jadwal tidak ditemukan" |
 | Detail sesi tutor (setelah `20e3f4f`) | ✅ Kelas & alamat tampil lagi (diambil dari jadwal mingguan) |
 | Tutor: tombol "Ajukan Perubahan" di detail sesi → form | ✅ Jadwal saat ini dari sesi, teks pihak lain = wali |
@@ -762,7 +1041,7 @@ Mock yang masih dipertahankan: data `@/lib/data/presensi` + helper `snapshotTuto
 | Isi presensi + unggah PNG | ✅ `POST /tutor/dokumentasi` 201, status "File berhasil diunggah"; simpan → "Presensi tersimpan" |
 | Simpan saat sudah diisi dari perangkat lain → 409 `already_filled` | ✅ Toast + halaman menampilkan presensi tersimpan |
 | Sesi yang belum dimulai | ✅ Diblokir di UI ("Sesi belum dimulai"), tombol simpan tidak ada |
-| Status presensi + ganti bulan (`?bulan=2026-10`) | ✅ Data BE; bulan depan tampil keadaan kosong (temuan #26) |
+| Status presensi + ganti bulan (`?bulan=2026-10`) | ✅ Data BE |
 | Riwayat les + filter bulan & siswa | ✅ Data BE, ringkasan per siswa |
 | Detail presensi (dengan dokumentasi) | ✅ Isian, nama file, progres validasi |
 | ID sesi tidak ada → 404 | ✅ "Sesi tidak ditemukan" / "Presensi tidak ditemukan" |
@@ -787,10 +1066,6 @@ Butuh presensi yang sudah diisi tutor (branch #10).
 
 Mock dihapus: `src/lib/data/absensi.ts`, kelas `NotFoundError` absensi, helper `find`/`assertOnline`, dan `countUpcomingSessions` di `jadwal/api/jadwal.ts` (hanya dipakai riwayat les). Toast gagal setujui/keberatan/ulasan kini menampilkan pesan dari BE, bukan teks tetap "Periksa koneksi".
 
-Catatan: `getAttendance` juga dipanggil mock notifikasi wali (`validationNotification`, untuk "N sesi perlu divalidasi"), jadi satu kali buka halaman Validasi Absensi memicu beberapa `GET /wali/presensi`. Itu ikut menghabiskan jatah throttler (temuan #13). Hilang setelah notifikasi pakai BE (branch #16).
-
-Temuan terkait (lihat bagian 4): #28 (aksi wali tanpa cek status), #29 (detail sesi yang belum diisi tutor), #30 (sesi batal tanpa `cancelReason`).
-
 **Hasil uji manual di browser (28 Nov 2026, akun seed `sari.wulandari`):**
 
 | Skenario | Hasil |
@@ -802,12 +1077,11 @@ Temuan terkait (lihat bagian 4): #28 (aksi wali tanpa cek status), #29 (detail s
 | Setujui kehadiran | ✅ `POST /setujui` 200 → layar Beri Ulasan dengan banner "Kehadiran disetujui", sesi hilang dari Perlu Validasi |
 | Kirim ulasan (4 bintang + komentar) | ✅ `POST /ulasan` 200 → kembali ke Absensi; Detail Riwayat menampilkan "Ulasan Anda" dari BE |
 | Ajukan keberatan | ✅ `POST /keberatan` 200 → detail berstatus Keberatan + banner "Keberatan sedang ditinjau" berisi alasan; BE membuat notifikasi tutor & pengelola + log |
-| Setujui sesi yang belum diisi tutor (URL langsung, 2 Des) → 400 | ✅ Toast "Kehadiran gagal disetujui" + pesan BE. Detail sesi tsb tampil "Belum Divalidasi · Hadir" (temuan #29) |
 | Sesi milik wali lain → 403 | ✅ "Sesi tidak ditemukan", data tidak bocor |
 | ID tidak ada → 404 | ✅ "Sesi tidak ditemukan" |
 | Riwayat Les default | ✅ Aisyah, November: 8 sesi terlaksana (IPA 4, Matematika 4), daftar 5 + "Lihat selengkapnya (3 lainnya)" |
-| Riwayat Les `?siswa=s-fikri&bulan=2026-10` | ✅ Parameter terkirim, data Fikri Oktober. Ringkasan "2 terlaksana, 1 tidak terlaksana" tapi ketiga kartu "Sudah Divalidasi" (temuan #30, data seed) |
-| Console | Hanya 400/403/404 yang memang diharapkan, plus 429 throttler sebelum penghitung direset (temuan #13) |
+| Riwayat Les `?siswa=s-fikri&bulan=2026-10` | ✅ Parameter terkirim, data Fikri Oktober |
+| Console | Hanya 400/403/404 yang memang diharapkan |
 
 Data uji sudah dibersihkan: 2 presensi seed (IPA 27 Nov, Matematika 25 Nov) dikembalikan ke `belum_divalidasi` tanpa ulasan/keberatan (`updatedAt` asli), 3 notifikasi dan 1 `NotificationLog` hasil uji dihapus. Jumlah kembali ke 10 notifikasi / 15 log.
 
@@ -825,11 +1099,9 @@ Pengelola memfinalkan presensi, menangani keberatan wali, dan melihat rekap les.
 
 Butuh keberatan dari wali (branch #11).
 
-Nama tutor: layar sebelumnya menulis "Kak Budi" secara tetap (konstanta mock `BUDI`). `TutorSession` di BE tidak membawa nama tutor (temuan #31), jadi tipe FE diberi `tutor?: { name }` opsional dan helper `tutorShortName`. Selama BE belum mengirimnya, judul keberatan tampil "Matematika · Aisyah" (tanpa "× tutor") dan kartu data tutor menulis "Diisi tutor".
+Nama tutor: layar sebelumnya menulis "Kak Budi" secara tetap (konstanta mock `BUDI`). Kini nama dibaca dari `tutor.name` kiriman BE lewat helper `tutorShortName`.
 
 Mock dihapus: `src/lib/data/rekap-les.ts`, helper `finalizeReadySessions`, `resolveObjection`, kelas `NotFoundError`/`AttendanceError` dan `find` di `presensi/api/presensi.ts`, `addNotification` di `reviewObjection` (notifikasi kini dari BE). Mock yang masih dipertahankan: `buildOverview`, `finalByTutor`, `finalProgress`, `otherTutors`, `snapshotTutorSessions` untuk rekap honor (branch #14) dan notifikasi (branch #16).
-
-Temuan terkait (lihat bagian 4): #31 (nama tutor), #32 (semantik endpoint keberatan pengelola).
 
 **Hasil uji manual di browser (28 Nov 2026, akun seed `ila`; keberatan dibuat lewat UI wali `sari.wulandari`):**
 
@@ -845,13 +1117,13 @@ Temuan terkait (lihat bagian 4): #31 (nama tutor), #32 (semantik endpoint kebera
 | Verifikasi final 10 presensi | ✅ Dialog konfirmasi → toast "10 presensi terverifikasi final"; ringkasan 22 dari 27 final |
 | Rekap Les November | ✅ 27 sesi, 3 tutor, 5 pasangan (sama dengan total presensi) |
 | Rekap Les `?bulan=2026-10&tutor=tt-budi&tab=siswa` | ✅ `bulan` & `tutorId` terkirim; 15 sesi, 3 siswa Kak Budi |
-| Console | Hanya 404/409 yang diharapkan, plus 429 throttler sebelum direset (temuan #13) |
+| Console | Hanya 404/409 yang diharapkan |
 
 Data uji sudah dibersihkan: 10 presensi yang difinalkan dikembalikan (`finalizedAt` null, `updatedAt` = `createdAt` seperti data seed), presensi Matematika 25 Nov dikembalikan ke `belum_divalidasi` (jam selesai 17.30, tanpa keberatan/koreksi), 3 notifikasi dan 2 `NotificationLog` (keberatan, rekap honor) dihapus. Jumlah kembali ke 10 notifikasi / 15 log.
 
 #### 13. `feature/tagihan-integration` ✅
 
-Wali melihat tagihan, membayar (payment gateway disimulasikan BE), dan melihat riwayat pembayaran.
+Wali melihat tagihan, membayar, dan melihat riwayat pembayaran.
 
 | Method | Endpoint | File FE | Commit |
 | --- | --- | --- | --- |
@@ -861,13 +1133,11 @@ Wali melihat tagihan, membayar (payment gateway disimulasikan BE), dan melihat r
 | GET | `/wali/pembayaran` | `tagihan/api/tagihan.ts` (`getPayments`) | `f806512` |
 | GET | `/wali/pembayaran/:trxId` | `tagihan/api/tagihan.ts` (`getPaymentResult`; dipakai halaman bayar untuk memulihkan hasil dari `?trx=…`) | `0fcd01a` |
 
-`GET /wali/pembayaran/:trxId` sebelumnya tidak punya fungsi FE. Sekarang, setelah bayar, nomor transaksi ditulis ke URL (`/wali/tagihan/:id/bayar?trx=TRX-…`). Halaman yang dimuat ulang (atau kembali dari payment gateway nantinya) mengambil hasilnya dari BE. `trx` milik tagihan lain atau tidak dikenal diabaikan (formulir bayar tampil). "Coba Bayar Lagi" menghapus `trx` dari URL. `?hasil=gagal` (hanya development) dikirim sebagai `simulateFailure: true`.
+`GET /wali/pembayaran/:trxId` sebelumnya tidak punya fungsi FE. Sekarang, setelah bayar, nomor transaksi ditulis ke URL (`/wali/tagihan/:id/bayar?trx=TRX-…`). Halaman yang dimuat ulang mengambil hasilnya dari BE. `trx` milik tagihan lain atau tidak dikenal diabaikan (formulir bayar tampil). "Coba Bayar Lagi" menghapus `trx` dari URL. `?hasil=gagal` (hanya development) dikirim sebagai `simulateFailure: true`.
 
 Mock dihapus: `src/lib/data/tagihan.ts`, kelas `NotFoundError` tagihan, `findBill`, nomor transaksi lokal, dan `addNotification` (notifikasi pembayaran kini dari BE). Jeda simulasi 2 detik di FE ikut hilang, jadi layar "Memproses" hanya tampil sekejap.
 
 Catatan UI (bukan BE): kartu "Tagihan lain" tidak menampilkan nama anak, sehingga wali dengan dua anak tidak bisa membedakan tagihan November Aisyah dan Fikri dari daftar. Layar hasil bayar sebagian menulis "tetap dapat dibayar sebelum 16 Nov 2026" walaupun jatuh tempo sudah lewat.
-
-Temuan terkait (lihat bagian 4): #33 (nomor transaksi).
 
 **Hasil uji manual di browser (28 Nov 2026, akun seed `sari.wulandari`):**
 
@@ -910,8 +1180,6 @@ Perbaikan selama integrasi:
 
 Mock dihapus: `src/lib/data/keuangan.ts`, kelas `HonorNotFoundError`/`ReportNotFoundError`, estimasi honor `HONOR_ESTIMATE`, dan dari presensi: `finalByTutor`, `finalProgress`, `buildOverview`, `isReadyForFinal`, `otherTutors`, konstanta `BUDI`, tipe `Counts`/`FinalByTutor`/`Recap`/`TutorProfile`.
 
-Temuan terkait (lihat bagian 4): #34 (pembayaran honor), #35 (pembayaran tagihan manual).
-
 **Hasil uji manual di browser (28 Nov 2026, akun seed `ila`):**
 
 | Skenario | Hasil |
@@ -953,7 +1221,7 @@ Layar profil memeriksa jumlah jadwal yang diketahui (`tutor.activeSchedules`, `s
 
 Mock dihapus: array `tutors`/`students` dan `tutorDirectory`/`studentDirectory`/`lessonDirectory` dari `src/lib/data/data-master.ts` (yang tersisa hanya konstanta form & filter: mapel, jenjang, hari, kecamatan, radius layanan), kelas `NotFoundError`/`DuplicateEmailError`/`ActiveScheduleError`, helper `findTutor`/`findStudent`/`districtOf`/`matches`/`byStatus`.
 
-Temuan terkait (lihat bagian 4): #8 (tutor tanpa email), #36.
+Temuan terkait (lihat bagian 4): #36 (kredensial akun: password sementara tetap dan belum dikirim).
 
 **Hasil uji manual di browser (28 Nov 2026, akun seed `ila`):**
 
@@ -998,8 +1266,6 @@ Tiga file per peran dipertahankan (bukan satu fungsi generik) supaya nama ekspor
 
 Mock dihapus: `src/lib/data/notifikasi.ts`, `src/lib/data/jadwal-tutor.ts`, `src/lib/data/presensi.ts`, contoh `changeRequests` di `src/lib/data/jadwal.ts`, `addNotification`, notifikasi turunan FE (validasi wali, presensi terlewat & pengingat tutor, notifikasi contoh pengelola), helper `tutorSessionsOn`, `snapshotTutorSessions`, `listRequestsForReview`. Akibatnya `getAttendance` tidak lagi dipanggil berulang dari notifikasi wali (catatan branch #11).
 
-Temuan terkait (lihat bagian 4): #37 (jenis & notifikasi otomatis), #38 (tandai dibaca ID tak dikenal).
-
 **Hasil uji manual di browser (30 Nov 2026, akun seed `sari.wulandari`, `budi.santoso`, `ila`):**
 
 | Skenario | Hasil |
@@ -1037,7 +1303,7 @@ Toast gagal (switch di daftar, simpan, kirim ulang semua) kini menampilkan pesan
 
 Mock dihapus: `src/lib/data/pengaturan-notifikasi.ts`, `src/lib/data/riwayat-notifikasi.ts`, kelas `NotFoundError`/`InvalidTemplateError` (pengaturan) dan `NotFoundError`/`ResendFailedError` (riwayat), helper `findSetting`, `findLog`, `attempt`, `inPeriod`. `assertMockAllowed` dari `src/lib/data/mock.ts` kini hanya dipakai API dashboard (branch #18).
 
-Temuan terkait (lihat bagian 4): #5 (bentuk `details`), #39.
+Temuan terkait (lihat bagian 4): #39 (kirim ulang masih simulasi).
 
 **Hasil uji manual di browser (30 Nov 2026, akun seed `ila`):**
 
@@ -1069,14 +1335,7 @@ Beranda ketiga peran (W1, T1, P1).
 | GET | `/tutor/dashboard` | `dashboard/api/tutor-dashboard.ts` (`getTutorDashboard`) | `e02292c`, `d2e8903` (les berikutnya tidak diulang di `upcoming`) |
 | GET | `/pengelola/dashboard` | `dashboard/api/pengelola-dashboard.ts` (`getPengelolaDashboard`) | `cd6dc53` |
 
-Penyesuaian sementara di FE (temuan #40):
-- `presentTasks` (`dashboard/api/tasks.ts`) menurunkan `actionLabel`/`primary` dari `id` tugas BE (`verifikasi`, `cocokkan`, `final`, `keberatan`, `presensi`, `validasi`, `tagihan`). Akhiran deskripsi "· N lewat jatuh tempo" dipisah menjadi `highlight` + `urgent` bila N > 0, dan dibuang bila N = 0.
-- `routineId` sesi wali kini opsional di tipe. Bila BE tidak mengirimnya, FE mengambil `GET /wali/jadwal?siswa=` (1 request tambahan) dan mencocokkan per ID sesi. Sesi di luar 7 hari ke depan tetap tanpa `routineId`, dan tautannya diarahkan ke `/wali/jadwal`.
-- `weekSchedule` (wali) dan `upcoming` (tutor) dari BE ikut memuat les berikutnya. FE membuangnya supaya tidak tampil dua kali.
-
 Mock dihapus: `src/lib/data/dashboard.ts`, `assertMockAllowed` & `delay` di `src/lib/data/mock.ts` (tersisa `at` untuk contoh di `src/lib/data/jadwal.ts`). Tidak ada lagi fungsi `get…()` yang memakai data mock.
-
-Temuan terkait (lihat bagian 4): #1 (pendaftaran berjalan masih dari `/wali/pendaftaran/terbaru`), #40.
 
 **Hasil uji manual di browser (30 Nov 2026, akun seed `ila`, `sari.wulandari`, `budi.santoso`):**
 
@@ -1087,7 +1346,7 @@ Temuan terkait (lihat bagian 4): #1 (pendaftaran berjalan masih dari `/wali/pend
 | Wali: tautan jadwal | ✅ `/wali/jadwal/ps-pr-aisyah-matematika` (+ `/ubah`) dan `/wali/jadwal/ps-pr-aisyah-ipa`, sama dengan `PairSession` di DB |
 | Wali: ganti ke Fikri | ✅ `GET /wali/dashboard?siswa=s-fikri`; "Bayar tagihan" paling atas dengan ikon merah, tombol primary, sorotan "1 lewat jatuh tempo", Rp300.000 (sama dengan DB) |
 | Tutor | ✅ "Isi presensi 2 sesi" dengan tombol primary "Isi Presensi"; jadwal berikutnya IPA · Dimas hari ini; rekap 18 terlaksana / 14 / 4 / 0 (sama dengan layar status presensi) |
-| Tutor: daftar berikutnya | ⚠️ → ✅ Sebelumnya les berikutnya tampil dua kali; diperbaiki `d2e8903` |
+| Tutor: daftar berikutnya | ✅ Les berikutnya tidak tampil dua kali (`d2e8903`) |
 | Console | ✅ Tidak ada request gagal dari beranda |
 
 Uji hanya membaca data; DB tidak berubah.

@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
   ReceiptIcon,
   TriangleAlertIcon,
+  WalletIcon,
 } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
@@ -36,15 +37,16 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
-import { formatDue, formatMonth, formatPeriod } from "@/features/tagihan/lib"
+import {
+  PAYMENT_STATUS,
+  formatDue,
+  formatMonth,
+  formatPeriod,
+  shortMethod,
+} from "@/features/tagihan/lib"
 import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import type {
-  Bill,
-  BillsOverview,
-  Payment,
-  PaymentStatus,
-} from "@/types/tagihan"
+import type { Bill, BillsOverview, Payment } from "@/types/tagihan"
 
 /*
  * W6 · Tagihan (tab) · Figma "Tagihan / Daftar", "Tagihan / Kosong" dan
@@ -138,6 +140,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
       <div className="flex flex-1 flex-col justify-center">
         <DataState
           state="empty"
+          icon={<WalletIcon />}
           title="Belum ada tagihan"
           description="Tagihan les akan muncul di sini setiap awal periode."
         />
@@ -249,18 +252,6 @@ function PriorityBill({ bill }: { bill: Bill }) {
 
 /* ---------- Tab Riwayat Pembayaran ---------- */
 
-const PAYMENT_STATUS: Record<
-  PaymentStatus,
-  { label: string; className: string }
-> = {
-  berhasil: { label: "Berhasil", className: "text-grayscale-text-caption" },
-  kedaluwarsa: {
-    label: "Kedaluwarsa",
-    className: "text-grayscale-text-negative",
-  },
-  gagal: { label: "Gagal", className: "text-grayscale-text-negative" },
-}
-
 function PaymentsPanel() {
   const query = useQuery(paymentsQuery())
 
@@ -284,6 +275,7 @@ function PaymentsPanel() {
       <div className="flex flex-1 flex-col justify-center">
         <DataState
           state="empty"
+          icon={<WalletIcon />}
           title="Belum ada pembayaran"
           description="Pembayaran yang Anda lakukan akan tersimpan di sini."
         />
@@ -308,9 +300,14 @@ function PaymentsPanel() {
               return (
                 <ListItem
                   key={payment.id}
+                  render={
+                    <Link
+                      to={`/wali/tagihan/pembayaran/${encodeURIComponent(payment.id)}`}
+                    />
+                  }
                   icon={<CreditCardIcon />}
                   title={formatRupiah(payment.amount)}
-                  description={`Tagihan ${formatMonth(payment.billPeriod)} · ${payment.method === "Virtual Account BCA" ? "VA BCA" : payment.method} · ${format(payment.createdAt, "d MMM, HH.mm", { locale: localeId })}`}
+                  description={`Tagihan ${formatMonth(payment.billPeriod)}${payment.studentName ? ` · ${payment.studentName}` : ""} · ${shortMethod(payment.method)} · ${format(payment.paidAt ?? payment.createdAt, "d MMM, HH.mm", { locale: localeId })}`}
                   badge={
                     <span
                       className={cn(

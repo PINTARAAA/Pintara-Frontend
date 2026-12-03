@@ -18,6 +18,7 @@ import {
   pendaftaranDefaultsQuery,
   submitPendaftaran,
 } from "@/features/pendaftaran/api"
+import { useGoBack } from "@/hooks"
 import { applyFieldErrors, getErrorMessage, isApiError } from "@/lib/api"
 import type { PendaftaranResult } from "@/types/pendaftaran"
 import {
@@ -76,6 +77,7 @@ const FORM_FIELDS = Object.keys(EMPTY_PENDAFTARAN) as (keyof PendaftaranInput)[]
 
 function PendaftaranSiswa() {
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const [step, setStep] = React.useState(0)
   /* Langkah yang sudah dicoba dilanjutkan, untuk menampilkan banner error */
   const [attempted, setAttempted] = React.useState<Set<number>>(new Set())
@@ -155,7 +157,7 @@ function PendaftaranSiswa() {
   }
 
   const handleBack = () => {
-    if (step === 0) navigate(-1)
+    if (step === 0) goBack()
     else {
       setExistingId(null)
       goTo(step - 1)

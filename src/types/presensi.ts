@@ -12,7 +12,8 @@ export type AttendanceRecord = {
   studentPresent?: boolean
   topic?: string
   notes?: string
-  attachment?: { name: string; size: number }
+  /* `url` ada bila berkas dokumentasi tertaut ke presensi */
+  attachment?: { name: string; size: number; url?: string }
   cancelReason?: string
   submittedAt: Date
   validation: ValidationStatus
@@ -33,7 +34,7 @@ export type TutorSession = {
   start: Date
   end: Date
   record: AttendanceRecord | null
-  /* Hanya relevan untuk pengelola; BE belum mengirimnya (temuan #31) */
+  /* Dikirim BE di endpoint pengelola (presensi semua tutor) */
   tutor?: { name: string }
 }
 
@@ -81,7 +82,8 @@ export type AttendanceInput =
       studentPresent: boolean
       topic: string
       notes: string
-      attachment?: { name: string; size: number }
+      /* `url` hasil POST /tutor/dokumentasi agar BE menautkan berkasnya */
+      attachment?: { name: string; size: number; url?: string }
     }
   | { held: false; cancelReason: string }
 
