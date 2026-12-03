@@ -4,7 +4,6 @@ import { Link } from "react-router"
 
 import {
   TabScreen,
-  Badge,
   Card,
   CardContent,
   CardHeader,
@@ -38,7 +37,7 @@ import { formatRupiah } from "@/lib/format"
  * ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif; "Ubah
  * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Honor
  * (tautan ke /tutor/honor, temuan #50) dan Penawaran mengajar (tautan
- * permanen ke /tutor/penawaran + jumlah yang menunggu jawaban; sebelumnya
+ * permanen ke /tutor/penawaran, jumlah yang menunggu di deskripsi; sebelumnya
  * hanya bisa dibuka dari tugas Beranda) → Bantuan (Hubungi Pengelola LBB,
  * Tentang PINTARA) → Keluar (Confirmation modal seperti W8).
  *
@@ -160,11 +159,10 @@ function AkunTutor() {
                 <ListItem
                   icon={<UserPlusIcon />}
                   title="Penawaran mengajar"
-                  description="Penawaran yang menunggu jawaban dan riwayatnya"
-                  badge={
-                    waitingOffers > 0 ? (
-                      <Badge tone="warning">{waitingOffers} menunggu</Badge>
-                    ) : undefined
+                  description={
+                    waitingOffers > 0
+                      ? `${waitingOffers} penawaran menunggu jawaban Anda`
+                      : "Menunggu jawaban dan riwayat penawaran"
                   }
                   chevron
                   render={
