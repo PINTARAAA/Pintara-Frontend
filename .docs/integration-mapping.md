@@ -65,13 +65,15 @@ Terdampak BUG-02, BUG-03, BUG-04, BUG-06, BUG-11.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/pengelola/riwayat-notifikasi` | `getNotificationLogs` (field baru) | `features/riwayat-notifikasi/api/riwayat-notifikasi.ts` | Riwayat Notifikasi: lencana "Simulasi" | 🟡 |
-| GET | `/pengelola/riwayat-notifikasi/:id` | `getNotificationLog` (field baru) | sama | Detail Notifikasi: lencana "Simulasi" | 🟡 |
+| GET | `/pengelola/riwayat-notifikasi` | `getNotificationLogs` (field baru) | `features/riwayat-notifikasi/api/riwayat-notifikasi.ts` | Riwayat Notifikasi: lencana "Simulasi" | ✅ |
+| GET | `/pengelola/riwayat-notifikasi/:id` | `getNotificationLog` (field baru) | sama | Detail Notifikasi: lencana "Simulasi" | ✅ |
 | POST | `/pengelola/riwayat-notifikasi/:id/kirim-ulang` | `resendNotification` | sama | tanpa perubahan kontrak | ✅ |
 | POST | `/pengelola/riwayat-notifikasi/kirim-ulang` | `resendAllFailed` | sama | tanpa perubahan kontrak | ✅ |
 
 - **Tipe (`types/riwayat-notifikasi.ts`):** `NotificationLog` + `simulated: boolean`; `kind` + `"kredensial-akun"`.
 - **Catatan:** detail log `kredensial-akun` saat ini menampilkan password plaintext (BUG-03). Sampai diperbaiki, FE sebaiknya menyembunyikan isi `message` untuk jenis ini.
+- **Dikerjakan (tahap 2):** `simulated` dan jenis `kredensial-akun` (label "Kredensial akun", ikut pilihan filter Jenis) di tipe dan `KIND_LABEL`. Lencana info "Simulasi" di daftar (slot `badge` ListItem) dan di ringkasan detail beserta penjelasan singkat. `hidesMessage(log)` menyembunyikan isi pesan `kredensial-akun` (BUG-03).
+- **Uji di browser (`ila`):** daftar & detail tetap tampil normal ✅. Semua log dari BE masih `simulated: false` (BUG-06), jadi lencana belum terlihat dengan data lokal; belum ada log `kredensial-akun` di DB lokal.
 
 ### #41 · Penawaran tutor
 

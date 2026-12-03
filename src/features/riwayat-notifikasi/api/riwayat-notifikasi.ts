@@ -34,7 +34,15 @@ export const KIND_LABEL: Record<LogNotificationKind, string> = {
   "penawaran-tutor": "Penawaran tutor",
   "keberatan-presensi": "Keberatan presensi",
   "rekap-honor": "Rekap honor siap",
+  "kredensial-akun": "Kredensial akun",
 }
+
+/*
+ * Isi pesan kredensial berisi password sementara yang BE simpan apa adanya
+ * (BUG-03). FE tidak menampilkannya sampai BE menyamarkan isinya.
+ */
+export const hidesMessage = (log: Pick<NotificationLog, "kind">) =>
+  log.kind === "kredensial-akun"
 
 const ROLE_LABEL: Record<Recipient["role"], string> = {
   tutor: "tutor",
