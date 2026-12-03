@@ -50,7 +50,7 @@ export function useTutorUnreadNotifications() {
 
 /* ---------- Aksi ---------- */
 
-/* BE membalas { ok: true }, termasuk untuk ID yang tidak dikenal (temuan #38) */
+/* 404 bila ID tidak dikenal atau milik pengguna lain (temuan #38) */
 export async function markTutorRead(id: string) {
   await httpClient.post(`/tutor/notifikasi/${id}/dibaca`)
 }

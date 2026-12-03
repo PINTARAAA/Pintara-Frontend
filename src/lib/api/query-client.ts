@@ -12,7 +12,8 @@ export const queryClient = new QueryClient({
         /* Error di luar httpClient (mis. data contoh) tetap dicoba ulang */
         return isApiError(error) ? isRetryableError(error) : true
       },
-      refetchOnWindowFocus: false,
+      /* Kembali ke tab → data yang sudah basi (> staleTime) diambil ulang */
+      refetchOnWindowFocus: true,
     },
   },
 })
