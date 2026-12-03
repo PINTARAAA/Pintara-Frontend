@@ -119,17 +119,35 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
   })
 
   const pickAnother = useMutation({
-    mutationFn: () => chooseAnotherTutor(),
+    mutationFn: () => chooseAnotherTutor(draft.registrationId),
+    networkMode: "always",
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
       void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
       void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
       navigate(`${LES}/pencocokan/${draft.registrationId}`, { replace: true })
     },
-    onError: (error) =>
+    onError: (error) => {
+      /* Penawaran sudah terkirim (mis. dari tab lain) → catat jawaban tutor */
+      const sentOfferId = alreadySentOfferId(error)
+      if (sentOfferId) {
+        void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
+        navigate(`${LES}/penawaran/${sentOfferId}`, { replace: true })
+        return
+      }
+      /* Tutor sudah dilepas sebelumnya → langsung ke kandidat */
+      if (offerErrorCode(error) === "no_match") {
+        void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
+        navigate(`${LES}/pencocokan/${draft.registrationId}`, {
+          replace: true,
+        })
+        return
+      }
       toast.error("Gagal kembali ke kandidat", {
         description: getErrorMessage(error),
-      }),
+      })
+    },
   })
 
   return (
