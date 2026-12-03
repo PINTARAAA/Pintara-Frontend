@@ -24,6 +24,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-09 | 🟡 | #42 | `409 already_generated` juga muncul saat tidak ada sesi sama sekali | `POST /pengelola/tagihan/terbitkan` | ⏳ |
 | BUG-10 | 🟡 | #50, #53 | Tujuan notifikasi honor salah path | notifikasi pengelola saat tutor melaporkan selisih honor | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ⏳ |
+| BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ⏳ |
 
 Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
 
@@ -129,6 +130,14 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/shared/credentials.service.ts` (`message`).
 - **Masalah:** pesan yang sama dipakai untuk akun baru, reset oleh pengelola, dan lupa password: "Halo …, akun PINTARA Anda sudah dibuat."
 - **Saran:** terima parameter konteks (`dibuat` / `direset` / `lupa-password`) dan sesuaikan kalimat pembuka.
+
+#### BUG-12 · Event SSE tidak sampai ke klien saat Redis aktif
+
+- **Lokasi:** `infrastructure/redis/redis.service.ts` (`createSubscriber`), `infrastructure/events/events.service.ts` (`ensureSubscriber`, `emit`).
+- **Masalah:** subscriber dibuat dengan `enableOfflineQueue: false`, lalu `subscribe(CHANNEL)` langsung dipanggil sebelum koneksinya `ready`. Perintah itu ditolak dan error-nya ditelan `.catch(() => undefined)`, tetapi `this.subscriber` tetap terisi. Akibatnya `emit()` selalu `PUBLISH` ke Redis tanpa ada yang mendengar, dan event tidak pernah diteruskan ke stream.
+- **Bukti (lokal, Redis di `localhost:6379`):** `PUBSUB NUMSUB pintara:events` → `0`. Stream `GET /events` milik `ila` hanya menerima `: connected` dan `: ping`; `PUT /tutor/ketersediaan` (yang memanggil `notifyRole('pengelola', …)`) membuat notifikasi di DB tetapi tidak mengirim `event: notification`.
+- **Saran:** tunggu `subscriber.once('ready')` sebelum `subscribe`, atau izinkan offline queue khusus subscriber. Set `this.subscriber` hanya setelah `subscribe` berhasil, dan jatuh ke `deliver()` lokal bila gagal.
+- **Dampak ke FE:** klien SSE sudah tersambung, tetapi notifikasi baru tetap datang lewat polling (30 detik; 5 menit selama stream tersambung). Sampai bug ini diperbaiki, toast bisa terlambat hingga 5 menit.
 
 ## 4. Perbedaan kontrak (bukan bug, mohon dikonfirmasi)
 

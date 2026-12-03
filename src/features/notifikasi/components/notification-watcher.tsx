@@ -3,6 +3,7 @@ import { useQuery, useQueryClient, type Query } from "@tanstack/react-query"
 import { useNavigate } from "react-router"
 
 import { toast } from "@/components"
+import { openEventStream } from "@/lib/api"
 import {
   getNotifications,
   getPengelolaNotifications,
@@ -29,9 +30,17 @@ import type { AppNotification, NotificationList } from "@/types/notifikasi"
  *     pendaftaran, penawaran, jadwal, presensi, tagihan, dsb. ikut segar
  *     tanpa refresh halaman.
  * Pengambilan pertama hanya menjadi patokan (tidak memunculkan toast).
- * Bila BE kelak menyediakan stream SSE (#51), polling cukup diperlambat.
+ *
+ * Tahap 2 (temuan #51): stream SSE GET /events. Event `notification`
+ * cukup memicu ambil ulang daftar notifikasi, sehingga toast dan
+ * deduplikasi per ID tetap lewat jalur yang sama dengan polling (event
+ * notifikasi pengelola dari BE belum membawa ID). Event `invalidate`
+ * memuat ulang query yang kunci pertamanya sama dengan `data.scope`.
+ * Selama stream tersambung, polling diperlambat ke POLL_SSE_MS sebagai
+ * jaring pengaman.
  */
 const POLL_MS = 30_000
+const POLL_SSE_MS = 5 * 60_000
 
 /* Query yang tidak perlu ikut dimuat ulang saat ada notifikasi baru */
 const SKIP_REFRESH = new Set(["notifikasi", "auth", "akun"])
@@ -68,14 +77,30 @@ function NotificationWatcher({ role }: { role: Role }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const watch = WATCH[role]
+  const [streaming, setStreaming] = React.useState(false)
   const { data } = useQuery({
     queryKey: watch.queryKey,
     queryFn: watch.fetch,
     staleTime: 0,
-    refetchInterval: POLL_MS,
+    refetchInterval: streaming ? POLL_SSE_MS : POLL_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   })
+  React.useEffect(
+    () =>
+      openEventStream({
+        onStatusChange: setStreaming,
+        onEvent: ({ event, data: payload }) => {
+          if (event === "notification") {
+            void queryClient.invalidateQueries({ queryKey: watch.queryKey })
+          } else if (event === "invalidate" && typeof payload.scope === "string") {
+            void queryClient.invalidateQueries({ queryKey: [payload.scope] })
+          }
+        },
+      }),
+    [queryClient, watch.queryKey]
+  )
+
   /* ID belum dibaca yang sudah pernah terlihat; null = belum ada patokan */
   const seen = React.useRef<Set<string> | null>(null)
 

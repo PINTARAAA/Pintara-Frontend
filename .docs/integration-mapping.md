@@ -206,12 +206,14 @@ Terdampak BUG-10.
 
 | Method | Endpoint | Fungsi FE | File FE | Layar / route | Status |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/events` | `openEventStream` | **baru** `src/lib/api/events.ts` | dipakai `features/notifikasi/components/notification-watcher.tsx` | ⬜ |
+| GET | `/events` | `openEventStream` | **baru** `src/lib/api/events.ts` | dipakai `features/notifikasi/components/notification-watcher.tsx` | ✅ |
 
 - **Cara sambung:** `fetch` dengan header `Authorization: Bearer` dan `Accept: text/event-stream`, baca `response.body` per baris (bukan `EventSource`). Sambung ulang dengan backoff bila putus; berhenti dan kembali ke polling bila `401`.
 - **Event:** `notification` → jalankan langkah yang sama dengan polling (toast + invalidate). `invalidate` (`data.scope`, mis. `"jadwal"`) → invalidate `queryKey` yang cocok. Baris `: ping` diabaikan.
 - **Polling:** `POLL_MS` di `notification-watcher.tsx:34` diperlambat (mis. 5 menit) selama stream tersambung.
 - **Catatan:** event dari `notifyRole` (semua notifikasi pengelola) belum membawa `id`; deduplikasi toast pakai `kind + title + createdAt`.
+- **Dikerjakan (tahap 3):** `openEventStream({ onEvent, onStatusChange })` di `lib/api/events.ts` (parser SSE dari `fetch`, sambung ulang dengan backoff 1–30 dtk, berhenti saat `401` atau tanpa token). `NotificationWatcher` membuka stream sekali per peran. Event `notification` memicu ambil ulang daftar notifikasi, jadi toast dan deduplikasi tetap per `id` lewat jalur polling (tidak perlu dedup `kind + title + createdAt`). `invalidate` → `invalidateQueries({ queryKey: [scope] })`. Polling 30 dtk diperlambat ke 5 menit selama stream tersambung.
+- **Uji di browser (`ila`):** `GET /events` tersambung (200, satu stream per tab) ✅. Parser diuji dengan stream tiruan (chunk terpotong, CRLF, baris `: ping`) → dua event terbaca benar ✅. **Event asli dari BE tidak pernah datang** karena BUG-12; notifikasi tetap muncul lewat polling.
 
 ### #52 · Foto profil
 
