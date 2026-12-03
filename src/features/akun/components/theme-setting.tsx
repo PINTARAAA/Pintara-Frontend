@@ -249,9 +249,12 @@ function SidebarThemeRow() {
       <DropdownMenuTrigger
         aria-label={`Tema: ${active.fullLabel}. Ganti`}
         title={`Tema: ${active.fullLabel}`}
-        className="flex h-11 w-full shrink-0 items-center justify-center rounded-md text-primary-text-link outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter data-popup-open:bg-grayscale-surface-subtitle"
+        className="flex min-h-13 w-full shrink-0 flex-col items-center justify-center gap-ns-2xs rounded-md px-ns-2xs py-ns-xs text-primary-text-link outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter data-popup-open:bg-grayscale-surface-subtitle"
       >
         <Icon aria-hidden="true" className="size-5" />
+        <span aria-hidden="true" className="text-caption leading-tight text-grayscale-text-body">
+          Tema
+        </span>
       </DropdownMenuTrigger>
       <ThemeMenuContent
         side="right"
