@@ -6,6 +6,7 @@ import type {
   PendaftaranDefaults,
   PendaftaranResult,
   Registration,
+  RegistrationListResult,
   RegistrationStatusResult,
 } from "@/types/pendaftaran"
 
@@ -60,14 +61,18 @@ export const registrationStatusQuery = (id?: string) =>
     queryFn: () => getRegistrationStatus(id),
   })
 
-/* Sementara hanya pendaftaran terbaru; BE belum punya daftar (temuan #1 di api-docs) */
+/* Semua pendaftaran wali yang belum menjadi pasangan les, terbaru dulu */
+export async function getOngoingRegistrations(): Promise<Registration[]> {
+  const { data } = await httpClient.get<RegistrationListResult>(
+    "/wali/pendaftaran",
+    { params: { status: "berjalan" } }
+  )
+  return data.registrations
+}
+
+/* Kunci di bawah ["pendaftaran", "status"] agar ikut segar setelah submit */
 export const ongoingRegistrationsQuery = () =>
   queryOptions({
-    ...registrationStatusQuery(),
-    select: ({ registration }): Registration[] =>
-      registration &&
-      (registration.stage === "menunggu_verifikasi" ||
-        registration.stage === "pencocokan_tutor")
-        ? [registration]
-        : [],
+    queryKey: ["pendaftaran", "status", "berjalan"],
+    queryFn: getOngoingRegistrations,
   })

@@ -36,3 +36,9 @@ export type RegistrationStatusResult = {
   registration: Registration | null
   contact: RegistrationLbbContact
 }
+
+/* GET /wali/pendaftaran?status=berjalan */
+export type RegistrationListResult = {
+  registrations: Registration[]
+  contact: RegistrationLbbContact
+}
