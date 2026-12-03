@@ -468,7 +468,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
   )
 }
 
-/* Tanpa routineId (sesi di luar jadwal 7 hari, temuan #40) → halaman Jadwal */
+/* Tanpa routineId (sesi tidak berasal dari jadwal rutin) → halaman Jadwal */
 function routineLink(routineId: string | undefined, suffix = "") {
   return routineId ? `/wali/jadwal/${routineId}${suffix}` : "/wali/jadwal"
 }
