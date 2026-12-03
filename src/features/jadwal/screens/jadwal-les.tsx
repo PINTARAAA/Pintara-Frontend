@@ -97,7 +97,7 @@ function JadwalLes() {
             />
           </div>
 
-          <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-ns-4xl">
+          <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-ns-4xl">
             <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
               {data.pendingRequests.length > 0 && (
                 <DashboardSection title="Pengajuan perubahan">

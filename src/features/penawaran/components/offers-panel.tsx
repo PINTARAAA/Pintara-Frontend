@@ -62,7 +62,7 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
   }
 
   return (
-    <div className="gap-ns-2xl lg:gap-ns-4xl grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+    <div className="gap-ns-2xl lg:gap-ns-4xl grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <div className="gap-ns-2xl flex flex-col">
         {unsent.length > 0 && (
           <DashboardSection

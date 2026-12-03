@@ -261,7 +261,7 @@ function HonorPanel({
     <div
       aria-busy={query.isPlaceholderData}
       className={cn(
-        "gap-ns-2xl lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
+        "gap-ns-2xl lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
         query.isPlaceholderData && "opacity-60"
       )}
     >
@@ -297,7 +297,7 @@ function NotCalculated({
   return (
     <>
       {/* Desktop: banner di kolom kiri */}
-      <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
+      <div className="contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
         <AlertBanner
           status="info"
           title={`Rekap honor ${monthName(data.month)} belum dihitung`}
@@ -327,7 +327,7 @@ function NotCalculated({
         ))}
       </div>
 
-      <Card size="compact" className="lg:col-start-2 lg:row-start-1">
+      <Card size="compact" className="wide:col-start-2 wide:row-start-1">
         <CardHeader>
           <CardTitle>Cara perhitungan</CardTitle>
         </CardHeader>
@@ -361,7 +361,7 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
     <>
       <section
         aria-label="Ringkasan honor"
-        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal lg:col-start-2 lg:row-start-1"
+        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal wide:col-start-2 wide:row-start-1"
       >
         <div className="gap-ns-2xs flex flex-col">
           <p className="text-caption text-grayscale-text-caption">
@@ -402,7 +402,7 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
       </section>
 
       {/* Desktop: banner + daftar honor di kolom kiri */}
-      <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
+      <div className="contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
         {data.skipped.length > 0 && (
           <AlertBanner
             status="warning"

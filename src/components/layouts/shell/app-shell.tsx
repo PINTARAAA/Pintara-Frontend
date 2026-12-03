@@ -1,6 +1,12 @@
-import type * as React from "react"
+import * as React from "react"
 import type { LucideIcon } from "lucide-react"
-import { NavLink, Outlet, useMatch, useMatches } from "react-router"
+import {
+  NavLink,
+  Outlet,
+  useLocation,
+  useMatch,
+  useMatches,
+} from "react-router"
 
 import {
   BottomNavigation,
@@ -13,17 +19,28 @@ import {
   SidebarNavItem,
   SidebarToggle,
 } from "@/components/ui/sidebar"
+import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks"
+import { cn } from "@/lib/styles"
 
 /*
  * AppShell · layout route untuk area satu peran (Wali Murid, Tutor,
  * Pengelola). Halaman dirender di <Outlet />.
  *
- * Mobile (< lg, sesuai Figma): BottomNavigation menempel di bawah, berisi
+ * Mobile (< lg 768px, sesuai Figma): BottomNavigation menempel di bawah, berisi
  *   menu utama + menu utilitas (Akun/Lainnya). Layar detail/formulir
  *   menyembunyikannya lewat `handle: { hideBottomNav: true }` pada route.
- * Desktop (≥ lg): Sidebar di kiri (Figma → Components → Sidebar): menu
- *   utama di atas, menu utilitas di grup bawah, bisa diciutkan. Sidebar
- *   tetap tampil di layar detail.
+ * Tablet & desktop (≥ lg 768px): Sidebar di kiri (Figma → Components →
+ *   Sidebar): menu utama di atas, menu utilitas di grup bawah, bisa
+ *   diciutkan. Sidebar tetap tampil di layar detail.
+ *   - Desktop (≥ 1024px): Sidebar mendorong konten; pilihan ciut/terbuka
+ *     wali & tutor disimpan di localStorage. Sidebar pengelola selalu terbuka.
+ *   - Tablet (768–1023px): selalu mulai sebagai navigation rail (80px, ikon +
+ *     label kecil). Tombol "Buka" membuka Sidebar penuh sebagai laci yang
+ *     melayang di atas konten (dengan scrim), jadi konten tidak terjepit.
+ *     Laci menutup saat menu dipilih, scrim diketuk, atau Esc ditekan.
+ *     Selama laci terbuka konten di belakangnya `inert` (tidak bisa
+ *     difokus/di-Tab) dan halaman tidak bisa di-scroll; setelah ditutup lewat
+ *     Esc/scrim fokus kembali ke tombol yang membukanya.
  *
  * Navigasi tidak ikut di-render ulang saat berpindah halaman.
  */
@@ -41,6 +58,93 @@ type NavItem = {
 type SidebarGroup = { label?: string; items: NavItem[] }
 
 type RouteHandle = { hideBottomNav?: boolean }
+
+const COLLAPSED_KEY = "pintara-sidebar-collapsed"
+
+function readStoredCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === "1"
+  } catch {
+    /* localStorage tidak tersedia (mode privat ketat) */
+    return false
+  }
+}
+
+/*
+ * Keadaan Sidebar per lebar layar: desktop = ciut/terbuka (tersimpan),
+ * tablet = rail atau laci melayang (tidak disimpan, selalu mulai tertutup).
+ */
+function useShellSidebar({ collapsible }: { collapsible: boolean }) {
+  const isWide = useMediaQuery(WIDE_DESKTOP_QUERY)
+  const { pathname } = useLocation()
+  const [desktopCollapsed, setDesktopCollapsed] =
+    React.useState(readStoredCollapsed)
+  const [drawerOpen, setDrawerOpen] = React.useState(false)
+  /* Elemen yang membuka laci (tombol "Buka"), untuk mengembalikan fokus */
+  const returnFocusRef = React.useRef<HTMLElement | null>(null)
+  const restoreFocusRef = React.useRef(false)
+
+  /* Tutup lewat Esc/scrim: fokus kembali ke pembuka laci */
+  const dismissDrawer = React.useCallback(() => {
+    restoreFocusRef.current = true
+    setDrawerOpen(false)
+  }, [])
+
+  /* Tutup laci saat berpindah halaman atau melewati batas 1024px */
+  const [prev, setPrev] = React.useState({ pathname, isWide })
+  if (prev.pathname !== pathname || prev.isWide !== isWide) {
+    setPrev({ pathname, isWide })
+    setDrawerOpen(false)
+  }
+
+  React.useEffect(() => {
+    if (!drawerOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      /* Esc yang sudah ditangani popup lain (dialog, menu Tema) diabaikan */
+      if (event.key === "Escape" && !event.defaultPrevented) dismissDrawer()
+    }
+    /* Kunci scroll halaman di belakang laci */
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
+    root.style.overflow = "hidden"
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("keydown", onKeyDown)
+      root.style.overflow = previousOverflow
+    }
+  }, [drawerOpen, dismissDrawer])
+
+  React.useEffect(() => {
+    if (drawerOpen || !restoreFocusRef.current) return
+    restoreFocusRef.current = false
+    returnFocusRef.current?.focus()
+  }, [drawerOpen])
+
+  const setCollapsed = (next: boolean) => {
+    if (!isWide) {
+      if (!next && document.activeElement instanceof HTMLElement) {
+        returnFocusRef.current = document.activeElement
+      }
+      if (next) restoreFocusRef.current = true
+      setDrawerOpen(!next)
+      return
+    }
+    setDesktopCollapsed(next)
+    try {
+      localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0")
+    } catch {
+      /* abaikan: pilihan hanya berlaku selama sesi */
+    }
+  }
+
+  return {
+    isWide,
+    collapsed: isWide ? collapsible && desktopCollapsed : !drawerOpen,
+    setCollapsed,
+    drawer: !isWide && drawerOpen,
+    closeDrawer: dismissDrawer,
+  }
+}
 
 function useIsActive(item: NavItem) {
   return useMatch({ path: item.to, end: item.end ?? false }) != null
@@ -112,68 +216,106 @@ function AppShell({
    */
   sidebarToggleLead?: React.ReactNode
 }) {
+  const { isWide, collapsed, setCollapsed, drawer, closeDrawer } =
+    useShellSidebar({
+      /* Sidebar berkelompok pengelola tidak bisa diciutkan di desktop (Figma) */
+      collapsible: !sidebarGroups,
+    })
+  /* Laci tablet melayang di atas konten; tempat rail 80px tetap dipertahankan */
+  const sidebarProps = {
+    collapsed,
+    onCollapsedChange: setCollapsed,
+    className: cn(drawer && "fixed inset-y-0 left-0 z-40 shadow-xl"),
+  }
   const hideBottomNav = useMatches().some(
     (match) => (match.handle as RouteHandle | undefined)?.hideBottomNav
   )
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      {sidebarGroups ? (
-        /* Figma Sidebar / Pengelola: jarak antargrup 8px agar muat 900px */
-        <Sidebar className="hidden gap-ns-s lg:sticky lg:top-0 lg:flex lg:h-dvh">
-          <SidebarBrand />
-          <SidebarNav aria-label="Menu utama" className="flex-1 gap-ns-s">
-            {sidebarGroups.map((group, index) => (
-              <div
-                key={group.label ?? index}
-                role="group"
-                aria-label={group.label}
-                className="flex flex-col gap-ns-3xs"
+      {/* sticky = stacking context sendiri: naik di atas scrim saat laci terbuka */}
+      <div
+        className={cn(
+          "hidden shrink-0 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-20 wide:w-auto",
+          drawer && "z-40"
+        )}
+      >
+        {sidebarGroups ? (
+          /* Figma Sidebar / Pengelola: jarak antargrup 8px agar muat 900px */
+          <Sidebar
+            {...sidebarProps}
+            className={cn("gap-ns-s", sidebarProps.className)}
+          >
+            <SidebarBrand />
+            <SidebarNav aria-label="Menu utama" className="flex-1 gap-ns-s">
+              {sidebarGroups.map((group, index) => (
+                <div
+                  key={group.label ?? index}
+                  role="group"
+                  aria-label={group.label}
+                  className="flex flex-col gap-ns-3xs"
+                >
+                  {group.label && !collapsed && (
+                    <p className="px-ns-m py-ns-2xs text-caption font-bold text-grayscale-text-caption uppercase">
+                      {group.label}
+                    </p>
+                  )}
+                  {group.items.map((item) => (
+                    <SideItem key={item.to} item={item} />
+                  ))}
+                </div>
+              ))}
+            </SidebarNav>
+            {(sidebarUtilityItems?.length ||
+              sidebarFooter ||
+              sidebarUtilityLead) && (
+              <SidebarNav
+                aria-label="Menu lainnya"
+                className="gap-ns-3xs border-t border-grayscale-surface-disabled pt-ns-m"
               >
-                {group.label && (
-                  <p className="px-ns-m py-ns-2xs text-caption font-bold text-grayscale-text-caption uppercase">
-                    {group.label}
-                  </p>
-                )}
-                {group.items.map((item) => (
+                {sidebarUtilityLead}
+                {sidebarUtilityItems?.map((item) => (
                   <SideItem key={item.to} item={item} />
                 ))}
-              </div>
-            ))}
-          </SidebarNav>
-          {(sidebarUtilityItems?.length || sidebarFooter || sidebarUtilityLead) && (
-            <SidebarNav
-              aria-label="Menu lainnya"
-              className="gap-ns-3xs border-t border-grayscale-surface-disabled pt-ns-m"
-            >
-              {sidebarUtilityLead}
-              {sidebarUtilityItems?.map((item) => (
-                <SideItem key={item.to} item={item} />
-              ))}
-              {sidebarFooter}
-            </SidebarNav>
-          )}
-        </Sidebar>
-      ) : (
-        <Sidebar className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh">
-          <SidebarBrand />
-          <SidebarNav aria-label="Menu utama" className="flex-1">
-            {sidebarItems.map((item) => (
-              <SideItem key={item.to} item={item} />
-            ))}
-          </SidebarNav>
-          {sidebarUtilityList.length > 0 && (
-            <SidebarNav aria-label="Menu lainnya">
-              {sidebarUtilityList.map((item) => (
+                {sidebarFooter}
+              </SidebarNav>
+            )}
+            {/* Tombol buka/tutup laci hanya di tablet */}
+            {!isWide && <SidebarToggle collapseLabel="Tutup sidebar" />}
+          </Sidebar>
+        ) : (
+          <Sidebar {...sidebarProps}>
+            <SidebarBrand />
+            <SidebarNav aria-label="Menu utama" className="flex-1">
+              {sidebarItems.map((item) => (
                 <SideItem key={item.to} item={item} />
               ))}
             </SidebarNav>
-          )}
-          <SidebarToggle lead={sidebarToggleLead} />
-        </Sidebar>
+            {sidebarUtilityList.length > 0 && (
+              <SidebarNav aria-label="Menu lainnya">
+                {sidebarUtilityList.map((item) => (
+                  <SideItem key={item.to} item={item} />
+                ))}
+              </SidebarNav>
+            )}
+            <SidebarToggle
+              lead={sidebarToggleLead}
+              collapseLabel={isWide ? undefined : "Tutup sidebar"}
+            />
+          </Sidebar>
+        )}
+      </div>
+
+      {drawer && (
+        <div
+          aria-hidden="true"
+          data-slot="sidebar-scrim"
+          onClick={closeDrawer}
+          className="fixed inset-0 z-30 hidden bg-neutral-black/30 animate-in fade-in-0 lg:block dark:bg-neutral-black/60"
+        />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div inert={drawer} className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </div>
 

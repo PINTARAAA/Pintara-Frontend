@@ -38,7 +38,11 @@ function PageHeader({
     <header
       data-slot="page-header"
       className={cn(
-        "flex w-full justify-between gap-ns-l",
+        /*
+         * flex-wrap: bila judul + aksi tidak muat sebaris (mis. tablet), aksi
+         * turun ke baris berikutnya alih-alih menjepit judul kata per kata
+         */
+        "flex w-full flex-wrap justify-between gap-ns-l",
         subtitle != null ? "items-center" : "items-end",
         className
       )}
@@ -76,7 +80,9 @@ function PageHeader({
         )}
       </div>
       {actions != null && (
-        <div className="flex shrink-0 items-center gap-ns-m">{actions}</div>
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-ns-m">
+          {actions}
+        </div>
       )}
     </header>
   )

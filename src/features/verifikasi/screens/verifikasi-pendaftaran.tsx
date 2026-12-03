@@ -116,15 +116,15 @@ function VerifikasiPendaftaran() {
           <NotificationButton to="/pengelola/notifikasi" unread={unread} />
         }
         subheader={
-          <div className="gap-ns-s lg:gap-ns-2xl flex flex-col lg:flex-row lg:items-end lg:justify-between">
-            <div className="gap-ns-s lg:gap-ns-m flex items-end lg:w-95">
+          <div className="gap-ns-s lg:gap-ns-2xl flex flex-col wide:flex-row wide:items-end wide:justify-between">
+            <div className="gap-ns-s lg:gap-ns-m flex items-end wide:w-95">
               <SearchField value={query} onCommit={(q) => update({ q })} />
               <LevelFilter
                 value={level}
                 onValueChange={(v) => update({ jenjang: v })}
               />
             </div>
-            <TabsList className="border-grayscale-border-default w-full border-b *:-mb-px lg:order-first lg:w-105">
+            <TabsList className="border-grayscale-border-default w-full border-b *:-mb-px wide:order-first wide:w-105">
               {TABS.map((t) => (
                 <TabsTrigger key={t.param} value={t.param}>
                   {t.label}

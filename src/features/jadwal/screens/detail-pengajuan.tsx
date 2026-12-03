@@ -72,12 +72,12 @@ function DetailPengajuan() {
          * Mobile: urutan DOM (ringkasan · alasan · progres). Desktop: grid,
          * progres di kolom kiri membentang dua baris; ringkasan + alasan kanan.
          */
-        <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
+        <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
           <ChangeSummaryCard
             request={request}
-            className="lg:col-start-2 lg:row-start-1"
+            className="wide:col-start-2 wide:row-start-1"
           />
-          <Card size="compact" className="lg:col-start-2 lg:row-start-2">
+          <Card size="compact" className="wide:col-start-2 wide:row-start-2">
             <CardHeader>
               <CardTitle>Alasan perubahan</CardTitle>
             </CardHeader>
@@ -87,7 +87,7 @@ function DetailPengajuan() {
           </Card>
           <ChangeProgressCard
             request={request}
-            className="lg:col-start-1 lg:row-span-2 lg:row-start-1"
+            className="wide:col-start-1 wide:row-span-2 wide:row-start-1"
           />
         </div>
       ) : null}

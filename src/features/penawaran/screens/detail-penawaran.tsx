@@ -147,10 +147,10 @@ function DetailPenawaran() {
            * Mobile: Progres → Ringkasan → Pesan (ditumpuk).
            * Desktop: Ringkasan + Pesan di kolom kiri, Progres 420px di kanan.
            */}
-          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
+          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
             <Card
               size="compact"
-              className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+              className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
             >
               <CardHeader>
                 <CardTitle>Progres penugasan</CardTitle>
@@ -162,11 +162,11 @@ function DetailPenawaran() {
 
             <OfferSummaryCard
               offer={offer}
-              className="lg:col-start-1 lg:row-start-1"
+              className="wide:col-start-1 wide:row-start-1"
             />
 
             {offer.message && (
-              <Card size="compact" className="lg:col-start-1 lg:row-start-2">
+              <Card size="compact" className="wide:col-start-1 wide:row-start-2">
                 <CardHeader>
                   <CardTitle>Pesan untuk tutor</CardTitle>
                 </CardHeader>

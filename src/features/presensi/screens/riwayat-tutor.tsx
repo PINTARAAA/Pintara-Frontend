@@ -127,14 +127,14 @@ function RiwayatTutor() {
              * Mobile: ringkasan lalu daftar (urutan DOM). Desktop: daftar di
              * kolom kiri, ringkasan 380px di kanan.
              */
-            <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-ns-4xl">
+            <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-ns-4xl">
               <SummaryCard
                 data={data}
-                className="lg:col-start-2 lg:row-start-1"
+                className="wide:col-start-2 wide:row-start-1"
               />
               <DashboardSection
                 title="Riwayat sesi"
-                className="lg:col-start-1 lg:row-start-1"
+                className="wide:col-start-1 wide:row-start-1"
               >
                 <ExpandableList
                   /* Filter berubah → daftar kembali ringkas */

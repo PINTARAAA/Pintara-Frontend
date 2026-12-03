@@ -111,7 +111,7 @@ function RincianHonor() {
           </section>
 
           {/* Desktop: Perhitungan di kiri, Pengambilan/Pembayaran 420px kanan */}
-          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
+          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
             <Card size="compact">
               <CardHeader className="gap-ns-2xs">
                 <CardTitle>Perhitungan</CardTitle>

@@ -201,8 +201,8 @@ function ReviewForm({ review }: { review: ChangeReview }) {
        * Mobile: ditumpuk. Desktop: Perubahan + cek bentrok di kolom kiri,
        * Persetujuan pihak terkait 420px di kanan.
        */}
-      <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
-        <Card size="compact" className="lg:col-start-1 lg:row-start-1">
+      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+        <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader>
             <CardTitle>Perubahan</CardTitle>
           </CardHeader>
@@ -227,7 +227,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
 
         {conflict ? (
           <AlertBanner
-            className="lg:col-start-1 lg:row-start-2"
+            className="wide:col-start-1 wide:row-start-2"
             status="error"
             title="Jadwal baru bentrok"
             description={
@@ -238,7 +238,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           />
         ) : (
           <AlertBanner
-            className="lg:col-start-1 lg:row-start-2"
+            className="wide:col-start-1 wide:row-start-2"
             status="success"
             title="Tidak bentrok"
             description={`${toSession.day} ${formatRange(toSession)} kosong untuk ${tutorShort} dan ${student}.`}
@@ -246,7 +246,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         )}
 
         <fieldset
-          className="gap-ns-m flex flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className="gap-ns-m flex flex-col wide:col-start-2 wide:row-span-2 wide:row-start-1"
           aria-describedby="consent-help"
           disabled={!!conflict}
         >

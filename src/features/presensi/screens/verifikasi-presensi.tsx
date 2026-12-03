@@ -152,17 +152,17 @@ function VerifikasiPresensi() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "gap-ns-2xl lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
+            "gap-ns-2xl lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
             query.isPlaceholderData && "opacity-60"
           )}
         >
           {/* Desktop: pil periode pindah ke Page header */}
           <div className="lg:hidden">{periodPill}</div>
 
-          <SummaryCard data={data} className="lg:col-start-2 lg:row-start-1" />
+          <SummaryCard data={data} className="wide:col-start-2 wide:row-start-1" />
 
           <div className="gap-ns-2xl grid lg:contents">
-            <div className="gap-ns-2xl flex flex-col lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            <div className="gap-ns-2xl flex flex-col wide:col-start-1 wide:row-span-2 wide:row-start-1">
               {data.objections.length > 0 && (
                 <DashboardSection title="Keberatan wali">
                   <DashboardList>
@@ -208,7 +208,7 @@ function VerifikasiPresensi() {
               )}
             </div>
 
-            <div className="gap-ns-m flex flex-col lg:col-start-2 lg:row-start-2">
+            <div className="gap-ns-m flex flex-col wide:col-start-2 wide:row-start-2">
               {data.waiting + data.notCollected > 0 && (
                 <DashboardSection
                   title={`Belum lengkap · ${data.waiting + data.notCollected}`}

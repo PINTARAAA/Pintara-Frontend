@@ -127,7 +127,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
   ]
 
   return (
-    <div className="hidden flex-1 grid-cols-[minmax(0,1fr)_22.5rem] gap-ns-4xl lg:grid">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:content-normal wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
         <DashboardSection title="Perlu tindakan" headingClassName="text-headline">
           <TaskActionList
@@ -184,7 +184,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
         </DashboardSection>
       </div>
 
-      <aside className="border-l border-grayscale-surface-disabled pl-ns-4xl">
+      <aside className="wide:border-l wide:border-grayscale-surface-disabled wide:pl-ns-4xl">
         <DashboardSection
           title={`Tagihan ${data.billing.month}`}
           headingClassName="text-headline"

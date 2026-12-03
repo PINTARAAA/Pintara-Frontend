@@ -197,7 +197,7 @@ const FAQ = [
 
 /* Latar seksi bergantian (Figma Colors/Neutral/200); mode gelap ikut token */
 const altSection = "bg-neutral-200 dark:bg-grayscale-surface-subtitle"
-const sectionPad = "px-ns-xl py-14 lg:px-30 lg:py-28"
+const sectionPad = "px-ns-xl py-14 lg:px-ns-4xl xl:px-30 lg:py-28"
 
 function Logo({ size = "md", tone = "primary" }: { size?: "sm" | "md"; tone?: "primary" | "inverse" }) {
   return (
@@ -264,7 +264,7 @@ function useActiveSection() {
 function Navbar({ activeId }: { activeId: string }) {
   const [menuOpen, setMenuOpen] = React.useState(false)
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-grayscale-border-disabled bg-grayscale-surface-default px-ns-xl py-ns-m lg:px-30 lg:py-ns-xl">
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-grayscale-border-disabled bg-grayscale-surface-default px-ns-xl py-ns-m lg:px-ns-4xl xl:px-30 lg:py-ns-xl">
       <RouterLink to="/" aria-label="PINTARA, beranda" className="flex items-center rounded-(--comp-radius-sm) outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter">
         <span className="lg:hidden">
           <Logo />
@@ -280,7 +280,7 @@ function Navbar({ activeId }: { activeId: string }) {
         </span>
       </RouterLink>
 
-      <nav aria-label="Navigasi halaman" className="hidden gap-ns-4xl lg:flex">
+      <nav aria-label="Navigasi halaman" className="hidden gap-ns-4xl xl:flex">
         {NAV.map((item) => (
           <a
             key={item.id}
@@ -306,7 +306,7 @@ function Navbar({ activeId }: { activeId: string }) {
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogPrimitive.Trigger
             aria-label="Buka menu"
-            className="flex size-11 items-center justify-center rounded-(--comp-radius-md) text-grayscale-text-title outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter lg:hidden"
+            className="flex size-11 items-center justify-center rounded-(--comp-radius-md) text-grayscale-text-title outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter xl:hidden"
           >
             <MenuIcon aria-hidden="true" className="size-6" />
           </DialogPrimitive.Trigger>
@@ -323,7 +323,7 @@ function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => vo
     <DialogPrimitive.Portal>
       <DialogPrimitive.Popup
         data-slot="dialog-content"
-        className="fixed inset-0 z-50 flex flex-col bg-grayscale-surface-default transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 lg:hidden"
+        className="fixed inset-0 z-50 flex flex-col bg-grayscale-surface-default transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 xl:hidden"
       >
         <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
         <div className="flex items-center justify-between border-b border-grayscale-border-disabled px-ns-xl py-ns-m">
@@ -448,7 +448,7 @@ function Hero() {
       aria-labelledby="hero-title"
       className={cn(
         altSection,
-        "flex flex-col gap-ns-2xl px-ns-xl pt-ns-3xl pb-12 lg:flex-row lg:items-center lg:gap-16 lg:px-30 lg:pt-24 lg:pb-26"
+        "flex flex-col gap-ns-2xl px-ns-xl pt-ns-3xl pb-12 lg:flex-row lg:items-center lg:gap-16 lg:px-ns-4xl xl:px-30 lg:pt-24 lg:pb-26"
       )}
     >
       {/* xl: kolom teks min. 616px (Figma) agar judul tetap 3 baris meski ada scrollbar */}
@@ -642,7 +642,7 @@ function HowItWorks() {
           </>
         }
       />
-      <ol className="grid gap-ns-2xl lg:grid-cols-4">
+      <ol className="grid gap-ns-2xl lg:grid-cols-2 xl:grid-cols-4">
         {STEPS.map((step, i) => (
           <Step key={step.title} number={i + 1} {...step} />
         ))}
@@ -688,7 +688,7 @@ function Faq() {
 
 function CallToAction() {
   return (
-    <section aria-labelledby="cta-title" className="bg-grayscale-surface-default px-ns-xl py-ns-4xl lg:px-30 lg:py-24">
+    <section aria-labelledby="cta-title" className="bg-grayscale-surface-default px-ns-xl py-ns-4xl lg:px-ns-4xl xl:px-30 lg:py-24">
       <div className="relative flex flex-col gap-ns-xl overflow-hidden rounded-[20px] bg-primary-surface-default px-ns-2xl py-ns-3xl text-primary-text-label lg:flex-row lg:items-center lg:justify-between lg:rounded-[24px] lg:px-16 lg:py-14">
         <span aria-hidden="true" className="absolute -top-20 left-50 size-50 rounded-full bg-neutral-white/10 lg:hidden" />
         <span aria-hidden="true" className="absolute top-45 -left-15 hidden size-50 rounded-full bg-neutral-white/10 lg:block" />
@@ -734,7 +734,7 @@ function Footer() {
     "rounded-sm text-subtitle leading-normal text-neutral-600 outline-none hover:text-neutral-white focus-visible:ring-2 focus-visible:ring-neutral-white"
 
   return (
-    <footer className="flex flex-col gap-ns-2xl bg-primary-900 px-ns-xl pt-ns-4xl pb-ns-3xl lg:gap-12 lg:px-30 lg:pt-18 lg:pb-ns-4xl">
+    <footer className="flex flex-col gap-ns-2xl bg-primary-900 px-ns-xl pt-ns-4xl pb-ns-3xl lg:gap-12 lg:px-ns-4xl xl:px-30 lg:pt-18 lg:pb-ns-4xl">
       <div className="flex flex-col gap-ns-2xl lg:flex-row lg:items-start lg:justify-between">
         <div className="flex flex-col gap-ns-2xl lg:w-90 lg:gap-ns-l">
           <Logo tone="inverse" />

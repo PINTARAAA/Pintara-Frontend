@@ -105,7 +105,7 @@ function ProfilSiswa() {
             status={student.status}
           />
           {/* Desktop (Figma "Data Siswa / Profil (Desktop)"): 3 kolom */}
-          <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-3">
+          <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2 xl:grid-cols-3">
             <InfoCard
               title="Data siswa"
               rows={[

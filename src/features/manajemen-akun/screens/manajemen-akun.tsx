@@ -98,9 +98,9 @@ function ManajemenAkun() {
           </TopAppBarButton>
         }
         subheader={
-          <div className="gap-ns-s lg:gap-ns-2xl flex flex-col lg:flex-row lg:items-end lg:justify-between">
+          <div className="gap-ns-s lg:gap-ns-2xl flex flex-col wide:flex-row wide:items-end wide:justify-between">
             <SearchField value={query} onCommit={(q) => update({ q })} />
-            <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px lg:order-first lg:mb-0 lg:w-105">
+            <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px wide:order-first wide:mb-0 wide:w-105">
               {ROLES.map((r) => (
                 <TabsTrigger key={r.value} value={r.value}>
                   {r.label}
@@ -225,7 +225,7 @@ function SearchField({
   }, [draft, value])
 
   return (
-    <div className="relative lg:w-90 lg:shrink-0">
+    <div className="relative wide:w-90 wide:shrink-0">
       <Input
         type="search"
         aria-label="Cari nama, email, atau username"

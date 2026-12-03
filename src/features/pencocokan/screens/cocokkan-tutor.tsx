@@ -212,8 +212,8 @@ function CandidatePicker({
           aria-label="Kandidat tutor"
           value={effectiveId}
           onValueChange={(v) => setSelectedId(v as string)}
-          /* Mobile: ditumpuk; desktop: tiga kolom, gap 24 */
-          className="gap-ns-l lg:grid-cols-3 lg:gap-ns-2xl"
+          /* Mobile: ditumpuk; tablet: dua kolom; desktop lebar: tiga kolom, gap 24 */
+          className="gap-ns-l lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3"
         >
           {candidates.map((c) => (
             <TutorCandidate

@@ -109,7 +109,7 @@ function DetailPresensi() {
           }}
         />
       ) : session && record ? (
-        <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl">
+        <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl">
           <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
             <Card size="compact">
               <CardHeader>
