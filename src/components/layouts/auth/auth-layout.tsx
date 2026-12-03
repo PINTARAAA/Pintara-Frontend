@@ -154,7 +154,7 @@ function AuthLayout({
           className
         )}
       >
-        <div className="flex w-full flex-col gap-ns-2xl lg:max-w-100 lg:gap-ns-3xl">
+        <div className="mx-auto flex w-full max-w-120 flex-col gap-ns-2xl lg:max-w-100 lg:gap-ns-3xl">
           <div className="flex flex-col gap-ns-2xs lg:gap-ns-s">
             <h1 className="text-headline font-bold text-grayscale-text-title lg:text-h3">
               {title}

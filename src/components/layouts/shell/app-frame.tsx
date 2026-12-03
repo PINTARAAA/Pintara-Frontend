@@ -5,10 +5,12 @@ import { cn } from "@/lib/styles"
 /*
  * AppFrame · bingkai terluar semua layar.
  *
- * Mobile (< lg): kolom mobile di tengah (maks. 480px), sesuai desain
- *   Figma PINTARA yang mobile-first (375 × 812).
- * Tablet & desktop (≥ lg, 768px): lebar penuh; navigasi pindah ke Sidebar
- *   (lihat AppShell).
+ * Selalu selebar layar. Mobile (< lg, Figma 375 × 812) memakai tata letak
+ *   mobile; di 481–767px (ponsel landscape, jendela sempit) tata letak itu
+ *   ikut melebar alih-alih dikunci ke kolom 480px dengan ruang kosong di
+ *   kiri-kanan. Layar yang isinya perlu dibatasi (form masuk, hasil)
+ *   memakai max-w-120 sendiri.
+ * Tablet & desktop (≥ lg, 768px): navigasi pindah ke Sidebar (lihat AppShell).
  */
 function AppFrame({ className, children, ...props }: React.ComponentProps<"div">) {
   return (
@@ -16,8 +18,7 @@ function AppFrame({ className, children, ...props }: React.ComponentProps<"div">
       <div
         data-slot="app-frame"
         className={cn(
-          "relative mx-auto flex min-h-dvh w-full max-w-120 flex-col bg-grayscale-surface-subtitle sm:shadow-lg",
-          "lg:max-w-none lg:shadow-none",
+          "relative flex min-h-dvh w-full flex-col bg-grayscale-surface-subtitle",
           className
         )}
         {...props}
