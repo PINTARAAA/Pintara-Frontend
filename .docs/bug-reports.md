@@ -121,7 +121,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/shared/honor.service.ts` (notifikasi pengelola saat tutor melaporkan selisih): `to: /pengelola/honor/:bulan/:tutorId`.
 - **Masalah:** route FE untuk Rincian Honor adalah `/pengelola/keuangan/honor/:month/:tutorId`.
 - **Dampak:** mengetuk notifikasi membuka halaman tidak ditemukan. Sementara ini FE memasang route pengalih `/pengelola/honor/:month/:tutorId` → `/pengelola/keuangan/honor/:month/:tutorId` (sudah diuji), jadi notifikasi tetap bisa dibuka. Pengalih bisa dihapus setelah BE diperbaiki.
-- **Saran:** ubah menjadi `` `/pengelola/keuangan/honor/${monthKey(active)}/${tutorId}` ``. Daftar lengkap tujuan notifikasi baru ada di `integration-mapping.md` §4.
+- **Saran:** ubah menjadi `` `/pengelola/keuangan/honor/${monthKey(active)}/${tutorId}` ``. Tujuan notifikasi lain yang perlu diubah ada di `api-docs.md` bagian 3.1 (TL-5 s.d. TL-7).
 
 ### 3.3 🟢 Kecil
 
