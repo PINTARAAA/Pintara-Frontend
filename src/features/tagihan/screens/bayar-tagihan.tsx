@@ -250,7 +250,7 @@ function PaymentForm({
         </Button>
       }
     >
-      <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_21.25rem] lg:items-start lg:gap-ns-4xl">
+      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] lg:items-start lg:gap-ns-4xl">
         <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
           <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
             <p className="text-caption text-grayscale-text-caption">

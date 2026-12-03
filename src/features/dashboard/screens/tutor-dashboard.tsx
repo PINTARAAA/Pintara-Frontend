@@ -171,7 +171,7 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
   ]
 
   return (
-    <div className="hidden flex-1 grid-cols-[minmax(0,1fr)_21.25rem] gap-ns-4xl lg:grid">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
         <DashboardSection
           title={
@@ -200,7 +200,7 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
         </DashboardSection>
       </div>
 
-      <aside className="flex flex-col border-l border-grayscale-border-default pl-ns-4xl">
+      <aside className="flex flex-col wide:border-l wide:border-grayscale-border-default wide:pl-ns-4xl">
         <DashboardSection
           title={`Rekap ${recap.month}`}
           headingClassName="flex min-h-9 items-center text-headline"

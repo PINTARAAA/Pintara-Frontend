@@ -137,10 +137,10 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
      * terverifikasi). Desktop: grid, tiga daftar di kolom kiri membentang dua
      * baris; ringkasan + Terverifikasi di kanan.
      */
-    <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
+    <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
       <section
         aria-label="Ringkasan presensi"
-        className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l lg:col-start-2 lg:row-start-1"
+        className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l wide:col-start-2 wide:row-start-1"
       >
         <div className="flex flex-col gap-ns-s leading-normal">
           <p className="text-body font-bold text-grayscale-text-title">
@@ -170,7 +170,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
         />
       </section>
 
-      <div className="contents lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
+      <div className="contents wide:col-start-1 wide:row-span-2 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
         {data.disputed.length > 0 && (
           <DashboardSection title="Dikeberatan wali">
             <DashboardList>
@@ -225,7 +225,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
       </div>
 
       {data.verified.length > 0 && (
-        <section className="flex flex-col gap-ns-m lg:col-start-2 lg:row-start-2">
+        <section className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-2">
           <div className="flex items-center justify-between gap-ns-s">
             <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
               Terverifikasi

@@ -30,7 +30,7 @@ function MasterFilters({
   onChange: (patch: Partial<Record<"q" | FilterKey, string>>) => void
 }) {
   return (
-    <div className="gap-ns-m lg:gap-ns-l flex flex-col lg:flex-row lg:items-center">
+    <div className="gap-ns-m lg:gap-ns-l flex flex-col wide:flex-row wide:items-center">
       <SearchField
         label={searchLabel}
         value={filter.query ?? ""}

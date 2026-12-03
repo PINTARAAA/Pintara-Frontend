@@ -162,7 +162,7 @@ function Summary({
 
   return (
     /* Desktop: Bagian lembaga + Perhitungan di kiri, Telusuri 420px kanan */
-    <div className="lg:gap-x-ns-4xl contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+    <div className="lg:gap-x-ns-4xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
         <section
           aria-label="Bagian lembaga"

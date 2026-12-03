@@ -151,13 +151,13 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
    * catatan mengisi kolom kanan 400px.
    */
   return (
-    <div className="grid gap-ns-2xl lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
-      <DashboardSection title="Segera dibayar" className="lg:row-span-2">
+    <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+      <DashboardSection title="Segera dibayar" className="wide:row-span-2">
         <PriorityBill bill={priority} />
       </DashboardSection>
 
       {others.length > 0 && (
-        <DashboardSection title="Tagihan lain" className="lg:col-start-2">
+        <DashboardSection title="Tagihan lain" className="wide:col-start-2">
           <DashboardList>
             {others.map((bill) => (
               <ListItem
@@ -174,7 +174,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
         </DashboardSection>
       )}
 
-      <p className="text-center text-caption leading-normal text-grayscale-text-caption lg:col-start-2">
+      <p className="text-center text-caption leading-normal text-grayscale-text-caption wide:col-start-2">
         Tagihan yang sudah lunas tersimpan di Riwayat Pembayaran.
       </p>
     </div>

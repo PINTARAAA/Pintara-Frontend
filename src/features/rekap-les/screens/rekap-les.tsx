@@ -132,7 +132,7 @@ function RekapLes() {
               <div
                 aria-busy={query.isPlaceholderData}
                 className={cn(
-                  "gap-ns-l lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start",
+                  "gap-ns-l lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid wide:grid-cols-[minmax(0,1fr)_380px] lg:items-start",
                   query.isPlaceholderData && "opacity-60",
                 )}
               >
@@ -237,7 +237,7 @@ function SummaryCard({ title, caption }: { title: string; caption: string }) {
   return (
     <section
       aria-label="Ringkasan"
-      className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal lg:col-start-2 lg:row-start-1"
+      className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal wide:col-start-2 wide:row-start-1"
     >
       <p className="text-body text-grayscale-text-title font-bold">{title}</p>
       <p className="text-caption text-grayscale-text-caption">{caption}</p>
@@ -248,7 +248,7 @@ function SummaryCard({ title, caption }: { title: string; caption: string }) {
 /* Desktop: isi tab (keterangan, daftar, tombol lihat) di kolom kiri */
 function LeftColumn({ children }: { children: React.ReactNode }) {
   return (
-    <div className="lg:gap-ns-l contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
+    <div className="lg:gap-ns-l contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
       {children}
     </div>
   )

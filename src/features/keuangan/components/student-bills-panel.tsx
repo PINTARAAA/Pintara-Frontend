@@ -153,10 +153,10 @@ function BillList({ data }: { data: StudentBillList }) {
 
   return (
     /* Desktop: daftar di kiri, ringkasan 420px di kanan */
-    <div className="lg:gap-x-ns-4xl contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+    <div className="lg:gap-x-ns-4xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <section
         aria-label="Ringkasan tagihan"
-        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal lg:col-start-2 lg:row-start-1"
+        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal wide:col-start-2 wide:row-start-1"
       >
         <div className="gap-ns-s flex flex-col">
           <p className="text-body text-grayscale-text-title font-bold">
@@ -209,7 +209,7 @@ function BillList({ data }: { data: StudentBillList }) {
         </ul>
       </section>
 
-      <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
+      <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
         {data.unpaid.length > 0 && (
           <BillSection
             title={`Belum bayar · ${data.unpaid.length}`}

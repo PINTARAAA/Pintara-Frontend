@@ -206,8 +206,8 @@ function ReviewForm({ session }: { session: TutorSession }) {
        * Mobile: ditumpuk. Desktop: Keberatan wali + Data dari tutor di kolom
        * kiri, formulir koreksi 420px di kanan (jarak 40).
        */}
-      <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
-        <Card size="compact" className="lg:col-start-1 lg:row-start-1">
+      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
+        <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Keberatan wali</CardTitle>
             <p className="text-caption text-grayscale-text-caption leading-normal">
@@ -222,7 +222,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
           </CardContent>
         </Card>
 
-        <Card size="compact" className="lg:col-start-1 lg:row-start-2">
+        <Card size="compact" className="wide:col-start-1 wide:row-start-2">
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Data dari tutor</CardTitle>
             <p className="text-caption text-grayscale-text-caption leading-normal">
@@ -250,7 +250,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
           noValidate
           aria-label="Formulir tinjauan keberatan"
           onSubmit={(e) => e.preventDefault()}
-          className="gap-ns-l flex flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className="gap-ns-l flex flex-col wide:col-start-2 wide:row-span-2 wide:row-start-1"
         >
           <fieldset
             className="gap-ns-m flex flex-col"

@@ -83,22 +83,22 @@ function DetailRiwayat() {
               }}
             />
           )}
-          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl">
+          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl">
             <SessionSummary
               session={session}
-              className="lg:col-start-1 lg:row-start-1"
+              className="wide:col-start-1 wide:row-start-1"
             />
             {!session.cancelReason && (
               <NotesCard
                 session={session}
                 title="Catatan tutor"
-                className="lg:col-start-1 lg:row-start-2"
+                className="wide:col-start-1 wide:row-start-2"
               />
             )}
             {session.review && (
               <ReviewCard
                 review={session.review}
-                className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+                className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
               />
             )}
           </div>

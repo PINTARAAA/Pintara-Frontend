@@ -118,12 +118,12 @@ function RiwayatLes() {
              * Mobile: ringkasan lalu daftar (urutan DOM). Desktop: grid,
              * daftar di kolom kiri, ringkasan 380px di kanan.
              */
-            <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-ns-3xl">
+            <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-ns-3xl">
               {/*
                * Desktop: heading di atas ringkasan agar sejajar dengan
                * judul "Riwayat sesi" di kolom kiri (mobile tanpa heading)
                */}
-              <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-m">
+              <div className="contents wide:col-start-2 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-m">
                 <h2 className="hidden text-body leading-normal font-bold text-grayscale-text-title lg:block">
                   Riwayat Sesi Terlaksana
                 </h2>
@@ -131,7 +131,7 @@ function RiwayatLes() {
               </div>
               <DashboardSection
                 title="Riwayat sesi"
-                className="lg:col-start-1 lg:row-start-1"
+                className="wide:col-start-1 wide:row-start-1"
               >
                 <ExpandableList
                   /* Filter berubah → daftar kembali ringkas */

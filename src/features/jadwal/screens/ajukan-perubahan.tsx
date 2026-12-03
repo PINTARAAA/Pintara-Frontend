@@ -275,7 +275,7 @@ export function ChangeForm({
         </Button>
       }
     >
-      <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_21.25rem] lg:items-start lg:gap-ns-4xl">
+      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] lg:items-start lg:gap-ns-4xl">
         <form
           noValidate
           aria-label="Formulir pengajuan perubahan jadwal"

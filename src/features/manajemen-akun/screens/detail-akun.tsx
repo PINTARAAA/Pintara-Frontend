@@ -154,8 +154,8 @@ function AccountBody({ account }: { account: AccountDetail }) {
       />
 
       {/* Desktop: Data akun + Siswa tertaut kiri, Tindakan 420px kanan */}
-      <div className="lg:gap-x-ns-3xl contents lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-        <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
+      <div className="lg:gap-x-ns-3xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+        <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
           <InfoCard
             title="Data akun"
             rows={[
@@ -204,7 +204,7 @@ function AccountBody({ account }: { account: AccountDetail }) {
           )}
         </div>
 
-        <section className="gap-ns-m flex flex-col lg:col-start-2 lg:row-start-1">
+        <section className="gap-ns-m flex flex-col wide:col-start-2 wide:row-start-1">
           <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
             Tindakan
           </h2>
