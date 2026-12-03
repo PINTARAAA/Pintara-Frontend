@@ -67,8 +67,9 @@ function Sidebar({
         data-slot="sidebar"
         data-collapsed={collapsed || undefined}
         className={cn(
-          "group/sidebar flex h-full shrink-0 flex-col gap-ns-l border-r border-grayscale-surface-disabled bg-grayscale-surface-default py-ns-l transition-[width] duration-200",
-          collapsed ? "w-20 px-ns-xs" : "w-66 px-ns-m",
+          "group/sidebar flex h-full shrink-0 flex-col gap-ns-l overflow-x-hidden overflow-y-auto overscroll-contain border-r border-grayscale-surface-disabled bg-grayscale-surface-default py-ns-l transition-[width] duration-200",
+          /* Rail sempit: scrollbar disembunyikan agar label tidak terpotong */
+          collapsed ? "w-20 px-ns-xs [scrollbar-width:none]" : "w-66 px-ns-m [scrollbar-width:thin]",
           className
         )}
         {...props}
@@ -118,7 +119,11 @@ function SidebarNav({
   return (
     <nav
       data-slot="sidebar-nav"
-      className={cn("flex min-h-0 flex-col gap-ns-2xs overflow-x-hidden overflow-y-auto", className)}
+      /*
+       * Tidak menyusut: bila layar terlalu pendek (mis. ponsel landscape),
+       * seluruh Sidebar yang di-scroll, bukan menu utama yang terjepit habis
+       */
+      className={cn("flex shrink-0 flex-col gap-ns-2xs", className)}
       {...props}
     />
   )
