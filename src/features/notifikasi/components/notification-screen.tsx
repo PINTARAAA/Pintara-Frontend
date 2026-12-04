@@ -61,6 +61,7 @@ function NotificationScreen<Kind extends string>({
   markAllRead,
   emptyDescription,
   desktopPage = false,
+  targetOf = (notification) => notification.to,
 }: {
   query: UseQueryResult<NotificationList<Kind>>
   /* Key yang di-invalidate setelah status baca berubah */
@@ -70,6 +71,8 @@ function NotificationScreen<Kind extends string>({
   markAllRead: () => Promise<void>
   emptyDescription: string
   desktopPage?: boolean
+  /* Tujuan saat notifikasi dibuka; bawaan `to` dari BE */
+  targetOf?: (notification: AppNotification<Kind>) => string
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -92,7 +95,7 @@ function NotificationScreen<Kind extends string>({
       await markRead(notification.id).catch(() => undefined)
       void queryClient.invalidateQueries({ queryKey })
     }
-    navigate(notification.to)
+    navigate(targetOf(notification))
   }
 
   const renderList = (items: AppNotification<Kind>[]) => (

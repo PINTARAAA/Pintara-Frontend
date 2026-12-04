@@ -18,6 +18,8 @@ import {
 import type { Role } from "@/types/auth"
 import type { AppNotification, NotificationList } from "@/types/notifikasi"
 
+import { useNotificationTarget } from "./notification-target"
+
 /*
  * Pemantau notifikasi · dipasang sekali di RoleShell (semua layar peran).
  *
@@ -78,6 +80,12 @@ function NotificationWatcher({ role }: { role: Role }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const watch = WATCH[role]
+  /* Ref: penentu tujuan berubah saat daftar anak dimuat, tanpa memicu toast ulang */
+  const targetOf = useNotificationTarget(role)
+  const targetRef = React.useRef(targetOf)
+  React.useEffect(() => {
+    targetRef.current = targetOf
+  }, [targetOf])
   /* true setelah stream mengantar event; kembali false saat putus */
   const [streaming, setStreaming] = React.useState(false)
   const { data } = useQuery({
@@ -127,7 +135,7 @@ function NotificationWatcher({ role }: { role: Role }) {
         await watch.markRead(target.id).catch(() => undefined)
         void queryClient.invalidateQueries({ queryKey: watch.queryKey })
       }
-      navigate(target?.to ?? `/${role}/notifikasi`)
+      navigate(target ? targetRef.current(target) : `/${role}/notifikasi`)
     }
     const [first] = fresh
     toast.info(
