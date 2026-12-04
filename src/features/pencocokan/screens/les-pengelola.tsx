@@ -13,7 +13,7 @@ import {
   TabsTrigger,
 } from "@/components"
 import {
-  DashboardList,
+  ExpandableList,
   NotificationButton,
 } from "@/features/dashboard/components"
 
@@ -148,8 +148,9 @@ function MatchingPanel({
       <p className="text-caption text-grayscale-text-caption leading-normal">
         Siswa terverifikasi yang belum punya tutor
       </p>
-      <DashboardList>
-        {query.data.map((r) => (
+      <ExpandableList
+        items={query.data}
+        renderItem={(r) => (
           <ListItem
             key={r.id}
             icon={<UserIcon />}
@@ -158,8 +159,8 @@ function MatchingPanel({
             chevron
             render={<Link to={`/pengelola/les/pencocokan/${r.id}`} />}
           />
-        ))}
-      </DashboardList>
+        )}
+      />
     </div>
   )
 }

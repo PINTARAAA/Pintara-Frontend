@@ -6,8 +6,8 @@ import { Link } from "react-router"
 
 import { StatusBadge, DataState, ListItem } from "@/components"
 import {
-  DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import { declineLabel } from "@/features/penawaran/api"
 import type { Offer, OfferList } from "@/types/penawaran"
@@ -69,8 +69,9 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
             title="Belum dikirim"
             description="Tutor sudah dipilih, kirim penawarannya"
           >
-            <DashboardList>
-              {unsent.map(({ registration: r, tutorName }) => (
+            <ExpandableList
+              items={unsent}
+              renderItem={({ registration: r, tutorName }) => (
                 <ListItem
                   key={r.id}
                   icon={<SendIcon />}
@@ -79,15 +80,16 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
                   chevron
                   render={<Link to={`${LES}/penawaran/${r.id}/buat`} />}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           </DashboardSection>
         )}
 
         <DashboardSection title="Menunggu konfirmasi tutor">
           {waiting.length > 0 ? (
-            <DashboardList>
-              {waiting.map((o) => (
+            <ExpandableList
+              items={waiting}
+              renderItem={(o) => (
                 <ListItem
                   key={o.id}
                   icon={<UsersIcon />}
@@ -96,8 +98,8 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
                   chevron
                   render={<Link to={`${LES}/penawaran/${o.id}`} />}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           ) : (
             <p className="text-caption text-grayscale-text-caption leading-normal">
               Tidak ada penawaran yang menunggu jawaban tutor.
@@ -108,11 +110,10 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
 
       {history.length > 0 && (
         <DashboardSection title="Riwayat penawaran">
-          <DashboardList>
-            {history.map((o) => (
-              <HistoryItem key={o.id} offer={o} />
-            ))}
-          </DashboardList>
+          <ExpandableList
+            items={history}
+            renderItem={(o) => <HistoryItem key={o.id} offer={o} />}
+          />
         </DashboardSection>
       )}
     </div>

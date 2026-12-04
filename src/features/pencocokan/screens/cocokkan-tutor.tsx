@@ -45,6 +45,7 @@ import {
   formatRequestedSchedule,
   formatShortAddress,
 } from "@/features/verifikasi/lib"
+import { useExpandable } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { firstName, formatDateTime, toWhatsAppUrl } from "@/lib/format"
 
@@ -145,6 +146,15 @@ function CandidatePicker({
   const effectiveId =
     selectedId ?? (fullMatches > 0 ? candidates[0]?.tutorId : null) ?? null
   const selected = candidates.find((c) => c.tutorId === effectiveId)
+  /*
+   * Kandidat ringkas: 6 teratas (dua baris di desktop) + "Lihat selengkapnya".
+   * Kandidat terpilih di luar 6 teratas tetap ditampilkan.
+   */
+  const list = useExpandable(candidates, CANDIDATES_PREVIEW)
+  const shownCandidates =
+    selected && !list.visible.includes(selected)
+      ? [...list.visible, selected]
+      : list.visible
 
   const save = useMutation({
     mutationFn: (candidate: Candidate) =>
@@ -220,26 +230,41 @@ function CandidatePicker({
       </div>
 
       {candidates.length > 0 ? (
-        <RadioGroup
-          aria-label="Kandidat tutor"
-          value={effectiveId}
-          onValueChange={(v) => setSelectedId(v as string)}
-          /* Mobile: ditumpuk; tablet: dua kolom; desktop lebar: tiga kolom, gap 24 */
-          className="gap-ns-l lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3"
-        >
-          {candidates.map((c) => (
-            <TutorCandidate
-              key={c.tutorId}
-              value={c.tutorId}
-              name={c.name}
-              initials={c.initials}
-              education={c.education}
-              criteria={c.criteria}
-              meta={`Rating ${c.rating.toLocaleString("id-ID")} · ${c.activeStudents} siswa aktif`}
-              score={`Cocok ${c.score}%`}
-            />
-          ))}
-        </RadioGroup>
+        <>
+          <RadioGroup
+            aria-label="Kandidat tutor"
+            value={effectiveId}
+            onValueChange={(v) => setSelectedId(v as string)}
+            /* Mobile: ditumpuk; tablet: dua kolom; desktop lebar: tiga kolom, gap 24 */
+            className="gap-ns-l lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3"
+          >
+            {shownCandidates.map((c) => (
+              <TutorCandidate
+                key={c.tutorId}
+                value={c.tutorId}
+                name={c.name}
+                initials={c.initials}
+                education={c.education}
+                criteria={c.criteria}
+                meta={`Rating ${c.rating.toLocaleString("id-ID")} · ${c.activeStudents} siswa aktif`}
+                score={`Cocok ${c.score}%`}
+              />
+            ))}
+          </RadioGroup>
+          {list.hidden > 0 && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              className="-mt-ns-2xs w-fit self-center"
+              aria-expanded={list.expanded}
+              onClick={list.toggle}
+            >
+              {list.expanded
+                ? "Ringkas"
+                : `Lihat selengkapnya (${list.hidden} lainnya)`}
+            </Button>
+          )}
+        </>
       ) : (
         <DataState
           state="empty"
@@ -250,6 +275,8 @@ function CandidatePicker({
     </DetailScreen>
   )
 }
+
+const CANDIDATES_PREVIEW = 6
 
 function StudentNeeds({
   registration: r,

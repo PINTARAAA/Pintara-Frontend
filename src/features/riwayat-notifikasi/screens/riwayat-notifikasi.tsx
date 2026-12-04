@@ -18,7 +18,7 @@ import {
   ListItem,
   toast,
 } from "@/components"
-import { DashboardList } from "@/features/dashboard/components"
+import { ExpandableList } from "@/features/dashboard/components"
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
 import {
   KIND_LABEL,
@@ -222,8 +222,10 @@ function RiwayatNotifikasi() {
                   {resendAll.isPending ? "Mengirim…" : "Kirim ulang semua"}
                 </Button>
               </div>
-              <DashboardList>
-                {data.failed.map((l) => (
+              <ExpandableList
+                key={params.toString()}
+                items={data.failed}
+                renderItem={(l) => (
                   <ListItem
                     key={l.id}
                     title={KIND_LABEL[l.kind]}
@@ -238,8 +240,8 @@ function RiwayatNotifikasi() {
                     badge={simulatedBadge(l)}
                     render={<Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />}
                   />
-                ))}
-              </DashboardList>
+                )}
+              />
             </section>
           )}
 
@@ -248,8 +250,10 @@ function RiwayatNotifikasi() {
               <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
                 {filter.period === "hari-ini" ? "Terkirim hari ini" : `Terkirim · ${data.sent.length}`}
               </h2>
-              <DashboardList>
-                {data.sent.map((l) => (
+              <ExpandableList
+                key={params.toString()}
+                items={data.sent}
+                renderItem={(l) => (
                   <ListItem
                     key={l.id}
                     title={KIND_LABEL[l.kind]}
@@ -261,8 +265,8 @@ function RiwayatNotifikasi() {
                     badge={simulatedBadge(l)}
                     render={<Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />}
                   />
-                ))}
-              </DashboardList>
+                )}
+              />
             </section>
           )}
         </div>

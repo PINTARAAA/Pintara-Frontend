@@ -16,6 +16,7 @@ import {
 import {
   DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import { attendanceStatusQuery } from "@/features/presensi/api"
 import { getErrorMessage } from "@/lib/api"
@@ -176,8 +177,10 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
       <div className="contents wide:col-start-1 wide:row-span-2 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
         {data.disputed.length > 0 && (
           <DashboardSection title="Dikeberatan wali">
-            <DashboardList>
-              {data.disputed.map((s) => (
+            <ExpandableList
+              key={monthKey(data.month)}
+              items={data.disputed}
+              renderItem={(s) => (
                 <ListItem
                   key={s.id}
                   title={sessionTitle(s)}
@@ -185,15 +188,17 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
                   chevron
                   render={detailLink(s)}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           </DashboardSection>
         )}
 
         {data.waiting.length > 0 && (
           <DashboardSection title="Menunggu validasi wali">
-            <DashboardList>
-              {data.waiting.map((s) => (
+            <ExpandableList
+              key={monthKey(data.month)}
+              items={data.waiting}
+              renderItem={(s) => (
                 <ListItem
                   key={s.id}
                   title={sessionTitle(s)}
@@ -205,15 +210,17 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
                   chevron
                   render={detailLink(s)}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           </DashboardSection>
         )}
 
         {data.notCollected.length > 0 && (
           <DashboardSection title="Belum dikumpulkan">
-            <DashboardList>
-              {data.notCollected.map((s) => (
+            <ExpandableList
+              key={monthKey(data.month)}
+              items={data.notCollected}
+              renderItem={(s) => (
                 <ListItem
                   key={s.id}
                   title={sessionTitle(s)}
@@ -221,8 +228,8 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
                   chevron
                   render={<Link to={`/tutor/presensi/${s.id}`} />}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           </DashboardSection>
         )}
       </div>

@@ -25,6 +25,7 @@ import {
 } from "@/components"
 import {
   DashboardList,
+  ExpandableList,
   DashboardSection,
   NotificationButton,
 } from "@/features/dashboard/components"
@@ -45,6 +46,7 @@ import {
   shortMethod,
 } from "@/features/tagihan/lib"
 import { firstName, formatRupiah } from "@/lib/format"
+import { useExpandable } from "@/hooks"
 import { cn } from "@/lib/styles"
 import type { Bill, BillsOverview, Payment } from "@/types/tagihan"
 
@@ -309,12 +311,25 @@ function PaymentsPanel() {
     groups.set(key, [...(groups.get(key) ?? []), payment])
   }
 
+  return <PaymentGroups groups={[...groups]} />
+}
+
+/* Bulan yang tampil sebelum "Tampilkan bulan sebelumnya" */
+const MONTHS_PREVIEW = 3
+
+/*
+ * Riwayat ringkas: 3 bulan terbaru, tiap bulan 5 transaksi pertama +
+ * "Lihat selengkapnya"; bulan lebih lama dibuka lewat tombol di bawah.
+ */
+function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
+  const months = useExpandable(groups, MONTHS_PREVIEW)
   return (
     <div className="flex flex-col gap-ns-2xl lg:max-w-190">
-      {[...groups].map(([month, items]) => (
+      {months.visible.map(([month, items]) => (
         <DashboardSection key={month} title={month}>
-          <DashboardList>
-            {items.map((payment) => {
+          <ExpandableList
+            items={items}
+            renderItem={(payment) => {
               const status = PAYMENT_STATUS[payment.status]
               return (
                 <ListItem
@@ -339,10 +354,23 @@ function PaymentsPanel() {
                   }
                 />
               )
-            })}
-          </DashboardList>
+            }}
+          />
         </DashboardSection>
       ))}
+      {months.hidden > 0 && (
+        <Button
+          variant="tertiary"
+          size="sm"
+          className="w-fit self-center"
+          aria-expanded={months.expanded}
+          onClick={months.toggle}
+        >
+          {months.expanded
+            ? "Ringkas"
+            : `Tampilkan bulan sebelumnya (${months.hidden} bulan)`}
+        </Button>
+      )}
     </div>
   )
 }

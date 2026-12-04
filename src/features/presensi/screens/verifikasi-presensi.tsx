@@ -29,6 +29,7 @@ import {
 import {
   DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import {
   correctionsQuery,
@@ -171,8 +172,10 @@ function VerifikasiPresensi() {
             <div className="gap-ns-2xl flex flex-col wide:col-start-1 wide:row-span-2 wide:row-start-1">
               {corrections.length > 0 && (
                 <DashboardSection title={`Koreksi dari tutor · ${corrections.length}`}>
-                  <DashboardList>
-                    {corrections.map((c) => (
+                  <ExpandableList
+                    key={monthKey(data.month)}
+                    items={corrections}
+                    renderItem={(c) => (
                       <ListItem
                         key={c.id}
                         icon={<PencilLineIcon />}
@@ -184,15 +187,17 @@ function VerifikasiPresensi() {
                         chevron
                         render={<Link to={`/pengelola/koreksi-presensi/${c.id}`} />}
                       />
-                    ))}
-                  </DashboardList>
+                    )}
+                  />
                 </DashboardSection>
               )}
 
               {data.objections.length > 0 && (
                 <DashboardSection title="Keberatan wali">
-                  <DashboardList>
-                    {data.objections.map((s) => (
+                  <ExpandableList
+                    key={monthKey(data.month)}
+                    items={data.objections}
+                    renderItem={(s) => (
                       <ListItem
                         key={s.id}
                         icon={<TriangleAlertIcon />}
@@ -208,8 +213,8 @@ function VerifikasiPresensi() {
                           <Link to={`/pengelola/presensi/keberatan/${s.id}`} />
                         }
                       />
-                    ))}
-                  </DashboardList>
+                    )}
+                  />
                 </DashboardSection>
               )}
 
@@ -219,8 +224,10 @@ function VerifikasiPresensi() {
                   /* Desktop (Figma): Siap diverifikasi di atas Keberatan */
                   className="lg:order-first"
                 >
-                  <DashboardList>
-                    {data.readyByTutor.map((t) => (
+                  <ExpandableList
+                    key={monthKey(data.month)}
+                    items={data.readyByTutor}
+                    renderItem={(t) => (
                       <ListItem
                         key={t.tutor}
                         icon={<UserIcon />}
@@ -228,8 +235,8 @@ function VerifikasiPresensi() {
                         description={`${t.count} presensi lengkap`}
                         trailingText={t.count}
                       />
-                    ))}
-                  </DashboardList>
+                    )}
+                  />
                 </DashboardSection>
               )}
             </div>

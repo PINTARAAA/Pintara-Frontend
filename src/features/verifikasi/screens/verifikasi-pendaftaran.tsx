@@ -21,7 +21,7 @@ import {
   TabsTrigger,
 } from "@/components"
 import {
-  DashboardList,
+  ExpandableList,
   NotificationButton,
 } from "@/features/dashboard/components"
 
@@ -162,11 +162,13 @@ function VerifikasiPendaftaran() {
                 ? "Diurutkan dari yang paling lama menunggu"
                 : "Diurutkan dari yang terbaru"}
             </p>
-            <DashboardList>
-              {list.data.items.map((r) => (
+            <ExpandableList
+              key={params.toString()}
+              items={list.data.items}
+              renderItem={(r) => (
                 <RegistrationItem key={r.id} registration={r} />
-              ))}
-            </DashboardList>
+              )}
+            />
           </div>
         ) : filtered ? (
           <DataState
