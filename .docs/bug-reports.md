@@ -6,8 +6,8 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 - **Yang diperiksa:** `Pintara-Backend` @ `ec98d21` (`main`), yaitu hasil pengerjaan 15 temuan terbuka di `api-docs.md` (#36–#54).
 - **Cara memeriksa:** membaca kode controller, service, DTO, dan serializer, lalu menjalankan `tsc --noEmit`. Setelah migrasi fase 6 diterapkan (bagian 5), perilaku yang disebut di BUG-10 dan BUG-12 juga dicek dengan server BE lokal saat FE menyambungkan endpoint. Suite e2e (`tests/e2e.test.mjs`) **belum dijalankan** karena suite itu mengubah data DB.
-- **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-21 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
-- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **11 bug penting**, **3 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-27 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
+- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **13 bug penting**, **7 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
 ## 2. Ringkasan & pelacakan
@@ -32,9 +32,15 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-17 | 🟡 | — | Perubahan jadwal "sekali" mengabaikan hari tujuan; "seterusnya" berlaku seminggu terlalu cepat | `POST /pengelola/pengajuan-jadwal/:id` (keputusan) | ⏳ |
 | BUG-18 | 🟡 | #44 | Wali yang belum punya anak terdaftar mendapat 404 di Beranda, Jadwal, dan Riwayat les | `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /wali/riwayat-les` | ⏳ |
 | BUG-19 | 🟡 | #49 | Anak yang sudah berhenti les tidak bisa didaftarkan ulang | `POST /wali/pendaftaran` | ⏳ |
+| BUG-22 | 🟡 | #34, #50 | Hitung ulang honor menghapus konfirmasi tutor dan bisa menghapus riwayat pembayaran honor | `POST /pengelola/honor/hitung` | ⏳ |
+| BUG-23 | 🟡 | #18 | Perbaikan data pendaftaran oleh pengelola tidak sampai ke data siswa | `PUT /pengelola/pendaftaran/:id` | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ⏳ |
 | BUG-20 | 🟢 | #54 | Dua pembayaran bersamaan bisa saling menimpa `bill.paid` | `POST /wali/tagihan/:id/pembayaran` | ⏳ |
 | BUG-21 | 🟢 | — | Wali bisa mengirim pengajuan perubahan jadwal ganda untuk sesi yang sama | `POST /wali/pengajuan-jadwal` | ⏳ |
+| BUG-24 | 🟢 | #45 | Usulan jadwal bisa dikirim dan diterima saat penawaran tutor masih berjalan | `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima` | ⏳ |
+| BUG-25 | 🟢 | — | Peran akun bisa diganti lewat `PUT /pengelola/akun/:id` | `PUT /pengelola/akun/:id` | ⏳ |
+| BUG-26 | 🟢 | — | Cek bentrok jadwal mencocokkan siswa berdasarkan nama, bukan ID | `PUT /pengelola/jadwal` | ⏳ |
+| BUG-27 | 🟢 | — | Notifikasi setelah jadwal pasangan diubah menyebut hari yang lama | `PUT /pengelola/jadwal` (ubah pasangan) | ⏳ |
 
 Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
 
@@ -115,6 +121,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
   - Tentukan ekstensi dari tipe yang sudah divalidasi (`mimeExt`), bukan dari nama asli, dan cek isi file (magic bytes, mis. paket `file-type`).
   - Sajikan `/uploads/` dengan `Content-Disposition: attachment` untuk non-gambar dan `Content-Type` dari kolom `File.mimeType`, atau pindahkan ke domain/bucket terpisah.
   - Di `submitAttendance`, hanya terima file dengan `uploadedById = userId`.
+- **Catatan:** `/uploads/` tidak memerlukan token, termasuk laporan keuangan hasil `POST /pengelola/laporan-keuangan/unduh` (`generateReport` menyimpan lewat `saveBuffer`). Nama file acak membuatnya sulit ditebak, tapi siapa pun yang memegang tautannya bisa mengunduh laporan. Pertimbangkan endpoint unduh yang memeriksa token untuk laporan dan dokumentasi presensi.
 
 ### 3.2 🟡 Penting
 
@@ -214,6 +221,25 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Dampak:** wali harus menghubungi admin, atau mengetik nama anak sedikit berbeda sehingga terbentuk `Student` ganda.
 - **Saran:** pendaftaran dianggap aktif hanya bila `menunggu_verifikasi`, atau `terverifikasi` yang belum punya pasangan atau pasangannya masih `aktif`.
 
+#### BUG-22 · Hitung ulang honor menghapus konfirmasi tutor
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:1715` (`calculateHonor`); `prisma/schema.prisma` (`HonorConfirmation` dan `HonorPayment` → `HonorLine` dengan `onDelete: Cascade`).
+- **Masalah:** setiap hitung ulang menghapus semua `HonorLine` periode itu (`deleteMany`) lalu membuatnya lagi. Karena relasinya cascade:
+  1. `HonorConfirmation` ikut terhapus dan tidak disalin, jadi konfirmasi "sudah diterima" atau laporan selisih dari tutor hilang.
+  2. Pembayaran hanya disalin untuk tutor yang masih masuk rekap baru. Bila tutor itu kini tidak masuk (mis. `ratePerSession` dikosongkan sehingga masuk `skipped`, atau presensinya batal difinalkan), riwayat pembayarannya terhapus permanen.
+  3. Semua tutor menerima notifikasi "Rekap honor siap" lagi setiap kali dihitung ulang.
+- **Reproduksi:** tutor mengonfirmasi honor November → pengelola menekan Hitung ulang November → `GET /tutor/honor/2026-11` menampilkan `confirmation: null` dan tombol konfirmasi muncul lagi.
+- **Dampak:** jejak konfirmasi dan pembayaran honor tidak bisa dipercaya untuk audit keuangan.
+- **Saran:** perbarui baris yang ada (`upsert` per `recapId + tutorId`) alih-alih menghapus dan membuat ulang. Tolak hitung ulang (`409`) bila ada tutor yang sudah dibayar tetapi tidak masuk rekap baru. Kirim notifikasi hanya bila total tutor itu berubah. Bila total berubah setelah tutor mengonfirmasi, kosongkan konfirmasinya secara sengaja dan beri tahu tutor.
+
+#### BUG-23 · Perbaikan data pendaftaran tidak sampai ke data siswa
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:371` (`editRegistration`) dan `:310` (`verifyRegistration`); `modules/wali/wali.service.ts:448` (`submitRegistration` membuat `Student` saat dikirim).
+- **Masalah:** `Student` sudah dibuat (dan `studentId` terisi) sejak wali mengirim pendaftaran. `editRegistration` hanya mengubah `Registration`, dan `verifyRegistration` hanya membuat `Student` bila `studentId` kosong, yang kini tidak pernah terjadi. Nama, kelas, jenjang, sekolah, dan alamat yang dikoreksi pengelola tidak pernah masuk ke `Student`.
+- **Reproduksi:** wali mendaftar dengan kelas "6 SD" → pengelola mengubahnya menjadi "7 SMP" di Ubah Pendaftaran → verifikasi → Data Siswa, jadwal, dan tagihan tetap "Kelas 6 SD".
+- **Dampak:** selain tampilan yang salah, tagihan memakai `student.level` untuk memilih tarif (`billing.service.ts`, `levelOf`), jadi siswa ditagih dengan tarif jenjang yang salah. Alamat lama juga terpakai di penawaran dan pengingat tutor.
+- **Saran:** di `editRegistration`, perbarui juga `Student` yang tertaut (nama, kelas, jenjang, sekolah, alamat), atau salin data pendaftaran ke `Student` saat `verifyRegistration`.
+
 ### 3.3 🟢 Kecil
 
 #### BUG-11 · Teks email lupa password salah konteks
@@ -233,6 +259,30 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/wali/wali.service.ts:787` (`submitChange`).
 - **Masalah:** berbeda dengan `submitChange` tutor, versi wali tidak memeriksa pengajuan terbuka untuk sesi yang sama, dan tidak memeriksa `pair.status = 'aktif'`.
 - **Saran:** samakan dengan tutor: `409 already_processed` + `details.requestId` bila sudah ada pengajuan `ditinjau_pengelola`/`konfirmasi_tutor` untuk `routineId` itu, dan `409` bila pasangan tidak aktif. FE sudah menangani `already_processed` sebagai toast.
+
+#### BUG-24 · Usulan jadwal saat penawaran tutor masih berjalan
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:1081` (`proposeSchedule`), `modules/wali/wali.service.ts` (`acceptProposal`).
+- **Masalah:** `proposeSchedule` hanya menolak bila sudah ada pasangan atau usulan lain yang menunggu, dan tidak memeriksa status pendaftaran maupun penawaran aktif. Saat wali menerima usulan, `matchedTutorId` dikosongkan tetapi `TutorOffer` yang `menunggu_konfirmasi` atau `diterima` dibiarkan. Tutor masih bisa menerima penawaran dengan jadwal lama, dan penawaran itu muncul di "Siap dijadwalkan".
+- **Saran:** tolak usulan (`409 already_sent` + `offerId`) bila ada penawaran yang belum `ditolak`, dan bila pendaftaran tidak `terverifikasi`.
+
+#### BUG-25 · Peran akun bisa diganti lewat ubah akun
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:2249` (`updateAccount`), `AccountInputDto.role`.
+- **Masalah:** `role` ikut disimpan saat ubah. Mengubah wali → tutor tidak membuat `TutorProfile`, sehingga semua endpoint tutor membalas `403 Profil tutor tidak ditemukan`. Mengubah tutor → wali membiarkan profil dan pasangan les aktifnya. FE sudah mengunci pilihan ini ("Peran tidak bisa diganti"), tapi BE tetap menerimanya.
+- **Saran:** abaikan `role` pada `PUT`, atau balas `422` (`field: "role"`) bila berbeda dari peran sekarang.
+
+#### BUG-26 · Cek bentrok jadwal mencocokkan siswa berdasarkan nama
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:3067` (`findScheduleConflict`): `pair.student.name === draft.student?.name`.
+- **Masalah:** dua siswa berbeda dengan nama sama dianggap bentrok, sementara siswa yang namanya baru dikoreksi (BUG-23) lolos dari cek bentrok dengan jadwalnya sendiri.
+- **Saran:** bandingkan `pair.studentId` dengan ID siswa dari draf (pendaftaran atau penawaran).
+
+#### BUG-27 · Notifikasi ubah jadwal pasangan menyebut hari lama
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:835` (`saveSchedule`, cabang `draft.pairId`).
+- **Masalah:** `pair` diambil dari `pair.update` sebelum `pairSession` dihapus dan dibuat ulang, jadi isi notifikasi ke wali dan tutor memakai hari lama. Judulnya juga tetap "Jadwal les ditetapkan"/"Jadwal les baru", bukan "diubah".
+- **Saran:** muat ulang pasangan setelah `createMany` sebelum membuat notifikasi, dan gunakan judul "Jadwal les diubah" untuk cabang ubah.
 
 ## 4. Perbedaan kontrak (bukan bug, mohon dikonfirmasi)
 
