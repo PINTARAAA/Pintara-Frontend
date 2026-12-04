@@ -904,7 +904,7 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 Catatan kerja FE: pembagian branch, commit, dan hasil uji manual per endpoint. Tidak perlu dibaca untuk memperbaiki temuan; disertakan sebagai bukti uji.
 
 <details>
-<summary>Tampilkan riwayat per branch (21 branch, PR #8–#25, #31, `feature/api-integrations`, dan `fix/bug-resolve`)</summary>
+<summary>Tampilkan riwayat per branch (24 branch, PR #8–#25, #31, `feature/api-integrations`, dan PR #39–#43)</summary>
 
 ### Pembagian per branch
 
@@ -935,10 +935,10 @@ Branch #1–#18 di-merge ke `develop` lewat PR #8–#25 (terakhir 30 Nov 2026), 
 | 18 | `feature/dashboard-integration` | ✅ merged (PR #25) | 3 | `dashboard` |
 | 19 | `feature/api-revision` | ✅ merged (PR #31) | 3 baru (+ penyesuaian kontrak) | `pendaftaran`, `penawaran`, `verifikasi`, `jadwal`, `absensi`, `dashboard`, `keuangan`, `presensi`, `data-master`, `notifikasi` |
 | 20 | `feature/api-integrations` | ✅ tahap 1–5 ke `develop`; ⏳ tahap 6–7 (9 endpoint ⬜) menunggu bug BE | 25 baru (fase 6, `ec98d21`) | `penawaran`, `riwayat-notifikasi`, `akun`, `notifikasi`, `keuangan`, `presensi`, `pencocokan`, `pendaftaran`, `jadwal`, `jadwal-les`, `data-master`, `tagihan`, `src/lib/api` |
-| 21 | `fix/bug-resolve` | ⏳ belum di-push | 7 baru (TL-1 s.d. TL-4, 3 endpoint konsultasi #44) + penyesuaian kontrak | `jadwal`, `jadwal-les`, `presensi`, `manajemen-akun`, `data-master`, `riwayat-notifikasi`, `konsultasi`, `verifikasi` |
-| 22 | `feature/tarif-tagihan` | ⏳ belum di-push (bercabang dari `fix/bug-resolve`) | 3 baru (`GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`, #42) + `generatedAt` | `keuangan` |
-| 23 | `feature/ganti-password` | ⏳ belum di-push (bercabang dari `feature/tarif-tagihan`) | 2 baru (`POST /auth/ganti-password`, `POST /auth/lupa-password`, #36) + `mustChangePassword` | `auth`, `akun` |
-| 24 | `feature/formulir-konsultasi` | ⏳ belum di-push (bercabang dari `fix/wali-tanpa-anak`) | 1 baru (`POST /publik/konsultasi`, #44) | `landing` |
+| 21 | `fix/bug-resolve` | ✅ merged (PR #39) | 7 baru (TL-1 s.d. TL-4, 3 endpoint konsultasi #44) + penyesuaian kontrak | `jadwal`, `jadwal-les`, `presensi`, `manajemen-akun`, `data-master`, `riwayat-notifikasi`, `konsultasi`, `verifikasi` |
+| 22 | `feature/tarif-tagihan` | ✅ merged (PR #40) | 3 baru (`GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`, #42) + `generatedAt` | `keuangan` |
+| 23 | `feature/ganti-password` | ✅ merged (PR #41) | 2 baru (`POST /auth/ganti-password`, `POST /auth/lupa-password`, #36) + `mustChangePassword` | `auth`, `akun` |
+| 24 | `feature/formulir-konsultasi` | ✅ merged (PR #43; `fix/wali-tanpa-anak` PR #42 tanpa endpoint baru, BUG-18) | 1 baru (`POST /publik/konsultasi`, #44) | `landing` |
 | | | | **143** ✅ | 11 endpoint ➖ tidak masuk branch mana pun (Lampiran A) |
 
 Branch lain (`slicing/ui/*`, `ui/*`, `chore/code-improvements`) adalah pekerjaan UI/refactor, tidak menyambungkan endpoint.
