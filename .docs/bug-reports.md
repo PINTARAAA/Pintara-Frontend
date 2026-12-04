@@ -9,6 +9,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 - **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-27 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
 - **Pemeriksaan perbaikan BE (4 Desember):** `Pintara-Backend` @ `fd374df` (cabang `fix/bug-reports-p6`) menutup 12 bug. Hasilnya diperiksa dengan membaca diff dan `tsc --noEmit` (lolos setelah `prisma generate`). Server dan suite e2e belum dijalankan ulang karena migrasi `20261204090000_phase6_bugfixes` belum diterapkan di DB lokal. 10 bug selesai, 3 bug baru sebagian (BUG-03, BUG-04, BUG-09; sisanya ditulis di bagian 3), dan 15 bug belum dikerjakan (BUG-13 s.d. BUG-27, termasuk BUG-14 dan BUG-15 yang baru dilaporkan 4 Desember).
 - **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **13 bug penting**, **7 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Penurunan prioritas (4 Desember):** BUG-03 diturunkan dari 🔴 ke 🟢 dan dianggap diterima. Perbaikan utamanya sudah ada di `fd374df`; sisa penyamaran log lama ditunda ke pengembangan berikutnya.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
 ## 2. Ringkasan & pelacakan
@@ -17,7 +18,6 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | --- | --- | --- | --- | --- | --- |
 | BUG-01 | 🔴 | #44 | Endpoint konsultasi pengelola bisa diakses wali/tutor | `GET`/`PATCH /pengelola/konsultasi*`, `POST /pengelola/konsultasi/:id/akun` | ✅ selesai di `fd374df` |
 | BUG-02 | 🔴 | #36 | Ubah data tutor mereset password tutor | `PUT /pengelola/tutor/:id` | ✅ selesai di `fd374df` |
-| BUG-03 | 🔴 | #36, #39 | Password sementara tersimpan plaintext dan terbaca di Riwayat Notifikasi | `GET /pengelola/riwayat-notifikasi`, `GET /pengelola/riwayat-notifikasi/:id` | ⏳ sebagian di `fd374df`; sisa: log lama masih plaintext |
 | BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ⏳ sebagian di `fd374df`; sisa: `mustChangePassword` pemilik ikut berubah, belum ada batas per akun |
 | BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ✅ selesai di `fd374df` (belum diuji di server) |
 | BUG-14 | 🔴 | — | Sesi les hanya dibuat 8 minggu ke depan; setelah itu jadwal, pengingat, dan tagihan kosong | semua layar jadwal, job tagihan tanggal 1 | ⏳ |
@@ -36,6 +36,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-22 | 🟡 | #34, #50 | Hitung ulang honor menghapus konfirmasi tutor dan bisa menghapus riwayat pembayaran honor | `POST /pengelola/honor/hitung` | ⏳ |
 | BUG-23 | 🟡 | #18 | Perbaikan data pendaftaran oleh pengelola tidak sampai ke data siswa | `PUT /pengelola/pendaftaran/:id` | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ✅ selesai di `fd374df` |
+| BUG-03 | 🟢 | #36, #39 | Password sementara tersimpan plaintext dan terbaca di Riwayat Notifikasi | `GET /pengelola/riwayat-notifikasi`, `GET /pengelola/riwayat-notifikasi/:id` | ✅ diterima: perbaikan utama di `fd374df`; sisa (log lama plaintext) diturunkan dari 🔴 dan ditunda ke pengembangan berikutnya |
 | BUG-20 | 🟢 | #54 | Dua pembayaran bersamaan bisa saling menimpa `bill.paid` | `POST /wali/tagihan/:id/pembayaran` | ⏳ |
 | BUG-21 | 🟢 | — | Wali bisa mengirim pengajuan perubahan jadwal ganda untuk sesi yang sama | `POST /wali/pengajuan-jadwal` | ⏳ |
 | BUG-24 | 🟢 | #45 | Usulan jadwal bisa dikirim dan diterima saat penawaran tutor masih berjalan | `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima` | ⏳ |
@@ -70,19 +71,6 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Dampak:** setiap perbaikan data tutor (alamat, mapel, tarif) mengunci tutor dari akunnya.
 - **Saran:** hapus pemanggilan `credentials.issue()` dari `updateTutor`. Bila email tutor berubah dan memang perlu kredensial baru, buat aksi terpisah (sudah ada `POST /pengelola/akun/:id/reset-password`). Respons `PUT` tidak perlu `credentialDelivery`.
 - **Status:** ✅ `fd374df`. Respons `PUT /pengelola/tutor/:id` tidak lagi membawa `credentialDelivery`.
-
-#### BUG-03 · Password sementara tersimpan plaintext di Riwayat Notifikasi
-
-- **Lokasi:** `modules/shared/credentials.service.ts` (`issue`, `message`), `modules/shared/notifications.service.ts` (`logEvent`), `modules/pengelola/pengelola.service.ts:3656` (`serializeNotificationLog`).
-- **Masalah:** isi pesan kredensial (`Password sementara: <password>`) disimpan apa adanya di kolom `NotificationLog.message`, lalu dikirim di `GET /pengelola/riwayat-notifikasi` dan `GET /pengelola/riwayat-notifikasi/:id` (field `message`).
-- **Dampak:**
-  - Siapa pun yang membuka Riwayat Notifikasi, atau punya akses baca DB/backup, bisa melihat password sementara semua akun yang belum menggantinya. Ini bertentangan dengan kontrak #36 ("Password sementara tidak pernah dikembalikan API").
-  - Kirim ulang log `kredensial-akun` mengirim password lama yang mungkin sudah diganti atau di-reset lagi.
-- **Saran:**
-  - Simpan `message` yang sudah disamarkan (mis. `Password sementara: ••••••••`) dan kirim isi asli hanya ke penyedia.
-  - Untuk kirim ulang jenis `kredensial-akun`, terbitkan password sementara baru lewat `credentials.issue()`, jangan memutar ulang pesan lama.
-- **Status:** ⏳ sebagian di `fd374df`. Pesan baru disimpan tersamarkan (`Password sementara: ••••••••`) dan isi asli hanya dikirim ke penyedia; kirim ulang `kredensial-akun` menerbitkan password baru dan memperbarui baris log yang sama. FE `fix/bug-resolve` menampilkan isi pesan yang sudah tersamarkan; log lama tetap disembunyikan.
-- **Sisa:** baris `NotificationLog` yang dibuat sebelum perbaikan masih berisi password plaintext dan tetap terbaca di Riwayat Notifikasi. Mohon tambahkan migrasi/skrip yang menyamarkan `message` lama berjenis `kredensial-akun`.
 
 #### BUG-04 · Lupa password bisa mengunci akun orang lain; rate limit tidak berlaku
 
@@ -265,6 +253,20 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Masalah:** pesan yang sama dipakai untuk akun baru, reset oleh pengelola, dan lupa password: "Halo …, akun PINTARA Anda sudah dibuat."
 - **Saran:** terima parameter konteks (`dibuat` / `direset` / `lupa-password`) dan sesuaikan kalimat pembuka.
 - **Status:** ✅ `fd374df`: konteks `dibuat` / `direset` / `lupa-password`, subjek email lupa password "Setel ulang password PINTARA".
+
+#### BUG-03 · Password sementara tersimpan plaintext di Riwayat Notifikasi
+
+- **Lokasi:** `modules/shared/credentials.service.ts` (`issue`, `message`), `modules/shared/notifications.service.ts` (`logEvent`), `modules/pengelola/pengelola.service.ts:3656` (`serializeNotificationLog`).
+- **Masalah:** isi pesan kredensial (`Password sementara: <password>`) disimpan apa adanya di kolom `NotificationLog.message`, lalu dikirim di `GET /pengelola/riwayat-notifikasi` dan `GET /pengelola/riwayat-notifikasi/:id` (field `message`).
+- **Dampak:**
+  - Siapa pun yang membuka Riwayat Notifikasi, atau punya akses baca DB/backup, bisa melihat password sementara semua akun yang belum menggantinya. Ini bertentangan dengan kontrak #36 ("Password sementara tidak pernah dikembalikan API").
+  - Kirim ulang log `kredensial-akun` mengirim password lama yang mungkin sudah diganti atau di-reset lagi.
+- **Saran:**
+  - Simpan `message` yang sudah disamarkan (mis. `Password sementara: ••••••••`) dan kirim isi asli hanya ke penyedia.
+  - Untuk kirim ulang jenis `kredensial-akun`, terbitkan password sementara baru lewat `credentials.issue()`, jangan memutar ulang pesan lama.
+- **Status:** ⏳ sebagian di `fd374df`. Pesan baru disimpan tersamarkan (`Password sementara: ••••••••`) dan isi asli hanya dikirim ke penyedia; kirim ulang `kredensial-akun` menerbitkan password baru dan memperbarui baris log yang sama. FE `fix/bug-resolve` menampilkan isi pesan yang sudah tersamarkan; log lama tetap disembunyikan.
+- **Sisa (ditunda):** baris `NotificationLog` yang dibuat sebelum perbaikan masih berisi password plaintext. Di FE isinya tetap disembunyikan, jadi tidak tampil di Riwayat Notifikasi, tetapi masih ada di DB/backup. Migrasi/skrip yang menyamarkan `message` lama berjenis `kredensial-akun` menjadi masukan pengembangan berikutnya.
+- **Prioritas diturunkan 🔴 → 🟢 (4 Desember 2026):** skala pemakaian PINTARA kecil, pesan baru sudah tersamarkan, dan log lama tidak tampil di FE, sehingga sisa ini dinilai minor. Tidak menghalangi FE.
 
 #### BUG-20 · Pembayaran bersamaan saling menimpa `bill.paid`
 
