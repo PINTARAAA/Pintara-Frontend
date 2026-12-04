@@ -2,7 +2,7 @@ import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { UserIcon } from "lucide-react"
+import { ReceiptIcon, UserIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import {
@@ -15,9 +15,15 @@ import {
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
 import { monthKey, studentBillsQuery } from "@/features/keuangan/api"
+import { IssueBillsDialog } from "@/features/keuangan/components/issue-bills-dialog"
 import type { StudentBillList, StudentBillRow } from "@/types/keuangan"
 
-import { formatRupiah, formatRupiahCompact, formatDayMonth } from "@/lib/format"
+import {
+  formatDateTime,
+  formatRupiah,
+  formatRupiahCompact,
+  formatDayMonth,
+} from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 /*
@@ -26,6 +32,10 @@ import { cn } from "@/lib/styles"
  * Pil periode → ringkasan (terbayar dari total, sisa, bar Lunas/Sebagian/
  * Belum bayar) → Belum bayar · N → Dibayar sebagian · N → "Lihat N tagihan
  * lunas". Dipakai layar Tagihan Siswa (P8) dan tab Tagihan Siswa di Keuangan.
+ *
+ * #42 (belum ada frame Figma): periode kosong → tombol Terbitkan Tagihan;
+ * setelah terbit, ringkasan menyebut kapan diterbitkan dan tautan
+ * "Tagihkan siswa yang belum" untuk siswa yang baru punya jadwal.
  *
  * Desktop (Figma "Laporan Keuangan / Tagihan siswa (Desktop)"): daftar
  * tagihan di kiri, ringkasan 420px di kanan (jarak 40). Dengan
@@ -86,6 +96,7 @@ function StudentBillsPanel({
     placeholderData: keepPreviousData,
   })
   const data = query.data
+  const [issueOpen, setIssueOpen] = React.useState(false)
 
   if (query.isPending) {
     return <DataState state="loading" loadingLabel="Memuat tagihan siswa…" />
@@ -135,17 +146,34 @@ function StudentBillsPanel({
       {count === 0 ? (
         <DataState
           state="empty"
+          icon={<ReceiptIcon />}
           title="Belum ada tagihan"
-          description={`Tagihan ${monthLabel(data.month)} akan muncul setelah periode berjalan.`}
+          description={`Tagihan ${monthLabel(data.month)} belum diterbitkan. Tagihan juga terbit otomatis setiap tanggal 1.`}
+          action={{
+            label: "Terbitkan Tagihan",
+            onClick: () => setIssueOpen(true),
+          }}
         />
       ) : (
-        <BillList data={data} />
+        <BillList data={data} onIssue={() => setIssueOpen(true)} />
       )}
+
+      <IssueBillsDialog
+        month={data.month}
+        open={issueOpen}
+        onOpenChange={setIssueOpen}
+      />
     </div>
   )
 }
 
-function BillList({ data }: { data: StudentBillList }) {
+function BillList({
+  data,
+  onIssue,
+}: {
+  data: StudentBillList
+  onIssue: () => void
+}) {
   const [showPaid, setShowPaid] = React.useState(false)
   const open = data.unpaid.length + data.partial.length
   const paidAmount = (rows: StudentBillRow[]) =>
@@ -207,6 +235,21 @@ function BillList({ data }: { data: StudentBillList }) {
             Belum bayar · {data.unpaid.length}
           </li>
         </ul>
+        <div className="gap-ns-s border-grayscale-border-disabled pt-ns-m flex flex-wrap items-center justify-between border-t">
+          <p className="text-caption text-grayscale-text-caption">
+            {data.generatedAt
+              ? `Diterbitkan ${formatDateTime(data.generatedAt)}`
+              : "Tagihan periode ini"}
+          </p>
+          <TextLink
+            size="sm"
+            className="-my-ns-s"
+            render={<button type="button" />}
+            onClick={onIssue}
+          >
+            Tagihkan siswa yang belum
+          </TextLink>
+        </div>
       </section>
 
       <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
