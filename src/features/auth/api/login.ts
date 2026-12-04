@@ -13,6 +13,7 @@ type LoginResponse = {
   email: string | null
   whatsapp: string | null
   avatarUrl: string | null
+  mustChangePassword?: boolean
   token: string
 }
 
@@ -45,6 +46,7 @@ export async function login(input: LoginInput): Promise<AuthUser> {
       name: data.name,
       role: data.role,
       avatarUrl: data.avatarUrl ?? null,
+      mustChangePassword: data.mustChangePassword ?? false,
     }
     queryClient.setQueryData(sessionQuery().queryKey, user)
     return user

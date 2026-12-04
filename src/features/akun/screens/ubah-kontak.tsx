@@ -31,8 +31,8 @@ import type { AccountContactInput } from "@/types/akun"
  * Ubah kontak sendiri (temuan #48) · wali `/wali/akun/ubah`, tutor
  * `/tutor/akun/ubah`.
  *
- * Hanya WhatsApp dan email yang bisa diubah sendiri; nama, username, dan
- * password tetap lewat Pengelola LBB. Email dipakai untuk login, jadi BE
+ * Hanya WhatsApp dan email yang bisa diubah sendiri; nama dan username
+ * tetap lewat Pengelola LBB (password lewat /ganti-password, temuan #36). Email dipakai untuk login, jadi BE
  * menolak email yang sudah dipakai akun lain (409 duplicate_field).
  */
 const contactSchema = z.object({
@@ -217,7 +217,7 @@ function ContactForm({
           )}
         </Field>
         <p className="text-caption text-grayscale-text-caption leading-normal">
-          Perlu mengubah nama atau password? Hubungi Pengelola LBB.
+          Perlu mengubah nama? Hubungi Pengelola LBB.
         </p>
       </form>
     </DetailScreen>

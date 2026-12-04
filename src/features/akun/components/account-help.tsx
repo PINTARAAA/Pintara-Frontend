@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { InfoIcon, LogOutIcon, PhoneIcon } from "lucide-react"
-import { useNavigate } from "react-router"
+import { InfoIcon, KeyRoundIcon, LogOutIcon, PhoneIcon } from "lucide-react"
+import { Link, useNavigate } from "react-router"
 
 import { ConfirmDialog, ListItem } from "@/components"
 import { SidebarNavItem } from "@/components/ui/sidebar"
@@ -16,8 +16,8 @@ import { ThemeSetting } from "./theme-setting"
 
 /*
  * Bagian bawah layar Akun (W8 · T6): Tampilan (pilihan tema, di luar
- * Figma) → Bantuan (Hubungi Pengelola LBB via
- * WhatsApp, Tentang PINTARA) → Keluar.
+ * Figma) → Keamanan (Ganti password, temuan #36, di luar Figma) → Bantuan
+ * (Hubungi Pengelola LBB via WhatsApp, Tentang PINTARA) → Keluar.
  */
 function AccountHelp({
   lbbContact,
@@ -33,6 +33,8 @@ function AccountHelp({
   return (
     <>
       <ThemeSetting />
+
+      <SecuritySection />
 
       <DashboardSection title="Bantuan">
         <DashboardList>
@@ -71,6 +73,23 @@ function AccountHelp({
         onConfirm={() => undefined}
       />
     </>
+  )
+}
+
+/* Temuan #36 · Keamanan: Ganti password (semua peran) */
+function SecuritySection() {
+  return (
+    <DashboardSection title="Keamanan">
+      <DashboardList>
+        <ListItem
+          icon={<KeyRoundIcon />}
+          title="Ganti password"
+          description="Buat password baru untuk masuk"
+          chevron
+          render={<Link to="/ganti-password" />}
+        />
+      </DashboardList>
+    </DashboardSection>
   )
 }
 
@@ -140,4 +159,4 @@ function SidebarLogoutItem({ description }: { description: string }) {
   )
 }
 
-export { AccountHelp, LogoutItem, SidebarLogoutItem }
+export { AccountHelp, LogoutItem, SecuritySection, SidebarLogoutItem }

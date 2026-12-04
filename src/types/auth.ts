@@ -5,6 +5,8 @@ export type AuthUser = {
   role: Role
   /* Foto profil (temuan #52) */
   avatarUrl: string | null
+  /* Masuk dengan password sementara: wajib ganti dulu (temuan #36) */
+  mustChangePassword: boolean
 }
 
 export type LoginNotice = "sesi-berakhir" | "keluar"

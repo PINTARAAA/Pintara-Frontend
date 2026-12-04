@@ -16,6 +16,7 @@ type MeResponse = {
   email: string | null
   whatsapp: string | null
   avatarUrl: string | null
+  mustChangePassword?: boolean
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
@@ -27,6 +28,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       name: data.name,
       role: data.role,
       avatarUrl: data.avatarUrl ?? null,
+      mustChangePassword: data.mustChangePassword ?? false,
     }
   } catch (error) {
     if (
