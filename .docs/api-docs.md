@@ -38,7 +38,7 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 | 42 | 🔴 | Tagihan | Tagihan bulanan diterbitkan sistem dari jadwal + tarif | **baru** `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`; `GET /pengelola/tagihan` | ⏳ `ec98d21`, `fd374df`; BUG-05 selesai; sisa BUG-09 |
 | 41 | 🟡 | Penawaran | Tutor melihat dan menjawab penawaran di aplikasi | **baru** `GET /tutor/penawaran`, `GET /tutor/penawaran/:id`, `POST /tutor/penawaran/:id/terima`, `POST /tutor/penawaran/:id/tolak`; `GET /tutor/dashboard` | ✅ selesai di `ec98d21` |
 | 39 | 🟡 | Notifikasi | Pesan WhatsApp/email benar-benar dikirim, termasuk kirim ulang | `POST /pengelola/riwayat-notifikasi/:id/kirim-ulang`, `POST /pengelola/riwayat-notifikasi/kirim-ulang` | ⏳ `ec98d21`, `fd374df` (masih simulasi, kini ditandai `simulated`); BUG-06 selesai; BUG-03 diterima (sisa log lama ditunda) |
-| 44 | 🟡 | Konsultasi | Formulir konsultasi calon wali dan pembuatan akun dari permintaan | **baru** `POST /publik/konsultasi`, `GET /pengelola/konsultasi`, `PATCH /pengelola/konsultasi/:id`, `POST /pengelola/konsultasi/:id/akun` | ⏳ `ec98d21`, `fd374df`; BUG-01, BUG-06 selesai; sisa BUG-04 (formulir publik); ⏳ TL-11, TL-12 |
+| 44 | 🟡 | Konsultasi | Formulir konsultasi calon wali dan pembuatan akun dari permintaan | **baru** `POST /publik/konsultasi`, `GET /pengelola/konsultasi`, `PATCH /pengelola/konsultasi/:id`, `POST /pengelola/konsultasi/:id/akun` | ⏳ `ec98d21`, `fd374df`; BUG-01, BUG-06 selesai; formulir publik belum disambungkan FE; ⏳ TL-11, TL-12 |
 | 45 | 🟡 | Pencocokan | Usulan jadwal lain ke wali saat tidak ada tutor cocok | **baru** `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima`, `/tolak`; `GET /wali/pendaftaran/:id` | ✅ selesai di `ec98d21`; TL-7 di `fd374df` |
 | 46 | 🟡 | Presensi | Pengajuan koreksi presensi oleh tutor | **baru** `POST /tutor/presensi/:id/koreksi`, `GET /pengelola/koreksi-presensi`, `POST /pengelola/koreksi-presensi/:id`; **tindak lanjut** `GET /pengelola/koreksi-presensi/:id` | ✅ selesai di `ec98d21`; TL-4, TL-6 di `fd374df` |
 | 47 | 🟡 | Presensi | Klarifikasi tutor atas keberatan wali | **baru** `POST /tutor/presensi/:id/klarifikasi`; `GET /pengelola/presensi/:id/keberatan` | ✅ selesai di `ec98d21` |
@@ -323,7 +323,7 @@ Respons `201 { "id": "…" }`. Pengelola menerima notifikasi `pendaftaran`.
 
 - **Kode error:** `400 VALIDATION_ERROR`; `429` bila terlalu sering.
 - **Rencana FE:** formulir "Konsultasi gratis" di landing page; daftar Konsultasi di pengelola dengan tombol "Buat akun wali".
-- **Status:** BE `ec98d21`, `fd374df` (BUG-01, BUG-06 selesai; rate limit `/publik/konsultasi` kini berlaku). FE `fix/bug-resolve`: layar Konsultasi Calon Wali `/pengelola/konsultasi` (tab Baru · Dihubungi · Jadi akun · Ditutup, dibuka dari kartu di tab Menunggu layar Pendaftaran) dan Detail Konsultasi `/pengelola/konsultasi/:id` (kontak, kebutuhan, catatan pengelola; Hubungi lewat WhatsApp, Tandai sudah dihubungi, Buat akun wali dengan toast `credentialDelivery`, Tutup / Buka kembali, Lihat akun wali). Diuji dengan BE lokal. Belum ada frame Figma. Formulir publik di landing page belum disambungkan (menunggu keputusan desain dan sisa BUG-04). ⏳ TL-11, TL-12.
+- **Status:** BE `ec98d21`, `fd374df` (BUG-01, BUG-06 selesai; rate limit `/publik/konsultasi` kini berlaku). FE `fix/bug-resolve`: layar Konsultasi Calon Wali `/pengelola/konsultasi` (tab Baru · Dihubungi · Jadi akun · Ditutup, dibuka dari kartu di tab Menunggu layar Pendaftaran) dan Detail Konsultasi `/pengelola/konsultasi/:id` (kontak, kebutuhan, catatan pengelola; Hubungi lewat WhatsApp, Tandai sudah dihubungi, Buat akun wali dengan toast `credentialDelivery`, Tutup / Buka kembali, Lihat akun wali). Diuji dengan BE lokal. Belum ada frame Figma. Formulir publik di landing page belum disambungkan (BE sudah siap; menunggu keputusan desain). ⏳ TL-11, TL-12.
 
 #### #45 · Usulan jadwal lain saat tidak ada tutor yang cocok
 
@@ -718,8 +718,8 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | POST | `/auth/login` | ✅ | `auth/api/login.ts` | token disimpan + cache sesi diisi; `mustChangePassword` (#36) belum dibaca |
 | GET | `/auth/me` | ✅ | `auth/api/session.ts` | dipakai `requireRole` / `redirectIfAuthenticated` di `src/app/auth-guards.ts`; `mustChangePassword` (#36) belum dibaca |
 | POST | `/auth/logout` | ✅ | `akun/api/akun.ts` | BE stateless; FE selalu menghapus token |
-| POST | `/auth/ganti-password` | ⬜ | - | #36; menunggu sisa BUG-04 |
-| POST | `/auth/lupa-password` | ⬜ | - | #36; menunggu sisa BUG-04 |
+| POST | `/auth/ganti-password` | ⬜ | - | #36; menunggu sisa BUG-04 (`mustChangePassword`) |
+| POST | `/auth/lupa-password` | ⬜ | - | #36; menunggu sisa BUG-04 (`mustChangePassword`; batas per akun ditunda) |
 | PUT | `/auth/me/foto` | ✅ | `akun/api/foto.ts` | `uploadAvatar`; multipart, field `file` (#52) |
 | DELETE | `/auth/me/foto` | ✅ | `akun/api/foto.ts` | `deleteAvatar` (#52) |
 
@@ -734,7 +734,7 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | Method | Endpoint | Status | File FE | Catatan |
 | --- | --- | --- | --- | --- |
 | GET | `/events` | ✅ | `src/lib/api/events.ts` | `openEventStream`, dipakai `notifikasi/components/notification-watcher.tsx` (#51); BUG-12 selesai di `fd374df`, belum diuji ulang |
-| POST | `/publik/konsultasi` | ⬜ | - | #44; menunggu sisa BUG-04 |
+| POST | `/publik/konsultasi` | ⬜ | - | #44; BE siap (rate limit berlaku di `fd374df`); formulir landing page belum dibuat |
 
 ### Wali (`/wali/*`)
 

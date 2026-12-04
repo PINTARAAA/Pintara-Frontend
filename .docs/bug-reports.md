@@ -9,6 +9,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 - **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-27 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
 - **Pemeriksaan perbaikan BE (4 Desember):** `Pintara-Backend` @ `fd374df` (cabang `fix/bug-reports-p6`) menutup 12 bug. Hasilnya diperiksa dengan membaca diff dan `tsc --noEmit` (lolos setelah `prisma generate`). Server dan suite e2e belum dijalankan ulang karena migrasi `20261204090000_phase6_bugfixes` belum diterapkan di DB lokal. 10 bug selesai, 3 bug baru sebagian (BUG-03, BUG-04, BUG-09; sisanya ditulis di bagian 3), dan 15 bug belum dikerjakan (BUG-13 s.d. BUG-27, termasuk BUG-14 dan BUG-15 yang baru dilaporkan 4 Desember).
 - **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **13 bug penting**, **7 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Batas per akun BUG-04 ditunda (4 Desember):** sisa BUG-04 yang masih diminta tinggal `mustChangePassword` pemilik akun.
 - **Penurunan prioritas (4 Desember):** BUG-03 diturunkan dari 🔴 ke 🟢 dan dianggap diterima. Perbaikan utamanya sudah ada di `fd374df`; sisa penyamaran log lama ditunda ke pengembangan berikutnya.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
@@ -18,7 +19,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | --- | --- | --- | --- | --- | --- |
 | BUG-01 | 🔴 | #44 | Endpoint konsultasi pengelola bisa diakses wali/tutor | `GET`/`PATCH /pengelola/konsultasi*`, `POST /pengelola/konsultasi/:id/akun` | ✅ selesai di `fd374df` |
 | BUG-02 | 🔴 | #36 | Ubah data tutor mereset password tutor | `PUT /pengelola/tutor/:id` | ✅ selesai di `fd374df` |
-| BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ⏳ sebagian di `fd374df`; sisa: `mustChangePassword` pemilik ikut berubah, belum ada batas per akun |
+| BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ⏳ sebagian di `fd374df`; sisa: `mustChangePassword` pemilik ikut berubah (batas per akun ditunda) |
 | BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ✅ selesai di `fd374df` (belum diuji di server) |
 | BUG-14 | 🔴 | — | Sesi les hanya dibuat 8 minggu ke depan; setelah itu jadwal, pengingat, dan tagihan kosong | semua layar jadwal, job tagihan tanggal 1 | ⏳ |
 | BUG-15 | 🔴 | — | Upload menerima file `.html`/`.js` dan BE menyajikannya sebagai halaman web | `POST /tutor/dokumentasi`, `PUT /auth/me/foto`, unggah bukti pembayaran oleh pengelola, `GET /uploads/*` | ⏳ |
@@ -88,7 +89,8 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Status:** ⏳ sebagian di `fd374df`. Lupa password kini menerbitkan password sementara yang berlaku berdampingan dengan password lama (kolom `temporaryPasswordHash`, kedaluwarsa `PASSWORD_RESET_TTL_MINUTES` = 30 menit, sekali pakai). `skipIf` throttler `auth` kini mencakup `/auth/lupa-password` dan `/publik/konsultasi`. Kontrak FE tetap `204`.
 - **Sisa:**
   1. `issueTemporary` langsung men-set `mustChangePassword = true` pada akun. Orang lain yang memicu lupa password tetap bisa memaksa pemilik ke layar Ganti Password saat ia masuk dengan password lamanya, dan flag itu tidak kembali `false` setelah password sementara kedaluwarsa. Saran: set `mustChangePassword = true` hanya saat login berhasil memakai password sementara.
-  2. Belum ada batas per akun (mis. 3 permintaan / jam); yang berlaku baru batas per IP.
+  2. ~~Belum ada batas per akun (mis. 3 permintaan / jam); yang berlaku baru batas per IP.~~ **Ditunda ke pengembangan berikutnya (4 Desember 2026).** Tanpa batas per akun, satu username masih bisa dikirimi banyak email/WhatsApp lupa password (batas per IP 20 request / 15 menit), dan tiap permintaan menimpa password sementara sebelumnya. Dampaknya hanya gangguan dan biaya pengiriman; akun tidak bisa diambil alih karena password sementara selalu dikirim ke kontak pemilik. Untuk skala PINTARA ini dinilai bisa diterima. Bila nanti diperlukan, cara termurah adalah jeda: abaikan permintaan baru selama password sementara sebelumnya masih berlaku dan baru diterbitkan beberapa menit lalu.
+- **Yang masih diminta dari BE:** hanya butir 1 (`mustChangePassword`). Butir ini yang menahan FE menyambungkan layar Ganti Password dan Lupa Password.
 
 #### BUG-12 · Event SSE tidak sampai ke klien saat Redis aktif
 
