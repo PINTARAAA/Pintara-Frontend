@@ -350,8 +350,21 @@ function SentCard({
   sent: { name: string; whatsapp: string }
   onReset: () => void
 }) {
+  /* Kartu ini jauh lebih pendek dari formulir: tanpa fokus + scroll, kartu
+     berada di atas viewport setelah kirim dan pengguna tidak melihatnya. */
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    ref.current?.focus({ preventScroll: true })
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+  }, [])
+
   return (
-    <div role="status" className="flex flex-col items-center gap-ns-xl py-ns-2xl text-center">
+    <div
+      ref={ref}
+      role="status"
+      tabIndex={-1}
+      className="flex flex-col items-center gap-ns-xl py-ns-2xl text-center outline-none"
+    >
       <span className="flex size-16 items-center justify-center rounded-full bg-success/10">
         <CircleCheckIcon aria-hidden="true" className="size-8 text-success" strokeWidth={2} />
       </span>
