@@ -81,7 +81,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Saran:**
   - Simpan `message` yang sudah disamarkan (mis. `Password sementara: ••••••••`) dan kirim isi asli hanya ke penyedia.
   - Untuk kirim ulang jenis `kredensial-akun`, terbitkan password sementara baru lewat `credentials.issue()`, jangan memutar ulang pesan lama.
-- **Status:** ⏳ sebagian di `fd374df`. Pesan baru disimpan tersamarkan (`Password sementara: ••••••••`) dan isi asli hanya dikirim ke penyedia; kirim ulang `kredensial-akun` menerbitkan password baru dan memperbarui baris log yang sama.
+- **Status:** ⏳ sebagian di `fd374df`. Pesan baru disimpan tersamarkan (`Password sementara: ••••••••`) dan isi asli hanya dikirim ke penyedia; kirim ulang `kredensial-akun` menerbitkan password baru dan memperbarui baris log yang sama. FE `fix/bug-resolve` menampilkan isi pesan yang sudah tersamarkan; log lama tetap disembunyikan.
 - **Sisa:** baris `NotificationLog` yang dibuat sebelum perbaikan masih berisi password plaintext dan tetap terbaca di Riwayat Notifikasi. Mohon tambahkan migrasi/skrip yang menyamarkan `message` lama berjenis `kredensial-akun`.
 
 #### BUG-04 · Lupa password bisa mengunci akun orang lain; rate limit tidak berlaku
@@ -150,7 +150,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Masalah:** `credentialDelivery` hanya membawa `status`, tanpa `simulated`. Akun tanpa email (kanal WhatsApp) atau server tanpa `SMTP_HOST` tetap menghasilkan `status: "terkirim"`. Di `.env` lokal saat ini `SMTP_HOST` belum diisi.
 - **Dampak:** FE menampilkan "Password sementara dikirim ke …" padahal tidak ada pesan yang keluar, dan karena password tidak pernah dikembalikan API, pengguna tidak bisa masuk.
 - **Saran:** tambahkan `credentialDelivery.simulated: boolean` (sama seperti `NotificationLog.simulated`), atau laporkan `status: "gagal"` dengan `reason: "Penyedia belum dikonfigurasi"` bila simulasi. FE akan menampilkan toast peringatan bila `simulated` bernilai `true`.
-- **Status:** ✅ `fd374df`: `credentialDelivery.simulated: boolean` ditambahkan. FE perlu membacanya saat menyambungkan #36/#44.
+- **Status:** ✅ `fd374df`: `credentialDelivery.simulated: boolean` ditambahkan. FE membacanya sejak `fix/bug-resolve` (tambah tutor, tambah akun, reset password): pengiriman simulasi tampil sebagai peringatan.
 
 #### BUG-07 · Persetujuan berhenti menutup pasangan sebelum tanggal efektif
 
@@ -184,7 +184,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Masalah:** route FE untuk Rincian Honor adalah `/pengelola/keuangan/honor/:month/:tutorId`.
 - **Dampak:** mengetuk notifikasi membuka halaman tidak ditemukan. Sementara ini FE memasang route pengalih `/pengelola/honor/:month/:tutorId` → `/pengelola/keuangan/honor/:month/:tutorId` (sudah diuji), jadi notifikasi tetap bisa dibuka. Pengalih bisa dihapus setelah BE diperbaiki.
 - **Saran:** ubah menjadi `` `/pengelola/keuangan/honor/${monthKey(active)}/${tutorId}` ``. Tujuan notifikasi lain yang perlu diubah ada di `api-docs.md` bagian 3.1 (TL-5 s.d. TL-7).
-- **Status:** ✅ `fd374df`. Route pengalih di FE bisa dihapus.
+- **Status:** ✅ `fd374df`. Route pengalih FE sudah dihapus di `fix/bug-resolve`.
 
 #### BUG-13 · Anak yang pendaftarannya ditolak tetap muncul di pilihan anak wali
 
