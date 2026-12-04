@@ -14,7 +14,7 @@ export type AttendanceSession = {
   subject: string
   start: Date
   end: Date
-  /* avatarUrl dikirim BE bila tutor punya foto (temuan #52) */
+  /* Foto tutor (temuan #52); null bila tidak ada foto (TL-9) */
   tutor: { name: string; initials: string; avatarUrl?: string | null }
   tutorAttendance: Attendance
   studentAttendance: Attendance

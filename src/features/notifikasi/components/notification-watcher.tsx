@@ -35,12 +35,12 @@ import { useNotificationTarget } from "./notification-target"
  *
  * Tahap 2 (temuan #51): stream SSE GET /events. Event `notification`
  * cukup memicu ambil ulang daftar notifikasi, sehingga toast dan
- * deduplikasi per ID tetap lewat jalur yang sama dengan polling (event
- * notifikasi pengelola dari BE belum membawa ID). Event `invalidate`
- * memuat ulang query yang kunci pertamanya sama dengan `data.scope`.
- * Polling baru diperlambat ke POLL_SSE_MS setelah stream terbukti
- * mengantar event (bukan sekadar tersambung): BE bisa menerima koneksi
- * tetapi tidak meneruskan event (BUG-12).
+ * deduplikasi per ID tetap lewat satu jalur dengan polling. Event
+ * `invalidate` memuat ulang query yang kunci pertamanya sama dengan
+ * `data.scope`. Polling baru diperlambat ke POLL_SSE_MS setelah stream
+ * terbukti mengantar event (bukan sekadar tersambung), sehingga BE yang
+ * menerima koneksi tetapi tidak meneruskan event (seperti BUG-12 sebelum
+ * BE fd374df) tidak membuat notifikasi terlambat.
  */
 const POLL_MS = 30_000
 const POLL_SSE_MS = 5 * 60_000

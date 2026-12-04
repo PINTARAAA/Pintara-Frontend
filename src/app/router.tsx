@@ -61,6 +61,17 @@ const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType
 /* Layar turunan per peran (di luar tab navigasi) */
 const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
   pengelola: [
+    /* P2b · Konsultasi calon wali dari landing page (temuan #44) */
+    {
+      path: "konsultasi",
+      handle: { title: "Konsultasi Calon Wali", hideBottomNav: true },
+      lazy: () => import("@/pages/konsultasi/daftar-konsultasi").then(toRoute),
+    },
+    {
+      path: "konsultasi/:consultationId",
+      handle: { title: "Detail Konsultasi", hideBottomNav: true },
+      lazy: () => import("@/pages/konsultasi/detail-konsultasi").then(toRoute),
+    },
     /* P2 · Verifikasi Pendaftaran */
     {
       path: "pendaftaran/:registrationId",
@@ -154,15 +165,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       path: "keuangan/honor/:month/:tutorId/bayar",
       handle: { title: "Catat Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
-    },
-    {
-      /*
-       * BUG-10: notifikasi "selisih honor" dari BE menuju /pengelola/honor/…;
-       * alihkan ke Rincian Honor sampai BE memakai path yang benar.
-       */
-      path: "honor/:month/:tutorId",
-      loader: ({ params }) =>
-        redirect(`/pengelola/keuangan/honor/${params.month}/${params.tutorId}`),
     },
     /* P8 · Laporan Keuangan (?bulan=YYYY-MM) */
     {
@@ -374,17 +376,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   wali: [
-    {
-      /*
-       * Temuan #45: notifikasi usulan jadwal dari BE menuju
-       * /wali/pendaftaran/:id; alihkan ke Status Pendaftaran (?id=).
-       */
-      path: "pendaftaran/:registrationId",
-      loader: ({ params }) =>
-        redirect(
-          `/wali/pendaftaran/status?id=${encodeURIComponent(params.registrationId ?? "")}`
-        ),
-    },
     /* W8 · Ubah kontak sendiri (temuan #48) */
     {
       path: "akun/ubah",

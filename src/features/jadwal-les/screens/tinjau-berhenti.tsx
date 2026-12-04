@@ -22,14 +22,16 @@ import {
 } from "@/components"
 import {
   decideStopRequest,
+  isStopRequestNotFoundError,
   stopPeriod,
-  stopRequestsQuery,
+  stopRequestQuery,
 } from "@/features/jadwal-les/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { isAlreadyProcessedError } from "@/features/verifikasi/api"
 import { getErrorMessage } from "@/lib/api"
+import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import { formatDateLong, formatDateTime } from "@/lib/format"
-import type { StopDecision, StopRequest } from "@/types/jadwal-les"
+import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
 
 /*
  * P5 · Tinjau Pengajuan Berhenti / Cuti (temuan #49) ·
@@ -37,8 +39,7 @@ import type { StopDecision, StopRequest } from "@/types/jadwal-les"
  *
  * Ringkasan (siswa × tutor, status) → kartu Pengajuan (jenis, tanggal,
  * alasan wali) → dampak persetujuan → catatan untuk wali (opsional). Bilah
- * aksi: Tolak · Setujui (konfirmasi). BE belum punya GET detail, jadi data
- * diambil dari daftar semua pengajuan.
+ * aksi: Tolak · Setujui (konfirmasi). Data dari GET detail (TL-3).
  */
 const LES_JADWAL = "/pengelola/les?tab=jadwal"
 const NOTE_MAX = 500
@@ -53,8 +54,8 @@ const STATUS_BADGE = {
 function TinjauBerhenti() {
   const { requestId = "" } = useParams()
   const navigate = useNavigate()
-  const query = useQuery(stopRequestsQuery())
-  const request = query.data?.find((r) => r.id === requestId)
+  const query = useQuery(stopRequestQuery(requestId))
+  const request = query.data
 
   if (request?.status === "menunggu") return <DecisionForm request={request} />
 
@@ -68,7 +69,7 @@ function TinjauBerhenti() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat pengajuan…" />
-      ) : query.isError ? (
+      ) : query.isError && !isStopRequestNotFoundError(query.error) ? (
         <DataState
           state="error"
           title="Pengajuan gagal dimuat"
@@ -96,7 +97,7 @@ function RequestBody({
   request: r,
   children,
 }: {
-  request: StopRequest
+  request: StopRequestDetail
   children?: React.ReactNode
 }) {
   const badge = STATUS_BADGE[r.status]
@@ -122,6 +123,20 @@ function RequestBody({
             <dl className="gap-ns-m flex flex-col">
               <SummaryRow label="Jenis">{TYPE_LABEL[r.type]}</SummaryRow>
               <SummaryRow label="Tanggal">{stopPeriod(r)}</SummaryRow>
+              {r.routines.length > 0 && (
+                <SummaryRow label="Jadwal">
+                  <span className="flex flex-col">
+                    {r.routines.map((x) => (
+                      <span key={x.id}>
+                        {x.subject} · {WEEKDAYS[x.weekday]},{" "}
+                        <span className="whitespace-nowrap">
+                          {formatTimeSlot(x.startTime, x.durationMinutes)}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                </SummaryRow>
+              )}
               <SummaryRow label="Alasan">{r.reason}</SummaryRow>
               {r.decidedAt && (
                 <SummaryRow label="Diputuskan">{formatDateTime(r.decidedAt)}</SummaryRow>
@@ -136,15 +151,12 @@ function RequestBody({
   )
 }
 
-function DecisionForm({ request }: { request: StopRequest }) {
+function DecisionForm({ request }: { request: StopRequestDetail }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [note, setNote] = React.useState("")
-  /*
-   * BUG-07: BE langsung menutup pasangan saat "berhenti" disetujui,
-   * meskipun tanggal berlakunya masih nanti.
-   */
-  const closesEarly =
+  /* Berhenti di masa depan: les tetap berjalan sampai tanggal berlaku */
+  const stopsLater =
     request.type === "berhenti" &&
     isAfter(startOfDay(request.effectiveFrom), startOfDay(new Date()))
 
@@ -181,9 +193,11 @@ function DecisionForm({ request }: { request: StopRequest }) {
   })
 
   const impact =
-    request.type === "berhenti"
-      ? `Les ${request.studentName} selesai dan sesi mulai ${formatDateLong(request.effectiveFrom)} dibatalkan.`
-      : `Sesi ${request.studentName} pada ${stopPeriod(request)} dibatalkan, lalu les berjalan lagi.`
+    request.type === "cuti"
+      ? `Sesi ${request.studentName} pada ${stopPeriod(request)} dibatalkan, lalu les berjalan lagi.`
+      : stopsLater
+        ? `Les ${request.studentName} tetap berjalan sampai tanggal berlaku. Mulai ${formatDateLong(request.effectiveFrom)}, sesi dibatalkan dan les selesai.`
+        : `Les ${request.studentName} selesai dan sesi mulai ${formatDateLong(request.effectiveFrom)} dibatalkan.`
 
   return (
     <DetailScreen
@@ -227,15 +241,7 @@ function DecisionForm({ request }: { request: StopRequest }) {
       }
     >
       <RequestBody request={request}>
-        <AlertBanner
-          status={closesEarly ? "warning" : "info"}
-          title="Bila disetujui"
-          description={
-            closesEarly
-              ? `${impact} Saat ini sistem langsung menandai les selesai begitu disetujui, walau tanggal berlakunya masih nanti. Pertimbangkan menyetujui mendekati tanggal berlaku.`
-              : impact
-          }
-        />
+        <AlertBanner status="info" title="Bila disetujui" description={impact} />
         <Field>
           <FieldLabel htmlFor="note">Catatan untuk wali</FieldLabel>
           <Textarea

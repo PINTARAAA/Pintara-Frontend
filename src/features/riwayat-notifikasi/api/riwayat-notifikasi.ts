@@ -38,11 +38,13 @@ export const KIND_LABEL: Record<LogNotificationKind, string> = {
 }
 
 /*
- * Isi pesan kredensial berisi password sementara yang BE simpan apa adanya
- * (BUG-03). FE tidak menampilkannya sampai BE menyamarkan isinya.
+ * Pesan kredensial sejak BE fd374df disimpan tersamarkan
+ * ("Password sementara: ••••••••", BUG-03), jadi aman ditampilkan. Log yang
+ * dibuat sebelumnya masih memuat password apa adanya dan tetap disembunyikan.
  */
-export const hidesMessage = (log: Pick<NotificationLog, "kind">) =>
-  log.kind === "kredensial-akun"
+const MASKED_PASSWORD = "••••"
+export const hidesMessage = (log: Pick<NotificationLog, "kind" | "message">) =>
+  log.kind === "kredensial-akun" && !log.message.includes(MASKED_PASSWORD)
 
 const ROLE_LABEL: Record<Recipient["role"], string> = {
   tutor: "tutor",

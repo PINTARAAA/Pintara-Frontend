@@ -21,6 +21,7 @@ import type {
  *   getObjection(sessionId)       → GET /pengelola/presensi/:id/keberatan
  *   reviewObjection(sessionId, …) → POST /pengelola/presensi/:id/keberatan
  *   getCorrections(status?)       → GET /pengelola/koreksi-presensi (temuan #46)
+ *   getCorrection(id)             → GET /pengelola/koreksi-presensi/:id (TL-4)
  *   decideCorrection(id, …)       → POST /pengelola/koreksi-presensi/:id
  */
 
@@ -120,6 +121,20 @@ export const correctionsQuery = (status?: CorrectionStatus) =>
   queryOptions({
     queryKey: ["presensi", "koreksi", status ?? "semua"],
     queryFn: () => getCorrections(status),
+  })
+
+/* Detail satu pengajuan koreksi (TL-4), bentuk sama dengan item daftar; 404 not_found */
+export async function getCorrection(id: string): Promise<AttendanceCorrection> {
+  const { data } = await httpClient.get<AttendanceCorrection>(
+    `/pengelola/koreksi-presensi/${encodeURIComponent(id)}`
+  )
+  return data
+}
+
+export const correctionQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["presensi", "koreksi", "detail", id],
+    queryFn: () => getCorrection(id),
   })
 
 /*

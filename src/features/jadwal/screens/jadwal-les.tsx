@@ -90,8 +90,8 @@ function JadwalLes() {
   })
   /*
    * Lanjutan #49 (Figma "Daftar - Ada pengajuan cuti"): pengajuan
-   * berhenti/cuti yang menunggu atau baru diputuskan. Selama BE belum punya
-   * GET-nya, galat diabaikan dan bagian ini tidak menampilkan apa-apa.
+   * berhenti/cuti yang menunggu atau baru diputuskan. Bagian ini pelengkap,
+   * jadi bila gagal dimuat cukup tidak ditampilkan.
    */
   const stops = useQuery(stopRequestsQuery(data?.activeStudentId ?? ""))
   const recentStops = (stops.data ?? []).filter((r) => isRecentStopRequest(r))

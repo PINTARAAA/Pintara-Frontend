@@ -37,6 +37,7 @@ import {
   tutorSchema,
   type TutorFormInput,
 } from "@/features/data-master/schemas"
+import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import { FormGroup } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatPhone, formatRupiah } from "@/lib/format"
@@ -121,10 +122,8 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
     networkMode: "always",
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ["data-master", "tutor"] })
-      toast.success(tutor ? "Profil tutor diperbarui" : "Tutor ditambahkan", {
-        /* BE membuat akun login, tetapi belum mengirim undangan (tanpa layanan email) */
-        description: tutor ? undefined : `Akun login dibuat untuk ${saved.email}.`,
-      })
+      if (tutor) toast.success("Profil tutor diperbarui")
+      else showCredentialToast("Tutor ditambahkan", saved.credentialDelivery, navigate)
       /* Ubah → kembali ke profil; Tambah → ganti formulir dengan profil baru */
       if (tutor) goBack()
       else navigate(`/pengelola/tutor/${saved.id}`, { replace: true })

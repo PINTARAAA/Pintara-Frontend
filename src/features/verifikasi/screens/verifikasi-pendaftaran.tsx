@@ -1,6 +1,12 @@
 import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { FilterIcon, SearchIcon, UserIcon, UserPlusIcon } from "lucide-react"
+import {
+  FilterIcon,
+  MessageCircleIcon,
+  SearchIcon,
+  UserIcon,
+  UserPlusIcon,
+} from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
 import {
@@ -14,6 +20,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
   Input,
+  List,
   ListItem,
   Tabs,
   TabsCount,
@@ -25,6 +32,7 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
+import { consultationsQuery } from "@/features/konsultasi/api"
 import { gradeLabel, registrationsQuery } from "@/features/verifikasi/api"
 import type {
   Level,
@@ -43,6 +51,8 @@ import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
  * Kolom cari (nama siswa atau wali) + tombol filter jenjang → tab Menunggu
  * (counter) · Terverifikasi · Ditolak → daftar pendaftar (ketuk → detail).
  * Tab, kata kunci, dan jenjang disimpan di ?tab=…&q=…&jenjang=….
+ * Di tab Menunggu, kartu Konsultasi calon wali (temuan #44) membuka daftar
+ * permintaan dari landing page beserta jumlah yang masih baru.
  *
  * Desktop (Figma "… / Daftar (Desktop)" dan "/ Kosong (Desktop)"): Page
  * header "Pendaftaran"; tab di kiri dan kolom cari + filter di kanan dalam
@@ -140,6 +150,7 @@ function VerifikasiPendaftaran() {
           </div>
         }
       >
+        {tab.value === "menunggu_verifikasi" && <ConsultationEntry />}
         {list.isPending ? (
           <DataState state="loading" loadingLabel="Memuat pendaftaran…" />
         ) : list.isError ? (
@@ -190,6 +201,31 @@ function VerifikasiPendaftaran() {
         )}
       </TabScreen>
     </Tabs>
+  )
+}
+
+/* Kartu masuk ke Konsultasi calon wali; galat cukup menyembunyikan jumlah */
+function ConsultationEntry() {
+  const consultations = useQuery(consultationsQuery())
+  const fresh = (consultations.data ?? []).filter(
+    (c) => c.status === "baru",
+  ).length
+  return (
+    <List>
+      <ListItem
+        icon={<MessageCircleIcon />}
+        title="Konsultasi calon wali"
+        description={
+          consultations.isSuccess
+            ? fresh > 0
+              ? `${fresh} permintaan baru perlu dihubungi`
+              : "Tidak ada permintaan baru"
+            : "Permintaan dari formulir konsultasi di landing page"
+        }
+        chevron
+        render={<Link to="/pengelola/konsultasi" />}
+      />
+    </List>
   )
 }
 

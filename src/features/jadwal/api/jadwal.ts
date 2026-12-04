@@ -123,9 +123,8 @@ export const isRoutineInactiveError = (error: unknown) =>
   isApiError(error) && error.serverCode === "already_processed"
 
 /*
- * Status pengajuan berhenti/cuti (lanjutan #49). Endpoint GET belum ada di
- * BE (kontrak usulan di api-docs); selama itu daftar diperlakukan kosong
- * dan layar detail menampilkan galat dari BE.
+ * Status pengajuan berhenti/cuti (lanjutan #49, TL-1 & TL-2). Terbaru dulu;
+ * detail membalas 404 bila pengajuan bukan milik wali.
  */
 export async function getStopRequests(
   studentId: string,
@@ -142,7 +141,6 @@ export const stopRequestsQuery = (studentId: string) =>
     queryKey: ["jadwal", "berhenti", "siswa", studentId],
     queryFn: () => getStopRequests(studentId),
     enabled: !!studentId,
-    retry: false,
   })
 
 export async function getStopRequest(id: string): Promise<WaliStopRequest> {

@@ -21,8 +21,9 @@ import {
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
-  correctionsQuery,
+  correctionQuery,
   decideCorrection,
+  isNotFoundError,
   presensiConflictMessage,
 } from "@/features/presensi/api"
 import { describeCurrent, formatLongDate } from "@/features/presensi/lib"
@@ -40,8 +41,7 @@ import type {
  * Ringkasan sesi → perbandingan data saat ini (dicoret) vs diajukan →
  * alasan tutor → catatan untuk tutor (opsional). Bilah aksi: Tolak ·
  * Setujui. Setujui menerapkan perubahan dan presensi kembali menunggu
- * validasi wali. BE belum punya GET detail, jadi data diambil dari daftar
- * semua pengajuan.
+ * validasi wali. Data dari GET detail (TL-4).
  */
 const BACK = "/pengelola/presensi"
 const NOTE_MAX = 500
@@ -56,8 +56,8 @@ const STATUS_BADGE = {
 function TinjauKoreksi() {
   const { correctionId = "" } = useParams()
   const navigate = useNavigate()
-  const query = useQuery(correctionsQuery())
-  const correction = query.data?.find((c) => c.id === correctionId)
+  const query = useQuery(correctionQuery(correctionId))
+  const correction = query.data
 
   return (
     <DetailScreen
@@ -71,7 +71,7 @@ function TinjauKoreksi() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat pengajuan koreksi…" />
-      ) : query.isError ? (
+      ) : query.isError && !isNotFoundError(query.error) ? (
         <DataState
           state="error"
           title="Pengajuan gagal dimuat"

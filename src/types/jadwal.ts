@@ -121,8 +121,8 @@ export type TutorScheduleDetail = {
 }
 
 /*
- * Pengajuan berhenti/cuti milik wali (lanjutan temuan #49). Kontrak usulan
- * FE untuk GET /wali/pengajuan-berhenti(?siswa=) dan /:id — belum ada di BE.
+ * Pengajuan berhenti/cuti milik wali (lanjutan temuan #49) dari
+ * GET /wali/pengajuan-berhenti(?siswa=) dan /:id (TL-1, TL-2).
  * Satu pengajuan berlaku untuk satu pasangan les (semua jadwal rutinnya).
  */
 export type WaliStopRequest = {
@@ -137,8 +137,9 @@ export type WaliStopRequest = {
   reason: string
   status: "menunggu" | "disetujui" | "ditolak"
   submittedAt: Date
-  decidedAt?: Date
-  note?: string
+  /* null selama belum diputuskan / tanpa catatan */
+  decidedAt: Date | null
+  note: string | null
   routines: {
     id: string
     subject: string

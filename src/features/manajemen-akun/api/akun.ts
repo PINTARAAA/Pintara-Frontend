@@ -7,6 +7,7 @@ import type {
   AccountInput,
   AccountList,
   AccountRole,
+  CredentialDelivery,
   LinkedStudent,
 } from "@/types/manajemen-akun"
 
@@ -73,10 +74,11 @@ export const linkableStudentsQuery = () =>
     queryFn: getLinkableStudents,
   })
 
+/* Tambah (POST) membawa `credentialDelivery`; ubah (PUT) tidak */
 export async function saveAccount(
   input: AccountInput,
   id?: string
-): Promise<AccountDetail> {
+): Promise<AccountDetail & { credentialDelivery?: CredentialDelivery }> {
   const body = {
     ...input,
     name: input.name.trim(),
@@ -86,7 +88,10 @@ export async function saveAccount(
   }
   const { data } = id
     ? await httpClient.put<AccountDetail>(`/pengelola/akun/${id}`, body)
-    : await httpClient.post<AccountDetail>("/pengelola/akun", body)
+    : await httpClient.post<AccountDetail & { credentialDelivery?: CredentialDelivery }>(
+        "/pengelola/akun",
+        body
+      )
   return data
 }
 
@@ -101,8 +106,13 @@ export async function linkStudents(
   return data
 }
 
-export async function resetPassword(id: string): Promise<{ email: string }> {
-  const { data } = await httpClient.post<{ email: string }>(
+export type ResetPasswordResult = {
+  email: string
+  credentialDelivery?: CredentialDelivery
+}
+
+export async function resetPassword(id: string): Promise<ResetPasswordResult> {
+  const { data } = await httpClient.post<ResetPasswordResult>(
     `/pengelola/akun/${id}/reset-password`
   )
   return data

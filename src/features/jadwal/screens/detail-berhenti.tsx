@@ -198,14 +198,14 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
                     r.type === "cuti" ? "Cuti disetujui" : "Berhenti disetujui"
                   }
                   description={impact}
-                  timestamp={r.decidedAt && formatDateTime(r.decidedAt)}
+                  timestamp={r.decidedAt ? formatDateTime(r.decidedAt) : undefined}
                 />
               ) : (
                 <TimelineItem
                   state="rejected"
                   title="Pengajuan ditolak"
                   description="Les tetap berjalan seperti biasa."
-                  timestamp={r.decidedAt && formatDateTime(r.decidedAt)}
+                  timestamp={r.decidedAt ? formatDateTime(r.decidedAt) : undefined}
                 />
               )}
             </Timeline>

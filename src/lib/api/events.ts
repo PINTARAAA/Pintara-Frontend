@@ -5,7 +5,7 @@ import { getAccessToken } from "./auth-token"
  *
  * Memakai fetch (bukan EventSource) agar header Authorization terkirim.
  * Event dari BE:
- *   event: notification · data: { id?, kind, title, body, to, createdAt }
+ *   event: notification · data: { id, kind, title, body, to, createdAt }
  *   event: invalidate   · data: { scope }   (mis. "jadwal")
  * Baris komentar (": ping", ": connected") diabaikan.
  *

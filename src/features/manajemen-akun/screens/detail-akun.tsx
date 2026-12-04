@@ -35,6 +35,7 @@ import {
   ROLE_LABEL,
   setAccountStatus,
 } from "@/features/manajemen-akun/api"
+import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import type { AccountDetail } from "@/types/manajemen-akun"
 import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
@@ -100,6 +101,7 @@ function DetailAkun() {
 }
 
 function AccountBody({ account }: { account: AccountDetail }) {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [resetOpen, setResetOpen] = React.useState(false)
   const [statusOpen, setStatusOpen] = React.useState(false)
@@ -111,10 +113,8 @@ function AccountBody({ account }: { account: AccountDetail }) {
   const reset = useMutation({
     mutationFn: () => resetPassword(account.id),
     networkMode: "always",
-    onSuccess: ({ email }) =>
-      toast.success("Password direset", {
-        description: `Password sementara dikirim ke ${email}.`,
-      }),
+    onSuccess: ({ credentialDelivery }) =>
+      showCredentialToast("Password direset", credentialDelivery, navigate),
     onError: (error) =>
       toast.error("Password gagal direset", {
         description: getErrorMessage(error),

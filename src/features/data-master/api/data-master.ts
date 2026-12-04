@@ -17,6 +17,7 @@ import type {
   TutorInput,
   TutorRow,
 } from "@/types/data-master"
+import type { CredentialDelivery } from "@/types/manajemen-akun"
 
 /*
  * Data Tutor & Siswa · Figma PINTARA → UI Screen → Pengelola LBB →
@@ -146,15 +147,22 @@ const tutorBody = (input: TutorInput) => ({
 })
 
 /*
- * Tambah (POST) atau ubah (PUT). Tambah: BE membuat akun login tutor
- * (password sementara) sekaligus profil. 409 duplicate_field bila email
- * sudah dipakai akun lain.
+ * Tambah (POST) atau ubah (PUT). Tambah: BE membuat akun login tutor dan
+ * mengirim password sementara (`credentialDelivery`). Ubah tidak menyentuh
+ * password (BUG-02, BE fd374df). 409 duplicate_field bila email sudah
+ * dipakai akun lain.
  */
-export async function saveTutor(input: TutorInput, id?: string): Promise<Tutor> {
+export async function saveTutor(
+  input: TutorInput,
+  id?: string
+): Promise<Tutor & { credentialDelivery?: CredentialDelivery }> {
   const body = tutorBody(input)
   const { data } = id
     ? await httpClient.put<Tutor>(`/pengelola/tutor/${encodeURIComponent(id)}`, body)
-    : await httpClient.post<Tutor>("/pengelola/tutor", body)
+    : await httpClient.post<Tutor & { credentialDelivery?: CredentialDelivery }>(
+        "/pengelola/tutor",
+        body
+      )
   return data
 }
 
