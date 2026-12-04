@@ -143,7 +143,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Reproduksi (data lokal):** login `sari.wulandari` → buka Beranda → switcher berisi "lorem ipsum" dan "testing" (pendaftaran `ditolak`, 0 pasangan) serta "Gal Bay" dan "bagasi" (`menunggu_verifikasi`, 0 pasangan).
 - **Dampak:** wali bisa memilih anak yang ditolak dan melihat beranda kosong. Seharusnya anak itu hilang dan wali mendaftarkan ulang lewat Daftarkan anak.
 - **Saran:**
-  - `waliStudents` cukup mengembalikan siswa yang punya pasangan les (`pairs: { some: {} }`) atau pendaftaran `terverifikasi`. Siswa yang hanya punya pendaftaran `ditolak` atau `menunggu_verifikasi` tidak dikembalikan; statusnya tetap terlihat di Status Pendaftaran.
+  - `waliStudents` cukup mengembalikan siswa yang punya pasangan les (`pairs: { some: {} }`) atau pendaftaran `terverifikasi`. Siswa yang hanya punya pendaftaran `ditolak` atau `menunggu_verifikasi` tidak dikembalikan; statusnya tetap terlihat di Status Pendaftaran. Ini sudah keputusan produk: anak yang masih menunggu verifikasi juga disembunyikan dari pilihan anak.
   - Mohon pastikan pemanggil `waliStudents` lain (4 tempat di `wali.service.ts`) tetap benar bila hasilnya kosong, mis. wali yang semua pendaftarannya masih menunggu.
   - Daftar ulang dengan nama yang sama sudah memakai ulang `Student` yang ada (`submitRegistration`), jadi tidak perlu menghapus `Student` saat ditolak.
 - **FE:** tidak bisa menyaring sendiri, karena `students` di respons tidak membawa status pendaftaran. Tidak perlu perubahan FE setelah BE diperbaiki.
