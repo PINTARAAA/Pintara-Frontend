@@ -9,6 +9,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 - **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-27 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
 - **Pemeriksaan perbaikan BE (4 Desember):** `Pintara-Backend` @ `fd374df` (cabang `fix/bug-reports-p6`) menutup 12 bug. Hasilnya diperiksa dengan membaca diff dan `tsc --noEmit` (lolos setelah `prisma generate`). Server dan suite e2e belum dijalankan ulang karena migrasi `20261204090000_phase6_bugfixes` belum diterapkan di DB lokal. 10 bug selesai, 3 bug baru sebagian (BUG-03, BUG-04, BUG-09; sisanya ditulis di bagian 3), dan 15 bug belum dikerjakan (BUG-13 s.d. BUG-27, termasuk BUG-14 dan BUG-15 yang baru dilaporkan 4 Desember).
 - **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **13 bug penting**, **7 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Setup email lokal (4 Desember):** email pengembangan ditangkap Mailpit (container Docker `pintara-mailpit`, SMTP `localhost:1025`, inbox `http://localhost:8025`). Saat memasangnya ditemukan BUG-29: aplikasi BE tidak memuat `.env`.
 - **Temuan saat menyambungkan Ganti/Lupa Password (4 Desember):** BUG-28 (🔴) dibuktikan di BE lokal. Perbaikannya sekaligus menutup sisa BUG-04.
 - **Batas per akun BUG-04 ditunda (4 Desember):** sisa BUG-04 yang masih diminta tinggal `mustChangePassword` pemilik akun.
 - **Penurunan prioritas (4 Desember):** BUG-03 diturunkan dari 🔴 ke 🟢 dan dianggap diterima. Perbaikan utamanya sudah ada di `fd374df`; sisa penyamaran log lama ditunda ke pengembangan berikutnya.
@@ -38,6 +39,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-19 | 🟡 | #49 | Anak yang sudah berhenti les tidak bisa didaftarkan ulang | `POST /wali/pendaftaran` | ⏳ |
 | BUG-22 | 🟡 | #34, #50 | Hitung ulang honor menghapus konfirmasi tutor dan bisa menghapus riwayat pembayaran honor | `POST /pengelola/honor/hitung` | ⏳ |
 | BUG-23 | 🟡 | #18 | Perbaikan data pendaftaran oleh pengelola tidak sampai ke data siswa | `PUT /pengelola/pendaftaran/:id` | ⏳ |
+| BUG-29 | 🟡 | #39 | Aplikasi NestJS tidak memuat `.env`; `SMTP_*`, `JWT_SECRET`, `CORS_ORIGIN`, dan batas throttle memakai nilai default | semua (konfigurasi server) | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ✅ selesai di `fd374df` |
 | BUG-03 | 🟢 | #36, #39 | Password sementara tersimpan plaintext dan terbaca di Riwayat Notifikasi | `GET /pengelola/riwayat-notifikasi`, `GET /pengelola/riwayat-notifikasi/:id` | ✅ diterima: perbaikan utama di `fd374df`; sisa (log lama plaintext) diturunkan dari 🔴 dan ditunda ke pengembangan berikutnya |
 | BUG-20 | 🟢 | #54 | Dua pembayaran bersamaan bisa saling menimpa `bill.paid` | `POST /wali/tagihan/:id/pembayaran` | ⏳ |
@@ -259,6 +261,16 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Reproduksi:** wali mendaftar dengan kelas "6 SD" → pengelola mengubahnya menjadi "7 SMP" di Ubah Pendaftaran → verifikasi → Data Siswa, jadwal, dan tagihan tetap "Kelas 6 SD".
 - **Dampak:** selain tampilan yang salah, tagihan memakai `student.level` untuk memilih tarif (`billing.service.ts`, `levelOf`), jadi siswa ditagih dengan tarif jenjang yang salah. Alamat lama juga terpakai di penawaran dan pengingat tutor.
 - **Saran:** di `editRegistration`, perbarui juga `Student` yang tertaut (nama, kelas, jenjang, sekolah, alamat), atau salin data pendaftaran ke `Student` saat `verifyRegistration`.
+
+#### BUG-29 · Aplikasi tidak memuat `.env`
+
+- **Lokasi:** `src/main.ts`, `src/config/env.ts` (membaca `process.env` saja); `prisma.config.ts` (satu-satunya yang memuat `.env`).
+- **Masalah:** README meminta menyalin `.env.example` ke `.env` lalu mengisi `JWT_SECRET`, `REDIS_URL`, dan lainnya, tetapi tidak ada `dotenv`/`process.loadEnvFile()` di aplikasi. `DATABASE_URL` tetap jalan karena Prisma membaca `.env` sendiri; variabel lain diam-diam memakai default di `env.ts`.
+- **Reproduksi (lokal, 4 Desember):** isi `SMTP_HOST=localhost`, `SMTP_PORT=1025` di `.env` lalu `npm run start:dev` → reset password akun → `credentialDelivery.simulated: true`, email tidak terkirim. Dijalankan dengan `node --env-file=.env …` → `simulated: false` dan email masuk ke Mailpit.
+- **Dampak:** `JWT_SECRET` di `.env` diabaikan sehingga token ditandatangani dengan secret bawaan pengembangan; `CORS_ORIGIN`, `SMTP_*`, `AUTH_THROTTLE_LIMIT`, `DEFAULT_PRICE_PER_SESSION`, `BILLING_DUE_DAY` di `.env` tidak berpengaruh. Di server yang mengandalkan file `.env` (bukan variabel lingkungan dari platform), konfigurasi produksi tidak terpakai.
+- **Saran:** panggil `process.loadEnvFile()` (Node ≥ 20.12) atau `import 'dotenv/config'` di baris pertama `src/main.ts`, sebelum `env.ts` dibaca. Variabel lingkungan yang sudah ada tetap didahulukan.
+- **Kontrak FE:** tidak berubah. Setup lokal FE sementara menjalankan BE dengan `node --env-file=.env` (konfigurasi preview `backend` di `.claude/launch.json` folder induk).
+- **Status:** ⏳.
 
 ### 3.3 🟢 Kecil
 
