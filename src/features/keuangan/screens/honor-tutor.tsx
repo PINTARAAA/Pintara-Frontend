@@ -5,7 +5,7 @@ import { WalletIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { DetailScreen, Badge, DataState, ListItem, StatusBadge } from "@/components"
-import { DashboardList } from "@/features/dashboard/components"
+import { ExpandableList } from "@/features/dashboard/components"
 import { tutorHonorsQuery } from "@/features/keuangan/api"
 import { formatRupiah, parseMonth } from "@/lib/format"
 import type { TutorHonorSummary } from "@/types/keuangan"
@@ -57,8 +57,9 @@ function HonorTutor() {
         />
       ) : (
         <>
-          <DashboardList>
-            {query.data.map((h) => (
+          <ExpandableList
+            items={query.data}
+            renderItem={(h) => (
               <ListItem
                 key={h.month}
                 icon={<WalletIcon />}
@@ -74,8 +75,8 @@ function HonorTutor() {
                 chevron
                 render={<Link to={`/tutor/honor/${h.month}`} />}
               />
-            ))}
-          </DashboardList>
+            )}
+          />
           <p className="text-caption text-grayscale-text-caption leading-normal">
             Honor = sesi dengan presensi final × tarif per sesi. Dana dibayar
             di luar aplikasi; PINTARA hanya mencatatnya.

@@ -6,8 +6,8 @@ import { Link, useLocation } from "react-router"
 
 import { DetailScreen, StatusBadge, DataState, ListItem } from "@/components"
 import {
-  DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import { declineLabel, tutorOffersQuery } from "@/features/penawaran/api"
 import type { Offer } from "@/types/penawaran"
@@ -67,8 +67,9 @@ function PenawaranTutor() {
         <div className="gap-ns-2xl lg:gap-ns-4xl grid lg:items-start wide:grid-cols-[minmax(0,1fr)_420px]">
           <DashboardSection title="Menunggu jawaban Anda">
             {query.data.waiting.length > 0 ? (
-              <DashboardList>
-                {query.data.waiting.map((o) => (
+              <ExpandableList
+                items={query.data.waiting}
+                renderItem={(o) => (
                   <ListItem
                     key={o.id}
                     icon={<UsersIcon />}
@@ -77,8 +78,8 @@ function PenawaranTutor() {
                     chevron
                     render={<Link to={`${PENAWARAN_TUTOR}/${o.id}`} />}
                   />
-                ))}
-              </DashboardList>
+                )}
+              />
             ) : (
               <p className="text-caption text-grayscale-text-caption leading-normal">
                 Tidak ada penawaran yang menunggu jawaban Anda.
@@ -88,11 +89,10 @@ function PenawaranTutor() {
 
           {query.data.history.length > 0 && (
             <DashboardSection title="Riwayat penawaran">
-              <DashboardList>
-                {query.data.history.map((o) => (
-                  <HistoryItem key={o.id} offer={o} />
-                ))}
-              </DashboardList>
+              <ExpandableList
+                items={query.data.history}
+                renderItem={(o) => <HistoryItem key={o.id} offer={o} />}
+              />
             </DashboardSection>
           )}
         </div>

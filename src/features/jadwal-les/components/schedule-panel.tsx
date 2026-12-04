@@ -9,8 +9,8 @@ import { Link } from "react-router"
 
 import { DataState, ListItem } from "@/components"
 import {
-  DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import { formatChangeTitle } from "@/features/jadwal/lib"
 import {
@@ -62,8 +62,9 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
             title="Pengajuan perubahan"
             description="Diajukan wali, perlu persetujuan Anda"
           >
-            <DashboardList>
-              {requests.map((r) => (
+            <ExpandableList
+              items={requests}
+              renderItem={(r) => (
                 <ListItem
                   key={r.id}
                   icon={<RotateCwIcon />}
@@ -72,8 +73,8 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
                   chevron
                   render={<Link to={`${BASE}/pengajuan/${r.id}`} />}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           </DashboardSection>
         )}
 
@@ -83,8 +84,9 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
             title="Pengajuan berhenti / cuti"
             description="Diajukan wali, perlu keputusan Anda"
           >
-            <DashboardList>
-              {stops.data!.map((r) => (
+            <ExpandableList
+              items={stops.data!}
+              renderItem={(r) => (
                 <ListItem
                   key={r.id}
                   icon={<CalendarOffIcon />}
@@ -93,15 +95,16 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
                   chevron
                   render={<Link to={`/pengelola/pengajuan-berhenti/${r.id}`} />}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           </DashboardSection>
         )}
 
         <DashboardSection title="Perlu dijadwalkan">
           {toSchedule.length > 0 ? (
-            <DashboardList>
-              {toSchedule.map((o) => (
+            <ExpandableList
+              items={toSchedule}
+              renderItem={(o) => (
                 <ListItem
                   key={o.id}
                   icon={<UsersIcon />}
@@ -110,8 +113,8 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
                   chevron
                   render={<Link to={`${BASE}/atur/${o.id}`} />}
                 />
-              ))}
-            </DashboardList>
+              )}
+            />
           ) : (
             <p className="text-caption text-grayscale-text-caption leading-normal">
               Semua penawaran yang diterima tutor sudah dijadwalkan.
@@ -122,8 +125,9 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
 
       <DashboardSection title={`Jadwal aktif · ${active.length} pasangan`}>
         {active.length > 0 ? (
-          <DashboardList>
-            {active.map((p) => (
+          <ExpandableList
+            items={active}
+            renderItem={(p) => (
               <ListItem
                 key={p.id}
                 icon={<CalendarIcon />}
@@ -132,8 +136,8 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
                 chevron
                 render={<Link to={`${BASE}/${p.id}/ubah`} />}
               />
-            ))}
-          </DashboardList>
+            )}
+          />
         ) : (
           <DataState
             state="empty"
