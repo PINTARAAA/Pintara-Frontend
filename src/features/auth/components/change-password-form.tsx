@@ -64,12 +64,12 @@ function ChangePasswordForm({ required }: { required: boolean }) {
           "currentPassword",
           {
             /*
-             * BUG-28: password sementara dari Lupa Password dihapus BE saat
-             * dipakai masuk dan tidak diterima di sini. Arahkan ke jalan
-             * yang masih berfungsi sampai BE memperbaikinya.
+             * BUG-28 (selesai di BE 8c69f85): password sementara yang dipakai
+             * masuk menjadi password saat ini, jadi mode wajib cukup
+             * mengingatkan untuk memasukkannya.
              */
             message: required
-              ? "Password tidak cocok. Bila Anda masuk lewat Lupa Password, password sementara itu belum bisa dipakai di sini: masukkan password lama Anda, atau minta Pengelola LBB mereset password."
+              ? "Password tidak cocok. Masukkan password sementara yang Anda pakai untuk masuk (dari email atau WhatsApp)."
               : "Password saat ini salah.",
           },
           { shouldFocus: true }

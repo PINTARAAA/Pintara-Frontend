@@ -85,7 +85,8 @@ export type ScheduleProposalInput = {
  * Usulkan hari/jam lain saat tidak ada tutor yang cocok; wali mendapat
  * notifikasi dan menjawab di Status Pendaftaran. 409 proposal_pending bila
  * usulan sebelumnya belum dijawab, 409 already_processed bila sudah ada
- * tutor; 422 field `days`.
+ * tutor atau pendaftaran belum terverifikasi, 409 already_sent bila masih ada
+ * penawaran tutor yang berjalan (BUG-24); 422 field `days`.
  */
 export async function proposeSchedule(
   registrationId: string,
@@ -105,8 +106,12 @@ export function proposalConflictMessage(error: unknown): string | null {
   if (error.serverCode === "proposal_pending") {
     return "Masih ada usulan jadwal yang menunggu jawaban wali."
   }
+  if (error.serverCode === "already_sent") {
+    return "Penawaran tutor untuk pendaftaran ini masih berjalan. Catat jawaban tutor di Penawaran terlebih dahulu."
+  }
   if (error.serverCode === "already_processed") {
-    return "Pendaftaran ini sudah dipasangkan dengan tutor."
+    /* Dua sebab (sudah ada tutor / belum terverifikasi); pesan BE membedakannya */
+    return error.message.replace(/\.?$/, ".")
   }
   return null
 }
