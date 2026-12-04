@@ -84,7 +84,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 
 ## 4. Di luar putaran ini
 
-- **Pengiriman WhatsApp sungguhan (#39):** masih simulasi (`simulated: true`). FE sudah menampilkan lencana "Simulasi" dan peringatan saat kredensial tidak benar-benar terkirim, jadi tidak menghambat alur.
+- **Pengiriman WhatsApp sungguhan (#39):** bukan prioritas saat ini, tidak perlu dikerjakan di putaran ini. Pengiriman tetap simulasi (`simulated: true`); FE sudah menampilkan lencana "Simulasi" dan peringatan saat kredensial tidak benar-benar terkirim, jadi tidak menghambat alur.
 
 ## Lampiran · Kontrak yang sudah dipakai FE (rujukan, bukan pekerjaan)
 
