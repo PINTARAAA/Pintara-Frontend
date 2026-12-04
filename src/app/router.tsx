@@ -155,15 +155,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Catat Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
     },
-    {
-      /*
-       * BUG-10: notifikasi "selisih honor" dari BE menuju /pengelola/honor/…;
-       * alihkan ke Rincian Honor sampai BE memakai path yang benar.
-       */
-      path: "honor/:month/:tutorId",
-      loader: ({ params }) =>
-        redirect(`/pengelola/keuangan/honor/${params.month}/${params.tutorId}`),
-    },
     /* P8 · Laporan Keuangan (?bulan=YYYY-MM) */
     {
       path: "laporan-keuangan",
@@ -374,17 +365,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   wali: [
-    {
-      /*
-       * Temuan #45: notifikasi usulan jadwal dari BE menuju
-       * /wali/pendaftaran/:id; alihkan ke Status Pendaftaran (?id=).
-       */
-      path: "pendaftaran/:registrationId",
-      loader: ({ params }) =>
-        redirect(
-          `/wali/pendaftaran/status?id=${encodeURIComponent(params.registrationId ?? "")}`
-        ),
-    },
     /* W8 · Ubah kontak sendiri (temuan #48) */
     {
       path: "akun/ubah",
