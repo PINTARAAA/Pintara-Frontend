@@ -37,6 +37,13 @@ export const STATUS_MAP = {
     aktif: { label: "Aktif", tone: "success" },
     nonaktif: { label: "Nonaktif", tone: "neutral" },
   },
+  /* Konsultasi calon wali (temuan #44) */
+  konsultasi: {
+    baru: { label: "Baru", tone: "info" },
+    dihubungi: { label: "Dihubungi", tone: "warning" },
+    jadi_akun: { label: "Jadi Akun", tone: "success" },
+    ditutup: { label: "Ditutup", tone: "neutral" },
+  },
 } as const satisfies Record<
   string,
   Record<string, { label: string; tone: StatusTone }>
