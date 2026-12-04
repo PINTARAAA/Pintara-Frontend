@@ -233,7 +233,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Bukti (lokal):** login `yuni.lestari` (wali tanpa siswa) → `GET /wali/dashboard`, `/wali/jadwal`, dan `/wali/riwayat-les` semuanya `404`. `GET /wali/presensi` dan `/wali/tagihan` `200` dengan daftar kosong.
 - **Dampak:** wali baru dari alur konsultasi (#44) langsung melihat layar error di Beranda, bukan ajakan mendaftarkan anak. Setelah BUG-13 diperbaiki, wali yang semua pendaftarannya masih menunggu verifikasi juga akan mengalami ini.
 - **Saran:** tanpa `studentId`, kembalikan `200` dengan `students: []`, `activeStudentId: null`, dan data kosong (`nextSession: null`, `weekSchedule: []`, dst.). `404` tetap untuk `studentId` yang dikirim tapi bukan milik wali.
-- **FE:** setelah diperbaiki, FE akan menampilkan keadaan kosong "Daftarkan anak" bila `students` kosong.
+- **FE:** setelah diperbaiki, FE akan menampilkan keadaan kosong "Daftarkan anak" bila `students` kosong. Sementara itu `fix/wali-tanpa-anak` membaca `404` untuk permintaan tanpa `studentId` di Beranda, Jadwal, dan Riwayat les sebagai "Belum ada anak terdaftar" (tombol Daftarkan Anak ke `/wali/pendaftaran`; Beranda tetap menampilkan Pendaftaran berjalan bila ada). Diuji dengan `yuni.lestari` di BE lokal (4 Desember). Setelah BE membalas `200` dengan `students: []`, penanganan ini tidak terpakai lagi dan bisa dihapus bersama keadaan kosong versi `200`.
 
 #### BUG-19 · Anak yang sudah berhenti les tidak bisa didaftarkan ulang
 
