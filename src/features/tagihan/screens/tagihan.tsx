@@ -44,7 +44,7 @@ import {
   formatPeriod,
   shortMethod,
 } from "@/features/tagihan/lib"
-import { formatRupiah } from "@/lib/format"
+import { firstName, formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import type { Bill, BillsOverview, Payment } from "@/types/tagihan"
 
@@ -149,6 +149,15 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
   }
 
   /*
+   * Tagihan dari lebih dari satu anak: nama depan anak ikut tampil agar dua
+   * "Tagihan Desember" bisa dibedakan tanpa dibuka (sama seperti Absensi).
+   */
+  const multipleStudents =
+    new Set([priority, ...others].map((bill) => bill.studentName)).size > 1
+  const studentOf = (bill: Bill) =>
+    multipleStudents ? firstName(bill.studentName) : undefined
+
+  /*
    * Mobile: satu kolom (Segera dibayar · Tagihan lain · catatan). Desktop:
    * Segera dibayar di kolom kiri membentang dua baris; Tagihan lain dan
    * catatan mengisi kolom kanan 400px.
@@ -156,7 +165,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
   return (
     <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
       <DashboardSection title="Segera dibayar" className="wide:row-span-2">
-        <PriorityBill bill={priority} />
+        <PriorityBill bill={priority} studentName={studentOf(priority)} />
       </DashboardSection>
 
       {others.length > 0 && (
@@ -167,7 +176,9 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
                 key={bill.id}
                 icon={<ReceiptIcon />}
                 title={formatPeriod(bill.period)}
-                description={formatDue(bill, "short")}
+                description={[studentOf(bill), formatDue(bill, "short")]
+                  .filter(Boolean)
+                  .join(" · ")}
                 trailingText={formatRupiah(remainingOf(bill))}
                 chevron
                 render={<Link to={`/wali/tagihan/${bill.id}`} />}
@@ -189,7 +200,14 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
  * sisa tagihan H3 · pil jatuh tempo (Secondary/Surface/subtitle bila lewat)
  * · Bayar (Primary) + Lihat rincian (Tertiary small).
  */
-function PriorityBill({ bill }: { bill: Bill }) {
+function PriorityBill({
+  bill,
+  studentName,
+}: {
+  bill: Bill
+  /* Nama depan anak; diisi hanya bila tagihan berasal dari >1 anak */
+  studentName?: string
+}) {
   const remaining = remainingOf(bill)
   const overdue = daysUntilDue(bill) < 0
 
@@ -198,6 +216,7 @@ function PriorityBill({ bill }: { bill: Bill }) {
       <div className="flex items-center justify-between gap-ns-s">
         <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">
           Tagihan {formatPeriod(bill.period)}
+          {studentName && ` · ${studentName}`}
         </p>
         <StatusBadge category="pembayaran" status={statusOf(bill)} />
       </div>
