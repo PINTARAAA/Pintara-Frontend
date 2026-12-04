@@ -5,8 +5,8 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Konteks
 
 - **Yang diperiksa:** `Pintara-Backend` @ `ec98d21` (`main`), yaitu hasil pengerjaan 15 temuan terbuka di `api-docs.md` (#36–#54).
-- **Cara memeriksa:** membaca kode controller, service, DTO, dan serializer, lalu menjalankan `tsc --noEmit`. Suite e2e (`tests/e2e.test.mjs`) **belum dijalankan**: server lokal belum hidup, 4 migrasi fase 6 belum diterapkan, dan suite itu mengubah data DB.
-- **Hasil umum:** semua route yang diminta FE sudah ada, dan 105 endpoint yang sudah terintegrasi tidak berubah. Ada **4 bug kritis** (keamanan dan integritas data), **5 bug penting**, dan beberapa perbedaan kontrak kecil.
+- **Cara memeriksa:** membaca kode controller, service, DTO, dan serializer, lalu menjalankan `tsc --noEmit`. Setelah migrasi fase 6 diterapkan (bagian 5), perilaku yang disebut di BUG-10 dan BUG-12 juga dicek dengan server BE lokal saat FE menyambungkan endpoint. Suite e2e (`tests/e2e.test.mjs`) **belum dijalankan** karena suite itu mengubah data DB.
+- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **5 bug kritis** (keamanan, integritas data, dan realtime), **6 bug penting**, **1 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
 ## 2. Ringkasan & pelacakan
@@ -17,6 +17,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-02 | 🔴 | #36 | Ubah data tutor mereset password tutor | `PUT /pengelola/tutor/:id` | ⏳ |
 | BUG-03 | 🔴 | #36, #39 | Password sementara tersimpan plaintext dan terbaca di Riwayat Notifikasi | `GET /pengelola/riwayat-notifikasi`, `GET /pengelola/riwayat-notifikasi/:id` | ⏳ |
 | BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ⏳ |
+| BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ⏳ |
 | BUG-05 | 🟡 | #42 | Siswa dengan >1 pasangan les hanya ditagih untuk satu pasangan | `POST /pengelola/tagihan/terbitkan`, job tanggal 1 | ⏳ |
 | BUG-06 | 🟡 | #36, #39 | `credentialDelivery.status = "terkirim"` padahal hanya simulasi | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /pengelola/konsultasi/:id/akun` | ⏳ |
 | BUG-07 | 🟡 | #49 | Persetujuan berhenti langsung menutup pasangan walau tanggal efektif di masa depan | `POST /pengelola/pengajuan-berhenti/:id` | ⏳ |
@@ -24,7 +25,6 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-09 | 🟡 | #42 | `409 already_generated` juga muncul saat tidak ada sesi sama sekali | `POST /pengelola/tagihan/terbitkan` | ⏳ |
 | BUG-10 | 🟡 | #50, #53 | Tujuan notifikasi honor salah path | notifikasi pengelola saat tutor melaporkan selisih honor | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ⏳ |
-| BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ⏳ |
 
 Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
 
@@ -76,6 +76,15 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
   - Tambahkan batas per akun (mis. 3 permintaan / jam), selain batas per IP.
   - Perbaiki `skipIf` agar membaca daftar path ketat (`/auth/login`, `/auth/lupa-password`, `/publik/konsultasi`), atau pakai throttler bernama terpisah untuk masing-masing.
 - **Kontrak FE:** tidak berubah (`204` tetap). Bila memakai token reset, FE butuh endpoint tambahan `POST /auth/reset-password` `{ token, newPassword }`. Mohon kabari FE.
+
+#### BUG-12 · Event SSE tidak sampai ke klien saat Redis aktif
+
+- **Lokasi:** `infrastructure/redis/redis.service.ts` (`createSubscriber`), `infrastructure/events/events.service.ts` (`ensureSubscriber`, `emit`).
+- **Masalah:** subscriber dibuat dengan `enableOfflineQueue: false`, lalu `subscribe(CHANNEL)` langsung dipanggil sebelum koneksinya `ready`. Perintah itu ditolak dan error-nya ditelan `.catch(() => undefined)`, tetapi `this.subscriber` tetap terisi. Akibatnya `emit()` selalu `PUBLISH` ke Redis tanpa ada yang mendengar, dan event tidak pernah diteruskan ke stream.
+- **Bukti (lokal, Redis di `localhost:6379`):** `PUBSUB NUMSUB pintara:events` → `0`. Stream `GET /events` milik `ila` hanya menerima `: connected` dan `: ping`; `PUT /tutor/ketersediaan` (yang memanggil `notifyRole('pengelola', …)`) membuat notifikasi di DB tetapi tidak mengirim `event: notification`.
+- **Dampak:** fitur realtime #51 tidak berfungsi sama sekali di setiap lingkungan yang memakai Redis, sementara setiap klien tetap membuka koneksi stream.
+- **Saran:** tunggu `subscriber.once('ready')` sebelum `subscribe`, atau izinkan offline queue khusus subscriber. Set `this.subscriber` hanya setelah `subscribe` berhasil, dan jatuh ke `deliver()` lokal bila gagal.
+- **Dampak ke FE:** klien SSE sudah tersambung, tetapi notifikasi baru tetap datang lewat polling 30 detik. FE baru memperlambat polling setelah stream terbukti mengantar event, jadi bug ini tidak membuat notifikasi lebih lambat dari sebelumnya; hanya belum realtime.
 
 ### 3.2 🟡 Penting
 
@@ -130,14 +139,6 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/shared/credentials.service.ts` (`message`).
 - **Masalah:** pesan yang sama dipakai untuk akun baru, reset oleh pengelola, dan lupa password: "Halo …, akun PINTARA Anda sudah dibuat."
 - **Saran:** terima parameter konteks (`dibuat` / `direset` / `lupa-password`) dan sesuaikan kalimat pembuka.
-
-#### BUG-12 · Event SSE tidak sampai ke klien saat Redis aktif
-
-- **Lokasi:** `infrastructure/redis/redis.service.ts` (`createSubscriber`), `infrastructure/events/events.service.ts` (`ensureSubscriber`, `emit`).
-- **Masalah:** subscriber dibuat dengan `enableOfflineQueue: false`, lalu `subscribe(CHANNEL)` langsung dipanggil sebelum koneksinya `ready`. Perintah itu ditolak dan error-nya ditelan `.catch(() => undefined)`, tetapi `this.subscriber` tetap terisi. Akibatnya `emit()` selalu `PUBLISH` ke Redis tanpa ada yang mendengar, dan event tidak pernah diteruskan ke stream.
-- **Bukti (lokal, Redis di `localhost:6379`):** `PUBSUB NUMSUB pintara:events` → `0`. Stream `GET /events` milik `ila` hanya menerima `: connected` dan `: ping`; `PUT /tutor/ketersediaan` (yang memanggil `notifyRole('pengelola', …)`) membuat notifikasi di DB tetapi tidak mengirim `event: notification`.
-- **Saran:** tunggu `subscriber.once('ready')` sebelum `subscribe`, atau izinkan offline queue khusus subscriber. Set `this.subscriber` hanya setelah `subscribe` berhasil, dan jatuh ke `deliver()` lokal bila gagal.
-- **Dampak ke FE:** klien SSE sudah tersambung, tetapi notifikasi baru tetap datang lewat polling 30 detik. FE baru memperlambat polling setelah stream terbukti mengantar event, jadi bug ini tidak membuat notifikasi lebih lambat dari sebelumnya; hanya belum realtime.
 
 ## 4. Perbedaan kontrak (bukan bug, mohon dikonfirmasi)
 

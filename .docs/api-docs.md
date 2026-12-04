@@ -1,6 +1,6 @@
 # Laporan Integrasi FE ↔ BE · PINTARA
 
-Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 3 Desember 2026
+Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 4 Desember 2026
 
 ## 1. Konteks
 
@@ -9,7 +9,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 - **Fase 6 (3 Desember 2026).** BE mengerjakan ke-15 pekerjaan di `Pintara-Backend` @ `ec98d21` (34 endpoint baru), lalu FE menyambungkannya di cabang `feature/api-integrations`. Bug yang ditemukan saat integrasi dirinci di `bug-reports.md` (BUG-01 s.d. BUG-12). Endpoint dan field yang masih perlu ditambahkan BE dicatat sebagai **tindak lanjut** (TL-1 s.d. TL-10) di bagian 3.1 dan di pekerjaan terkait pada bagian 4.
 - **Isi dokumen.** Bagian 3: status 15 pekerjaan BE dan daftar tindak lanjut. Bagian 4: detail tiap pekerjaan beserta endpoint, payload, dan statusnya. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
 - **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42 dan #44–#51 adalah proses bisnis yang belum terdigitalisasi, #52–#54 permintaan fitur dari tim (dicatat 3 Desember 2026). Nomor #43 tidak dipakai. Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
-- **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `c5c850a`.
+- **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `c5c850a`, kecuali tabel kode error fase 6 di bagian 5 (per `ec98d21`). Bagian **Lokasi** dan **Masalah** di bagian 4 menggambarkan kondisi sebelum `ec98d21` (mis. `TEMP_PASSWORD` di #36 sudah tidak ada); kondisi terkini ada di baris **Status** tiap pekerjaan dan di `bug-reports.md`.
 
 ## 2. Cara membaca
 
@@ -892,14 +892,14 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 Catatan kerja FE: pembagian branch, commit, dan hasil uji manual per endpoint. Tidak perlu dibaca untuk memperbaiki temuan; disertakan sebagai bukti uji.
 
 <details>
-<summary>Tampilkan riwayat per branch (18 branch, PR #8–#25)</summary>
+<summary>Tampilkan riwayat per branch (20 branch, PR #8–#25, #31, dan `feature/api-integrations`)</summary>
 
 ### Pembagian per branch
 
 Konvensi: satu branch `feature/<fitur>-integration` per folder fitur di `src/features/`, dibuat dari `develop`, di-merge lewat PR ke `develop`.
 Urutan mengikuti alur bisnis (pendaftaran → verifikasi → pencocokan → penawaran → jadwal → presensi → tagihan/honor), supaya data hasil branch sebelumnya bisa dipakai untuk menguji branch berikutnya. Dashboard dikerjakan terakhir karena merangkum data fitur lain.
 
-Semua branch sudah di-merge ke `develop` (PR #8–#25, terakhir 30 Nov 2026). Mulai branch #6: satu commit per endpoint. Data uji dihapus dari DB lokal sebelum merge.
+Branch #1–#18 di-merge ke `develop` lewat PR #8–#25 (terakhir 30 Nov 2026), branch #19 lewat PR #31, dan branch #20 berisi tahap 1–5 fase 6. Mulai branch #6: satu commit per endpoint. Data uji dihapus dari DB lokal sebelum merge.
 
 | # | Branch | Status | Endpoint | Folder FE |
 | --- | --- | --- | --- | --- |
@@ -921,9 +921,9 @@ Semua branch sudah di-merge ke `develop` (PR #8–#25, terakhir 30 Nov 2026). Mu
 | 16 | `feature/notifikasi-integration` | ✅ merged (PR #23) | 9 | `notifikasi` |
 | 17 | `feature/pengaturan-notifikasi-integration` | ✅ merged (PR #24) | 7 | `pengaturan-notifikasi`, `riwayat-notifikasi` |
 | 18 | `feature/dashboard-integration` | ✅ merged (PR #25) | 3 | `dashboard` |
-| 19 | `feature/api-revision` | ⏳ belum di-push (15 commit, `3b4b345`–`8384f72`) | 3 baru (+ penyesuaian kontrak) | `pendaftaran`, `penawaran`, `verifikasi`, `jadwal`, `absensi`, `dashboard`, `keuangan`, `presensi`, `data-master`, `notifikasi` |
-| 20 | `feature/api-integrations` | ⏳ belum PR (tahap 1–5 selesai; tahap 6–7 menunggu bug BE) | 25 baru (fase 6, `ec98d21`) | `penawaran`, `riwayat-notifikasi`, `akun`, `notifikasi`, `keuangan`, `presensi`, `pencocokan`, `pendaftaran`, `jadwal`, `jadwal-les`, `data-master`, `tagihan`, `src/lib/api` |
-| | | | **105** (105 ✅ + 0 ⬜) | 11 endpoint ➖ tidak masuk branch mana pun |
+| 19 | `feature/api-revision` | ✅ merged (PR #31) | 3 baru (+ penyesuaian kontrak) | `pendaftaran`, `penawaran`, `verifikasi`, `jadwal`, `absensi`, `dashboard`, `keuangan`, `presensi`, `data-master`, `notifikasi` |
+| 20 | `feature/api-integrations` | ✅ tahap 1–5 ke `develop`; ⏳ tahap 6–7 (9 endpoint ⬜) menunggu bug BE | 25 baru (fase 6, `ec98d21`) | `penawaran`, `riwayat-notifikasi`, `akun`, `notifikasi`, `keuangan`, `presensi`, `pencocokan`, `pendaftaran`, `jadwal`, `jadwal-les`, `data-master`, `tagihan`, `src/lib/api` |
+| | | | **130** ✅ | 9 endpoint ⬜ dan 11 endpoint ➖ tidak masuk branch mana pun (Lampiran A) |
 
 Branch lain (`slicing/ui/*`, `ui/*`, `chore/code-improvements`) adalah pekerjaan UI/refactor, tidak menyambungkan endpoint.
 
@@ -1025,7 +1025,7 @@ Mock pendaftaran (`src/lib/data/verifikasi.ts`, `snapshotRegistrations`, `assign
 Butuh pendaftaran berstatus terverifikasi (branch #5).
 Mock yang masih dipertahankan: data tutor `src/lib/data/pencocokan.ts` (dipakai `getOfferTutorInfo` untuk penawaran) dan `snapshotRegistrations`/`releaseMatch` di verifikasi. Helper mock `assignTutor` sudah dihapus. Akibatnya, sampai branch #7, tab Penawaran belum menampilkan siswa yang baru dicocokkan lewat BE di "Belum dikirim".
 
-**Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji Claude Tiga/Empat" milik `yuni.lestari`, dibuat + diverifikasi lewat API):**
+**Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji FE Tiga/Empat" milik `yuni.lestari`, dibuat + diverifikasi lewat API):**
 
 | Skenario | Hasil |
 | --- | --- |
@@ -1050,7 +1050,7 @@ Mock yang masih dipertahankan: data tutor `src/lib/data/pencocokan.ts` (dipakai 
 Error 409 dibaca lewat `offerErrorCode(error)` / `alreadySentOfferId(error)`.
 Mock yang dihapus: data tutor `src/lib/data/pencocokan.ts`, `getOfferTutorInfo`, kelas `OfferError`, `releaseMatch`. Yang masih dipertahankan: `snapshotOffers` + data `src/lib/data/penawaran.ts` (dan `snapshotRegistrations`) untuk modul jadwal-les, serta `DECLINE_REASONS` (konstanta).
 
-**Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji Claude Tiga–Tujuh" milik `yuni.lestari`, disiapkan lewat API):**
+**Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji FE Tiga–Tujuh" milik `yuni.lestari`, disiapkan lewat API):**
 
 | Skenario | Hasil |
 | --- | --- |
@@ -1078,7 +1078,7 @@ Mock yang dihapus: data tutor `src/lib/data/pencocokan.ts`, `getOfferTutorInfo`,
 
 Bentrok kini dihitung BE; `findConflict`, `buildReview`, `ScheduleConflictError`, data mock `src/lib/data/jadwal-les.ts`, `snapshotOffers`/`snapshotRegistrations` + data contohnya, serta helper mock `findRequestForReview`/`decideChangeRequest` (jadwal wali) dihapus. `src/lib/data/penawaran.ts` & `verifikasi.ts` kini hanya berisi konstanta alasan.
 
-**Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji Claude Delapan/Sembilan" milik `yuni.lestari`, disiapkan lewat API, sudah dihapus setelah uji):**
+**Hasil uji manual di browser (28 Nov 2026, akun seed `ila`, data uji "Uji FE Delapan/Sembilan" milik `yuni.lestari`, disiapkan lewat API, sudah dihapus setelah uji):**
 
 | Skenario | Hasil |
 | --- | --- |
@@ -1313,7 +1313,7 @@ Mock dihapus: `src/lib/data/keuangan.ts`, kelas `HonorNotFoundError`/`ReportNotF
 | Honor tutor yang tidak ada di rekap → 404 | ✅ "Rincian honor tidak ditemukan" |
 | Tagihan tidak ada → 404 | ✅ "Tagihan tidak ditemukan" |
 
-Data uji sudah dibersihkan: rekap honor November (1 rekap, 3 baris, 1 pembayaran), 4 notifikasi (3 rekap honor tutor, 1 pembayaran wali), 3 `File` + berkasnya di `uploads/` (2 bukti honor, 1 laporan PDF), 1 transaksi manual; tagihan Fikri dikembalikan ke Rp0 belum bayar (`updatedAt` asli). Jumlah kembali ke baseline sebelum uji (1 rekap, 3 transaksi, 1 file, 12 notifikasi, 16 log). Transaksi QRIS Rp150.000 Aisyah (28 Nov 09:39) bukan data uji Claude dan tidak disentuh.
+Data uji sudah dibersihkan: rekap honor November (1 rekap, 3 baris, 1 pembayaran), 4 notifikasi (3 rekap honor tutor, 1 pembayaran wali), 3 `File` + berkasnya di `uploads/` (2 bukti honor, 1 laporan PDF), 1 transaksi manual; tagihan Fikri dikembalikan ke Rp0 belum bayar (`updatedAt` asli). Jumlah kembali ke baseline sebelum uji (1 rekap, 3 transaksi, 1 file, 12 notifikasi, 16 log). Transaksi QRIS Rp150.000 Aisyah (28 Nov 09:39) bukan data uji FE dan tidak disentuh.
 
 #### 15. `feature/data-master-integration` ✅
 
@@ -1345,7 +1345,7 @@ Temuan terkait (lihat bagian 4): #36 (kredensial akun: password sementara tetap 
 | Profil Kak Budi | ✅ Kontak, kualifikasi, ketersediaan, honor; 3 siswa aktif |
 | Nonaktifkan Kak Budi (5 jadwal) | ✅ Dialog "belum bisa dinonaktifkan · 5 jadwal" dari data profil (tanpa request) |
 | Nonaktifkan Kak Laila saat datanya basi (pasangan aktif dipindah ke Laila lewat DB setelah profil dimuat) | ✅ `PATCH` 409 `active_schedule` → dialog "Masih ada 1 jadwal les aktif"; pasangan dikembalikan |
-| Tambah tutor | ✅ `POST` → profil "Kak Uji Claude Tutor" ("Kak" dari BE), kecamatan Kamal diturunkan dari alamat, akun login `uji.claude.tutor` dibuat |
+| Tambah tutor | ✅ `POST` → profil "Kak Uji FE Tutor" ("Kak" dari BE), kecamatan Kamal diturunkan dari alamat, akun login `uji.fe.tutor` dibuat |
 | Ubah dengan email milik akun lain | ✅ `PUT` 409 → "Email sudah dipakai akun lain. Gunakan email berbeda." di field email |
 | Ubah tarif Rp55.000 → Rp65.000 | ✅ Tersimpan, kembali ke profil |
 | Nonaktifkan / aktifkan kembali tutor uji (0 jadwal) | ✅ Toast "Kak Uji dinonaktifkan" / "aktif kembali" |
