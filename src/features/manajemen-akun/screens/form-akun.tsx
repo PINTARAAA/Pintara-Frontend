@@ -112,10 +112,11 @@ function AkunForm({ account }: { account?: AccountDetail }) {
         }
       : {
           role: roleParam && ROLES.includes(roleParam) ? roleParam : "wali",
-          name: "",
+          /* Prefill dari Detail Konsultasi (temuan #44): ?nama=…&wa=… */
+          name: params.get("nama") ?? "",
           email: "",
           username: "",
-          phone: "",
+          phone: params.get("wa") ? formatPhone(params.get("wa") ?? "") : "",
           studentIds: [],
         },
   })

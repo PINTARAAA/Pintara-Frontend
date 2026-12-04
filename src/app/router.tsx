@@ -67,6 +67,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Konsultasi Calon Wali", hideBottomNav: true },
       lazy: () => import("@/pages/konsultasi/daftar-konsultasi").then(toRoute),
     },
+    {
+      path: "konsultasi/:consultationId",
+      handle: { title: "Detail Konsultasi", hideBottomNav: true },
+      lazy: () => import("@/pages/konsultasi/detail-konsultasi").then(toRoute),
+    },
     /* P2 · Verifikasi Pendaftaran */
     {
       path: "pendaftaran/:registrationId",
