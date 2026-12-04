@@ -21,7 +21,7 @@ import {
   formatWeekdayDate,
 } from "@/lib/format"
 import {
-  DashboardList,
+  ExpandableList,
   NotificationButton,
 } from "@/features/dashboard/components"
 
@@ -39,6 +39,7 @@ import { useUnreadNotifications } from "@/features/notifikasi/api"
  * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header "Validasi
  * Absensi" (lonceng di sidebar), Tabs selebar 400px, daftar maks. 760px,
  * jarak tab → isi 16. Kosong: kartu Data state 480px di tengah halaman.
+ * Kedua daftar menampilkan 5 sesi pertama + "Lihat selengkapnya".
  */
 type TabValue = "perlu-validasi" | "riwayat"
 
@@ -104,8 +105,9 @@ function ValidasiAbsensi() {
                     Periksa kehadiran setiap sesi. Sesi yang disetujui akan
                     dihitung pada rekap honor tutor.
                   </p>
-                  <DashboardList>
-                    {data.pending.map((session) => (
+                  <ExpandableList
+                    items={data.pending}
+                    renderItem={(session) => (
                       <ListItem
                         key={session.id}
                         icon={<ClipboardCheckIcon />}
@@ -114,8 +116,8 @@ function ValidasiAbsensi() {
                         chevron
                         render={<Link to={`/wali/absensi/${session.id}`} />}
                       />
-                    ))}
-                  </DashboardList>
+                    )}
+                  />
                 </div>
               ) : (
                 <div className="flex flex-1 flex-col justify-center">
@@ -131,22 +133,25 @@ function ValidasiAbsensi() {
 
             <TabsContent value="riwayat" className="flex flex-col">
               {data.history.length > 0 ? (
-                <DashboardList className="lg:max-w-190">
-                  {data.history.map((session) => (
-                    <ListItem
-                      key={session.id}
-                      title={`${session.subject} · ${formatShortWeekdayDate(session.start)}`}
-                      description={`${who(session)}${session.topic}`}
-                      badge={
-                        <StatusBadge
-                          category="presensi"
-                          status={session.status}
-                        />
-                      }
-                      render={<Link to={`/wali/absensi/${session.id}`} />}
-                    />
-                  ))}
-                </DashboardList>
+                <div className="flex flex-col gap-ns-m lg:max-w-190">
+                  <ExpandableList
+                    items={data.history}
+                    renderItem={(session) => (
+                      <ListItem
+                        key={session.id}
+                        title={`${session.subject} · ${formatShortWeekdayDate(session.start)}`}
+                        description={`${who(session)}${session.topic}`}
+                        badge={
+                          <StatusBadge
+                            category="presensi"
+                            status={session.status}
+                          />
+                        }
+                        render={<Link to={`/wali/absensi/${session.id}`} />}
+                      />
+                    )}
+                  />
+                </div>
               ) : (
                 <div className="flex flex-1 flex-col justify-center">
                   <DataState
