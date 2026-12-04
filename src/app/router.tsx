@@ -553,6 +553,12 @@ export const router = createBrowserRouter([
         loader: redirectIfAuthenticated,
         lazy: () => import("@/pages/auth/login").then(toRoute),
       },
+      /* Temuan #36 · Lupa password (tanpa token) */
+      {
+        path: "lupa-password",
+        loader: redirectIfAuthenticated,
+        lazy: () => import("@/pages/auth/lupa-password").then(toRoute),
+      },
       roleRoutes("wali"),
       roleRoutes("tutor"),
       roleRoutes("pengelola"),

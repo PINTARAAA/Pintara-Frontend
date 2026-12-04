@@ -1,6 +1,7 @@
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { Link as RouterLink } from "react-router"
 
 import {
   AlertBanner,
@@ -139,9 +140,12 @@ function LoginForm({
 
         <p className="text-caption text-grayscale-text-caption">
           Lupa password?{" "}
-          <span className="font-bold text-primary-text-primary">
-            Hubungi Pengelola LBB
-          </span>
+          <RouterLink
+            to="/lupa-password"
+            className="font-bold text-primary-text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            Kirim password sementara
+          </RouterLink>
         </p>
       </div>
 
