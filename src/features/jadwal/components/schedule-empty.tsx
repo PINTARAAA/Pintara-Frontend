@@ -121,7 +121,7 @@ function NoScheduleCard({
   registration,
 }: {
   studentName: string
-  /* Pendaftaran milik anak ini; null bila tidak ada / milik anak lain */
+  /* Pendaftaran milik anak ini (berjalan, atau ditolak); null bila tidak ada */
   registration: Registration | null
 }) {
   const steps =
@@ -167,14 +167,21 @@ function NoScheduleCard({
           </ol>
         )}
 
-        <Button
-          variant="secondary"
-          className="w-full lg:w-auto"
-          nativeButton={false}
-          render={<Link to="/wali/pendaftaran/status" />}
-        >
-          Lihat status pendaftaran
-        </Button>
+        {/* Tanpa `id` halaman status membuka pendaftaran terbaru wali, yang bisa milik anak lain */}
+        {registration && (
+          <Button
+            variant="secondary"
+            className="w-full lg:w-auto"
+            nativeButton={false}
+            render={
+              <Link
+                to={`/wali/pendaftaran/status?id=${encodeURIComponent(registration.id)}`}
+              />
+            }
+          >
+            Lihat status pendaftaran
+          </Button>
+        )}
       </div>
     </section>
   )
