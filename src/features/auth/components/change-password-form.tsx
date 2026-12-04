@@ -62,7 +62,16 @@ function ChangePasswordForm({ required }: { required: boolean }) {
       if (isInvalidPasswordError(error)) {
         form.setError(
           "currentPassword",
-          { message: "Password saat ini salah." },
+          {
+            /*
+             * BUG-28: password sementara dari Lupa Password dihapus BE saat
+             * dipakai masuk dan tidak diterima di sini. Arahkan ke jalan
+             * yang masih berfungsi sampai BE memperbaikinya.
+             */
+            message: required
+              ? "Password tidak cocok. Bila Anda masuk lewat Lupa Password, password sementara itu belum bisa dipakai di sini: masukkan password lama Anda, atau minta Pengelola LBB mereset password."
+              : "Password saat ini salah.",
+          },
           { shouldFocus: true }
         )
       } else if (newPasswordError) {
