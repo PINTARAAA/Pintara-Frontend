@@ -10,7 +10,8 @@ import { sessionQuery } from "./session"
  *   forgotPassword(identifier)  → POST /auth/lupa-password (tanpa token, 204)
  *
  * Lupa password selalu 204 agar keberadaan akun tidak terbuka. Password
- * sementara berlaku 30 menit dan berdampingan dengan password lama (BUG-04).
+ * sementara berlaku 30 menit dan berdampingan dengan password lama (BUG-04);
+ * begitu dipakai masuk, ia menggantikan password lama (BUG-28).
  */
 export type ChangePasswordInput = {
   currentPassword: string
