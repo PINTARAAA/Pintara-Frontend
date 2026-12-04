@@ -24,8 +24,8 @@ export type Tutor = {
   activeStudents: number
   activeSchedules: number
   status: AccountStatus
-  /* Foto profil (temuan #52); hanya dikirim GET /pengelola/tutor/:id */
-  avatarUrl?: string | null
+  /* Foto profil (temuan #52); null bila tidak ada foto. Juga ada di daftar (TL-9) */
+  avatarUrl: string | null
 }
 
 export type MasterFilter = {
@@ -37,7 +37,7 @@ export type MasterFilter = {
 
 export type TutorRow = Pick<
   Tutor,
-  "id" | "name" | "subjects" | "levels" | "district" | "rate" | "status"
+  "id" | "name" | "avatarUrl" | "subjects" | "levels" | "district" | "rate" | "status"
 >
 
 export type TutorInput = Pick<
