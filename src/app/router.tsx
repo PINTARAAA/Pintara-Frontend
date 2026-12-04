@@ -7,6 +7,7 @@ import { PageLoader } from "./page-loader"
 import {
   getSessionRole,
   redirectIfAuthenticated,
+  requirePasswordChangeAccess,
   requireRole,
 } from "./auth-guards"
 import RouteError from "@/pages/error/error"
@@ -552,6 +553,12 @@ export const router = createBrowserRouter([
         path: "masuk",
         loader: redirectIfAuthenticated,
         lazy: () => import("@/pages/auth/login").then(toRoute),
+      },
+      /* Temuan #36 · Ganti password (semua peran; wajib bila mustChangePassword) */
+      {
+        path: "ganti-password",
+        loader: requirePasswordChangeAccess,
+        lazy: () => import("@/pages/auth/ganti-password").then(toRoute),
       },
       /* Temuan #36 · Lupa password (tanpa token) */
       {

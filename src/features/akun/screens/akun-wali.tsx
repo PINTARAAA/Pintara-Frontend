@@ -116,8 +116,7 @@ function AkunWali() {
                 </CardContent>
               </Card>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Perlu mengubah nama, username, atau password? Hubungi
-                Pengelola LBB.
+                Perlu mengubah nama atau username? Hubungi Pengelola LBB.
               </p>
             </DashboardSection>
           </div>

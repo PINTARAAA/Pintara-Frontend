@@ -2,9 +2,9 @@ import { redirect } from "react-router"
 
 import { sessionQuery } from "@/features/auth/api"
 import { getAccessToken, queryClient } from "@/lib/api"
-import type { Role } from "@/types/auth"
+import type { AuthUser, Role } from "@/types/auth"
 
-export async function requireSession(): Promise<Role> {
+async function requireUser(): Promise<AuthUser> {
   const hadToken = Boolean(getAccessToken())
   const user = await queryClient.ensureQueryData(sessionQuery())
 
@@ -12,7 +12,24 @@ export async function requireSession(): Promise<Role> {
     queryClient.removeQueries({ queryKey: sessionQuery().queryKey })
     throw redirect(hadToken ? "/masuk?alasan=sesi-berakhir" : "/masuk")
   }
+  return user
+}
+
+/*
+ * Temuan #36: akun yang masuk dengan password sementara
+ * (`mustChangePassword`) diarahkan ke /ganti-password sebelum bisa membuka
+ * layar mana pun.
+ */
+export async function requireSession(): Promise<Role> {
+  const user = await requireUser()
+  if (user.mustChangePassword) throw redirect("/ganti-password")
   return user.role
+}
+
+/* /ganti-password: cukup sudah masuk (tanpa pengalihan wajib ganti) */
+export async function requirePasswordChangeAccess() {
+  await requireUser()
+  return null
 }
 
 /*

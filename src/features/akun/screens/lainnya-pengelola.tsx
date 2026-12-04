@@ -14,6 +14,7 @@ import { TabScreen, DataState, ListItem } from "@/components"
 import { pengelolaMenuQuery } from "@/features/akun/api"
 import {
   LogoutItem,
+  SecuritySection,
   AccountProfile,
   OwnProfilePhoto,
   ThemeSetting,
@@ -147,6 +148,8 @@ function LainnyaPengelola() {
 
             {/* Mobile saja: di desktop tema diatur dari sidebar */}
             <ThemeSetting className="lg:hidden" />
+
+            <SecuritySection />
 
             <LogoutItem description="Anda perlu masuk lagi dengan email/username dan password untuk mengelola data LBB." />
           </div>
