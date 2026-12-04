@@ -32,6 +32,7 @@ import {
   SectionHeader,
   Step,
 } from "@/features/landing/components/landing-parts"
+import { ConsultationSection } from "@/features/landing/components/consultation-section"
 import { LBB_CONTACT } from "@/lib/constants"
 import { toWhatsAppUrl } from "@/lib/format"
 import { cn } from "@/lib/styles"
@@ -41,8 +42,10 @@ import { cn } from "@/lib/styles"
  * 00 · Landing Page ("Landing / Default", "… (Desktop)", "Landing / Menu
  * terbuka").
  *
- * Navbar → Hero (CTA utama Konsultasi via WhatsApp, sekunder Masuk ke Akun)
- * → #fitur → #untuk-siapa → #cara-kerja → #faq → CTA → Footer.
+ * Navbar → Hero (CTA utama Konsultasi Gratis → #konsultasi, sekunder Masuk
+ * ke Akun) → #fitur → #untuk-siapa → #cara-kerja → #faq → #konsultasi
+ * (formulir, temuan #44; WhatsApp tetap ada sebagai pilihan kedua) → CTA →
+ * Footer.
  * Mobile (< lg): 1 kolom, CTA lebar penuh, menu layar penuh dari tombol
  * hamburger. Desktop: navbar dengan anchor, hero 2 kolom, grid fitur 3
  * kolom, langkah 4 kolom.
@@ -59,6 +62,7 @@ const NAV = [
   { id: "untuk-siapa", label: "Untuk Siapa", icon: UsersIcon },
   { id: "cara-kerja", label: "Cara Kerja", icon: ClipboardCheckIcon },
   { id: "faq", label: "FAQ", icon: CircleHelpIcon },
+  { id: "konsultasi", label: "Konsultasi", icon: MessageCircleIcon },
 ] as const
 
 const FEATURES = [
@@ -144,7 +148,7 @@ const STEPS = [
   {
     title: "Konsultasi",
     description:
-      "Hubungi Pengelola LBB via WhatsApp untuk menyampaikan kebutuhan belajar anak.",
+      "Isi formulir konsultasi (atau chat WhatsApp); Pengelola LBB menghubungi Anda untuk membahas kebutuhan belajar anak.",
   },
   {
     title: "Akun & pendaftaran",
@@ -171,12 +175,12 @@ const FAQ = [
   {
     question: "Bagaimana cara mendaftarkan anak saya?",
     answer:
-      "Hubungi Pengelola LBB melalui WhatsApp. Setelah konsultasi, Pengelola membuatkan akun PINTARA untuk Anda, lalu Anda bisa melengkapi formulir pendaftaran siswa di aplikasi.",
+      "Isi formulir konsultasi di halaman ini (atau hubungi Pengelola LBB lewat WhatsApp). Setelah konsultasi, Pengelola membuatkan akun PINTARA untuk Anda, lalu Anda bisa melengkapi formulir pendaftaran siswa di aplikasi.",
   },
   {
     question: "Apakah saya bisa membuat akun sendiri?",
     answer:
-      "Belum. Akun PINTARA dibuat oleh Pengelola LBB setelah konsultasi, lalu informasi masuknya dikirim ke email Anda.",
+      "Belum. Akun PINTARA dibuat oleh Pengelola LBB setelah konsultasi, lalu informasi masuknya dikirim ke email Anda. Karena itu, cantumkan email saat mengisi formulir konsultasi.",
   },
   {
     question: "Bagaimana tutor dipilih untuk anak saya?",
@@ -219,12 +223,17 @@ function Logo({ size = "md", tone = "primary" }: { size?: "sm" | "md"; tone?: "p
   )
 }
 
-function WhatsAppButton({
+/* CTA ke formulir konsultasi (#konsultasi, temuan #44) */
+function ConsultationButton({
   variant = "primary",
+  label = "Konsultasi Gratis",
   className,
+  onClick,
 }: {
   variant?: "primary" | "secondary"
+  label?: string
   className?: string
+  onClick?: () => void
 }) {
   return (
     <Button
@@ -232,9 +241,9 @@ function WhatsAppButton({
       variant={variant}
       className={className}
       nativeButton={false}
-      render={<a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" />}
+      render={<a href="#konsultasi" onClick={onClick} />}
     >
-      Konsultasi via WhatsApp
+      {label}
       <ArrowRightIcon aria-hidden="true" />
     </Button>
   )
@@ -299,9 +308,9 @@ function Navbar({ activeId }: { activeId: string }) {
         <Button
           className="hidden lg:inline-flex"
           nativeButton={false}
-          render={<a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" />}
+          render={<a href="#konsultasi" />}
         >
-          Hubungi Kami
+          Konsultasi
         </Button>
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogPrimitive.Trigger
@@ -368,7 +377,7 @@ function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => vo
             </ul>
           </nav>
           <div className="flex flex-col gap-ns-m border-t border-grayscale-border-disabled pt-ns-l">
-            <WhatsAppButton className="w-full" />
+            <ConsultationButton className="w-full" onClick={onClose} />
             <Button
               size="lg"
               variant="secondary"
@@ -474,7 +483,7 @@ function Hero() {
         </div>
         <div className="flex flex-col gap-ns-m">
           <div className="flex flex-col gap-ns-m lg:flex-row">
-            <WhatsAppButton className="w-full lg:w-auto" />
+            <ConsultationButton className="w-full lg:w-auto" />
             <Button
               size="lg"
               variant="secondary"
@@ -708,7 +717,11 @@ function CallToAction() {
           </p>
         </div>
         <div className="relative flex flex-col items-start gap-ns-xl lg:items-center lg:gap-ns-m">
-          <WhatsAppButton variant="secondary" className="w-full lg:w-auto" />
+          <ConsultationButton
+            variant="secondary"
+            label="Isi Formulir Konsultasi"
+            className="w-full lg:w-auto"
+          />
           <p className="flex gap-ns-2xs text-subtitle leading-normal">
             <span className="opacity-85">Sudah punya akun?</span>
             <RouterLink
@@ -760,9 +773,9 @@ function Footer() {
             <RouterLink to="/masuk" className={linkClass}>
               Masuk
             </RouterLink>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+            <RouterLink to="/lupa-password" className={linkClass}>
               Lupa password?
-            </a>
+            </RouterLink>
           </nav>
           <div className="flex flex-col gap-ns-m lg:gap-ns-l">
             <p className="hidden text-body font-bold text-neutral-white lg:block">Kontak</p>
@@ -824,6 +837,10 @@ function Landing() {
         <Roles />
         <HowItWorks />
         <Faq />
+        <ConsultationSection
+          whatsappUrl={WHATSAPP_URL}
+          className={cn(sectionPad, "bg-grayscale-surface-default")}
+        />
         <CallToAction />
       </main>
       <Footer />
