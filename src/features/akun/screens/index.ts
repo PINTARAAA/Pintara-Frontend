@@ -1,3 +1,5 @@
 export * from "./akun-tutor"
 export * from "./akun-wali"
 export * from "./lainnya-pengelola"
+export * from "./ubah-ketersediaan"
+export * from "./ubah-kontak"

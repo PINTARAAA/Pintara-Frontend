@@ -17,7 +17,10 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
-import { scheduleBoardQuery } from "@/features/jadwal-les/api"
+import {
+  scheduleBoardQuery,
+  stopRequestsQuery,
+} from "@/features/jadwal-les/api"
 import { SchedulePanel } from "@/features/jadwal-les/components"
 import { offersQuery } from "@/features/penawaran/api"
 import { OffersPanel } from "@/features/penawaran/components"
@@ -53,6 +56,7 @@ function LesPengelola() {
   const queue = useQuery(matchingQueueQuery())
   const offers = useQuery(offersQuery())
   const schedule = useQuery(scheduleBoardQuery())
+  const stops = useQuery(stopRequestsQuery("menunggu"))
   /* Counter tab: perlu tindakan (siswa tanpa tutor · penawaran belum selesai) */
   const counts: Partial<Record<TabValue, number>> = {
     pencocokan: queue.data?.length,
@@ -60,7 +64,9 @@ function LesPengelola() {
       offers.data && offers.data.waiting.length + offers.data.unsent.length,
     jadwal:
       schedule.data &&
-      schedule.data.toSchedule.length + schedule.data.requests.length,
+      schedule.data.toSchedule.length +
+        schedule.data.requests.length +
+        (stops.data?.length ?? 0),
   }
 
   const unread = usePengelolaUnreadNotifications()

@@ -3,8 +3,13 @@ import { useQuery } from "@tanstack/react-query"
 import {
   BellIcon,
   CircleCheckIcon,
+  ClipboardCheckIcon,
+  HandCoinsIcon,
+  ReceiptIcon,
   RotateCwIcon,
+  StarIcon,
   TriangleAlertIcon,
+  UserCogIcon,
   UserPlusIcon,
   WalletIcon,
 } from "lucide-react"
@@ -33,6 +38,11 @@ const ICONS: Record<PengelolaNotificationKind, React.ReactNode> = {
   keberatan: <TriangleAlertIcon />,
   penawaran: <CircleCheckIcon />,
   pembayaran: <WalletIcon />,
+  tagihan: <ReceiptIcon />,
+  presensi: <ClipboardCheckIcon />,
+  ulasan: <StarIcon />,
+  akun: <UserCogIcon />,
+  honor: <HandCoinsIcon />,
 }
 
 function NotifikasiPengelola() {

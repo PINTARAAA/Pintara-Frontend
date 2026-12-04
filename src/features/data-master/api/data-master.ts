@@ -5,6 +5,7 @@ import {
   LEVEL_GRADES,
   LEVELS,
 } from "@/lib/data/data-master"
+import { putAvatar, type AvatarUploadResult } from "@/features/akun/api/foto"
 import { httpClient, isApiError } from "@/lib/api"
 import type {
   AccountStatus,
@@ -25,6 +26,7 @@ import type {
  *   getTutors(filter)            → GET /pengelola/tutor
  *   saveTutor(input, id?)        → POST /pengelola/tutor · PUT /pengelola/tutor/:id
  *   getTutor(id)                 → GET /pengelola/tutor/:id
+ *   uploadTutorPhoto(id, file)   → PUT /pengelola/tutor/:id/foto (temuan #52)
  *   setTutorStatus(id, status)   → PATCH /pengelola/tutor/:id/status
  *   getStudents(filter)          → GET /pengelola/siswa
  *   getStudent(id)               → GET /pengelola/siswa/:id
@@ -111,6 +113,22 @@ export const tutorQuery = (id: string) =>
     queryKey: ["data-master", "tutor", "detail", id],
     queryFn: () => getTutor(id),
   })
+
+/*
+ * Foto tutor dari Data Master (temuan #52). Validasi dan unggahan sama
+ * dengan foto sendiri; BE belum menyediakan hapus foto untuk pengelola.
+ */
+export function uploadTutorPhoto(
+  id: string,
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<AvatarUploadResult> {
+  return putAvatar(
+    `/pengelola/tutor/${encodeURIComponent(id)}/foto`,
+    file,
+    onProgress
+  )
+}
 
 /* 409 duplicate_field (email) dari BE */
 export const isDuplicateEmailError = (error: unknown) =>

@@ -11,6 +11,7 @@ import { Link, useSearchParams } from "react-router"
 
 import {
   DetailScreen,
+  Badge,
   Button,
   DataState,
   FilterBar,
@@ -234,6 +235,7 @@ function RiwayatNotifikasi() {
                       l.reasonShort ?? l.reason?.toLowerCase(),
                     ].join(" · ")}
                     chevron
+                    badge={simulatedBadge(l)}
                     render={<Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />}
                   />
                 ))}
@@ -256,6 +258,7 @@ function RiwayatNotifikasi() {
                       ...(filter.period === "hari-ini" ? [] : [formatDayMonth(l.resentAt ?? l.sentAt)]),
                       l.resentAt ? `dikirim ulang ${time(l.resentAt)}` : time(l.sentAt),
                     ].join(" · ")}
+                    badge={simulatedBadge(l)}
                     render={<Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />}
                   />
                 ))}
@@ -267,5 +270,9 @@ function RiwayatNotifikasi() {
     </DetailScreen>
   )
 }
+
+/* Temuan #39: log yang hanya disimulasikan BE */
+const simulatedBadge = (log: NotificationLog) =>
+  log.simulated ? <Badge tone="info">Simulasi</Badge> : undefined
 
 export { RiwayatNotifikasi }

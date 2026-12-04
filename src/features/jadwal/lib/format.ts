@@ -2,7 +2,12 @@ import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 
 import { WEEKDAYS } from "@/lib/data/jadwal"
-import type { ChangeRequest, ChangeRequestStatus } from "@/types/jadwal"
+import { formatDateLong, formatDateRange } from "@/lib/format"
+import type {
+  ChangeRequest,
+  ChangeRequestStatus,
+  WaliStopRequest,
+} from "@/types/jadwal"
 
 /* Format tampilan pengajuan perubahan jadwal (W4) */
 
@@ -10,7 +15,9 @@ import type { ChangeRequest, ChangeRequestStatus } from "@/types/jadwal"
 const dayMonth = (date: Date) => format(date, "d MMM", { locale: localeId })
 
 /* Label "Berlaku": "Seterusnya, mulai 2 Des" · "Sesi Rabu, 25 Nov saja" */
-export function formatScope(request: Pick<ChangeRequest, "scope" | "effectiveDate" | "from">) {
+export function formatScope(
+  request: Pick<ChangeRequest, "scope" | "effectiveDate" | "from">,
+) {
   return request.scope === "seterusnya"
     ? `Seterusnya, mulai ${dayMonth(request.effectiveDate)}`
     : `Sesi ${WEEKDAYS[request.from.weekday]}, ${dayMonth(request.effectiveDate)} saja`
@@ -59,4 +66,33 @@ export function formatWeekRange(from: Date, to: Date) {
 export function joinDays(days: string[]) {
   if (days.length <= 2) return days.join(" dan ")
   return `${days.slice(0, -1).join(", ")}, dan ${days.at(-1)}`
+}
+
+/* ---------- Pengajuan berhenti / cuti (lanjutan #49) ---------- */
+
+export const STOP_TYPE_LABEL: Record<WaliStopRequest["type"], string> = {
+  berhenti: "Berhenti les",
+  cuti: "Cuti sementara",
+}
+
+export const STOP_STATUS_LABEL: Record<WaliStopRequest["status"], string> = {
+  menunggu: "Menunggu keputusan Pengelola",
+  disetujui: "Disetujui",
+  ditolak: "Ditolak",
+}
+
+/* "4–20 Desember 2026" (cuti) · "Mulai 31 Desember 2026" (berhenti) */
+export function formatStopPeriod(
+  r: Pick<WaliStopRequest, "type" | "effectiveFrom" | "until">,
+) {
+  return r.type === "cuti" && r.until
+    ? formatDateRange(r.effectiveFrom, r.until)
+    : `Mulai ${formatDateLong(r.effectiveFrom)}`
+}
+
+/* Judul baris daftar: "Cuti · 4–20 Desember 2026" */
+export function formatStopTitle(r: WaliStopRequest) {
+  return r.type === "cuti" && r.until
+    ? `Cuti · ${formatDateRange(r.effectiveFrom, r.until)}`
+    : `Berhenti · mulai ${formatDateLong(r.effectiveFrom)}`
 }

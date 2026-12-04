@@ -119,3 +119,31 @@ export type TutorScheduleDetail = {
     notes?: string
   } | null
 }
+
+/*
+ * Pengajuan berhenti/cuti milik wali (lanjutan temuan #49). Kontrak usulan
+ * FE untuk GET /wali/pengajuan-berhenti(?siswa=) dan /:id — belum ada di BE.
+ * Satu pengajuan berlaku untuk satu pasangan les (semua jadwal rutinnya).
+ */
+export type WaliStopRequest = {
+  id: string
+  pairId: string
+  studentId: string
+  studentName: string
+  tutorName: string
+  type: "berhenti" | "cuti"
+  effectiveFrom: Date
+  until: Date | null
+  reason: string
+  status: "menunggu" | "disetujui" | "ditolak"
+  submittedAt: Date
+  decidedAt?: Date
+  note?: string
+  routines: {
+    id: string
+    subject: string
+    weekday: number
+    startTime: string
+    durationMinutes: number
+  }[]
+}

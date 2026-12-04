@@ -39,7 +39,8 @@ import { formatTimeRange } from "@/lib/format"
  * P6 · Tinjau Keberatan · Figma "Verifikasi Presensi / Tinjau keberatan"
  *
  * Ringkasan sesi (badge Keberatan) → Keberatan wali (pengaju · waktu +
- * kutipan) → Data dari tutor (waktu · kehadiran · materi) → Koreksi waktu
+ * kutipan) → Data dari tutor (waktu · kehadiran · materi · klarifikasi
+ * tutor, temuan #47) → Koreksi waktu
  * pelaksanaan (Mulai · Selesai) → Catatan koreksi (wajib, maks. 500).
  * Bilah aksi: Sesuai Tutor (data tutor dipertahankan) · Simpan Koreksi.
  * Keduanya mengembalikan presensi ke "Siap diverifikasi".
@@ -245,6 +246,26 @@ function ReviewForm({ session }: { session: TutorSession }) {
                 </SummaryRow>
               )}
             </dl>
+            {/* Temuan #47: klarifikasi tutor atas keberatan */}
+            <div className="mt-ns-l gap-ns-2xs border-grayscale-border-default pt-ns-l flex flex-col border-t leading-normal">
+              <p className="text-subtitle text-grayscale-text-title font-bold">
+                Klarifikasi tutor
+              </p>
+              {record.clarification ? (
+                <>
+                  <p className="text-caption text-grayscale-text-caption">
+                    {stamp(record.clarification.submittedAt)}
+                  </p>
+                  <p className="text-subtitle text-grayscale-text-body whitespace-pre-wrap">
+                    “{record.clarification.message}”
+                  </p>
+                </>
+              ) : (
+                <p className="text-caption text-grayscale-text-caption">
+                  Tutor belum mengirim klarifikasi.
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
 

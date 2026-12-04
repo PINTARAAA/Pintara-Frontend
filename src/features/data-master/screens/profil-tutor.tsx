@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -11,7 +11,9 @@ import {
   isNotFoundError,
   setTutorStatus,
   tutorQuery,
+  uploadTutorPhoto,
 } from "@/features/data-master/api"
+import { ProfilePhotoButton } from "@/features/akun/components"
 import { SERVICE_RADIUS_KM } from "@/lib/data/data-master"
 import {
   InfoCard,
@@ -25,7 +27,8 @@ import { formatRupiah } from "@/lib/format"
  * P9 · Profil Tutor · Figma "Data Tutor / Profil" dan "Tidak bisa
  * dinonaktifkan".
  *
- * Identitas (sejak, siswa aktif, status) → Kontak → Kualifikasi →
+ * Identitas (foto yang bisa diganti pengelola, temuan #52; sejak, siswa
+ * aktif, status) → Kontak → Kualifikasi →
  * Ketersediaan & lokasi → Honor. Bilah aksi: Nonaktifkan (ditolak bila
  * masih ada jadwal aktif) · Ubah Profil.
  *
@@ -38,6 +41,7 @@ const shortName = (name: string) => name.split(" ").slice(0, 2).join(" ")
 function ProfilTutor() {
   const { tutorId = "" } = useParams()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const query = useQuery(tutorQuery(tutorId))
   const tutor = query.data
 
@@ -113,6 +117,22 @@ function ProfilTutor() {
           <ProfileHeader
             name={tutor.name}
             initials={initialsOf(tutor.name)}
+            avatarSlot={
+              <ProfilePhotoButton
+                name={tutor.name}
+                initials={initialsOf(tutor.name)}
+                avatarUrl={tutor.avatarUrl}
+                upload={(file, onProgress) =>
+                  uploadTutorPhoto(tutor.id, file, onProgress)
+                }
+                onChanged={() =>
+                  queryClient.invalidateQueries({
+                    queryKey: ["data-master", "tutor"],
+                  })
+                }
+                className="text-subtitle size-14"
+              />
+            }
             caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })} · ${tutor.activeStudents} siswa aktif`}
             status={tutor.status}
           />

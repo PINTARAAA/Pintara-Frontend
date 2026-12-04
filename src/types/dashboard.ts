@@ -27,6 +27,8 @@ export type DashboardTask = {
 export type Person = {
   name: string
   initials: string
+  /* Foto profil (temuan #52); BE hanya mengirim bila ada */
+  avatarUrl?: string | null
 }
 
 export type PengelolaDashboardData = {

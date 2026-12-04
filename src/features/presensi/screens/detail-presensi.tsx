@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query"
+import * as React from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { useNavigate, useParams } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 
 import {
   DetailScreen,
@@ -13,14 +14,30 @@ import {
   CardHeader,
   CardTitle,
   DataState,
+  Badge,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   Link as TextLink,
+  Textarea,
   Timeline,
   TimelineItem,
+  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { isNotFoundError, tutorSessionQuery } from "@/features/presensi/api"
-import type { TutorSession } from "@/types/presensi"
-import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
+import {
+  isNotFoundError,
+  presensiConflictMessage,
+  submitClarification,
+  tutorSessionQuery,
+} from "@/features/presensi/api"
+import type { CorrectionSummary, TutorSession } from "@/types/presensi"
+import {
+  describeChanges,
+  formatLongDate,
+  sessionTitle,
+} from "@/features/presensi/lib"
 import { formatTimeRange } from "@/lib/format"
 import { getErrorMessage, resolveFileUrl } from "@/lib/api"
 import { LBB_CONTACT } from "@/lib/constants"
@@ -37,6 +54,11 @@ import { LBB_CONTACT } from "@/lib/constants"
  * "Status Presensi", judul) dengan "Hubungi Pengelola LBB" di kanan. Kartu
  * judul · keberatan · data · catatan di kolom utama (gap 24), Progres
  * presensi 420px di kanan (jarak 40).
+ *
+ * Temuan #46: "Ajukan Koreksi" selama presensi belum final dan tidak ada
+ * pengajuan yang menunggu; kartu "Pengajuan koreksi" menampilkan status
+ * pengajuan terakhir. Temuan #47: saat keberatan belum diputuskan, tutor
+ * bisa mengirim satu klarifikasi untuk Pengelola LBB.
  */
 const LBB_WHATSAPP = LBB_CONTACT.whatsapp
 
@@ -49,6 +71,8 @@ function DetailPresensi() {
   const query = useQuery(tutorSessionQuery(sessionId))
   const session = query.data
   const record = session?.record
+  const canCorrect =
+    !!record && !record.finalAt && record.correction?.status !== "menunggu"
 
   return (
     <DetailScreen
@@ -60,7 +84,18 @@ function DetailPresensi() {
       desktopActions="header"
       className="lg:pt-ns-3xl"
       footer={
-        record?.validation === "keberatan" && (
+        (record?.validation === "keberatan" || canCorrect) && (
+          <>
+            {canCorrect && (
+              <Button
+                variant={record?.validation === "keberatan" ? "secondary" : "primary"}
+                nativeButton={false}
+                render={<Link to={`/tutor/presensi/status/${sessionId}/koreksi`} />}
+              >
+                Ajukan Koreksi
+              </Button>
+            )}
+            {record?.validation === "keberatan" && (
           <Button
             variant="secondary"
             nativeButton={false}
@@ -74,6 +109,8 @@ function DetailPresensi() {
           >
             Hubungi Pengelola LBB
           </Button>
+            )}
+          </>
         )
       }
     >
@@ -141,14 +178,38 @@ function DetailPresensi() {
               </Card>
             )}
 
+            {record.validation === "keberatan" &&
+              (record.clarification ? (
+                <Card size="compact">
+                  <CardHeader>
+                    <CardTitle>Klarifikasi Anda</CardTitle>
+                    <CardDescription>
+                      Dikirim {stamp(record.clarification.submittedAt)}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <blockquote className="whitespace-pre-wrap">
+                      “{record.clarification.message}”
+                    </blockquote>
+                  </CardContent>
+                </Card>
+              ) : (
+                !record.review && <ClarificationForm sessionId={session.id} />
+              ))}
+
+            {record.correction && (
+              <CorrectionCard correction={record.correction} />
+            )}
+
             {/* Mobile: setelah keberatan; desktop: kolom kanan */}
             <ProgressCard session={session} className="lg:hidden" />
             <FilledDataCard session={session} />
 
-            {record.validation === "keberatan" && (
+            {record.validation === "keberatan" && !record.clarification && (
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Anda tidak perlu mengubah presensi. Hubungi Pengelola LBB bila
-                ingin memberi klarifikasi.
+                Pengelola LBB akan meninjau keberatan ini. Kirim klarifikasi
+                bila data Anda sudah benar, atau ajukan koreksi bila ada yang
+                keliru.
               </p>
             )}
           </div>
@@ -293,6 +354,135 @@ function FilledDataCard({ session }: { session: TutorSession }) {
             </>
           )}
         </dl>
+      </CardContent>
+    </Card>
+  )
+}
+
+const CORRECTION_BADGE = {
+  menunggu: { tone: "warning", label: "Menunggu keputusan" },
+  disetujui: { tone: "success", label: "Disetujui" },
+  ditolak: { tone: "error", label: "Ditolak" },
+} as const
+
+/* Pengajuan koreksi terakhir (temuan #46) */
+function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
+  const badge = CORRECTION_BADGE[correction.status]
+  return (
+    <Card size="compact">
+      <CardHeader>
+        <CardTitle>Pengajuan koreksi</CardTitle>
+        <CardDescription>
+          Diajukan {stamp(correction.submittedAt)}
+          {correction.decidedAt && ` · diputuskan ${stamp(correction.decidedAt)}`}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="gap-ns-m flex flex-col items-start">
+        <Badge tone={badge.tone}>{badge.label}</Badge>
+        <dl className="gap-ns-m flex w-full flex-col">
+          {describeChanges(correction.changes).map(([label, value]) => (
+            <SummaryRow key={label} label={label}>
+              {value}
+            </SummaryRow>
+          ))}
+          <SummaryRow label="Alasan">{correction.reason}</SummaryRow>
+          {correction.note && (
+            <SummaryRow label="Catatan pengelola">{correction.note}</SummaryRow>
+          )}
+        </dl>
+        {correction.status === "disetujui" && (
+          <p className="text-caption text-grayscale-text-caption leading-normal">
+            Data presensi sudah diperbarui dan menunggu validasi ulang wali.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+const CLARIFICATION_MAX = 500
+
+/* Klarifikasi atas keberatan wali, sekali per keberatan (temuan #47) */
+function ClarificationForm({ sessionId }: { sessionId: string }) {
+  const queryClient = useQueryClient()
+  const [message, setMessage] = React.useState("")
+  const [error, setError] = React.useState<string | null>(null)
+
+  const send = useMutation({
+    mutationFn: () => submitClarification(sessionId, message),
+    networkMode: "always",
+    onSuccess: (updated) => {
+      queryClient.setQueryData(tutorSessionQuery(sessionId).queryKey, updated)
+      void queryClient.invalidateQueries({ queryKey: ["presensi", "status"] })
+      toast.success("Klarifikasi terkirim", {
+        description: "Pengelola LBB akan mempertimbangkannya saat meninjau keberatan.",
+      })
+    },
+    onError: (err) => {
+      const conflict = presensiConflictMessage(err)
+      if (conflict) {
+        void queryClient.invalidateQueries({ queryKey: ["presensi", "sesi", sessionId] })
+        toast.warning("Klarifikasi tidak bisa dikirim", { description: conflict })
+        return
+      }
+      toast.error("Klarifikasi gagal dikirim", {
+        description: `${getErrorMessage(err).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
+      })
+    },
+  })
+
+  return (
+    <Card size="compact">
+      <CardHeader>
+        <CardTitle>Beri klarifikasi</CardTitle>
+        <CardDescription>
+          Jelaskan versi Anda kepada Pengelola LBB. Klarifikasi hanya bisa
+          dikirim sekali.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          noValidate
+          aria-label="Formulir klarifikasi"
+          className="gap-ns-m flex flex-col"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!message.trim()) {
+              setError("Tuliskan klarifikasi Anda.")
+              return
+            }
+            send.mutate()
+          }}
+        >
+          <Field>
+            <FieldLabel htmlFor="clarification" required>
+              Klarifikasi
+            </FieldLabel>
+            <Textarea
+              id="clarification"
+              value={message}
+              maxLength={CLARIFICATION_MAX}
+              placeholder="Contoh: Sesi berjalan sesuai jadwal; siswa hadir sejak 16.00."
+              aria-invalid={error ? true : undefined}
+              onChange={(e) => {
+                setMessage(e.target.value)
+                setError(null)
+              }}
+            />
+            {error ? (
+              <FieldError counter={`${message.length}/${CLARIFICATION_MAX}`}>
+                {error}
+              </FieldError>
+            ) : (
+              <FieldDescription counter={`${message.length}/${CLARIFICATION_MAX}`}>
+                Wali tidak melihat klarifikasi ini.
+              </FieldDescription>
+            )}
+          </Field>
+          <Button type="submit" className="self-end" disabled={send.isPending}>
+            {send.isPending ? "Mengirim…" : "Kirim Klarifikasi"}
+          </Button>
+        </form>
       </CardContent>
     </Card>
   )

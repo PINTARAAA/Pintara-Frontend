@@ -15,6 +15,7 @@ import { pengelolaMenuQuery } from "@/features/akun/api"
 import {
   LogoutItem,
   AccountProfile,
+  OwnProfilePhoto,
   ThemeSetting,
 } from "@/features/akun/components"
 
@@ -61,6 +62,15 @@ function LainnyaPengelola() {
               size="compact"
               name={data.name}
               initials={data.initials}
+              avatarUrl={data.avatarUrl}
+              avatarSlot={
+                <OwnProfilePhoto
+                  name={data.name}
+                  initials={data.initials}
+                  avatarUrl={data.avatarUrl}
+                  className="size-12"
+                />
+              }
               role={data.role}
               email={data.email}
             />

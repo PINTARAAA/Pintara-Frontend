@@ -1,6 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { isToday, isTomorrow } from "date-fns"
-import { CalendarIcon, ClockIcon, RotateCwIcon } from "lucide-react"
+import {
+  CalendarIcon,
+  CalendarOffIcon,
+  ClockIcon,
+  RotateCwIcon,
+} from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
 import { TabScreen, DataState, ListItem } from "@/components"
@@ -13,12 +18,21 @@ import {
 
 import { useUnreadNotifications } from "@/features/notifikasi/api"
 
-import { waliScheduleQuery } from "@/features/jadwal/api"
+import {
+  isRecentStopRequest,
+  stopRequestsQuery,
+  waliScheduleQuery,
+} from "@/features/jadwal/api"
 import { NoScheduleCard, NoSessionThisWeek } from "@/features/jadwal/components"
 import { registrationStatusQuery } from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { CHANGE_STATUS_LABEL, formatChangeTitle } from "@/features/jadwal/lib"
+import {
+  CHANGE_STATUS_LABEL,
+  formatChangeTitle,
+  formatStopTitle,
+  STOP_STATUS_LABEL,
+} from "@/features/jadwal/lib"
 import {
   formatDateRange,
   firstName,
@@ -32,7 +46,7 @@ import { cn } from "@/lib/styles"
  * W4 · Jadwal Les (tab) · Figma "Jadwal Les / Daftar" dan
  * "Jadwal Les / Daftar - Ada pengajuan".
  *
- * Student switcher → [Pengajuan perubahan] → Minggu ini (sesi 7 hari ke
+ * Student switcher → [Pengajuan: perubahan + berhenti/cuti] → Minggu ini (sesi 7 hari ke
  * depan, "Hari ini"/"Besok" di kanan) → Jadwal rutin (ketuk → detail).
  * Anak yang dipilih disimpan di ?siswa=… agar tetap sama saat kembali.
  *
@@ -62,8 +76,15 @@ function JadwalLes() {
     ...registrationStatusQuery(),
     enabled: noRoutine,
   })
+  /*
+   * Lanjutan #49 (Figma "Daftar - Ada pengajuan cuti"): pengajuan
+   * berhenti/cuti yang menunggu atau baru diputuskan. Selama BE belum punya
+   * GET-nya, galat diabaikan dan bagian ini tidak menampilkan apa-apa.
+   */
+  const stops = useQuery(stopRequestsQuery(data?.activeStudentId ?? ""))
+  const recentStops = (stops.data ?? []).filter((r) => isRecentStopRequest(r))
   const activeStudent = data?.students.find(
-    (student) => student.id === data.activeStudentId
+    (student) => student.id === data.activeStudentId,
   )
   const registration = registrationQuery.data?.registration
   const studentRegistration =
@@ -109,7 +130,7 @@ function JadwalLes() {
           aria-busy={query.isPlaceholderData}
           className={cn(
             "flex flex-col gap-ns-2xl transition-opacity",
-            query.isPlaceholderData && "opacity-60"
+            query.isPlaceholderData && "opacity-60",
           )}
         >
           <div className="lg:hidden">
@@ -132,8 +153,8 @@ function JadwalLes() {
           ) : (
             <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-ns-4xl">
               <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
-                {data.pendingRequests.length > 0 && (
-                  <DashboardSection title="Pengajuan perubahan">
+                {data.pendingRequests.length + recentStops.length > 0 && (
+                  <DashboardSection title="Pengajuan">
                     <DashboardList>
                       {data.pendingRequests.map((request) => (
                         <ListItem
@@ -144,6 +165,18 @@ function JadwalLes() {
                           chevron
                           render={
                             <Link to={`/wali/jadwal/pengajuan/${request.id}`} />
+                          }
+                        />
+                      ))}
+                      {recentStops.map((request) => (
+                        <ListItem
+                          key={request.id}
+                          icon={<CalendarOffIcon />}
+                          title={formatStopTitle(request)}
+                          description={`${STOP_STATUS_LABEL[request.status]} · diajukan ${formatDayMonth(request.submittedAt)}`}
+                          chevron
+                          render={
+                            <Link to={`/wali/jadwal/berhenti/${request.id}`} />
                           }
                         />
                       ))}

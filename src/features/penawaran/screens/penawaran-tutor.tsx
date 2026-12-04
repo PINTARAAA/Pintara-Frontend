@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { formatDistanceToNowStrict } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { GraduationCapIcon, UsersIcon } from "lucide-react"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 
 import { DetailScreen, StatusBadge, DataState, ListItem } from "@/components"
 import {
@@ -18,7 +18,8 @@ import { formatDayMonth } from "@/lib/format"
  * T8 · Penawaran Mengajar · Figma "Penawaran / Tutor - Daftar" dan
  * "Penawaran / Tutor - Kosong".
  *
- * Dibuka dari tugas "Perlu tindakan" di Beranda atau notifikasi penawaran.
+ * Dibuka dari tugas "Perlu tindakan" di Beranda, baris "Penawaran mengajar"
+ * di Akun (state `from: "akun"` → tautan kembali ke Akun), atau notifikasi.
  * Menunggu jawaban Anda (ketuk → detail, terima/tolak) → Riwayat penawaran
  * (badge Diterima/Ditolak + alasan).
  *
@@ -35,12 +36,14 @@ const studentLabel = (o: Offer) =>
 
 function PenawaranTutor() {
   const query = useQuery(tutorOffersQuery())
+  const fromAkun =
+    (useLocation().state as { from?: string } | null)?.from === "akun"
 
   return (
     <DetailScreen
       title="Penawaran Mengajar"
-      backLabel="Beranda"
-      backTo="/"
+      backLabel={fromAkun ? "Akun" : "Beranda"}
+      backTo={fromAkun ? "/tutor/akun" : "/"}
       desktopHeader="page"
       desktopWidth="wide"
     >

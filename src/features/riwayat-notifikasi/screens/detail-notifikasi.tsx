@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router"
 import {
   DetailScreen,
   StatusBadge,
+  Badge,
   Button,
   DataState,
   toast,
@@ -14,6 +15,7 @@ import { InfoCard } from "@/features/data-master/components"
 import {
   channelContact,
   KIND_LABEL,
+  hidesMessage,
   isNotFoundError,
   notificationLogQuery,
   recipientLabel,
@@ -135,7 +137,16 @@ function LogBody({ log }: { log: NotificationLog }) {
           {KIND_LABEL[log.kind]}
         </h2>
         <p className="text-caption text-grayscale-text-caption">{stamp(log.sentAt)}</p>
-        <StatusBadge category="notifikasi" status={log.status} />
+        <div className="gap-ns-s flex flex-wrap">
+          <StatusBadge category="notifikasi" status={log.status} />
+          {log.simulated && <Badge tone="info">Simulasi</Badge>}
+        </div>
+        {log.simulated && (
+          <p className="text-caption text-grayscale-text-caption">
+            Pesan hanya dicatat, belum benar-benar dikirim ke penerima karena
+            layanan WhatsApp/email belum tersambung.
+          </p>
+        )}
       </section>
 
       {/* Desktop: Pengiriman & Isi pesan berdampingan */}
@@ -163,7 +174,9 @@ function LogBody({ log }: { log: NotificationLog }) {
 
       <InfoCard title="Isi pesan">
         <p className="bg-grayscale-surface-subtitle px-ns-l py-ns-m text-subtitle text-grayscale-text-title rounded-(--comp-radius-md) leading-normal whitespace-pre-wrap">
-          {log.message}
+          {hidesMessage(log)
+            ? "Isi pesan disembunyikan karena memuat password sementara."
+            : log.message}
         </p>
       </InfoCard>
       </div>

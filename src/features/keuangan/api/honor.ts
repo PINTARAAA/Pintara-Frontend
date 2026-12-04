@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { format, startOfMonth } from "date-fns"
 
 import { httpClient, isApiError } from "@/lib/api"
+import { parseMonth } from "@/lib/format"
 import type {
   HonorDetail,
   HonorPaymentInput,
@@ -73,9 +74,16 @@ export const isHonorNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
 /* monthParam = "2026-11"; sessionList = presensi final tutor bulan tsb */
-/* URL bukti dari BE relatif (/uploads/…) → absolut ke host BE */
-const withProofUrls = (detail: HonorDetail): HonorDetail => ({
+/*
+ * URL bukti dari BE relatif (/uploads/…) → absolut ke host BE; bulan
+ * "YYYY-MM" → Date awal bulan (waktu lokal).
+ */
+export const withProofUrls = (detail: HonorDetail): HonorDetail => ({
   ...detail,
+  month:
+    typeof detail.month === "string"
+      ? (parseMonth(detail.month) ?? detail.month)
+      : detail.month,
   payments: detail.payments?.map((p) => ({
     ...p,
     proof: {

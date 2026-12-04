@@ -24,6 +24,8 @@ export type Tutor = {
   activeStudents: number
   activeSchedules: number
   status: AccountStatus
+  /* Foto profil (temuan #52); hanya dikirim GET /pengelola/tutor/:id */
+  avatarUrl?: string | null
 }
 
 export type MasterFilter = {

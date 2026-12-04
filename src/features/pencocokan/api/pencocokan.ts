@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, isApiError } from "@/lib/api"
 import type { MatchingCandidates } from "@/types/pencocokan"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
@@ -9,6 +9,7 @@ import type { PengelolaRegistration } from "@/types/verifikasi"
  * P3 · Pencocokan Tutor
  *
  * Antrean, kandidat, dan pilih tutor memakai BE: /pengelola/pencocokan(/:id).
+ * Usulan jadwal (temuan #45): POST /pengelola/pendaftaran/:id/usulan-jadwal.
  *
  * Kandidat dinilai BE dari 3 kriteria — mapel & jenjang, ketersediaan
  * hari/jam, dan jarak (maks. MAX_DISTANCE_KM) — ditambah rating tutor.
@@ -69,4 +70,43 @@ export async function selectTutor(
     { tutorId }
   )
   return data
+}
+
+/* ---------- Usulan jadwal lain (temuan #45) ---------- */
+
+export type ScheduleProposalInput = {
+  days: string[]
+  /* "HH.MM" */
+  startTime: string
+  note?: string
+}
+
+/*
+ * Usulkan hari/jam lain saat tidak ada tutor yang cocok; wali mendapat
+ * notifikasi dan menjawab di Status Pendaftaran. 409 proposal_pending bila
+ * usulan sebelumnya belum dijawab, 409 already_processed bila sudah ada
+ * tutor; 422 field `days`.
+ */
+export async function proposeSchedule(
+  registrationId: string,
+  input: ScheduleProposalInput
+): Promise<PengelolaRegistration> {
+  const note = input.note?.trim()
+  const { data } = await httpClient.post<PengelolaRegistration>(
+    `/pengelola/pendaftaran/${encodeURIComponent(registrationId)}/usulan-jadwal`,
+    { days: input.days, startTime: input.startTime, ...(note && { note }) }
+  )
+  return data
+}
+
+/* Pesan untuk 409 dari usulan jadwal; null untuk error lain */
+export function proposalConflictMessage(error: unknown): string | null {
+  if (!isApiError(error)) return null
+  if (error.serverCode === "proposal_pending") {
+    return "Masih ada usulan jadwal yang menunggu jawaban wali."
+  }
+  if (error.serverCode === "already_processed") {
+    return "Pendaftaran ini sudah dipasangkan dengan tutor."
+  }
+  return null
 }

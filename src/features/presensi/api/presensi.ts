@@ -3,6 +3,7 @@ import { format } from "date-fns"
 
 import { getErrorMessage, httpClient, isApiError } from "@/lib/api"
 import type {
+  CorrectionChanges,
   AttendanceErrorCode,
   AttendanceInput,
   AttendanceStatusOverview,
@@ -15,7 +16,9 @@ import type {
  * Presensi & Dokumentasi (tutor) · Figma PINTARA → UI Screen → Tutor → T2
  *
  * Semua endpoint tutor (/tutor/presensi, /tutor/dokumentasi, /tutor/riwayat)
- * sudah memakai BE.
+ * sudah memakai BE, termasuk:
+ *   submitCorrection(id, …)    → POST /tutor/presensi/:id/koreksi (temuan #46)
+ *   submitClarification(id, …) → POST /tutor/presensi/:id/klarifikasi (temuan #47)
  */
 
 /* ---------- Daftar ---------- */
@@ -177,6 +180,54 @@ export async function submitAttendance(
   const { data } = await httpClient.post<TutorSession>(
     `/tutor/presensi/${encodeURIComponent(id)}`,
     body
+  )
+  return data
+}
+
+/* ---------- Koreksi & klarifikasi (temuan #46, #47) ---------- */
+
+/*
+ * Kode 409 dari BE untuk koreksi/klarifikasi beserta pesan untuk tutor;
+ * null untuk error lain.
+ */
+const PRESENSI_CONFLICTS: Record<string, string> = {
+  not_filled: "Presensi sesi ini belum diisi.",
+  already_finalized: "Presensi sudah final dan tidak bisa dikoreksi lagi.",
+  correction_pending: "Masih ada pengajuan koreksi yang menunggu keputusan Pengelola LBB.",
+  not_objected: "Sesi ini tidak sedang dalam keberatan wali.",
+  already_processed: "Keberatan sudah diputuskan Pengelola LBB.",
+  already_filled: "Klarifikasi untuk sesi ini sudah dikirim.",
+}
+
+export function presensiConflictMessage(error: unknown): string | null {
+  if (!isApiError(error) || !error.serverCode) return null
+  return PRESENSI_CONFLICTS[error.serverCode] ?? null
+}
+
+/*
+ * Ajukan koreksi selama presensi belum final. BE hanya menerima field yang
+ * berubah; respons = detail sesi dengan `record.correction` berstatus
+ * menunggu.
+ */
+export async function submitCorrection(
+  id: string,
+  input: { changes: CorrectionChanges; reason: string }
+): Promise<TutorSession> {
+  const { data } = await httpClient.post<TutorSession>(
+    `/tutor/presensi/${encodeURIComponent(id)}/koreksi`,
+    { changes: input.changes, reason: input.reason.trim() }
+  )
+  return data
+}
+
+/* Klarifikasi sekali per keberatan, sebelum pengelola memutuskan */
+export async function submitClarification(
+  id: string,
+  message: string
+): Promise<TutorSession> {
+  const { data } = await httpClient.post<TutorSession>(
+    `/tutor/presensi/${encodeURIComponent(id)}/klarifikasi`,
+    { message: message.trim() }
   )
   return data
 }

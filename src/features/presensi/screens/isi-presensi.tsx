@@ -127,7 +127,8 @@ function IsiPresensi() {
           />
           <AttendanceSummary session={session} />
           <p className="text-caption leading-normal text-grayscale-text-caption">
-            Perlu mengubah data? Hubungi Pengelola LBB untuk koreksi presensi.
+            Perlu mengubah data? Buka status presensi, lalu pilih “Ajukan
+            Koreksi” selama presensi belum final.
           </p>
         </>
       ) : session ? (

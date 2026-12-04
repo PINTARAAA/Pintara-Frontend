@@ -12,6 +12,7 @@ type LoginResponse = {
   username: string
   email: string | null
   whatsapp: string | null
+  avatarUrl: string | null
   token: string
 }
 
@@ -40,7 +41,11 @@ export async function login(input: LoginInput): Promise<AuthUser> {
       password: input.password,
     })
     setAccessToken(data.token)
-    const user: AuthUser = { name: data.name, role: data.role }
+    const user: AuthUser = {
+      name: data.name,
+      role: data.role,
+      avatarUrl: data.avatarUrl ?? null,
+    }
     queryClient.setQueryData(sessionQuery().queryKey, user)
     return user
   } catch (error) {

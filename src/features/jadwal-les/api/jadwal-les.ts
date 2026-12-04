@@ -3,6 +3,7 @@ import { addDays, getDay, startOfDay } from "date-fns"
 
 import { parseTime, WEEKDAYS } from "@/lib/data/jadwal"
 import { httpClient, isApiError } from "@/lib/api"
+import { formatDateLong, formatDateRange } from "@/lib/format"
 import type { ChangeRequestForReview } from "@/types/jadwal"
 import type {
   ChangeReview,
@@ -12,6 +13,9 @@ import type {
   ScheduleBoard,
   ScheduleDraft,
   ScheduleSession,
+  StopDecision,
+  StopRequest,
+  StopRequestStatus,
 } from "@/types/jadwal-les"
 
 /*
@@ -165,3 +169,45 @@ export async function reviewChangeRequest(
   )
   return data
 }
+
+/* ---------- Pengajuan berhenti / cuti dari wali (temuan #49) ---------- */
+
+/* Tanpa status: semua pengajuan (menunggu dulu, lalu terbaru) */
+export async function getStopRequests(
+  status?: StopRequestStatus
+): Promise<StopRequest[]> {
+  const { data } = await httpClient.get<StopRequest[]>(
+    "/pengelola/pengajuan-berhenti",
+    { params: status ? { status } : undefined }
+  )
+  return data
+}
+
+export const stopRequestsQuery = (status?: StopRequestStatus) =>
+  queryOptions({
+    queryKey: ["jadwal-les", "berhenti", status ?? "semua"],
+    queryFn: () => getStopRequests(status),
+  })
+
+/*
+ * Setujui "berhenti" → pasangan selesai dan sesi sejak tanggal berlaku
+ * dibatalkan; setujui "cuti" → sesi dalam rentang cuti dibatalkan.
+ */
+export async function decideStopRequest(
+  id: string,
+  input: StopDecision
+): Promise<StopRequest> {
+  const { data } = await httpClient.post<StopRequest>(
+    `/pengelola/pengajuan-berhenti/${encodeURIComponent(id)}`,
+    { decision: input.decision, note: input.note?.trim() || undefined }
+  )
+  return data
+}
+
+/* "Mulai 1 Januari 2027" · cuti: "5–19 Januari 2027" */
+export const stopPeriod = (
+  r: Pick<StopRequest, "type" | "effectiveFrom" | "until">
+) =>
+  r.type === "cuti" && r.until
+    ? formatDateRange(r.effectiveFrom, r.until)
+    : `Mulai ${formatDateLong(r.effectiveFrom)}`

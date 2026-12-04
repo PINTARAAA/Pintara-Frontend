@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
+import { UserPlusIcon, WalletIcon } from "lucide-react"
+import { Link } from "react-router"
 
 import {
   TabScreen,
@@ -7,25 +9,36 @@ import {
   CardHeader,
   CardTitle,
   DataState,
+  ListItem,
 } from "@/components"
 import { tutorAccountQuery } from "@/features/akun/api"
-import { AccountHelp, AccountProfile } from "@/features/akun/components"
+import {
+  AccountHelp,
+  AccountProfile,
+  OwnProfilePhoto,
+} from "@/features/akun/components"
 
 import {
+  DashboardList,
   DashboardSection,
   NotificationButton,
 } from "@/features/dashboard/components"
 
 import { useTutorUnreadNotifications } from "@/features/notifikasi/api"
+import { tutorOffersQuery } from "@/features/penawaran/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatRupiah } from "@/lib/format"
 
 /*
  * T6 · Akun (tutor) · Figma "Akun / Tutor"
  *
- * Profil (avatar 56px, nama, Tutor · email) → Profil mengajar (kartu
- * "Kualifikasi & ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif,
- * hanya baca, dikelola Pengelola LBB) → Bantuan (Hubungi Pengelola LBB,
+ * Profil (avatar 56px, nama, Tutor · email) → Data akun (Kontak & login,
+ * "Ubah kontak", temuan #48) → Profil mengajar (kartu "Kualifikasi &
+ * ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif; "Ubah
+ * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Honor
+ * (tautan ke /tutor/honor, temuan #50) dan Penawaran mengajar (tautan
+ * permanen ke /tutor/penawaran, jumlah yang menunggu di deskripsi; sebelumnya
+ * hanya bisa dibuka dari tugas Beranda) → Bantuan (Hubungi Pengelola LBB,
  * Tentang PINTARA) → Keluar (Confirmation modal seperti W8).
  *
  * Desktop (≥ lg, frame "Akun / Tutor (Desktop)"): halaman putih, Page header
@@ -36,6 +49,8 @@ function AkunTutor() {
   const query = useQuery(tutorAccountQuery())
   const account = query.data
   const unread = useTutorUnreadNotifications()
+  const offers = useQuery(tutorOffersQuery())
+  const waitingOffers = offers.data?.waiting.length ?? 0
 
   return (
     <TabScreen
@@ -58,18 +73,60 @@ function AkunTutor() {
             <AccountProfile
               name={account.name}
               initials={account.initials}
+              avatarUrl={account.avatarUrl}
+              avatarSlot={
+                <OwnProfilePhoto
+                  name={account.name}
+                  initials={account.initials}
+                  avatarUrl={account.avatarUrl}
+                  className="size-14 text-body"
+                />
+              }
               role={account.role}
               email={account.email}
             />
 
-            <DashboardSection title="Profil mengajar">
+            <DashboardSection
+              title="Data akun"
+              action={{ label: "Ubah kontak", to: "/tutor/akun/ubah" }}
+            >
+              <Card size="compact">
+                <CardHeader>
+                  <CardTitle>Kontak &amp; login</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <dl className="flex flex-col gap-ns-m">
+                    <SummaryRow label="Email" labelClassName="w-[104px]">
+                      <span className="break-all">{account.email}</span>
+                    </SummaryRow>
+                    <SummaryRow label="WhatsApp" labelClassName="w-[104px]">
+                      {account.whatsapp || "–"}
+                    </SummaryRow>
+                    <SummaryRow label="Username" labelClassName="w-[104px]">
+                      {account.username || "–"}
+                    </SummaryRow>
+                  </dl>
+                </CardContent>
+              </Card>
+            </DashboardSection>
+
+            <DashboardSection
+              title="Profil mengajar"
+              action={{
+                label: "Ubah ketersediaan",
+                to: "/tutor/akun/ketersediaan",
+              }}
+            >
               <Card size="compact">
                 <CardHeader>
                   <CardTitle>Kualifikasi &amp; ketersediaan</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <dl className="flex flex-col gap-ns-m">
-                    <SummaryRow label="Mata pelajaran" labelClassName="w-[104px]">
+                    <SummaryRow
+                      label="Mata pelajaran"
+                      labelClassName="w-[104px]"
+                    >
                       {account.teaching.subjects.join(", ")}
                     </SummaryRow>
                     <SummaryRow label="Jenjang" labelClassName="w-[104px]">
@@ -85,9 +142,34 @@ function AkunTutor() {
                 </CardContent>
               </Card>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Data di atas dikelola Pengelola LBB. Hubungi Pengelola untuk
-                perubahan.
+                Tarif per sesi dikelola Pengelola LBB. Perubahan ketersediaan
+                dikirim ke Pengelola sebagai pemberitahuan.
               </p>
+            </DashboardSection>
+
+            <DashboardSection title="Honor & penawaran">
+              <DashboardList>
+                <ListItem
+                  icon={<WalletIcon />}
+                  title="Honor per bulan"
+                  description="Rincian, status pembayaran, dan konfirmasi"
+                  chevron
+                  render={<Link to="/tutor/honor" />}
+                />
+                <ListItem
+                  icon={<UserPlusIcon />}
+                  title="Penawaran mengajar"
+                  description={
+                    waitingOffers > 0
+                      ? `${waitingOffers} penawaran menunggu jawaban Anda`
+                      : "Menunggu jawaban dan riwayat penawaran"
+                  }
+                  chevron
+                  render={
+                    <Link to="/tutor/penawaran" state={{ from: "akun" }} />
+                  }
+                />
+              </DashboardList>
             </DashboardSection>
           </div>
 

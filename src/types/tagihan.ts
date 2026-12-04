@@ -33,8 +33,8 @@ export type Payment = {
   status: PaymentStatus
   createdAt: Date
   /*
-   * Field di bawah diminta ke BE (temuan #54) dan belum dikirim; layar
-   * Detail Pembayaran menampilkannya bila ada.
+   * Field di bawah dikirim BE sejak temuan #54; tetap opsional agar layar
+   * Detail Pembayaran aman bila salah satunya kosong.
    */
   /* Nomor transaksi untuk ditampilkan; cadangan: id */
   number?: string
@@ -58,4 +58,11 @@ export type BillsOverview = {
 export type PaymentResult = {
   payment: Payment
   bill: Bill
+}
+
+/* GET /wali/pembayaran/:trxId/kuitansi (temuan #54); url sudah absolut */
+export type ReceiptFile = {
+  name: string
+  size: number
+  url: string
 }

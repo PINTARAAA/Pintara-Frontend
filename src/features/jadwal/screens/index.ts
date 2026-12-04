@@ -1,3 +1,5 @@
+export * from "./ajukan-berhenti"
+export * from "./detail-berhenti"
 export * from "./ajukan-perubahan"
 export * from "./ajukan-perubahan-tutor"
 export * from "./detail-jadwal-tutor"

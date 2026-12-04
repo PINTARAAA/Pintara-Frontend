@@ -17,7 +17,8 @@ import { formatRupiah } from "@/lib/format"
 /*
  * Kartu "Ringkasan penawaran" (P4 · Buat penawaran & Detail), label 104px.
  * perspective="tutor" (T8 · Penawaran Mengajar): tanpa baris Tutor, "Tarif
- * tutor" menjadi "Honor", dan baris "Dijawab oleh" bila sudah dijawab.
+ * tutor" menjadi "Honor". Kedua perspektif menampilkan baris "Dijawab oleh"
+ * bila sudah dijawab (tutor di aplikasi atau dicatat pengelola, temuan #41).
  */
 function OfferSummaryCard({
   offer,
@@ -40,18 +41,23 @@ function OfferSummaryCard({
           <SummaryRow label="Siswa" labelClassName={row}>
             {offer.student.name} · {offer.student.grade} {offer.student.level}
           </SummaryRow>
-          {tutorView ? (
-            offer.answeredAt && (
-              <SummaryRow label="Dijawab oleh" labelClassName={row}>
-                {offer.answeredBy === "pengelola" ? "Pengelola LBB" : "Anda"} ·{" "}
-                {format(offer.answeredAt, "d MMM yyyy, HH.mm", {
-                  locale: localeId,
-                })}
-              </SummaryRow>
-            )
-          ) : (
+          {!tutorView && (
             <SummaryRow label="Tutor" labelClassName={row}>
               {offer.tutor.name}
+            </SummaryRow>
+          )}
+          {offer.answeredAt && (
+            <SummaryRow label="Dijawab oleh" labelClassName={row}>
+              {/* Tanpa answeredBy = dicatat pengelola sebelum temuan #41 */}
+              {offer.answeredBy === "tutor"
+                ? tutorView
+                  ? "Anda"
+                  : "Tutor, di aplikasi"
+                : "Pengelola LBB"}{" "}
+              ·{" "}
+              {format(offer.answeredAt, "d MMM yyyy, HH.mm", {
+                locale: localeId,
+              })}
             </SummaryRow>
           )}
           <SummaryRow label="Mata pelajaran" labelClassName={row}>

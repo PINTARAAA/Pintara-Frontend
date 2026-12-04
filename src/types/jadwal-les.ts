@@ -56,3 +56,37 @@ export type ChangeReview = {
   toSession: ScheduleSession
   conflict: Conflict | null
 }
+
+/* ---------- Berhenti / cuti les (temuan #49) ---------- */
+
+export type StopRequestType = "berhenti" | "cuti"
+export type StopRequestStatus = "menunggu" | "disetujui" | "ditolak"
+
+/* Bentuk dari GET /pengelola/pengajuan-berhenti; wali menerima subset-nya */
+export type StopRequest = {
+  id: string
+  studentId?: string
+  studentName: string
+  tutorName?: string
+  pairId: string
+  type: StopRequestType
+  effectiveFrom: Date
+  until: Date | null
+  reason: string
+  status: StopRequestStatus
+  submittedAt: Date
+  decidedAt?: Date
+  note?: string
+}
+
+export type StopRequestInput = {
+  type: StopRequestType
+  effectiveFrom: Date
+  until: Date | null
+  reason: string
+}
+
+export type StopDecision = {
+  decision: "setujui" | "tolak"
+  note?: string
+}

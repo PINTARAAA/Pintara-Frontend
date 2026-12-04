@@ -198,7 +198,8 @@ function DetailPenawaranTutor() {
 
 function OfferTimeline({ offer }: { offer: Offer }) {
   const student = firstName(offer.student.name)
-  const byManager = offer.answeredBy === "pengelola"
+  /* Tanpa answeredBy = dijawab sebelum #41, saat hanya pengelola yang bisa mencatat */
+  const byManager = offer.answeredBy !== "tutor"
   const answeredAt = offer.answeredAt && stamp(offer.answeredAt)
   const received = (
     <TimelineItem

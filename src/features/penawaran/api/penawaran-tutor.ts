@@ -8,8 +8,12 @@ import type { DeclineInput, Offer, TutorOfferList } from "@/types/penawaran"
  * T8 · Penawaran Mengajar
  *
  * Temuan #41: tutor melihat dan menjawab sendiri penawaran dari pengelola.
- * Endpoint /tutor/penawaran masih dikerjakan BE (lihat .docs/api-docs.md);
- * sampai tersedia, layar ini menampilkan state error dari BE.
+ *
+ * Sudah memakai BE:
+ *   getTutorOffers()            → GET /tutor/penawaran
+ *   getTutorOffer(id)           → GET /tutor/penawaran/:id
+ *   acceptTutorOffer(id)        → POST /tutor/penawaran/:id/terima
+ *   declineTutorOffer(id, input) → POST /tutor/penawaran/:id/tolak
  *
  * Semua endpoint hanya untuk penawaran milik tutor yang login (penawaran
  * tutor lain → 404). terima/tolak memakai ulang logika pengelola, jadi
@@ -50,7 +54,7 @@ export async function acceptTutorOffer(id: string): Promise<Offer> {
   return data
 }
 
-/* 400 VALIDATION_ERROR bila reason tidak dikenal */
+/* 422 VALIDATION_ERROR (field reason) bila reason tidak dikenal */
 export async function declineTutorOffer(
   id: string,
   input: DeclineInput
