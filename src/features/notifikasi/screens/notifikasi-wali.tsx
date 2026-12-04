@@ -13,7 +13,10 @@ import {
   markRead,
   notificationsQuery,
 } from "@/features/notifikasi/api"
-import { NotificationScreen } from "@/features/notifikasi/components"
+import {
+  NotificationScreen,
+  useNotificationTarget,
+} from "@/features/notifikasi/components"
 import type { NotificationKind } from "@/types/notifikasi"
 
 /*
@@ -32,6 +35,7 @@ const ICONS: Record<NotificationKind, React.ReactNode> = {
 
 function NotifikasiWali() {
   const query = useQuery(notificationsQuery())
+  const targetOf = useNotificationTarget("wali")
   return (
     <NotificationScreen
       query={query}
@@ -41,6 +45,7 @@ function NotifikasiWali() {
       markAllRead={markAllRead}
       emptyDescription="Kabar soal jadwal, absensi, dan tagihan akan muncul di sini."
       desktopPage
+      targetOf={targetOf}
     />
   )
 }
