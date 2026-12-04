@@ -16,6 +16,8 @@ import type { LessonHistory } from "@/types/absensi"
 import {
   DashboardSection,
   ExpandableList,
+  isNoStudentError,
+  NoStudentState,
 } from "@/features/dashboard/components"
 import { formatShortWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
@@ -96,6 +98,9 @@ function RiwayatLes() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat riwayat les…" />
+      ) : isNoStudentError(query.error, studentId) ? (
+        /* BUG-18: wali belum punya anak */
+        <NoStudentState description="Riwayat sesi les akan tampil di sini setelah anak Anda mulai les." />
       ) : query.isError ? (
         <DataState
           state="error"
