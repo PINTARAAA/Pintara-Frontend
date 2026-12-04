@@ -54,8 +54,13 @@ function DetailNotifikasi() {
     networkMode: "always",
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
+      const names = updated.recipients.map((r) => r.name).join(", ")
       toast.success("Notifikasi terkirim ulang", {
-        description: `Status ke ${updated.recipients.map((r) => r.name).join(", ")} diperbarui menjadi Terkirim.`,
+        /* BUG-03: kirim ulang kredensial menerbitkan password sementara baru */
+        description:
+          updated.kind === "kredensial-akun"
+            ? `Password sementara baru dikirim ke ${names}. Password sementara sebelumnya tidak berlaku lagi.`
+            : `Status ke ${names} diperbarui menjadi Terkirim.`,
       })
       goBack()
     },
