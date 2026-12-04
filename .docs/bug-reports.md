@@ -6,7 +6,8 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 - **Yang diperiksa:** `Pintara-Backend` @ `ec98d21` (`main`), yaitu hasil pengerjaan 15 temuan terbuka di `api-docs.md` (#36–#54).
 - **Cara memeriksa:** membaca kode controller, service, DTO, dan serializer, lalu menjalankan `tsc --noEmit`. Setelah migrasi fase 6 diterapkan (bagian 5), perilaku yang disebut di BUG-10 dan BUG-12 juga dicek dengan server BE lokal saat FE menyambungkan endpoint. Suite e2e (`tests/e2e.test.mjs`) **belum dijalankan** karena suite itu mengubah data DB.
-- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **5 bug kritis** (keamanan, integritas data, dan realtime), **7 bug penting**, **1 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-21 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
+- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **11 bug penting**, **3 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
 ## 2. Ringkasan & pelacakan
@@ -18,6 +19,8 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-03 | 🔴 | #36, #39 | Password sementara tersimpan plaintext dan terbaca di Riwayat Notifikasi | `GET /pengelola/riwayat-notifikasi`, `GET /pengelola/riwayat-notifikasi/:id` | ⏳ |
 | BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ⏳ |
 | BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ⏳ |
+| BUG-14 | 🔴 | — | Sesi les hanya dibuat 8 minggu ke depan; setelah itu jadwal, pengingat, dan tagihan kosong | semua layar jadwal, job tagihan tanggal 1 | ⏳ |
+| BUG-15 | 🔴 | — | Upload menerima file `.html`/`.js` dan BE menyajikannya sebagai halaman web | `POST /tutor/dokumentasi`, `PUT /auth/me/foto`, unggah bukti pembayaran oleh pengelola, `GET /uploads/*` | ⏳ |
 | BUG-05 | 🟡 | #42 | Siswa dengan >1 pasangan les hanya ditagih untuk satu pasangan | `POST /pengelola/tagihan/terbitkan`, job tanggal 1 | ⏳ |
 | BUG-06 | 🟡 | #36, #39 | `credentialDelivery.status = "terkirim"` padahal hanya simulasi | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /pengelola/konsultasi/:id/akun` | ⏳ |
 | BUG-07 | 🟡 | #49 | Persetujuan berhenti langsung menutup pasangan walau tanggal efektif di masa depan | `POST /pengelola/pengajuan-berhenti/:id` | ⏳ |
@@ -25,7 +28,13 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-09 | 🟡 | #42 | `409 already_generated` juga muncul saat tidak ada sesi sama sekali | `POST /pengelola/tagihan/terbitkan` | ⏳ |
 | BUG-10 | 🟡 | #50, #53 | Tujuan notifikasi honor salah path | notifikasi pengelola saat tutor melaporkan selisih honor | ⏳ |
 | BUG-13 | 🟡 | — | Anak yang pendaftarannya ditolak tetap muncul di pilihan anak wali | `GET /wali/dashboard`, `GET /wali/jadwal` (dan endpoint lain yang memakai `waliStudents`) | ⏳ |
+| BUG-16 | 🟡 | #49 | Sesi yang dibatalkan karena cuti/berhenti tetap tampil, diingatkan, dan diminta presensinya | `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /tutor/dashboard`, `GET /tutor/jadwal`, job pengingat | ⏳ |
+| BUG-17 | 🟡 | — | Perubahan jadwal "sekali" mengabaikan hari tujuan; "seterusnya" berlaku seminggu terlalu cepat | `POST /pengelola/pengajuan-jadwal/:id` (keputusan) | ⏳ |
+| BUG-18 | 🟡 | #44 | Wali yang belum punya anak terdaftar mendapat 404 di Beranda, Jadwal, dan Riwayat les | `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /wali/riwayat-les` | ⏳ |
+| BUG-19 | 🟡 | #49 | Anak yang sudah berhenti les tidak bisa didaftarkan ulang | `POST /wali/pendaftaran` | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ⏳ |
+| BUG-20 | 🟢 | #54 | Dua pembayaran bersamaan bisa saling menimpa `bill.paid` | `POST /wali/tagihan/:id/pembayaran` | ⏳ |
+| BUG-21 | 🟢 | — | Wali bisa mengirim pengajuan perubahan jadwal ganda untuk sesi yang sama | `POST /wali/pengajuan-jadwal` | ⏳ |
 
 Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
 
@@ -86,6 +95,26 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Dampak:** fitur realtime #51 tidak berfungsi sama sekali di setiap lingkungan yang memakai Redis, sementara setiap klien tetap membuka koneksi stream.
 - **Saran:** tunggu `subscriber.once('ready')` sebelum `subscribe`, atau izinkan offline queue khusus subscriber. Set `this.subscriber` hanya setelah `subscribe` berhasil, dan jatuh ke `deliver()` lokal bila gagal.
 - **Dampak ke FE:** klien SSE sudah tersambung, tetapi notifikasi baru tetap datang lewat polling 30 detik. FE baru memperlambat polling setelah stream terbukti mengantar event, jadi bug ini tidak membuat notifikasi lebih lambat dari sebelumnya; hanya belum realtime.
+
+#### BUG-14 · Sesi les hanya dibuat untuk 8 minggu ke depan
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:3182` (`syncLessons`, perulangan `week < 8` di baris 3200). Dipanggil hanya dari `saveSchedule` (baris 835, saat pasangan dibuat) dan `decideChange` (baris 1249, perubahan jadwal "seterusnya").
+- **Masalah:** `LessonSession` dibuat sekaligus untuk 8 minggu, lalu tidak ada job yang memperpanjangnya. Satu-satunya cron hanya pengingat (tiap 10 menit) dan tagihan (tanggal 1).
+- **Bukti (DB lokal):** sesi terakhir kelima pasangan seed jatuh pada 21–26 Desember 2026; pasangan yang dibuat 3 Desember berhenti di 25 dan 29 Januari 2027. Setelah tanggal itu tidak ada sesi sama sekali.
+- **Dampak:** sekitar 2 bulan setelah dipasangkan, jadwal wali dan tutor kosong, presensi tidak bisa diisi, pengingat tidak terkirim, dan tagihan bulan berikutnya dilewati (`tidak_ada_sesi`, atau 409 karena BUG-09). Di data seed ini terjadi mulai akhir Desember.
+- **Saran:** tambahkan job harian yang menjaga sesi selalu tersedia minimal 8 minggu ke depan untuk setiap pasangan `aktif`. Job harus melewati tanggal yang dibatalkan (BUG-16) dan sesi "sekali" yang sudah dipindah. Pastikan job berjalan sebelum job tagihan tanggal 1, karena tagihan membaca sesi sebulan penuh.
+
+#### BUG-15 · Upload menerima file HTML/JS dan BE menyajikannya sebagai halaman web
+
+- **Lokasi:** `infrastructure/storage/storage.service.ts:70` (ekstensi diambil dari `file.originalname`), pemeriksaan tipe di baris 44 (`save`) memakai `file.mimetype` kiriman klien, dan `main.ts:25` (`useStaticAssets` untuk `/uploads/`).
+- **Masalah:** tipe file hanya dicek dari header `Content-Type` milik bagian multipart, yang ditentukan klien. Nama file asli tetap menentukan ekstensi file yang disimpan, dan Express menyajikan `/uploads/*` berdasarkan ekstensi itu.
+- **Bukti (lokal):** login sebagai tutor `dimas.arya` → `POST /tutor/dokumentasi` dengan `file=@uji.html;type=image/png` → `201` dengan `url: /uploads/<uuid>.html` → `GET` url itu dibalas `200 Content-Type: text/html`. CSP `script-src 'self'` memblokir skrip inline, tapi file `.js` yang diunggah dengan cara yang sama dianggap `'self'`. File uji sudah dihapus dari disk dan DB.
+- **Dampak:** setiap pengguna yang login bisa menaruh halaman (dan skrip) di domain BE, mis. halaman login palsu di domain resmi. Bila nanti FE dan BE disajikan dari origin yang sama, ini menjadi XSS penuh. Celah yang sama ada di foto profil (`modules/auth/avatar.service.ts:38`) dan bukti pembayaran yang diunggah pengelola, karena semuanya lewat `save`/`saveBuffer`.
+- **Masalah terkait:** `submitAttendance` (`modules/tutor/tutor.service.ts:399`) menautkan `attachment.id`/`url` ke presensi tanpa memeriksa `uploadedById`, jadi tutor bisa menautkan file milik pengguna lain.
+- **Saran:**
+  - Tentukan ekstensi dari tipe yang sudah divalidasi (`mimeExt`), bukan dari nama asli, dan cek isi file (magic bytes, mis. paket `file-type`).
+  - Sajikan `/uploads/` dengan `Content-Disposition: attachment` untuk non-gambar dan `Content-Type` dari kolom `File.mimeType`, atau pindahkan ke domain/bucket terpisah.
+  - Di `submitAttendance`, hanya terima file dengan `uploadedById = userId`.
 
 ### 3.2 🟡 Penting
 
@@ -148,6 +177,43 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
   - Daftar ulang dengan nama yang sama sudah memakai ulang `Student` yang ada (`submitRegistration`), jadi tidak perlu menghapus `Student` saat ditolak.
 - **FE:** tidak bisa menyaring sendiri, karena `students` di respons tidak membawa status pendaftaran. Tidak perlu perubahan FE setelah BE diperbaiki.
 
+#### BUG-16 · Sesi yang dibatalkan karena cuti/berhenti tetap tampil dan diingatkan
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:1154` (`decideStopRequest`) mengubah sesi menjadi `status: 'dibatalkan'`. Hanya `billing.service.ts` dan satu query pengelola (`pengelola.service.ts:2366`) yang memfilter status itu.
+- **Masalah:**
+  1. Query sesi wali dan tutor tidak memfilter `status`: `wali.service.ts:68` (`dashboard`), `:653` (`schedule`), `:1035` (`lessonHistory`), `tutor.service.ts:64` (`dashboard`), dan jadwal tutor. Job `remindUpcomingSessions` (`reminders.service.ts:131`) dan `remindMissingAttendance` (`:213`) juga tidak.
+  2. Rentang cuti memakai `lte: request.until` (baris 1202), padahal `until` disimpan pukul 00.00. Sesi di hari terakhir cuti tidak ikut dibatalkan.
+  3. `syncLessons` (baris 3182) menghapus semua sesi mendatang tanpa presensi, termasuk yang `dibatalkan`, lalu membuatnya ulang sebagai `terjadwal`. Perubahan jadwal "seterusnya" yang disetujui selama cuti menghidupkan lagi sesi yang dibatalkan.
+- **Reproduksi:** wali mengajukan cuti 8–15 Desember → pengelola menyetujui → sesi 8–15 Desember tetap tampil di Beranda/Jadwal wali dan tutor; tutor diingatkan sebelum sesi dan mendapat tugas "Isi presensi" setelahnya; sesi 15 Desember tidak dibatalkan.
+- **Dampak:** tutor bisa datang ke rumah siswa yang sedang cuti, dan wali melihat jadwal yang sudah dibatalkan.
+- **Saran:** tambahkan `status: { not: 'dibatalkan' }` di semua query sesi untuk wali/tutor dan di job pengingat (atau tampilkan dengan label "Dibatalkan" bila memang perlu terlihat). Pakai `lt: addDays(until, 1)` untuk rentang cuti. Di `syncLessons`, hapus dan buat ulang hanya sesi `terjadwal`, dan jangan membuat sesi di tanggal yang sudah dibatalkan.
+
+#### BUG-17 · Perubahan jadwal "sekali" mengabaikan hari tujuan
+
+- **Lokasi:** `modules/pengelola/pengelola.service.ts:1249` (`decideChange`), baris 1320; `modules/wali/wali.service.ts:820` (`effectiveDate`).
+- **Masalah:**
+  1. Untuk `scope: "sekali"`, sesi baru dihitung dengan `dateAtTime(request.effectiveDate, request.toStartTime)`. `effectiveDate` adalah tanggal sesi **asal**, dan `toWeekday` tidak dipakai, jadi hanya jamnya yang berubah.
+  2. Untuk `scope: "seterusnya"` dari wali, `effectiveDate` = sesi asal berikutnya + 7 hari (mulai minggu depan), tetapi `syncLessons` langsung memindahkan semua sesi mendatang, termasuk sesi terdekat.
+- **Reproduksi:** wali mengajukan pindah sekali dari Rabu 16.00 ke Kamis 17.00 → pengelola menyetujui → sesi tetap di hari Rabu, pukul 17.00.
+- **Dampak:** jadwal yang tampil berbeda dari yang disetujui; tutor dan wali bisa salah hari.
+- **Saran:** untuk "sekali", hitung tanggal tujuan dari minggu `effectiveDate` dengan `toWeekday`, lalu pindahkan sesi asal ke tanggal itu. Untuk "seterusnya", buat ulang sesi hanya mulai `effectiveDate`.
+
+#### BUG-18 · Wali tanpa anak terdaftar mendapat 404 di Beranda
+
+- **Lokasi:** `modules/shared/access.service.ts:10` (`waliStudent` tanpa `studentId` → `404 Siswa tidak ditemukan`), dipakai `wali.service.ts` `dashboard`, `schedule`, dan `lessonHistory`.
+- **Bukti (lokal):** login `yuni.lestari` (wali tanpa siswa) → `GET /wali/dashboard`, `/wali/jadwal`, dan `/wali/riwayat-les` semuanya `404`. `GET /wali/presensi` dan `/wali/tagihan` `200` dengan daftar kosong.
+- **Dampak:** wali baru dari alur konsultasi (#44) langsung melihat layar error di Beranda, bukan ajakan mendaftarkan anak. Setelah BUG-13 diperbaiki, wali yang semua pendaftarannya masih menunggu verifikasi juga akan mengalami ini.
+- **Saran:** tanpa `studentId`, kembalikan `200` dengan `students: []`, `activeStudentId: null`, dan data kosong (`nextSession: null`, `weekSchedule: []`, dst.). `404` tetap untuk `studentId` yang dikirim tapi bukan milik wali.
+- **FE:** setelah diperbaiki, FE akan menampilkan keadaan kosong "Daftarkan anak" bila `students` kosong.
+
+#### BUG-19 · Anak yang sudah berhenti les tidak bisa didaftarkan ulang
+
+- **Lokasi:** `modules/wali/wali.service.ts:448` (`submitRegistration`, cek `status: { not: 'ditolak' }` di baris 452); `modules/pengelola/pengelola.service.ts:1154` (`decideStopRequest`).
+- **Masalah:** persetujuan berhenti mengubah `Pair.status` menjadi `selesai`, tetapi `Registration.status` tetap `terverifikasi`. `submitRegistration` menganggap pendaftaran itu masih aktif.
+- **Reproduksi:** wali berhenti les untuk anak A → disetujui → beberapa bulan kemudian Daftarkan anak dengan nama A → `409 already_registered`.
+- **Dampak:** wali harus menghubungi admin, atau mengetik nama anak sedikit berbeda sehingga terbentuk `Student` ganda.
+- **Saran:** pendaftaran dianggap aktif hanya bila `menunggu_verifikasi`, atau `terverifikasi` yang belum punya pasangan atau pasangannya masih `aktif`.
+
 ### 3.3 🟢 Kecil
 
 #### BUG-11 · Teks email lupa password salah konteks
@@ -155,6 +221,18 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/shared/credentials.service.ts` (`message`).
 - **Masalah:** pesan yang sama dipakai untuk akun baru, reset oleh pengelola, dan lupa password: "Halo …, akun PINTARA Anda sudah dibuat."
 - **Saran:** terima parameter konteks (`dibuat` / `direset` / `lupa-password`) dan sesuaikan kalimat pembuka.
+
+#### BUG-20 · Pembayaran bersamaan saling menimpa `bill.paid`
+
+- **Lokasi:** `modules/wali/wali.service.ts:1112` (`createPayment`), baris 1154.
+- **Masalah:** sisa tagihan dicek dari `bill` yang dibaca di awal, lalu ditulis `paid: bill.paid + nominal`. Dua permintaan bersamaan (mis. tombol Bayar ditekan dua kali) sama-sama lolos cek sisa, dan salah satu tambahan hilang, sementara kedua `PaymentTransaction` tercatat `berhasil`.
+- **Saran:** jalankan dalam `$transaction` dengan update bersyarat (`updateMany({ where: { id, paid: bill.paid } })` atau `paid: { increment }` + cek `paid <= total`), dan tolak bila tidak ada baris yang berubah.
+
+#### BUG-21 · Pengajuan perubahan jadwal wali bisa ganda
+
+- **Lokasi:** `modules/wali/wali.service.ts:787` (`submitChange`).
+- **Masalah:** berbeda dengan `submitChange` tutor, versi wali tidak memeriksa pengajuan terbuka untuk sesi yang sama, dan tidak memeriksa `pair.status = 'aktif'`.
+- **Saran:** samakan dengan tutor: `409 already_processed` + `details.requestId` bila sudah ada pengajuan `ditinjau_pengelola`/`konfirmasi_tutor` untuk `routineId` itu, dan `409` bila pasangan tidak aktif. FE sudah menangani `already_processed` sebagai toast.
 
 ## 4. Perbedaan kontrak (bukan bug, mohon dikonfirmasi)
 
