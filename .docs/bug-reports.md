@@ -6,7 +6,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 - **Yang diperiksa:** `Pintara-Backend` @ `ec98d21` (`main`), yaitu hasil pengerjaan 15 temuan terbuka di `api-docs.md` (#36–#54).
 - **Cara memeriksa:** membaca kode controller, service, DTO, dan serializer, lalu menjalankan `tsc --noEmit`. Setelah migrasi fase 6 diterapkan (bagian 5), perilaku yang disebut di BUG-10 dan BUG-12 juga dicek dengan server BE lokal saat FE menyambungkan endpoint. Suite e2e (`tests/e2e.test.mjs`) **belum dijalankan** karena suite itu mengubah data DB.
-- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **5 bug kritis** (keamanan, integritas data, dan realtime), **6 bug penting**, **1 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **5 bug kritis** (keamanan, integritas data, dan realtime), **7 bug penting**, **1 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
 ## 2. Ringkasan & pelacakan
@@ -24,6 +24,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-08 | 🟡 | #53 | Ringkasan harian pengelola bisa terkirim berkali-kali per hari | job pengingat (tiap 10 menit) | ⏳ |
 | BUG-09 | 🟡 | #42 | `409 already_generated` juga muncul saat tidak ada sesi sama sekali | `POST /pengelola/tagihan/terbitkan` | ⏳ |
 | BUG-10 | 🟡 | #50, #53 | Tujuan notifikasi honor salah path | notifikasi pengelola saat tutor melaporkan selisih honor | ⏳ |
+| BUG-13 | 🟡 | — | Anak yang pendaftarannya ditolak tetap muncul di pilihan anak wali | `GET /wali/dashboard`, `GET /wali/jadwal` (dan endpoint lain yang memakai `waliStudents`) | ⏳ |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ⏳ |
 
 Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
@@ -131,6 +132,21 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Masalah:** route FE untuk Rincian Honor adalah `/pengelola/keuangan/honor/:month/:tutorId`.
 - **Dampak:** mengetuk notifikasi membuka halaman tidak ditemukan. Sementara ini FE memasang route pengalih `/pengelola/honor/:month/:tutorId` → `/pengelola/keuangan/honor/:month/:tutorId` (sudah diuji), jadi notifikasi tetap bisa dibuka. Pengalih bisa dihapus setelah BE diperbaiki.
 - **Saran:** ubah menjadi `` `/pengelola/keuangan/honor/${monthKey(active)}/${tutorId}` ``. Tujuan notifikasi lain yang perlu diubah ada di `api-docs.md` bagian 3.1 (TL-5 s.d. TL-7).
+
+#### BUG-13 · Anak yang pendaftarannya ditolak tetap muncul di pilihan anak wali
+
+- **Lokasi:**
+  - `modules/wali/wali.service.ts:448` (`submitRegistration`) membuat atau memakai ulang `Student` saat wali **mengirim** pendaftaran (baris 509), sebelum diverifikasi.
+  - `modules/pengelola/pengelola.service.ts:418` (`rejectRegistration`) hanya mengubah `Registration.status` menjadi `ditolak`, dan `Student`-nya dibiarkan.
+  - `modules/shared/access.service.ts:26` (`waliStudents`) mengembalikan **semua** `Student` milik wali tanpa melihat status pendaftaran atau pasangan les.
+- **Masalah:** setelah pendaftaran ditolak, anak tetap ada di `students` pada respons Beranda dan Jadwal wali, jadi tampil di Student switcher. Anak yang pendaftarannya masih menunggu verifikasi juga ikut tampil, padahal belum punya jadwal atau data apa pun.
+- **Reproduksi (data lokal):** login `sari.wulandari` → buka Beranda → switcher berisi "lorem ipsum" dan "testing" (pendaftaran `ditolak`, 0 pasangan) serta "Gal Bay" dan "bagasi" (`menunggu_verifikasi`, 0 pasangan).
+- **Dampak:** wali bisa memilih anak yang ditolak dan melihat beranda kosong. Seharusnya anak itu hilang dan wali mendaftarkan ulang lewat Daftarkan anak.
+- **Saran:**
+  - `waliStudents` cukup mengembalikan siswa yang punya pasangan les (`pairs: { some: {} }`) atau pendaftaran `terverifikasi`. Siswa yang hanya punya pendaftaran `ditolak` atau `menunggu_verifikasi` tidak dikembalikan; statusnya tetap terlihat di Status Pendaftaran.
+  - Mohon pastikan pemanggil `waliStudents` lain (4 tempat di `wali.service.ts`) tetap benar bila hasilnya kosong, mis. wali yang semua pendaftarannya masih menunggu.
+  - Daftar ulang dengan nama yang sama sudah memakai ulang `Student` yang ada (`submitRegistration`), jadi tidak perlu menghapus `Student` saat ditolak.
+- **FE:** tidak bisa menyaring sendiri, karena `students` di respons tidak membawa status pendaftaran. Tidak perlu perubahan FE setelah BE diperbaiki.
 
 ### 3.3 🟢 Kecil
 
