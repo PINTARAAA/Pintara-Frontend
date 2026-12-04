@@ -9,6 +9,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 - **Pemeriksaan lanjutan (4 Desember):** BUG-14 s.d. BUG-27 ditemukan dari commit yang sama. BUG-14, BUG-15, dan BUG-18 sudah dibuktikan di server dan DB lokal; sisanya dari pembacaan kode, dengan alur reproduksi yang bisa diikuti.
 - **Pemeriksaan perbaikan BE (4 Desember):** `Pintara-Backend` @ `fd374df` (cabang `fix/bug-reports-p6`) menutup 12 bug. Hasilnya diperiksa dengan membaca diff dan `tsc --noEmit` (lolos setelah `prisma generate`). Server dan suite e2e belum dijalankan ulang karena migrasi `20261204090000_phase6_bugfixes` belum diterapkan di DB lokal. 10 bug selesai, 3 bug baru sebagian (BUG-03, BUG-04, BUG-09; sisanya ditulis di bagian 3), dan 15 bug belum dikerjakan (BUG-13 s.d. BUG-27, termasuk BUG-14 dan BUG-15 yang baru dilaporkan 4 Desember).
 - **Hasil umum:** semua route yang diminta FE sudah ada, dan endpoint yang sudah terintegrasi sebelum fase 6 tidak berubah. Ada **7 bug kritis** (keamanan, integritas data, jadwal, dan realtime), **13 bug penting**, **7 bug kecil**, dan beberapa perbedaan kontrak (bagian 4).
+- **Temuan saat menyambungkan Ganti/Lupa Password (4 Desember):** BUG-28 (🔴) dibuktikan di BE lokal. Perbaikannya sekaligus menutup sisa BUG-04.
 - **Batas per akun BUG-04 ditunda (4 Desember):** sisa BUG-04 yang masih diminta tinggal `mustChangePassword` pemilik akun.
 - **Penurunan prioritas (4 Desember):** BUG-03 diturunkan dari 🔴 ke 🟢 dan dianggap diterima. Perbaikan utamanya sudah ada di `fd374df`; sisa penyamaran log lama ditunda ke pengembangan berikutnya.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
@@ -23,6 +24,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ✅ selesai di `fd374df` (belum diuji di server) |
 | BUG-14 | 🔴 | — | Sesi les hanya dibuat 8 minggu ke depan; setelah itu jadwal, pengingat, dan tagihan kosong | semua layar jadwal, job tagihan tanggal 1 | ⏳ |
 | BUG-15 | 🔴 | — | Upload menerima file `.html`/`.js` dan BE menyajikannya sebagai halaman web | `POST /tutor/dokumentasi`, `PUT /auth/me/foto`, unggah bukti pembayaran oleh pengelola, `GET /uploads/*` | ⏳ |
+| BUG-28 | 🔴 | #36 | Password sementara dari Lupa Password tidak bisa dipakai di Ganti Password; pengguna terjebak di layar wajib ganti | `POST /auth/lupa-password`, `POST /auth/login`, `POST /auth/ganti-password` | ⏳ |
 | BUG-05 | 🟡 | #42 | Siswa dengan >1 pasangan les hanya ditagih untuk satu pasangan | `POST /pengelola/tagihan/terbitkan`, job tanggal 1 | ✅ selesai di `fd374df` |
 | BUG-06 | 🟡 | #36, #39 | `credentialDelivery.status = "terkirim"` padahal hanya simulasi | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /pengelola/konsultasi/:id/akun` | ✅ selesai di `fd374df` |
 | BUG-07 | 🟡 | #49 | Persetujuan berhenti langsung menutup pasangan walau tanggal efektif di masa depan | `POST /pengelola/pengajuan-berhenti/:id` | ✅ selesai di `fd374df` |
@@ -90,7 +92,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Sisa:**
   1. `issueTemporary` langsung men-set `mustChangePassword = true` pada akun. Orang lain yang memicu lupa password tetap bisa memaksa pemilik ke layar Ganti Password saat ia masuk dengan password lamanya, dan flag itu tidak kembali `false` setelah password sementara kedaluwarsa. Saran: set `mustChangePassword = true` hanya saat login berhasil memakai password sementara.
   2. ~~Belum ada batas per akun (mis. 3 permintaan / jam); yang berlaku baru batas per IP.~~ **Ditunda ke pengembangan berikutnya (4 Desember 2026).** Tanpa batas per akun, satu username masih bisa dikirimi banyak email/WhatsApp lupa password (batas per IP 20 request / 15 menit), dan tiap permintaan menimpa password sementara sebelumnya. Dampaknya hanya gangguan dan biaya pengiriman; akun tidak bisa diambil alih karena password sementara selalu dikirim ke kontak pemilik. Untuk skala PINTARA ini dinilai bisa diterima. Bila nanti diperlukan, cara termurah adalah jeda: abaikan permintaan baru selama password sementara sebelumnya masih berlaku dan baru diterbitkan beberapa menit lalu.
-- **Yang masih diminta dari BE:** hanya butir 1 (`mustChangePassword`). Butir ini yang menahan FE menyambungkan layar Ganti Password dan Lupa Password.
+- **Yang masih diminta dari BE:** hanya butir 1 (`mustChangePassword`). Saran perbaikan BUG-28 (pindahkan password sementara ke `passwordHash` saat dipakai masuk, dan set `mustChangePassword` di situ) sekaligus menutup butir ini. FE `feature/ganti-password` sudah menyambungkan Ganti Password dan Lupa Password tanpa menunggu butir ini; akibatnya, siapa pun yang meminta lupa password untuk akun orang lain membuat pemiliknya diminta mengganti password di login berikutnya.
 
 #### BUG-12 · Event SSE tidak sampai ke klien saat Redis aktif
 
@@ -122,6 +124,16 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
   - Sajikan `/uploads/` dengan `Content-Disposition: attachment` untuk non-gambar dan `Content-Type` dari kolom `File.mimeType`, atau pindahkan ke domain/bucket terpisah.
   - Di `submitAttendance`, hanya terima file dengan `uploadedById = userId`.
 - **Catatan:** `/uploads/` tidak memerlukan token, termasuk laporan keuangan hasil `POST /pengelola/laporan-keuangan/unduh` (`generateReport` menyimpan lewat `saveBuffer`). Nama file acak membuatnya sulit ditebak, tapi siapa pun yang memegang tautannya bisa mengunduh laporan. Pertimbangkan endpoint unduh yang memeriksa token untuk laporan dan dokumentasi presensi.
+
+#### BUG-28 · Password sementara dari Lupa Password ditolak di Ganti Password
+
+- **Lokasi:** `modules/auth/auth.service.ts` (`login`: cabang `validTemporary` menghapus `temporaryPasswordHash`; `changePassword`: hanya membandingkan `currentPassword` dengan `passwordHash`), `modules/shared/credentials.service.ts` (`issueTemporary`).
+- **Masalah:** password sementara dari Lupa Password disimpan di `temporaryPasswordHash`, bukan `passwordHash` (BUG-04). Saat dipakai masuk, `login` langsung menghapusnya, dan `mustChangePassword` tetap `true`. Di Ganti Password pengguna mengisi password sementara itu sebagai "password saat ini", tetapi `changePassword` hanya mengecek `passwordHash` (password lama yang justru ia lupa), jadi selalu `400 invalid_password`.
+- **Reproduksi (BE lokal, 4 Desember):** set `temporaryPasswordHash` akun uji → `POST /auth/login` dengan password sementara (berhasil, `mustChangePassword: true`) → `POST /auth/ganti-password` `{ currentPassword: <password sementara>, newPassword }` → `400 invalid_password`; `temporaryPasswordHash` sudah `null`.
+- **Dampak:** alur Lupa Password tidak bisa diselesaikan. Pengguna yang lupa password masuk, lalu terkunci di layar wajib ganti (FE mengalihkan semua layar ke `/ganti-password` selama `mustChangePassword`). Jalan keluarnya hanya mengingat password lama atau meminta pengelola mereset (`issue()` menimpa `passwordHash`, jadi alur itu berfungsi).
+- **Saran:** saat `login` berhasil dengan password sementara, pindahkan `temporaryPasswordHash` ke `passwordHash` (password lama baru gugur di titik ini, jadi BUG-04 tetap tertutup), kosongkan kolom sementara, lalu set `mustChangePassword = true`. `issueTemporary` tidak perlu lagi men-set `mustChangePassword`, sehingga sisa BUG-04 butir 1 ikut selesai.
+- **Kontrak FE:** tidak berubah.
+- **Status:** ⏳. FE `feature/ganti-password` sementara menampilkan petunjuk di kolom "Password saat ini" (mode wajib) saat `invalid_password`: masukkan password lama atau minta Pengelola LBB mereset password.
 
 ### 3.2 🟡 Penting
 

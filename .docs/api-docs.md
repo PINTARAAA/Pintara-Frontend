@@ -4,7 +4,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 ## 1. Konteks
 
-- **Integrasi.** 140 dari 154 endpoint BE sudah disambungkan ke FE tanpa data mock. 3 endpoint fase 6 (#36, #44) belum disambungkan karena menunggu perbaikan bug BE, dan 11 endpoint tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
+- **Integrasi.** 142 dari 154 endpoint BE sudah disambungkan ke FE tanpa data mock. 1 endpoint fase 6 (`POST /publik/konsultasi`, #44) belum disambungkan karena formulir landing page belum dibuat, dan 11 endpoint tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
 - **Revisi API 3 Desember 2026.** 38 dari 41 temuan sudah diperbaiki BE (`Pintara-Backend` @ `c5c850a`) dan disesuaikan FE di cabang `feature/api-revision`. Temuan yang selesai dihapus dari dokumen ini; riwayatnya ada di `Pintara-Backend/docs/CONTRACT.md` (Lampiran · Status 40 Temuan) dan di riwayat git dokumen ini.
 - **Fase 6 (3 Desember 2026).** BE mengerjakan ke-15 pekerjaan di `Pintara-Backend` @ `ec98d21` (34 endpoint baru), lalu FE menyambungkannya di cabang `feature/api-integrations`. Bug yang ditemukan saat integrasi dirinci di `bug-reports.md` (BUG-01 s.d. BUG-12). Endpoint dan field yang masih perlu ditambahkan BE dicatat sebagai **tindak lanjut** (TL-1 s.d. TL-13) di bagian 3.1 dan di pekerjaan terkait pada bagian 4.
 - **Perbaikan BE (4 Desember 2026).** `Pintara-Backend` @ `fd374df` (cabang `fix/bug-reports-p6`) menutup 12 bug (10 selesai, BUG-03, BUG-04, BUG-09 baru sebagian; sisa BUG-03 kemudian diturunkan ke 🟢 dan ditunda) serta TL-1 s.d. TL-9. FE belum menyambungkan perubahan ini; status per bug ada di `bug-reports.md`.
@@ -34,7 +34,7 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 
 | # | Prioritas | Area | Pekerjaan BE | Endpoint | Status |
 | --- | --- | --- | --- | --- | --- |
-| 36 | 🔴 | Akun | Password sementara acak per akun, dikirim ke pengguna, wajib diganti saat pertama masuk | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /auth/login`, `GET /auth/me`, **baru** `POST /auth/ganti-password`, `POST /auth/lupa-password` | ⏳ `ec98d21`, `fd374df`; BUG-02, BUG-06, BUG-11 selesai; BUG-03 diterima (sisa ditunda); sisa BUG-04 |
+| 36 | 🔴 | Akun | Password sementara acak per akun, dikirim ke pengguna, wajib diganti saat pertama masuk | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /auth/login`, `GET /auth/me`, **baru** `POST /auth/ganti-password`, `POST /auth/lupa-password` | ⏳ `ec98d21`, `fd374df`; BUG-02, BUG-06, BUG-11 selesai; BUG-03 diterima (sisa ditunda); sisa BUG-04; ⏳ BUG-28 |
 | 42 | 🔴 | Tagihan | Tagihan bulanan diterbitkan sistem dari jadwal + tarif | **baru** `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`; `GET /pengelola/tagihan` | ⏳ `ec98d21`, `fd374df`; BUG-05 selesai; sisa BUG-09 (ditangani FE); ⏳ TL-13 |
 | 41 | 🟡 | Penawaran | Tutor melihat dan menjawab penawaran di aplikasi | **baru** `GET /tutor/penawaran`, `GET /tutor/penawaran/:id`, `POST /tutor/penawaran/:id/terima`, `POST /tutor/penawaran/:id/tolak`; `GET /tutor/dashboard` | ✅ selesai di `ec98d21` |
 | 39 | 🟡 | Notifikasi | Pesan WhatsApp/email benar-benar dikirim, termasuk kirim ulang | `POST /pengelola/riwayat-notifikasi/:id/kirim-ulang`, `POST /pengelola/riwayat-notifikasi/kirim-ulang` | ⏳ `ec98d21`, `fd374df` (masih simulasi, kini ditandai `simulated`); BUG-06 selesai; BUG-03 diterima (sisa log lama ditunda) |
@@ -141,7 +141,7 @@ Respons `204`. Setelah berhasil `mustChangePassword` menjadi `false`. Password s
 
 - **Kode error:** `400 invalid_password` bila `currentPassword` salah; `400 VALIDATION_ERROR` dengan `details: [{ field: "newPassword", message }]` bila kurang dari 8 karakter atau sama dengan password lama.
 - **Rencana FE:** toast mengikuti `credentialDelivery` ("Password sementara dikirim ke …" atau "Gagal mengirim password sementara" + tautan ke Riwayat Notifikasi); layar **Ganti Password** yang wajib dibuka setelah login bila `mustChangePassword`, dan tersedia dari menu Akun ketiga peran; layar Lupa Password dari halaman masuk; teks landing page dan Akun wali disesuaikan.
-- **Status:** BE `ec98d21`, `fd374df` (BUG-02, BUG-06, BUG-11 selesai; `credentialDelivery` kini membawa `simulated`; `PUT /pengelola/tutor/:id` tidak lagi membawa `credentialDelivery`). FE `fix/bug-resolve`: `credentialDelivery` dibaca di tambah tutor, tambah akun, dan reset password (toast sukses, atau peringatan + tautan Riwayat Notifikasi bila simulasi/gagal; diuji dengan BE lokal). Layar Ganti Password dan Lupa Password belum disambungkan, menunggu sisa BUG-04; `mustChangePassword` di `POST /auth/login` dan `GET /auth/me` belum dibaca FE.
+- **Status:** BE `ec98d21`, `fd374df` (BUG-02, BUG-06, BUG-11 selesai; `credentialDelivery` kini membawa `simulated`; `PUT /pengelola/tutor/:id` tidak lagi membawa `credentialDelivery`). FE `fix/bug-resolve`: `credentialDelivery` dibaca di tambah tutor, tambah akun, dan reset password (toast sukses, atau peringatan + tautan Riwayat Notifikasi bila simulasi/gagal; diuji dengan BE lokal). FE `feature/ganti-password`: layar Lupa Password `/lupa-password` (tautan "Kirim password sementara" di halaman masuk; pesan berhasil tidak menyebut apakah akun ada), Ganti Password `/ganti-password` (dari bagian Keamanan di Akun wali/tutor dan Lainnya pengelola), dan `mustChangePassword` dari login/`me`: selama `true`, semua layar dialihkan ke `/ganti-password` (mode wajib, jalan keluar lain hanya Keluar). `400 invalid_password` dan `422 newPassword` tampil di kolomnya. Diuji dengan BE lokal. Belum ada frame Figma. ⏳ BUG-28: password sementara dari Lupa Password ditolak di Ganti Password.
 
 #### #42 · Tagihan bulanan wali tidak pernah dibuat sistem
 
@@ -695,7 +695,7 @@ Mohon tidak diubah tanpa koordinasi (atau ubah bersama dengan perbaikan temuan t
 | `active_schedule` | 409 | `PUT /tutor/ketersediaan` | `schedules[]` (objek `{ id, day, startTime, endTime, subject, studentName }`) | `modules/tutor/tutor.service.ts:824` |
 | `already_processed` | 409 | usulan jadwal (pengelola & wali), `POST /wali/jadwal/:routineId/berhenti`, `POST /pengelola/pengajuan-berhenti/:id`, `POST /pengelola/koreksi-presensi/:id`, `POST /tutor/presensi/:id/klarifikasi` | - | `modules/pengelola/pengelola.service.ts`, `modules/wali/wali.service.ts`, `modules/tutor/tutor.service.ts` |
 
-Perhatikan `active_schedule`: di `PATCH /pengelola/*/status` `details.schedules` berisi **angka**, sedangkan di `PUT /tutor/ketersediaan` berisi **daftar objek**; FE menangani keduanya. `already_generated` (#42) dan kode konsultasi (#44) sudah dibaca FE; `invalid_password` (#36) menunggu layar Ganti Password.
+Perhatikan `active_schedule`: di `PATCH /pengelola/*/status` `details.schedules` berisi **angka**, sedangkan di `PUT /tutor/ketersediaan` berisi **daftar objek**; FE menangani keduanya. `already_generated` (#42) dan kode konsultasi (#44) sudah dibaca FE; `invalid_password` (#36) dibaca layar Ganti Password.
 
 ## Lampiran A. Status endpoint per peran
 
@@ -703,12 +703,12 @@ Kolom **File FE** relatif terhadap `pintara-frontend/src/features/`; berguna unt
 
 | Status | Arti | Jumlah |
 | --- | --- | --- |
-| ✅ | Terhubung ke BE (mock sudah dihapus) | 140 |
-| ⬜ | Belum disambungkan FE (endpoint fase 6 yang menunggu perbaikan bug BE) | 3 |
+| ✅ | Terhubung ke BE (mock sudah dihapus) | 142 |
+| ⬜ | Belum disambungkan FE (endpoint fase 6 yang menunggu perbaikan bug BE) | 1 |
 | ➖ | Tidak perlu disambungkan (alias, duplikat, kanonik dari alias yang dipakai FE, cek server, atau pemicu manual) | 11 |
 | | **Total endpoint BE** (`fd374df`) | **154** |
 
-Endpoint ⬜: `POST /auth/ganti-password`, `POST /auth/lupa-password` (#36); `POST /publik/konsultasi` (#44). Empat endpoint tindak lanjut TL-1 s.d. TL-4 (bagian 3.1) ditambahkan BE di `fd374df` dan sudah dihitung.
+Endpoint ⬜: `POST /publik/konsultasi` (#44). Empat endpoint tindak lanjut TL-1 s.d. TL-4 (bagian 3.1) ditambahkan BE di `fd374df` dan sudah dihitung.
 
 Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `POST /wali/tagihan/:id/pembayaran`, `POST /pengelola/pengingat/jalankan` (pemicu manual job pengingat, temuan #37b), dan alias `notifikasi/:id/read` + `notifikasi/read-all` untuk ketiga peran (6).
 
@@ -716,11 +716,11 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 
 | Method | Endpoint | Status | File FE | Catatan |
 | --- | --- | --- | --- | --- |
-| POST | `/auth/login` | ✅ | `auth/api/login.ts` | token disimpan + cache sesi diisi; `mustChangePassword` (#36) belum dibaca |
-| GET | `/auth/me` | ✅ | `auth/api/session.ts` | dipakai `requireRole` / `redirectIfAuthenticated` di `src/app/auth-guards.ts`; `mustChangePassword` (#36) belum dibaca |
+| POST | `/auth/login` | ✅ | `auth/api/login.ts` | token disimpan + cache sesi diisi; `mustChangePassword` → pengalihan ke `/ganti-password` (#36) |
+| GET | `/auth/me` | ✅ | `auth/api/session.ts` | dipakai `requireRole` / `redirectIfAuthenticated` di `src/app/auth-guards.ts`; `mustChangePassword` dibaca `requireSession` (#36) |
 | POST | `/auth/logout` | ✅ | `akun/api/akun.ts` | BE stateless; FE selalu menghapus token |
-| POST | `/auth/ganti-password` | ⬜ | - | #36; menunggu sisa BUG-04 (`mustChangePassword`) |
-| POST | `/auth/lupa-password` | ⬜ | - | #36; menunggu sisa BUG-04 (`mustChangePassword`; batas per akun ditunda) |
+| POST | `/auth/ganti-password` | ✅ | `auth/api/password.ts` | `changePassword`; layar Ganti Password (wajib/sukarela) (#36, BUG-28) |
+| POST | `/auth/lupa-password` | ✅ | `auth/api/password.ts` | `forgotPassword`; layar Lupa Password (#36; batas per akun ditunda) |
 | PUT | `/auth/me/foto` | ✅ | `akun/api/foto.ts` | `uploadAvatar`; multipart, field `file` (#52) |
 | DELETE | `/auth/me/foto` | ✅ | `akun/api/foto.ts` | `deleteAvatar` (#52) |
 
@@ -934,7 +934,8 @@ Branch #1–#18 di-merge ke `develop` lewat PR #8–#25 (terakhir 30 Nov 2026), 
 | 20 | `feature/api-integrations` | ✅ tahap 1–5 ke `develop`; ⏳ tahap 6–7 (9 endpoint ⬜) menunggu bug BE | 25 baru (fase 6, `ec98d21`) | `penawaran`, `riwayat-notifikasi`, `akun`, `notifikasi`, `keuangan`, `presensi`, `pencocokan`, `pendaftaran`, `jadwal`, `jadwal-les`, `data-master`, `tagihan`, `src/lib/api` |
 | 21 | `fix/bug-resolve` | ⏳ belum di-push | 7 baru (TL-1 s.d. TL-4, 3 endpoint konsultasi #44) + penyesuaian kontrak | `jadwal`, `jadwal-les`, `presensi`, `manajemen-akun`, `data-master`, `riwayat-notifikasi`, `konsultasi`, `verifikasi` |
 | 22 | `feature/tarif-tagihan` | ⏳ belum di-push (bercabang dari `fix/bug-resolve`) | 3 baru (`GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`, #42) + `generatedAt` | `keuangan` |
-| | | | **140** ✅ | 3 endpoint ⬜ dan 11 endpoint ➖ tidak masuk branch mana pun (Lampiran A) |
+| 23 | `feature/ganti-password` | ⏳ belum di-push (bercabang dari `feature/tarif-tagihan`) | 2 baru (`POST /auth/ganti-password`, `POST /auth/lupa-password`, #36) + `mustChangePassword` | `auth`, `akun` |
+| | | | **142** ✅ | 1 endpoint ⬜ dan 11 endpoint ➖ tidak masuk branch mana pun (Lampiran A) |
 
 Branch lain (`slicing/ui/*`, `ui/*`, `chore/code-improvements`) adalah pekerjaan UI/refactor, tidak menyambungkan endpoint.
 
