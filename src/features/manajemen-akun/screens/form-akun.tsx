@@ -29,6 +29,7 @@ import {
   saveAccount,
   usernameOf,
 } from "@/features/manajemen-akun/api"
+import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import type { AccountDetail, AccountRole } from "@/types/manajemen-akun"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
@@ -131,11 +132,8 @@ function AkunForm({ account }: { account?: AccountDetail }) {
     networkMode: "always",
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
-      toast.success(account ? "Data akun diperbarui" : "Akun dibuat", {
-        description: account
-          ? undefined
-          : `Password sementara dikirim ke ${saved.email}.`,
-      })
+      if (account) toast.success("Data akun diperbarui")
+      else showCredentialToast("Akun dibuat", saved.credentialDelivery, navigate)
       if (account) goBack()
       else navigate(`/pengelola/akun/${saved.id}`, { replace: true })
     },
