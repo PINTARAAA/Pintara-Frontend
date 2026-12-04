@@ -12,6 +12,7 @@ import {
   ListItem,
   Skeleton,
 } from "@/components"
+import { sessionQuery } from "@/features/auth/api"
 import { waliDashboardQuery } from "@/features/dashboard/api"
 import {
   AgendaDate,
@@ -26,6 +27,8 @@ import {
   StudentSwitcher,
   TaskActionList,
   TaskList,
+  isNoStudentError,
+  NoStudentState,
 } from "@/features/dashboard/components"
 import type { WaliDashboardData } from "@/types/dashboard"
 import { ongoingRegistrationsQuery } from "@/features/pendaftaran/api"
@@ -69,11 +72,18 @@ function WaliDashboard() {
     placeholderData: keepPreviousData,
   })
   const data = query.data
+  /* Nama cadangan dari sesi bila dashboard gagal dimuat (mis. BUG-18) */
+  const session = useQuery(sessionQuery()).data
 
   return (
     <TabScreen
       subtitle={formatGreeting()}
-      title={data?.parent.name ?? <Skeleton className="h-6 w-48" />}
+      title={
+        data?.parent.name ??
+        (query.isError ? (session?.name ?? "Beranda") : (
+          <Skeleton className="h-6 w-48" />
+        ))
+      }
       /* Tema diatur di Akun → Tampilan (mobile) dan sidebar (desktop) */
       action={
         <NotificationButton
@@ -104,6 +114,12 @@ function WaliDashboard() {
     >
       {query.isPending ? (
         <DashboardSkeleton />
+      ) : isNoStudentError(query.error, studentId) ? (
+        /* BUG-18: wali belum punya anak; pendaftaran berjalan tetap tampil */
+        <div className="flex flex-col gap-ns-2xl">
+          <OngoingRegistrations variant="list" />
+          <NoStudentState description="Daftarkan anak Anda untuk mulai les. Jadwal, presensi, dan tagihan akan tampil di Beranda setelah pendaftarannya diverifikasi Pengelola LBB." />
+        </div>
       ) : query.isError ? (
         <DataState
           state="error"

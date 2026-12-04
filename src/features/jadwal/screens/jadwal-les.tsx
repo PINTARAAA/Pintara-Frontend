@@ -14,6 +14,8 @@ import {
   DashboardSection,
   NotificationButton,
   StudentSwitcher,
+  isNoStudentError,
+  NoStudentState,
 } from "@/features/dashboard/components"
 
 import { useUnreadNotifications } from "@/features/notifikasi/api"
@@ -130,6 +132,9 @@ function JadwalLes() {
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat jadwal…" />
+      ) : isNoStudentError(query.error, studentId) ? (
+        /* BUG-18: wali belum punya anak */
+        <NoStudentState description="Jadwal les akan tampil di sini setelah anak Anda terdaftar dan jadwalnya diatur Pengelola LBB." />
       ) : query.isError ? (
         <DataState
           state="error"
