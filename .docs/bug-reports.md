@@ -166,7 +166,8 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Dampak:** FE menampilkan "Tagihan periode ini sudah pernah diterbitkan" padahal belum pernah, mis. saat jadwal bulan depan belum dibuat.
 - **Saran:** lempar `already_generated` hanya bila semua entri `skipped` beralasan `sudah_ada`. Selain itu kembalikan `200` dengan `created: 0` dan daftar `skipped` agar FE menampilkan alasannya.
 - **Status:** ⏳ sebagian di `fd374df`. Periode tanpa sesi atau tanpa tarif kini dibalas `200` dengan `created: 0` dan `skipped`.
-- **Sisa:** syarat 409 memakai `skipped.some(reason === 'sudah_ada')`, bukan semua entri. Bila sebagian siswa `sudah_ada` dan sisanya `tidak_ada_sesi`/`tarif_belum_diisi`, BE tetap membalas `409 already_generated` dan alasan siswa lain tidak sampai ke FE. Saran: pakai `every`.
+- **Sisa:** syarat 409 memakai `skipped.some(reason === 'sudah_ada')`, bukan semua entri. Bila sebagian siswa `sudah_ada` dan sisanya `tidak_ada_sesi`/`tarif_belum_diisi`, BE tetap membalas `409 already_generated` dan alasan siswa lain tidak sampai ke FE. Saran: pakai `every`. Terbukti di BE lokal (4 Desember): setelah tagihan Desember 2026 terbit untuk 6 siswa, satu siswa SMA tanpa tarif ikut tertutup 409 saat diterbitkan ulang.
+- **FE `feature/tarif-tagihan`:** 409 ditampilkan sebagai "Tidak ada tagihan baru" dengan saran memeriksa tarif dan jadwal (tautan Atur tarif), bukan klaim semua siswa sudah tertagih. Setelah `every` dipakai, FE otomatis menampilkan alasan dari `skipped` tanpa perubahan.
 
 #### BUG-10 · Tujuan notifikasi honor tidak cocok dengan route FE
 

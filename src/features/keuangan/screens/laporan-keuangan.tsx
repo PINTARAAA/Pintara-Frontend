@@ -6,10 +6,11 @@ import {
   CreditCardIcon,
   DownloadIcon,
   ReceiptIcon,
+  TagIcon,
   UsersIcon,
   WalletIcon,
 } from "lucide-react"
-import { Link, useSearchParams } from "react-router"
+import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
   DetailScreen,
@@ -20,7 +21,11 @@ import {
   TopAppBarButton,
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
-import { monthKey, financeSummaryQuery } from "@/features/keuangan/api"
+import {
+  monthKey,
+  financeSummaryQuery,
+  tariffsQuery,
+} from "@/features/keuangan/api"
 import type { FinanceSummary } from "@/types/keuangan"
 
 import { UnduhLaporanSheet } from "@/features/keuangan/components"
@@ -47,6 +52,7 @@ function LaporanKeuangan() {
   const [params, setParams] = useSearchParams()
   const month = parseMonth(params.get("bulan"))
   const [sheetOpen, setSheetOpen] = React.useState(false)
+  const navigate = useNavigate()
   const query = useQuery({
     ...financeSummaryQuery(month),
     placeholderData: keepPreviousData,
@@ -134,10 +140,18 @@ function LaporanKeuangan() {
               icon={<WalletIcon />}
               title="Belum ada data keuangan"
               description={`Tagihan dan rekap honor ${monthLabel(data.month)} akan muncul setelah periode berjalan.`}
+              action={{
+                label: "Buka Tagihan Siswa",
+                onClick: () =>
+                  navigate(
+                    `/pengelola/laporan-keuangan/tagihan${monthKey(data.month) === monthKey(new Date()) ? "" : `?bulan=${monthKey(data.month)}`}`
+                  ),
+              }}
             />
           ) : (
             <Summary data={data} />
           )}
+          {data.state === "kosong" && <TariffSection />}
         </div>
       )}
 
@@ -225,6 +239,7 @@ function Summary({
         </section>
       </div>
 
+      <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
       <section className="gap-ns-m flex flex-col">
         <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
           Telusuri rincian
@@ -264,7 +279,48 @@ function Summary({
           />
         </DashboardList>
       </section>
+      <TariffSection />
+      </div>
     </div>
+  )
+}
+
+/*
+ * #42 · Tarif per sesi ke wali. Belum ada frame Figma; dipakai saat tagihan
+ * diterbitkan, jadi ditaruh di layar ini bersama rincian keuangan.
+ */
+function TariffSection() {
+  const { data } = useQuery(tariffsQuery())
+  const levelRates = (data ?? []).filter((r) => !r.subject)
+  const special = (data ?? []).length - levelRates.length
+  const description = !data
+    ? "Harga satu sesi les yang ditagihkan ke wali"
+    : levelRates.length === 0
+      ? "Belum diisi · tagihan belum bisa diterbitkan"
+      : [
+          levelRates
+            .map((r) => `${r.level} ${formatRupiahCompact(r.pricePerSession)}`)
+            .join(" · "),
+          special > 0 && `${special} tarif khusus`,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+
+  return (
+    <section className="gap-ns-m flex flex-col">
+      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+        Pengaturan tagihan
+      </h2>
+      <DashboardList>
+        <ListItem
+          icon={<TagIcon />}
+          title="Tarif per sesi"
+          description={description}
+          chevron
+          render={<Link to="/pengelola/laporan-keuangan/tarif" />}
+        />
+      </DashboardList>
+    </section>
   )
 }
 

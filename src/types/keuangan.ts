@@ -1,4 +1,5 @@
 import type { BillItem, BillStatus } from "@/types/tagihan"
+import type { Level } from "@/types/data-master"
 import type { TutorSession } from "@/types/presensi"
 
 export type HonorPaymentMethod = "tunai" | "transfer"
@@ -167,6 +168,8 @@ export type StudentBillRow = {
 export type StudentBillList = {
   months: Date[]
   month: Date
+  /* Kapan tagihan periode ini terakhir diterbitkan; null bila belum (#42) */
+  generatedAt: Date | null
   total: number
   paid: number
   remaining: number
@@ -196,4 +199,25 @@ export type ReportFile = {
   name: string
   size: number
   url: string
+}
+
+/*
+ * Tarif per sesi ke wali (temuan #42). `subject` null = berlaku untuk semua
+ * mapel jenjang itu; baris dengan mapel menimpa tarif jenjang.
+ */
+export type Tariff = {
+  level: Level
+  subject: string | null
+  pricePerSession: number
+}
+
+/* Alasan siswa dilewati saat tagihan diterbitkan */
+export type IssueSkipReason = "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi"
+
+/* POST /pengelola/tagihan/terbitkan */
+export type IssueBillsResult = {
+  month: string
+  created: number
+  skipped: { studentId: string; reason: IssueSkipReason }[]
+  generatedAt?: Date
 }

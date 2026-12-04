@@ -172,6 +172,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Laporan Keuangan", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/laporan-keuangan").then(toRoute),
     },
+    /* #42 · Tarif per sesi ke wali */
+    {
+      path: "laporan-keuangan/tarif",
+      handle: { title: "Tarif per Sesi", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/tarif-sesi").then(toRoute),
+    },
     {
       path: "laporan-keuangan/tagihan",
       handle: { title: "Tagihan Siswa", hideBottomNav: true },
