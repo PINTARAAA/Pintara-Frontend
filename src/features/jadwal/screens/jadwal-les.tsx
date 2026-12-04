@@ -24,7 +24,10 @@ import {
   waliScheduleQuery,
 } from "@/features/jadwal/api"
 import { NoScheduleCard, NoSessionThisWeek } from "@/features/jadwal/components"
-import { registrationStatusQuery } from "@/features/pendaftaran/api"
+import {
+  ongoingRegistrationsQuery,
+  rejectedRegistrationsQuery,
+} from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import {
@@ -41,6 +44,7 @@ import {
   formatWeekdayDate,
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
+import type { Registration } from "@/types/pendaftaran"
 
 /*
  * W4 · Jadwal Les (tab) · Figma "Jadwal Les / Daftar" dan
@@ -71,9 +75,17 @@ function JadwalLes() {
   })
   const data = query.data
   const noRoutine = data?.routines.length === 0
-  /* BE baru punya pendaftaran terbaru (bukan per anak); hanya untuk progres */
-  const registrationQuery = useQuery({
-    ...registrationStatusQuery(),
+  /*
+   * Pendaftaran milik anak aktif: yang masih berjalan lebih dulu, lalu yang
+   * ditolak. `/wali/pendaftaran/terbaru` tidak dipakai karena bisa milik anak
+   * lain. Respons BE belum membawa `studentId`, jadi dicocokkan lewat nama.
+   */
+  const ongoingQuery = useQuery({
+    ...ongoingRegistrationsQuery(),
+    enabled: noRoutine,
+  })
+  const rejectedQuery = useQuery({
+    ...rejectedRegistrationsQuery(),
     enabled: noRoutine,
   })
   /*
@@ -86,14 +98,14 @@ function JadwalLes() {
   const activeStudent = data?.students.find(
     (student) => student.id === data.activeStudentId,
   )
-  const registration = registrationQuery.data?.registration
+  const studentName = activeStudent?.name.trim().toLowerCase()
+  const ownedBy = (registration: Registration) =>
+    registration.studentName.trim().toLowerCase() === studentName
   const studentRegistration =
-    registration &&
-    activeStudent &&
-    registration.studentName.trim().toLowerCase() ===
-      activeStudent.name.trim().toLowerCase()
-      ? registration
-      : null
+    (studentName &&
+      (ongoingQuery.data?.find(ownedBy) ??
+        rejectedQuery.data?.find(ownedBy))) ||
+    null
 
   return (
     <TabScreen

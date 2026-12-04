@@ -81,6 +81,21 @@ export const ongoingRegistrationsQuery = () =>
     queryFn: getOngoingRegistrations,
   })
 
+/* Pendaftaran wali yang ditolak, terbaru dulu */
+export async function getRejectedRegistrations(): Promise<Registration[]> {
+  const { data } = await httpClient.get<RegistrationListResult>(
+    "/wali/pendaftaran",
+    { params: { status: "ditolak" } }
+  )
+  return data.registrations
+}
+
+export const rejectedRegistrationsQuery = () =>
+  queryOptions({
+    queryKey: ["pendaftaran", "status", "ditolak"],
+    queryFn: getRejectedRegistrations,
+  })
+
 /* ---------- Usulan jadwal dari pengelola (temuan #45) ---------- */
 
 /*
