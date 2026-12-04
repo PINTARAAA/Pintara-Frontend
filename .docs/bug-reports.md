@@ -13,6 +13,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 - **Temuan saat menyambungkan Ganti/Lupa Password (4 Desember):** BUG-28 (🔴) dibuktikan di BE lokal. Perbaikannya sekaligus menutup sisa BUG-04.
 - **Batas per akun BUG-04 ditunda (4 Desember):** sisa BUG-04 yang masih diminta tinggal `mustChangePassword` pemilik akun.
 - **Penurunan prioritas (4 Desember):** BUG-03 diturunkan dari 🔴 ke 🟢 dan dianggap diterima. Perbaikan utamanya sudah ada di `fd374df`; sisa penyamaran log lama ditunda ke pengembangan berikutnya.
+- **Pemeriksaan perbaikan BE fase 7 (4 Desember):** `Pintara-Backend` @ `605ba9b` (cabang `fix/bug-reports-p7`, 3 commit: `8c69f85`, `3d47c5c`, `605ba9b`). Diperiksa dengan membaca diff dan `tsc --noEmit` (lolos); tidak ada migrasi baru. Server dan suite e2e belum dijalankan ulang. 12 bug ditutup: BUG-04 (sisa butir 1), BUG-09, BUG-14, BUG-15, BUG-16, BUG-17, BUG-21, BUG-24, BUG-25, BUG-27, BUG-28, BUG-29. Ada 1 masalah baru dari interaksi BUG-14 × BUG-17 (lihat BUG-14 → **Sisa**). Belum dikerjakan: BUG-13, BUG-18, BUG-19, BUG-20, BUG-22, BUG-23, BUG-26.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per commit `ec98d21`.
 
 ## 2. Ringkasan & pelacakan
@@ -21,33 +22,33 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 | --- | --- | --- | --- | --- | --- |
 | BUG-01 | 🔴 | #44 | Endpoint konsultasi pengelola bisa diakses wali/tutor | `GET`/`PATCH /pengelola/konsultasi*`, `POST /pengelola/konsultasi/:id/akun` | ✅ selesai di `fd374df` |
 | BUG-02 | 🔴 | #36 | Ubah data tutor mereset password tutor | `PUT /pengelola/tutor/:id` | ✅ selesai di `fd374df` |
-| BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ⏳ sebagian di `fd374df`; sisa: `mustChangePassword` pemilik ikut berubah (batas per akun ditunda) |
+| BUG-04 | 🔴 | #36, #44 | Lupa password bisa dipakai mengunci akun orang lain; rate limit ketat tidak berlaku | `POST /auth/lupa-password`, `POST /publik/konsultasi` | ✅ selesai di `8c69f85` (butir 1); batas per akun ditunda ke pengembangan berikutnya |
 | BUG-12 | 🔴 | #51 | Event SSE tidak pernah sampai ke klien selama Redis aktif | `GET /events` | ✅ selesai di `fd374df` (belum diuji di server) |
-| BUG-14 | 🔴 | — | Sesi les hanya dibuat 8 minggu ke depan; setelah itu jadwal, pengingat, dan tagihan kosong | semua layar jadwal, job tagihan tanggal 1 | ⏳ |
-| BUG-15 | 🔴 | — | Upload menerima file `.html`/`.js` dan BE menyajikannya sebagai halaman web | `POST /tutor/dokumentasi`, `PUT /auth/me/foto`, unggah bukti pembayaran oleh pengelola, `GET /uploads/*` | ⏳ |
-| BUG-28 | 🔴 | #36 | Password sementara dari Lupa Password tidak bisa dipakai di Ganti Password; pengguna terjebak di layar wajib ganti | `POST /auth/lupa-password`, `POST /auth/login`, `POST /auth/ganti-password` | ⏳ |
+| BUG-14 | 🔴 | — | Sesi les hanya dibuat 8 minggu ke depan; setelah itu jadwal, pengingat, dan tagihan kosong | semua layar jadwal, job tagihan tanggal 1 | ⏳ sebagian di `605ba9b`; sisa: job perpanjang membuat ulang sesi asal yang dipindah "sekali" ke minggu berikutnya, dan job hanya jalan pukul 01.00 |
+| BUG-15 | 🔴 | — | Upload menerima file `.html`/`.js` dan BE menyajikannya sebagai halaman web | `POST /tutor/dokumentasi`, `PUT /auth/me/foto`, unggah bukti pembayaran oleh pengelola, `GET /uploads/*` | ✅ selesai di `3d47c5c` |
+| BUG-28 | 🔴 | #36 | Password sementara dari Lupa Password tidak bisa dipakai di Ganti Password; pengguna terjebak di layar wajib ganti | `POST /auth/lupa-password`, `POST /auth/login`, `POST /auth/ganti-password` | ✅ selesai di `8c69f85` |
 | BUG-05 | 🟡 | #42 | Siswa dengan >1 pasangan les hanya ditagih untuk satu pasangan | `POST /pengelola/tagihan/terbitkan`, job tanggal 1 | ✅ selesai di `fd374df` |
 | BUG-06 | 🟡 | #36, #39 | `credentialDelivery.status = "terkirim"` padahal hanya simulasi | `POST /pengelola/tutor`, `POST /pengelola/akun`, `POST /pengelola/akun/:id/reset-password`, `POST /pengelola/konsultasi/:id/akun` | ✅ selesai di `fd374df` |
 | BUG-07 | 🟡 | #49 | Persetujuan berhenti langsung menutup pasangan walau tanggal efektif di masa depan | `POST /pengelola/pengajuan-berhenti/:id` | ✅ selesai di `fd374df` |
 | BUG-08 | 🟡 | #53 | Ringkasan harian pengelola bisa terkirim berkali-kali per hari | job pengingat (tiap 10 menit) | ✅ selesai di `fd374df` |
-| BUG-09 | 🟡 | #42 | `409 already_generated` juga muncul saat tidak ada sesi sama sekali | `POST /pengelola/tagihan/terbitkan` | ⏳ sebagian di `fd374df`; sisa: masih 409 bila sebagian siswa `sudah_ada` |
+| BUG-09 | 🟡 | #42 | `409 already_generated` juga muncul saat tidak ada sesi sama sekali | `POST /pengelola/tagihan/terbitkan` | ✅ selesai di `8c69f85` |
 | BUG-10 | 🟡 | #50, #53 | Tujuan notifikasi honor salah path | notifikasi pengelola saat tutor melaporkan selisih honor | ✅ selesai di `fd374df` |
 | BUG-13 | 🟡 | — | Anak yang pendaftarannya ditolak tetap muncul di pilihan anak wali | `GET /wali/dashboard`, `GET /wali/jadwal` (dan endpoint lain yang memakai `waliStudents`) | ⏳ |
-| BUG-16 | 🟡 | #49 | Sesi yang dibatalkan karena cuti/berhenti tetap tampil, diingatkan, dan diminta presensinya | `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /tutor/dashboard`, `GET /tutor/jadwal`, job pengingat | ⏳ |
-| BUG-17 | 🟡 | — | Perubahan jadwal "sekali" mengabaikan hari tujuan; "seterusnya" berlaku seminggu terlalu cepat | `POST /pengelola/pengajuan-jadwal/:id` (keputusan) | ⏳ |
+| BUG-16 | 🟡 | #49 | Sesi yang dibatalkan karena cuti/berhenti tetap tampil, diingatkan, dan diminta presensinya | `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /tutor/dashboard`, `GET /tutor/jadwal`, job pengingat | ✅ selesai di `605ba9b` |
+| BUG-17 | 🟡 | — | Perubahan jadwal "sekali" mengabaikan hari tujuan; "seterusnya" berlaku seminggu terlalu cepat | `POST /pengelola/pengajuan-jadwal/:id` (keputusan) | ✅ selesai di `605ba9b` (lihat sisa BUG-14) |
 | BUG-18 | 🟡 | #44 | Wali yang belum punya anak terdaftar mendapat 404 di Beranda, Jadwal, dan Riwayat les | `GET /wali/dashboard`, `GET /wali/jadwal`, `GET /wali/riwayat-les` | ⏳ |
 | BUG-19 | 🟡 | #49 | Anak yang sudah berhenti les tidak bisa didaftarkan ulang | `POST /wali/pendaftaran` | ⏳ |
 | BUG-22 | 🟡 | #34, #50 | Hitung ulang honor menghapus konfirmasi tutor dan bisa menghapus riwayat pembayaran honor | `POST /pengelola/honor/hitung` | ⏳ |
 | BUG-23 | 🟡 | #18 | Perbaikan data pendaftaran oleh pengelola tidak sampai ke data siswa | `PUT /pengelola/pendaftaran/:id` | ⏳ |
-| BUG-29 | 🟡 | #39 | Aplikasi NestJS tidak memuat `.env`; `SMTP_*`, `JWT_SECRET`, `CORS_ORIGIN`, dan batas throttle memakai nilai default | semua (konfigurasi server) | ⏳ |
+| BUG-29 | 🟡 | #39 | Aplikasi NestJS tidak memuat `.env`; `SMTP_*`, `JWT_SECRET`, `CORS_ORIGIN`, dan batas throttle memakai nilai default | semua (konfigurasi server) | ✅ selesai di `8c69f85` |
 | BUG-11 | 🟢 | #36 | Teks email lupa password berbunyi "akun sudah dibuat" | `POST /auth/lupa-password` | ✅ selesai di `fd374df` |
 | BUG-03 | 🟢 | #36, #39 | Password sementara tersimpan plaintext dan terbaca di Riwayat Notifikasi | `GET /pengelola/riwayat-notifikasi`, `GET /pengelola/riwayat-notifikasi/:id` | ✅ diterima: perbaikan utama di `fd374df`; sisa (log lama plaintext) diturunkan dari 🔴 dan ditunda ke pengembangan berikutnya |
 | BUG-20 | 🟢 | #54 | Dua pembayaran bersamaan bisa saling menimpa `bill.paid` | `POST /wali/tagihan/:id/pembayaran` | ⏳ |
-| BUG-21 | 🟢 | — | Wali bisa mengirim pengajuan perubahan jadwal ganda untuk sesi yang sama | `POST /wali/pengajuan-jadwal` | ⏳ |
-| BUG-24 | 🟢 | #45 | Usulan jadwal bisa dikirim dan diterima saat penawaran tutor masih berjalan | `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima` | ⏳ |
-| BUG-25 | 🟢 | — | Peran akun bisa diganti lewat `PUT /pengelola/akun/:id` | `PUT /pengelola/akun/:id` | ⏳ |
+| BUG-21 | 🟢 | — | Wali bisa mengirim pengajuan perubahan jadwal ganda untuk sesi yang sama | `POST /wali/pengajuan-jadwal` | ✅ selesai di `605ba9b` |
+| BUG-24 | 🟢 | #45 | Usulan jadwal bisa dikirim dan diterima saat penawaran tutor masih berjalan | `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima` | ✅ selesai di `605ba9b` |
+| BUG-25 | 🟢 | — | Peran akun bisa diganti lewat `PUT /pengelola/akun/:id` | `PUT /pengelola/akun/:id` | ✅ selesai di `8c69f85` |
 | BUG-26 | 🟢 | — | Cek bentrok jadwal mencocokkan siswa berdasarkan nama, bukan ID | `PUT /pengelola/jadwal` | ⏳ |
-| BUG-27 | 🟢 | — | Notifikasi setelah jadwal pasangan diubah menyebut hari yang lama | `PUT /pengelola/jadwal` (ubah pasangan) | ⏳ |
+| BUG-27 | 🟢 | — | Notifikasi setelah jadwal pasangan diubah menyebut hari yang lama | `PUT /pengelola/jadwal` (ubah pasangan) | ✅ selesai di `605ba9b` |
 
 Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`, `💬 perlu diskusi`, `❌ tidak dikerjakan + alasan`).
 
@@ -94,7 +95,8 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Sisa:**
   1. `issueTemporary` langsung men-set `mustChangePassword = true` pada akun. Orang lain yang memicu lupa password tetap bisa memaksa pemilik ke layar Ganti Password saat ia masuk dengan password lamanya, dan flag itu tidak kembali `false` setelah password sementara kedaluwarsa. Saran: set `mustChangePassword = true` hanya saat login berhasil memakai password sementara.
   2. ~~Belum ada batas per akun (mis. 3 permintaan / jam); yang berlaku baru batas per IP.~~ **Ditunda ke pengembangan berikutnya (4 Desember 2026).** Tanpa batas per akun, satu username masih bisa dikirimi banyak email/WhatsApp lupa password (batas per IP 20 request / 15 menit), dan tiap permintaan menimpa password sementara sebelumnya. Dampaknya hanya gangguan dan biaya pengiriman; akun tidak bisa diambil alih karena password sementara selalu dikirim ke kontak pemilik. Untuk skala PINTARA ini dinilai bisa diterima. Bila nanti diperlukan, cara termurah adalah jeda: abaikan permintaan baru selama password sementara sebelumnya masih berlaku dan baru diterbitkan beberapa menit lalu.
-- **Yang masih diminta dari BE:** hanya butir 1 (`mustChangePassword`). Saran perbaikan BUG-28 (pindahkan password sementara ke `passwordHash` saat dipakai masuk, dan set `mustChangePassword` di situ) sekaligus menutup butir ini. FE `feature/ganti-password` sudah menyambungkan Ganti Password dan Lupa Password tanpa menunggu butir ini; akibatnya, siapa pun yang meminta lupa password untuk akun orang lain membuat pemiliknya diminta mengganti password di login berikutnya.
+- **Status butir 1:** ✅ `8c69f85`. `issueTemporary` tidak lagi men-set `mustChangePassword`; flag hanya di-set saat login berhasil memakai password sementara (bersama perbaikan BUG-28). Butir 2 tetap ditunda.
+- ~~**Yang masih diminta dari BE:** hanya butir 1 (`mustChangePassword`).~~ Saran perbaikan BUG-28 (pindahkan password sementara ke `passwordHash` saat dipakai masuk, dan set `mustChangePassword` di situ) sekaligus menutup butir ini. FE `feature/ganti-password` sudah menyambungkan Ganti Password dan Lupa Password tanpa menunggu butir ini; akibatnya, siapa pun yang meminta lupa password untuk akun orang lain membuat pemiliknya diminta mengganti password di login berikutnya.
 
 #### BUG-12 · Event SSE tidak sampai ke klien saat Redis aktif
 
@@ -113,6 +115,10 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Bukti (DB lokal):** sesi terakhir kelima pasangan seed jatuh pada 21–26 Desember 2026; pasangan yang dibuat 3 Desember berhenti di 25 dan 29 Januari 2027. Setelah tanggal itu tidak ada sesi sama sekali.
 - **Dampak:** sekitar 2 bulan setelah dipasangkan, jadwal wali dan tutor kosong, presensi tidak bisa diisi, pengingat tidak terkirim, dan tagihan bulan berikutnya dilewati (`tidak_ada_sesi`, atau 409 karena BUG-09). Di data seed ini terjadi mulai akhir Desember.
 - **Saran:** tambahkan job harian yang menjaga sesi selalu tersedia minimal 8 minggu ke depan untuk setiap pasangan `aktif`. Job harus melewati tanggal yang dibatalkan (BUG-16) dan sesi "sekali" yang sudah dipindah. Pastikan job berjalan sebelum job tagihan tanggal 1, karena tagihan membaca sesi sebulan penuh.
+- **Status:** ⏳ sebagian di `605ba9b`. `RemindersService.extendLessons` (cron `0 1 * * *`, sebelum job tagihan `0 2 1 * *`) hanya **menambah** sesi untuk pasangan `aktif` (menghormati `endsAt` dan `effectiveFrom`), tidak pernah menghapus. Tanggal yang sudah punya sesi apa pun (termasuk `dibatalkan`) dilewati, begitu juga minggu (Senin–Minggu) yang jumlah sesinya sudah sama dengan jumlah rutin pasangan.
+- **Sisa:**
+  1. **Sesi asal perubahan "sekali" dibuat ulang.** Perbaikan BUG-17 memindahkan sesi ke `toWeekday` berikutnya dari tanggal asal. Bila hari tujuan lebih awal dalam minggu (mis. Rabu → Senin/Selasa), sesi pindah ke minggu berikutnya. Minggu asal lalu berisi 0 sesi dan tanggal asal kosong, jadi `extendLessons` malam itu membuat lagi sesi Rabu asal. Wali dan tutor melihat dua sesi (Rabu asal + hari tujuan), tutor diingatkan untuk keduanya, dan Rabu asal ikut ditagih. Hal yang sama terjadi untuk pindah ke hari yang lebih akhir bila jatuh di minggu berikutnya. Reproduksi (dari kode): pasangan 1 rutin Rabu 16.00 → wali mengajukan pindah sekali ke Senin 17.00 untuk sesi Rabu depan → pengelola menyetujui → tunggu job 01.00 (atau panggil `extendLessons()`) → Rabu itu punya sesi lagi. Saran: tandai sesi yang dipindah (mis. kolom `movedFrom`/`originalStart` pada `LessonSession`) dan masukkan tanggal asalnya ke `exactDays`, atau jangan buat sesi bila ada `ScheduleChangeRequest` `scope: "sekali"` disetujui dengan `effectiveDate` di tanggal itu.
+  2. **Job hanya jalan pukul 01.00.** `extendLessons` tidak dipanggil saat bootstrap (berbeda dengan `run()` yang memakai `REMINDERS_ON_START`) dan tidak ikut `POST /pengelola/pengingat/jalankan`. Server yang tidak menyala pada jam itu (laptop pengembangan, layanan yang tidur saat sepi) tidak pernah memperpanjang sesi. Di data seed lokal sesi berhenti 21–26 Desember 2026. Saran: panggil juga saat bootstrap dan dari `pengingat/jalankan`; job ini idempoten jadi aman dipanggil berulang.
 
 #### BUG-15 · Upload menerima file HTML/JS dan BE menyajikannya sebagai halaman web
 
@@ -126,6 +132,12 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
   - Sajikan `/uploads/` dengan `Content-Disposition: attachment` untuk non-gambar dan `Content-Type` dari kolom `File.mimeType`, atau pindahkan ke domain/bucket terpisah.
   - Di `submitAttendance`, hanya terima file dengan `uploadedById = userId`.
 - **Catatan:** `/uploads/` tidak memerlukan token, termasuk laporan keuangan hasil `POST /pengelola/laporan-keuangan/unduh` (`generateReport` menyimpan lewat `saveBuffer`). Nama file acak membuatnya sulit ditebak, tapi siapa pun yang memegang tautannya bisa mengunduh laporan. Pertimbangkan endpoint unduh yang memeriksa token untuk laporan dan dokumentasi presensi.
+- **Status:** ✅ `3d47c5c`.
+  - Ekstensi file kini hanya dari MIME yang lolos allowlist (`mimeExt`), bukan dari nama asli, dan isi dicek magic bytes untuk JPEG/PNG/WEBP/PDF/XLSX di `save` dan `saveBuffer` (foto profil, dokumentasi presensi, bukti pembayaran, laporan, kuitansi). Isi yang tidak cocok dibalas `422` "Isi berkas tidak sesuai dengan format yang didukung."
+  - `/uploads/` mengirim `Content-Disposition: attachment` untuk semua file selain `.jpg/.jpeg/.png/.webp`.
+  - `submitAttendance` hanya menautkan file dengan `uploadedById` = tutor itu; rujukan file orang lain diabaikan (lampiran disimpan `null`, bukan error).
+  - Catatan akses `/uploads/` tanpa token di atas belum dikerjakan (bukan bagian yang diminta).
+- **Dampak ke FE:** tidak ada perubahan kontrak. `DOC_ACCEPT` (`image/jpeg,image/png,application/pdf`) dan `AVATAR_ACCEPT` sudah sesuai allowlist BE, dan `422` tampil lewat `getErrorMessage`. PDF (bukti pembayaran, kuitansi, laporan) yang dibuka FE lewat tautan `target="_blank"` kini **terunduh**, bukan dipratinjau di tab baru; gambar tetap tampil inline.
 
 #### BUG-28 · Password sementara dari Lupa Password ditolak di Ganti Password
 
@@ -135,7 +147,8 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Dampak:** alur Lupa Password tidak bisa diselesaikan. Pengguna yang lupa password masuk, lalu terkunci di layar wajib ganti (FE mengalihkan semua layar ke `/ganti-password` selama `mustChangePassword`). Jalan keluarnya hanya mengingat password lama atau meminta pengelola mereset (`issue()` menimpa `passwordHash`, jadi alur itu berfungsi).
 - **Saran:** saat `login` berhasil dengan password sementara, pindahkan `temporaryPasswordHash` ke `passwordHash` (password lama baru gugur di titik ini, jadi BUG-04 tetap tertutup), kosongkan kolom sementara, lalu set `mustChangePassword = true`. `issueTemporary` tidak perlu lagi men-set `mustChangePassword`, sehingga sisa BUG-04 butir 1 ikut selesai.
 - **Kontrak FE:** tidak berubah.
-- **Status:** ⏳. FE `feature/ganti-password` sementara menampilkan petunjuk di kolom "Password saat ini" (mode wajib) saat `invalid_password`: masukkan password lama atau minta Pengelola LBB mereset password.
+- **Status:** ✅ `8c69f85`. Saat login berhasil dengan password sementara, BE memindahkannya ke `passwordHash`, mengosongkan kolom sementara, dan men-set `mustChangePassword = true` (respons login juga `true`). `changePassword` kini juga menerima password sementara yang belum kedaluwarsa sebagai "password saat ini" (jaring pengaman), lalu mengosongkan kolom sementara.
+- **FE:** `feature/ganti-password` menampilkan petunjuk di kolom "Password saat ini" (mode wajib) saat `invalid_password`: masukkan password lama atau minta Pengelola LBB mereset password (`auth/components/change-password-form.tsx`). Setelah `8c69f85` petunjuk ini **keliru**: pengguna yang masuk lewat Lupa Password justru harus memasukkan password sementara itu. Perlu diganti di FE (mis. "Password saat ini salah. Bila Anda masuk lewat Lupa Password, masukkan password sementara yang dikirim ke email/WhatsApp Anda.").
 
 ### 3.2 🟡 Penting
 
@@ -181,6 +194,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Saran:** lempar `already_generated` hanya bila semua entri `skipped` beralasan `sudah_ada`. Selain itu kembalikan `200` dengan `created: 0` dan daftar `skipped` agar FE menampilkan alasannya.
 - **Status:** ⏳ sebagian di `fd374df`. Periode tanpa sesi atau tanpa tarif kini dibalas `200` dengan `created: 0` dan `skipped`.
 - **Sisa:** syarat 409 memakai `skipped.some(reason === 'sudah_ada')`, bukan semua entri. Bila sebagian siswa `sudah_ada` dan sisanya `tidak_ada_sesi`/`tarif_belum_diisi`, BE tetap membalas `409 already_generated` dan alasan siswa lain tidak sampai ke FE. Saran: pakai `every`. Terbukti di BE lokal (4 Desember): setelah tagihan Desember 2026 terbit untuk 6 siswa, satu siswa SMA tanpa tarif ikut tertutup 409 saat diterbitkan ulang.
+- **Status sisa:** ✅ `8c69f85`. Syarat 409 kini `created === 0 && skipped.length > 0 && skipped.every(reason === 'sudah_ada')`.
 - **FE `feature/tarif-tagihan`:** 409 ditampilkan sebagai "Tidak ada tagihan baru" dengan saran memeriksa tarif dan jadwal (tautan Atur tarif), bukan klaim semua siswa sudah tertagih. Setelah `every` dipakai, FE otomatis menampilkan alasan dari `skipped` tanpa perubahan.
 
 #### BUG-10 · Tujuan notifikasi honor tidak cocok dengan route FE
@@ -216,6 +230,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Reproduksi:** wali mengajukan cuti 8–15 Desember → pengelola menyetujui → sesi 8–15 Desember tetap tampil di Beranda/Jadwal wali dan tutor; tutor diingatkan sebelum sesi dan mendapat tugas "Isi presensi" setelahnya; sesi 15 Desember tidak dibatalkan.
 - **Dampak:** tutor bisa datang ke rumah siswa yang sedang cuti, dan wali melihat jadwal yang sudah dibatalkan.
 - **Saran:** tambahkan `status: { not: 'dibatalkan' }` di semua query sesi untuk wali/tutor dan di job pengingat (atau tampilkan dengan label "Dibatalkan" bila memang perlu terlihat). Pakai `lt: addDays(until, 1)` untuk rentang cuti. Di `syncLessons`, hapus dan buat ulang hanya sesi `terjadwal`, dan jangan membuat sesi di tanggal yang sudah dibatalkan.
+- **Status:** ✅ `605ba9b`. Ketiga butir dikerjakan: filter `status: { not: 'dibatalkan' }` di Beranda, Jadwal, Riwayat les, dan Presensi wali/tutor serta di 4 job pengingat; rentang cuti `lt: addDays(startOfDay(until), 1)`; `syncLessons` hanya menghapus sesi `terjadwal` dan melewati tanggal yang sudah dibatalkan. Sesi dibatalkan tidak ditampilkan sama sekali (bukan diberi label), jadi FE tidak perlu berubah.
 
 #### BUG-17 · Perubahan jadwal "sekali" mengabaikan hari tujuan
 
@@ -226,6 +241,8 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Reproduksi:** wali mengajukan pindah sekali dari Rabu 16.00 ke Kamis 17.00 → pengelola menyetujui → sesi tetap di hari Rabu, pukul 17.00.
 - **Dampak:** jadwal yang tampil berbeda dari yang disetujui; tutor dan wali bisa salah hari.
 - **Saran:** untuk "sekali", hitung tanggal tujuan dari minggu `effectiveDate` dengan `toWeekday`, lalu pindahkan sesi asal ke tanggal itu. Untuk "seterusnya", buat ulang sesi hanya mulai `effectiveDate`.
+- **Status:** ✅ `605ba9b`. "Sekali": tanggal tujuan = `toWeekday` pertama **pada atau setelah** `effectiveDate`, dan yang dipindah adalah sesi asal pada `effectiveDate` (bukan sesi yang kebetulan ada di hari tujuan). "Seterusnya": `syncLessons(pairId, effectiveDate)` hanya membuat ulang sesi mulai `effectiveDate`; sesi sebelum itu tetap di jadwal lama.
+- **Catatan:** pindah ke hari yang lebih awal dalam minggu (mis. Rabu → Senin) selalu jatuh ke minggu berikutnya, tidak pernah mundur. Ini masuk akal (sesi tidak dipindah ke masa lalu), tetapi memicu sisa BUG-14 butir 1.
 
 #### BUG-18 · Wali tanpa anak terdaftar mendapat 404 di Beranda
 
@@ -270,7 +287,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Dampak:** `JWT_SECRET` di `.env` diabaikan sehingga token ditandatangani dengan secret bawaan pengembangan; `CORS_ORIGIN`, `SMTP_*`, `AUTH_THROTTLE_LIMIT`, `DEFAULT_PRICE_PER_SESSION`, `BILLING_DUE_DAY` di `.env` tidak berpengaruh. Di server yang mengandalkan file `.env` (bukan variabel lingkungan dari platform), konfigurasi produksi tidak terpakai.
 - **Saran:** panggil `process.loadEnvFile()` (Node ≥ 20.12) atau `import 'dotenv/config'` di baris pertama `src/main.ts`, sebelum `env.ts` dibaca. Variabel lingkungan yang sudah ada tetap didahulukan.
 - **Kontrak FE:** tidak berubah. Setup lokal FE sementara menjalankan BE dengan `node --env-file=.env` (konfigurasi preview `backend` di `.claude/launch.json` folder induk).
-- **Status:** ⏳.
+- **Status:** ✅ `8c69f85`. `src/config/load-env.ts` memanggil `process.loadEnvFile()` (tidak menimpa variabel yang sudah ada; diam bila `.env` tidak ada) dan diimpor di baris pertama `main.ts`. Flag `--env-file` di konfigurasi preview lokal kini tidak diperlukan lagi (tetap aman bila dibiarkan).
 
 ### 3.3 🟢 Kecil
 
@@ -306,18 +323,22 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/wali/wali.service.ts:787` (`submitChange`).
 - **Masalah:** berbeda dengan `submitChange` tutor, versi wali tidak memeriksa pengajuan terbuka untuk sesi yang sama, dan tidak memeriksa `pair.status = 'aktif'`.
 - **Saran:** samakan dengan tutor: `409 already_processed` + `details.requestId` bila sudah ada pengajuan `ditinjau_pengelola`/`konfirmasi_tutor` untuk `routineId` itu, dan `409` bila pasangan tidak aktif. FE sudah menangani `already_processed` sebagai toast.
+- **Status:** ✅ `605ba9b`, sesuai saran. FE (`jadwal/screens/ajukan-perubahan.tsx`, `isOpenChangeRequestError`) sudah menampilkan toast "Pengajuan sudah ada". Catatan kecil FE: pasangan tidak aktif juga `already_processed` (tanpa `details.requestId`) dan ikut tampil sebagai "Pengajuan sudah ada"; bisa dibedakan lewat ada/tidaknya `requestId`.
 
 #### BUG-24 · Usulan jadwal saat penawaran tutor masih berjalan
 
 - **Lokasi:** `modules/pengelola/pengelola.service.ts:1081` (`proposeSchedule`), `modules/wali/wali.service.ts` (`acceptProposal`).
 - **Masalah:** `proposeSchedule` hanya menolak bila sudah ada pasangan atau usulan lain yang menunggu, dan tidak memeriksa status pendaftaran maupun penawaran aktif. Saat wali menerima usulan, `matchedTutorId` dikosongkan tetapi `TutorOffer` yang `menunggu_konfirmasi` atau `diterima` dibiarkan. Tutor masih bisa menerima penawaran dengan jadwal lama, dan penawaran itu muncul di "Siap dijadwalkan".
 - **Saran:** tolak usulan (`409 already_sent` + `offerId`) bila ada penawaran yang belum `ditolak`, dan bila pendaftaran tidak `terverifikasi`.
+- **Status:** ✅ `605ba9b`. `proposeSchedule` membalas `409 already_processed` ("Pendaftaran belum terverifikasi.") bila pendaftaran tidak `terverifikasi`, dan `409 already_sent` + `details.offerId` (lewat `assertNoActiveOffer`) bila ada penawaran yang belum `ditolak`. `acceptProposal` menutup penawaran `menunggu_konfirmasi`/`diterima` menjadi `ditolak` (`declineReason: "lainnya"`, catatan "Digantikan usulan jadwal dari wali.").
+- **Dampak ke FE:** `proposalConflictMessage` (`pencocokan/api/pencocokan.ts`) belum memetakan `already_sent` (jatuh ke toast error umum berisi pesan BE "Penawaran sudah dikirim. Catat jawaban tutor terlebih dahulu.") dan memetakan semua `already_processed` sebagai "Pendaftaran ini sudah dipasangkan dengan tutor." Layar usulan hanya dibuka dari keadaan "tidak ada kandidat" untuk pendaftaran terverifikasi, jadi dampaknya kecil; pesan bisa dirapikan di FE.
 
 #### BUG-25 · Peran akun bisa diganti lewat ubah akun
 
 - **Lokasi:** `modules/pengelola/pengelola.service.ts:2249` (`updateAccount`), `AccountInputDto.role`.
 - **Masalah:** `role` ikut disimpan saat ubah. Mengubah wali → tutor tidak membuat `TutorProfile`, sehingga semua endpoint tutor membalas `403 Profil tutor tidak ditemukan`. Mengubah tutor → wali membiarkan profil dan pasangan les aktifnya. FE sudah mengunci pilihan ini ("Peran tidak bisa diganti"), tapi BE tetap menerimanya.
 - **Saran:** abaikan `role` pada `PUT`, atau balas `422` (`field: "role"`) bila berbeda dari peran sekarang.
+- **Status:** ✅ `8c69f85`: `role` diabaikan pada `PUT` (tetap dipakai saat membuat akun). FE tidak perlu berubah.
 
 #### BUG-26 · Cek bentrok jadwal mencocokkan siswa berdasarkan nama
 
@@ -330,6 +351,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Lokasi:** `modules/pengelola/pengelola.service.ts:835` (`saveSchedule`, cabang `draft.pairId`).
 - **Masalah:** `pair` diambil dari `pair.update` sebelum `pairSession` dihapus dan dibuat ulang, jadi isi notifikasi ke wali dan tutor memakai hari lama. Judulnya juga tetap "Jadwal les ditetapkan"/"Jadwal les baru", bukan "diubah".
 - **Saran:** muat ulang pasangan setelah `createMany` sebelum membuat notifikasi, dan gunakan judul "Jadwal les diubah" untuk cabang ubah.
+- **Status:** ✅ `605ba9b`: pasangan dimuat ulang setelah `syncLessons`; judul "Jadwal les diubah" untuk wali dan tutor pada cabang ubah.
 
 ## 4. Perbedaan kontrak (bukan bug, mohon dikonfirmasi)
 
@@ -346,6 +368,9 @@ FE akan mengikuti perilaku BE di bawah ini kecuali tim BE memilih mengubahnya. M
 | `POST /wali/jadwal/:routineId/berhenti` | `409 request_pending` | ditambah `409 already_processed` bila pasangan tidak aktif; `request_pending` membawa `details.requestId` | tangani sebagai toast |
 | `POST /tutor/honor/:bulan/konfirmasi` | – | `422` (`field: "note"`) bila `received = false` tanpa `note` | tampilkan error di field |
 | `POST /pengelola/konsultasi/:id/akun` | – | `422` (`field: "email"`) bila email kosong; `409 duplicate_field`; `409 already_processed` (`details.accountId`) | ditangani sebagai toast; email tidak bisa dilengkapi lewat PATCH, jadi FE mengarahkan ke Tambah Akun (lihat `api-docs.md` TL-12) |
+| `POST /pengelola/pendaftaran/:id/usulan-jadwal` | `409 proposal_pending`, `409 already_processed` (sudah ada tutor) | ditambah `409 already_sent` + `details.offerId` (penawaran berjalan) dan `409 already_processed` untuk pendaftaran belum terverifikasi (`605ba9b`, BUG-24) | rapikan pesan toast (lihat BUG-24) |
+| `POST /wali/pengajuan-jadwal` | – | `409 already_processed` + `details.requestId` (pengajuan ganda) atau tanpa `requestId` (pasangan tidak aktif) (`605ba9b`, BUG-21) | sudah ditangani sebagai toast |
+| Upload (`save`/`saveBuffer`) | – | `422` "Isi berkas tidak sesuai dengan format yang didukung." bila magic bytes tidak cocok (`3d47c5c`, BUG-15) | sudah tampil lewat `getErrorMessage` |
 | `GET /events` | event `notification` dengan `id` | event dari `notifyRole` (semua notifikasi pengelola) **tanpa `id`** | ✅ `id` ditambahkan di `fd374df`; FE bisa memakai `id` dari event |
 | Notifikasi pengelola | jenis baru `tagihan`, `presensi`, `ulasan` | ditambah `konsultasi` (tidak dipakai; konsultasi memakai `pendaftaran`) dan `akun` (ketersediaan tutor berubah) | tambah ikon `akun` |
 
@@ -357,6 +382,7 @@ Langkah setelah `git pull` BE agar server bisa dijalankan:
 2. `npx prisma migrate deploy` (4 migrasi belum diterapkan: `20261203090000_phase3_features`, `…091000_phase3_notification_simulated`, `…092000_phase3_payment_source`, `…093000_phase3_stop_tutor_relation`).
 3. `npx prisma generate` (sudah dijalankan saat pemeriksaan ini).
 4. Setelah pull `fd374df`: `npx prisma migrate deploy` (migrasi `20261204090000_phase6_bugfixes`) lalu `npx prisma generate`; tanpa `generate`, `tsc` gagal karena kolom `temporaryPasswordHash`, `endsAt`, dan `digestKey` belum dikenal.
-5. Opsional: isi `SMTP_*` di `.env` (lihat `.env.example`) untuk menguji email sungguhan; tanpa itu semua email ditandai `simulated`.
+5. Opsional: isi `SMTP_*` di `.env` (lihat `.env.example`) untuk menguji email sungguhan; tanpa itu semua email ditandai `simulated`. Sejak `8c69f85` (BUG-29) `.env` dimuat aplikasi sendiri, jadi `npm run start:dev` cukup.
+6. Setelah pull `605ba9b` (`fix/bug-reports-p7`): tidak ada migrasi atau dependensi baru; cukup restart server.
 
 Mohon tambahkan langkah 1, 2, dan 4 ke README BE bagian "Setelah pull" (per `fd374df` belum ada).
