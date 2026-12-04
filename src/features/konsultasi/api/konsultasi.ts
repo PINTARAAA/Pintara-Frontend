@@ -31,14 +31,14 @@ export const consultationsQuery = () =>
 
 export async function updateConsultation(
   id: string,
-  input: ConsultationUpdate
+  input: ConsultationUpdate,
 ): Promise<Consultation> {
   const { data } = await httpClient.patch<Consultation>(
     `/pengelola/konsultasi/${encodeURIComponent(id)}`,
     {
       ...(input.status && { status: input.status }),
       ...(input.note !== undefined && { note: input.note.trim() }),
-    }
+    },
   )
   return data
 }
@@ -51,10 +51,10 @@ export async function updateConsultation(
  *   409 already_processed              → akun sudah dibuat (details.accountId)
  */
 export async function createConsultationAccount(
-  id: string
+  id: string,
 ): Promise<ConsultationAccountResult> {
   const { data } = await httpClient.post<ConsultationAccountResult>(
-    `/pengelola/konsultasi/${encodeURIComponent(id)}/akun`
+    `/pengelola/konsultasi/${encodeURIComponent(id)}/akun`,
   )
   return data
 }
@@ -64,7 +64,8 @@ export const isDuplicateEmailError = (error: unknown) =>
 
 /* ID akun yang sudah dibuat dari 409 already_processed; null untuk error lain */
 export function existingAccountOf(error: unknown): string | null {
-  if (!isApiError(error) || error.serverCode !== "already_processed") return null
+  if (!isApiError(error) || error.serverCode !== "already_processed")
+    return null
   const id = (error.details as { accountId?: unknown } | undefined)?.accountId
   return typeof id === "string" ? id : ""
 }
@@ -85,4 +86,6 @@ export const CONSULTATION_TABS: {
 
 /* "SMP · Matematika, IPA · Bangkalan" — bagian kosong dilewati */
 export const needsSummary = (c: Consultation) =>
-  [c.studentLevel, c.subjects.join(", "), c.district].filter(Boolean).join(" · ")
+  [c.studentLevel, c.subjects.join(", "), c.district]
+    .filter(Boolean)
+    .join(" · ")
