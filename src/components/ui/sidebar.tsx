@@ -156,9 +156,14 @@ function SidebarNavItem({
         /* Label rail bisa terpotong 2 baris: title menampilkan versi utuh */
         title: collapsed ? label : undefined,
         className: cn(
-          "flex h-11 shrink-0 items-center gap-ns-m rounded-md text-subtitle font-normal text-grayscale-text-body transition-colors outline-none",
+          "relative flex h-11 shrink-0 items-center gap-ns-m rounded-md text-subtitle font-normal text-grayscale-text-body transition-colors outline-none",
           "hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter",
-          "data-active:bg-primary-surface-subtitle data-active:font-bold data-active:text-primary-text-primary",
+          /*
+           * Figma .Sidebar item Active: tint 50% + indikator kiri 3×20 px.
+           * Gelap tetap blok penuh (tokens.css): 50% nyaris tak terlihat.
+           */
+          "data-active:bg-primary-surface-subtitle/50 dark:data-active:bg-primary-surface-subtitle data-active:font-bold data-active:text-primary-text-primary",
+          "data-active:before:absolute data-active:before:top-1/2 data-active:before:left-1 data-active:before:h-5 data-active:before:w-[3px] data-active:before:-translate-y-1/2 data-active:before:rounded-full data-active:before:bg-primary-surface-default",
           "[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-grayscale-text-body data-active:[&_svg]:text-primary-text-primary",
           collapsed
             ? "h-auto min-h-13 w-full flex-col justify-center gap-ns-2xs px-0 py-ns-xs"
