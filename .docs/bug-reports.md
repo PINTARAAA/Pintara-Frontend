@@ -316,7 +316,7 @@ FE akan mengikuti perilaku BE di bawah ini kecuali tim BE memilih mengubahnya. M
 | `POST /wali/pendaftaran/:id/usulan-jadwal/terima` & `/tolak` | – | `409 already_processed` bila usulan sudah dijawab atau tidak ada | tangani sebagai toast + muat ulang |
 | `POST /wali/jadwal/:routineId/berhenti` | `409 request_pending` | ditambah `409 already_processed` bila pasangan tidak aktif; `request_pending` membawa `details.requestId` | tangani sebagai toast |
 | `POST /tutor/honor/:bulan/konfirmasi` | – | `422` (`field: "note"`) bila `received = false` tanpa `note` | tampilkan error di field |
-| `POST /pengelola/konsultasi/:id/akun` | – | `422` (`field: "email"`) bila email kosong; `409 duplicate_field`; `409 already_processed` (`details.accountId`) | arahkan ke edit konsultasi |
+| `POST /pengelola/konsultasi/:id/akun` | – | `422` (`field: "email"`) bila email kosong; `409 duplicate_field`; `409 already_processed` (`details.accountId`) | ditangani sebagai toast; email tidak bisa dilengkapi lewat PATCH, jadi FE mengarahkan ke Tambah Akun (lihat `api-docs.md` TL-12) |
 | `GET /events` | event `notification` dengan `id` | event dari `notifyRole` (semua notifikasi pengelola) **tanpa `id`** | ✅ `id` ditambahkan di `fd374df`; FE bisa memakai `id` dari event |
 | Notifikasi pengelola | jenis baru `tagihan`, `presensi`, `ulasan` | ditambah `konsultasi` (tidak dipakai; konsultasi memakai `pendaftaran`) dan `akun` (ketersediaan tutor berubah) | tambah ikon `akun` |
 

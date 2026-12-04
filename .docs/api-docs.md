@@ -4,9 +4,9 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 
 ## 1. Konteks
 
-- **Integrasi.** 134 dari 154 endpoint BE sudah disambungkan ke FE tanpa data mock. 9 endpoint fase 6 (#36, #42, #44) belum disambungkan karena menunggu perbaikan bug BE, dan 11 endpoint tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
+- **Integrasi.** 137 dari 154 endpoint BE sudah disambungkan ke FE tanpa data mock. 6 endpoint fase 6 (#36, #42, #44) belum disambungkan karena menunggu perbaikan bug BE, dan 11 endpoint tidak dipakai karena alias/duplikat, cek server, atau pemicu manual (Lampiran A).
 - **Revisi API 3 Desember 2026.** 38 dari 41 temuan sudah diperbaiki BE (`Pintara-Backend` @ `c5c850a`) dan disesuaikan FE di cabang `feature/api-revision`. Temuan yang selesai dihapus dari dokumen ini; riwayatnya ada di `Pintara-Backend/docs/CONTRACT.md` (Lampiran · Status 40 Temuan) dan di riwayat git dokumen ini.
-- **Fase 6 (3 Desember 2026).** BE mengerjakan ke-15 pekerjaan di `Pintara-Backend` @ `ec98d21` (34 endpoint baru), lalu FE menyambungkannya di cabang `feature/api-integrations`. Bug yang ditemukan saat integrasi dirinci di `bug-reports.md` (BUG-01 s.d. BUG-12). Endpoint dan field yang masih perlu ditambahkan BE dicatat sebagai **tindak lanjut** (TL-1 s.d. TL-10) di bagian 3.1 dan di pekerjaan terkait pada bagian 4.
+- **Fase 6 (3 Desember 2026).** BE mengerjakan ke-15 pekerjaan di `Pintara-Backend` @ `ec98d21` (34 endpoint baru), lalu FE menyambungkannya di cabang `feature/api-integrations`. Bug yang ditemukan saat integrasi dirinci di `bug-reports.md` (BUG-01 s.d. BUG-12). Endpoint dan field yang masih perlu ditambahkan BE dicatat sebagai **tindak lanjut** (TL-1 s.d. TL-12) di bagian 3.1 dan di pekerjaan terkait pada bagian 4.
 - **Perbaikan BE (4 Desember 2026).** `Pintara-Backend` @ `fd374df` (cabang `fix/bug-reports-p6`) menutup 12 bug (10 selesai, BUG-03, BUG-04, BUG-09 baru sebagian) serta TL-1 s.d. TL-9. FE belum menyambungkan perubahan ini; status per bug ada di `bug-reports.md`.
 - **Isi dokumen.** Bagian 3: status 15 pekerjaan BE dan daftar tindak lanjut. Bagian 4: detail tiap pekerjaan beserta endpoint, payload, dan statusnya. Bagian 5: kontrak yang sudah dipakai FE. Lampiran A: status semua endpoint. Lampiran B: riwayat uji integrasi.
 - **Penomoran.** Pekerjaan tetap memakai nomor temuan asli (#36, #39, #41) supaya cocok dengan komentar `temuan #N` di kode FE dan pesan commit; #42 dan #44–#51 adalah proses bisnis yang belum terdigitalisasi, #52–#54 permintaan fitur dari tim (dicatat 3 Desember 2026). Nomor #43 tidak dipakai. Nomor lain yang muncul di bagian 5 dan lampiran merujuk temuan yang sudah selesai.
@@ -38,7 +38,7 @@ Setiap pekerjaan di bagian 4 berisi **Lokasi**, **Masalah**, **Dampak**, **Endpo
 | 42 | 🔴 | Tagihan | Tagihan bulanan diterbitkan sistem dari jadwal + tarif | **baru** `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan`; `GET /pengelola/tagihan` | ⏳ `ec98d21`, `fd374df`; BUG-05 selesai; sisa BUG-09 |
 | 41 | 🟡 | Penawaran | Tutor melihat dan menjawab penawaran di aplikasi | **baru** `GET /tutor/penawaran`, `GET /tutor/penawaran/:id`, `POST /tutor/penawaran/:id/terima`, `POST /tutor/penawaran/:id/tolak`; `GET /tutor/dashboard` | ✅ selesai di `ec98d21` |
 | 39 | 🟡 | Notifikasi | Pesan WhatsApp/email benar-benar dikirim, termasuk kirim ulang | `POST /pengelola/riwayat-notifikasi/:id/kirim-ulang`, `POST /pengelola/riwayat-notifikasi/kirim-ulang` | ⏳ `ec98d21`, `fd374df` (masih simulasi, kini ditandai `simulated`); BUG-06 selesai; sisa BUG-03 |
-| 44 | 🟡 | Konsultasi | Formulir konsultasi calon wali dan pembuatan akun dari permintaan | **baru** `POST /publik/konsultasi`, `GET /pengelola/konsultasi`, `PATCH /pengelola/konsultasi/:id`, `POST /pengelola/konsultasi/:id/akun` | ⏳ `ec98d21`, `fd374df`; BUG-01, BUG-06 selesai; sisa BUG-04 |
+| 44 | 🟡 | Konsultasi | Formulir konsultasi calon wali dan pembuatan akun dari permintaan | **baru** `POST /publik/konsultasi`, `GET /pengelola/konsultasi`, `PATCH /pengelola/konsultasi/:id`, `POST /pengelola/konsultasi/:id/akun` | ⏳ `ec98d21`, `fd374df`; BUG-01, BUG-06 selesai; sisa BUG-04 (formulir publik); ⏳ TL-11, TL-12 |
 | 45 | 🟡 | Pencocokan | Usulan jadwal lain ke wali saat tidak ada tutor cocok | **baru** `POST /pengelola/pendaftaran/:id/usulan-jadwal`, `POST /wali/pendaftaran/:id/usulan-jadwal/terima`, `/tolak`; `GET /wali/pendaftaran/:id` | ✅ selesai di `ec98d21`; TL-7 di `fd374df` |
 | 46 | 🟡 | Presensi | Pengajuan koreksi presensi oleh tutor | **baru** `POST /tutor/presensi/:id/koreksi`, `GET /pengelola/koreksi-presensi`, `POST /pengelola/koreksi-presensi/:id`; **tindak lanjut** `GET /pengelola/koreksi-presensi/:id` | ✅ selesai di `ec98d21`; TL-4, TL-6 di `fd374df` |
 | 47 | 🟡 | Presensi | Klarifikasi tutor atas keberatan wali | **baru** `POST /tutor/presensi/:id/klarifikasi`; `GET /pengelola/presensi/:id/keberatan` | ✅ selesai di `ec98d21` |
@@ -68,6 +68,8 @@ Endpoint dan field yang ditemukan kurang saat FE menyambungkan fase 6. Bug (peri
 | TL-8 | 48 | field | PUT | `/tutor/ketersediaan`: `details.schedules[].subject` pada `409 active_schedule` selalu kosong | ✅ selesai di `fd374df` |
 | TL-9 | 52 | field | GET | `avatarUrl` belum dikirim di `GET /pengelola/tutor`, `GET /pengelola/akun`, `GET /pengelola/akun/:id`, `GET /pengelola/pencocokan/:id`, dan daftar jadwal tutor. Di objek tutor/wali/siswa lain field ini hilang bila tidak ada foto; mohon tetap dikirim sebagai `null` | ✅ selesai di `fd374df` |
 | TL-10 | 50 | data | GET | `/pengelola/honor/:bulan/:tutorId`: rekap Oktober 2026 `tt-budi` menulis 13 sesi, sedangkan `sessionList` berisi 15 sesi final. Apakah rekap perlu dihitung ulang setelah presensi difinalkan? | 💬 |
+| TL-11 | 44 | endpoint baru | GET | `/pengelola/konsultasi/:id`: detail satu konsultasi (bentuk sama dengan item daftar, `404` bila tidak ada). Tujuan notifikasi "Konsultasi baru" sudah `/pengelola/konsultasi/:id`; sementara ini layar detail memilih dari `GET /pengelola/konsultasi` | ⏳ |
+| TL-12 | 44 | field | PATCH | `/pengelola/konsultasi/:id`: terima juga `email` (opsional, `422` bila tidak valid, `409 duplicate_field` bila dipakai akun lain). `POST …/akun` menolak konsultasi tanpa email (`422`, pesannya "lengkapi email lewat PATCH"), padahal `UpdateConsultationDto` hanya menerima `status` dan `note`, jadi email tidak bisa dilengkapi. Sementara ini FE mengarahkan ke Tambah Akun dengan nama & WhatsApp terisi, sehingga akun tidak tertaut ke konsultasinya | ⏳ |
 
 - **TL-1 s.d. TL-9 selesai di `fd374df`.** Bentuk respons TL-1/TL-2 sesuai kontrak di bagian 4 (#49); TL-3/TL-4 memakai bentuk item daftar. TL-9 juga mengubah `avatarUrl` di objek tutor/wali/siswa lain menjadi selalu ada (`null` bila tidak ada foto).
 - **FE sudah menyesuaikan di `fix/bug-resolve`:** layar wali memakai TL-1/TL-2, layar Tinjau pengelola memakai TL-3/TL-4 (keduanya diuji dengan BE lokal), dan route pengalih `/wali/pendaftaran/:id` (TL-7) serta `/pengelola/honor/:month/:tutorId` (BUG-10) sudah dihapus.
@@ -321,7 +323,7 @@ Respons `201 { "id": "…" }`. Pengelola menerima notifikasi `pendaftaran`.
 
 - **Kode error:** `400 VALIDATION_ERROR`; `429` bila terlalu sering.
 - **Rencana FE:** formulir "Konsultasi gratis" di landing page; daftar Konsultasi di pengelola dengan tombol "Buat akun wali".
-- **Status:** BE `ec98d21`, `fd374df` (BUG-01, BUG-06 selesai; rate limit `/publik/konsultasi` kini berlaku). FE belum menyambungkan, menunggu sisa BUG-04.
+- **Status:** BE `ec98d21`, `fd374df` (BUG-01, BUG-06 selesai; rate limit `/publik/konsultasi` kini berlaku). FE `fix/bug-resolve`: layar Konsultasi Calon Wali `/pengelola/konsultasi` (tab Baru · Dihubungi · Jadi akun · Ditutup, dibuka dari kartu di tab Menunggu layar Pendaftaran) dan Detail Konsultasi `/pengelola/konsultasi/:id` (kontak, kebutuhan, catatan pengelola; Hubungi lewat WhatsApp, Tandai sudah dihubungi, Buat akun wali dengan toast `credentialDelivery`, Tutup / Buka kembali, Lihat akun wali). Diuji dengan BE lokal. Belum ada frame Figma. Formulir publik di landing page belum disambungkan (menunggu keputusan desain dan sisa BUG-04). ⏳ TL-11, TL-12.
 
 #### #45 · Usulan jadwal lain saat tidak ada tutor yang cocok
 
@@ -700,12 +702,12 @@ Kolom **File FE** relatif terhadap `pintara-frontend/src/features/`; berguna unt
 
 | Status | Arti | Jumlah |
 | --- | --- | --- |
-| ✅ | Terhubung ke BE (mock sudah dihapus) | 134 |
-| ⬜ | Belum disambungkan FE (endpoint fase 6 yang menunggu perbaikan bug BE) | 9 |
+| ✅ | Terhubung ke BE (mock sudah dihapus) | 137 |
+| ⬜ | Belum disambungkan FE (endpoint fase 6 yang menunggu perbaikan bug BE) | 6 |
 | ➖ | Tidak perlu disambungkan (alias, duplikat, kanonik dari alias yang dipakai FE, cek server, atau pemicu manual) | 11 |
 | | **Total endpoint BE** (`fd374df`) | **154** |
 
-Endpoint ⬜: `POST /auth/ganti-password`, `POST /auth/lupa-password` (#36); `POST /publik/konsultasi`, `GET`/`PATCH /pengelola/konsultasi*`, `POST /pengelola/konsultasi/:id/akun` (#44); `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan` (#42). Empat endpoint tindak lanjut TL-1 s.d. TL-4 (bagian 3.1) ditambahkan BE di `fd374df` dan sudah dihitung.
+Endpoint ⬜: `POST /auth/ganti-password`, `POST /auth/lupa-password` (#36); `POST /publik/konsultasi` (#44); `GET`/`PUT /pengelola/tarif`, `POST /pengelola/tagihan/terbitkan` (#42). Empat endpoint tindak lanjut TL-1 s.d. TL-4 (bagian 3.1) ditambahkan BE di `fd374df` dan sudah dihitung.
 
 Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `POST /wali/tagihan/:id/pembayaran`, `POST /pengelola/pengingat/jalankan` (pemicu manual job pengingat, temuan #37b), dan alias `notifikasi/:id/read` + `notifikasi/read-all` untuk ketiga peran (6).
 
@@ -867,9 +869,9 @@ Endpoint ➖: `GET /health`, `GET /wali/profil`, `GET /wali/jadwal/rutin/:id`, `
 | POST | `/pengelola/akun/:id/reset-password` | ✅ | `manajemen-akun/api/akun.ts` | `resetPassword` → `{ email, credentialDelivery }`; toast dari `credentialDelivery` (#36, BUG-06) |
 | PATCH | `/pengelola/akun/:id/status` | ✅ | `manajemen-akun/api/akun.ts` | `setAccountStatus`; 409 `active_schedule` untuk tutor → pesan BE di toast |
 | PUT | `/pengelola/akun/:id/siswa` | ✅ | `manajemen-akun/api/akun.ts` | `linkStudents`; body `{ siswaIds }` |
-| GET | `/pengelola/konsultasi` | ⬜ | - | #44; BUG-01 selesai di `fd374df`, siap disambungkan |
-| PATCH | `/pengelola/konsultasi/:id` | ⬜ | - | #44; BUG-01 selesai di `fd374df`, siap disambungkan |
-| POST | `/pengelola/konsultasi/:id/akun` | ⬜ | - | #44; BUG-01, BUG-06 selesai di `fd374df`, siap disambungkan |
+| GET | `/pengelola/konsultasi` | ✅ | `konsultasi/api/konsultasi.ts` | `getConsultations`; daftar per tab, kartu di Pendaftaran, dan layar detail (sampai TL-11) (#44) |
+| PATCH | `/pengelola/konsultasi/:id` | ✅ | `konsultasi/api/konsultasi.ts` | `updateConsultation`; status (dihubungi, ditutup, buka kembali) dan catatan (#44, TL-12) |
+| POST | `/pengelola/konsultasi/:id/akun` | ✅ | `konsultasi/api/konsultasi.ts` | `createConsultationAccount`; toast dari `credentialDelivery`; 409 `already_processed`/`duplicate_field`, 422 email → toast (#44) |
 | GET | `/pengelola/riwayat-les` | ✅ | `rekap-les/api/rekap-les.ts` | `getLessonRecap` |
 | GET | `/pengelola/laporan-keuangan` | ✅ | `keuangan/api/laporan.ts` | `getFinanceSummary` |
 | POST | `/pengelola/laporan-keuangan/unduh` | ✅ | `keuangan/api/laporan.ts` | `generateReport` |
@@ -929,8 +931,8 @@ Branch #1–#18 di-merge ke `develop` lewat PR #8–#25 (terakhir 30 Nov 2026), 
 | 18 | `feature/dashboard-integration` | ✅ merged (PR #25) | 3 | `dashboard` |
 | 19 | `feature/api-revision` | ✅ merged (PR #31) | 3 baru (+ penyesuaian kontrak) | `pendaftaran`, `penawaran`, `verifikasi`, `jadwal`, `absensi`, `dashboard`, `keuangan`, `presensi`, `data-master`, `notifikasi` |
 | 20 | `feature/api-integrations` | ✅ tahap 1–5 ke `develop`; ⏳ tahap 6–7 (9 endpoint ⬜) menunggu bug BE | 25 baru (fase 6, `ec98d21`) | `penawaran`, `riwayat-notifikasi`, `akun`, `notifikasi`, `keuangan`, `presensi`, `pencocokan`, `pendaftaran`, `jadwal`, `jadwal-les`, `data-master`, `tagihan`, `src/lib/api` |
-| 21 | `fix/bug-resolve` | ⏳ belum di-push | 4 baru (TL-1 s.d. TL-4, `fd374df`) + penyesuaian kontrak | `jadwal`, `jadwal-les`, `presensi`, `manajemen-akun`, `data-master`, `riwayat-notifikasi` |
-| | | | **134** ✅ | 9 endpoint ⬜ dan 11 endpoint ➖ tidak masuk branch mana pun (Lampiran A) |
+| 21 | `fix/bug-resolve` | ⏳ belum di-push | 7 baru (TL-1 s.d. TL-4, 3 endpoint konsultasi #44) + penyesuaian kontrak | `jadwal`, `jadwal-les`, `presensi`, `manajemen-akun`, `data-master`, `riwayat-notifikasi`, `konsultasi`, `verifikasi` |
+| | | | **137** ✅ | 6 endpoint ⬜ dan 11 endpoint ➖ tidak masuk branch mana pun (Lampiran A) |
 
 Branch lain (`slicing/ui/*`, `ui/*`, `chore/code-improvements`) adalah pekerjaan UI/refactor, tidak menyambungkan endpoint.
 
