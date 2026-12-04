@@ -19,8 +19,8 @@ import {
 } from "@/features/akun/components"
 
 import {
-  DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 
@@ -75,18 +75,22 @@ function AkunWali() {
               title="Siswa tertaut"
               action={{ label: "Daftarkan anak lain", to: "/wali/pendaftaran" }}
             >
-              <DashboardList>
-                {account.students.map((student) => (
+              {/* Banyak anak: 5 pertama + "Lihat selengkapnya" */}
+              <ExpandableList
+                items={account.students}
+                renderItem={(student) => (
                   <ListItem
                     key={student.id}
                     icon={<UserIcon />}
                     title={student.name}
-                    description={`${student.grade} · ${student.subjects.join(", ")}`}
+                    description={[student.grade, student.subjects.join(", ")]
+                      .filter(Boolean)
+                      .join(" · ")}
                     chevron
                     render={<Link to={`/wali/jadwal?siswa=${student.id}`} />}
                   />
-                ))}
-              </DashboardList>
+                )}
+              />
             </DashboardSection>
 
             <DashboardSection

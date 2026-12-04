@@ -25,6 +25,10 @@ import { cn } from "@/lib/styles"
  * isi beranda mengikuti. Static = satu anak (dan tanpa `addStudentTo`):
  * tanpa chevron, bukan tombol. `addStudentTo` menambah item "Daftarkan anak" di akhir
  * menu (ke W2 · Pendaftaran Siswa; tambahan di luar Figma).
+ *
+ * Banyak anak (mis. 10+): daftar anak di dalam menu bergulir sendiri
+ * (maks. ±6 baris) sehingga label dan "Daftarkan anak" tetap terlihat.
+ * Nama panjang di tombol dipotong dengan elipsis.
  */
 function StudentSwitcher({
   students,
@@ -49,7 +53,7 @@ function StudentSwitcher({
         className="size-6"
       />
       <span className="text-grayscale-text-subtitle">Anak</span>
-      <span className="font-bold text-grayscale-text-title">
+      <span className="min-w-0 truncate font-bold text-grayscale-text-title">
         {active.name} · {active.grade}
       </span>
     </>
@@ -60,7 +64,7 @@ function StudentSwitcher({
       <div
         className={cn(
           filterButtonClass,
-          "w-fit pr-2.5 pl-1.5 hover:border-grayscale-border-default hover:bg-grayscale-surface-default"
+          "w-fit max-w-full pr-2.5 pl-1.5 hover:border-grayscale-border-default hover:bg-grayscale-surface-default"
         )}
       >
         {content}
@@ -72,20 +76,24 @@ function StudentSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Anak yang ditampilkan: ${active.name}. Ganti anak`}
-        className={cn(filterButtonClass, "group/switcher w-fit pr-2.5 pl-1.5")}
+        className={cn(
+          filterButtonClass,
+          "group/switcher w-fit max-w-full pr-2.5 pl-1.5"
+        )}
       >
         {content}
         <ChevronDownIcon
           aria-hidden="true"
-          className="size-4 text-grayscale-text-body transition-transform group-data-popup-open/switcher:rotate-180"
+          className="size-4 shrink-0 text-grayscale-text-body transition-transform group-data-popup-open/switcher:rotate-180"
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className="w-auto min-w-60">
+      <DropdownMenuContent align={align} className="w-auto max-w-80 min-w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Tampilkan data anak</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={value}
             onValueChange={(v) => onValueChange(v as string)}
+            className="max-h-76 overflow-y-auto overscroll-contain"
           >
             {students.map((s) => (
               <DropdownMenuRadioItem
@@ -94,8 +102,8 @@ function StudentSwitcher({
                 className="min-h-12"
               >
                 <InitialsAvatar initials={s.initials} size="sm" />
-                <span className="flex flex-col leading-normal">
-                  <span className="font-bold text-grayscale-text-title">
+                <span className="flex min-w-0 flex-col leading-normal">
+                  <span className="truncate font-bold text-grayscale-text-title">
                     {s.name}
                   </span>
                   <span className="text-caption text-grayscale-text-caption">

@@ -19,8 +19,8 @@ import {
   TopAppBarButton,
 } from "@/components"
 import {
-  DashboardList,
   DashboardSection,
+  ExpandableList,
 } from "@/features/dashboard/components"
 import type {
   AppNotification,
@@ -32,7 +32,8 @@ import type {
  *
  * "Baru" (belum dibaca) dan "Sebelumnya" (sudah dibaca), masing-masing
  * List item dengan ikon sesuai jenis + chevron. Mengetuk notifikasi
- * menandainya dibaca lalu membuka layar terkait. Tombol centang di top app
+ * menandainya dibaca lalu membuka layar terkait. Tiap bagian menampilkan 5
+ * notifikasi pertama + "Lihat selengkapnya" agar daftar tetap ringkas. Tombol centang di top app
  * bar menandai semua dibaca (tampil bila ada yang baru).
  *
  * `desktopPage` (W9 · wali, T7 · tutor, P14 · pengelola, Figma "Notifikasi / …
@@ -99,8 +100,9 @@ function NotificationScreen<Kind extends string>({
   }
 
   const renderList = (items: AppNotification<Kind>[]) => (
-    <DashboardList>
-      {items.map((n) => (
+    <ExpandableList
+      items={items}
+      renderItem={(n) => (
         <ListItem
           key={n.id}
           /* Cadangan bila BE kelak menambah jenis di luar daftar ikon peran ini */
@@ -110,8 +112,8 @@ function NotificationScreen<Kind extends string>({
           chevron
           render={<button type="button" onClick={() => void open(n)} />}
         />
-      ))}
-    </DashboardList>
+      )}
+    />
   )
 
   const hasUnread = !!data && data.unread.length > 0

@@ -23,7 +23,7 @@ import {
   SheetTitle,
   toast,
 } from "@/components"
-import { DashboardList } from "@/features/dashboard/components"
+import { DashboardList, ExpandableList } from "@/features/dashboard/components"
 import { initialsOf } from "@/features/data-master/api"
 import { InfoCard, ProfileHeader } from "@/features/data-master/components"
 import {
@@ -183,8 +183,9 @@ function AccountBody({ account }: { account: AccountDetail }) {
                 </Button>
               </div>
               {account.students.length > 0 ? (
-                <DashboardList>
-                  {account.students.map((s) => (
+                <ExpandableList
+                  items={account.students}
+                  renderItem={(s) => (
                     <ListItem
                       key={s.id}
                       icon={<UserIcon />}
@@ -193,8 +194,8 @@ function AccountBody({ account }: { account: AccountDetail }) {
                       chevron
                       render={<Link to={`/pengelola/siswa/${s.id}`} />}
                     />
-                  ))}
-                </DashboardList>
+                  )}
+                />
               ) : (
                 <p className="border-grayscale-border-default bg-grayscale-surface-default p-ns-l text-subtitle text-grayscale-text-caption rounded-(--comp-radius-md) border leading-normal">
                   Belum ada siswa tertaut. Wali hanya bisa melihat data siswa
