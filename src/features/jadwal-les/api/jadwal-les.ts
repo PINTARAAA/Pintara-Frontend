@@ -15,6 +15,7 @@ import type {
   ScheduleSession,
   StopDecision,
   StopRequest,
+  StopRequestDetail,
   StopRequestStatus,
 } from "@/types/jadwal-les"
 
@@ -189,9 +190,27 @@ export const stopRequestsQuery = (status?: StopRequestStatus) =>
     queryFn: () => getStopRequests(status),
   })
 
+/* Detail satu pengajuan untuk layar Tinjau (TL-3); 404 not_found */
+export async function getStopRequest(id: string): Promise<StopRequestDetail> {
+  const { data } = await httpClient.get<StopRequestDetail>(
+    `/pengelola/pengajuan-berhenti/${encodeURIComponent(id)}`
+  )
+  return data
+}
+
+export const stopRequestQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["jadwal-les", "berhenti", "detail", id],
+    queryFn: () => getStopRequest(id),
+  })
+
+export const isStopRequestNotFoundError = (error: unknown) =>
+  isApiError(error) && error.code === "not_found"
+
 /*
- * Setujui "berhenti" → pasangan selesai dan sesi sejak tanggal berlaku
- * dibatalkan; setujui "cuti" → sesi dalam rentang cuti dibatalkan.
+ * Setujui "berhenti" → sesi sejak tanggal berlaku dibatalkan dan pasangan
+ * selesai saat tanggal itu tiba (BUG-07); setujui "cuti" → sesi dalam
+ * rentang cuti dibatalkan.
  */
 export async function decideStopRequest(
   id: string,

@@ -75,9 +75,21 @@ export type StopRequest = {
   reason: string
   status: StopRequestStatus
   submittedAt: Date
-  decidedAt?: Date
-  note?: string
+  decidedAt?: Date | null
+  note?: string | null
 }
+
+/* Jadwal rutin pasangan les yang terkena pengajuan; weekday 0 = Minggu */
+export type StopRoutine = {
+  id: string
+  subject: string
+  weekday: number
+  startTime: string
+  durationMinutes: number
+}
+
+/* GET /pengelola/pengajuan-berhenti/:id (TL-3): item daftar + jadwal rutin */
+export type StopRequestDetail = StopRequest & { routines: StopRoutine[] }
 
 export type StopRequestInput = {
   type: StopRequestType
