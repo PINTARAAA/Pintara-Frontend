@@ -1,7 +1,20 @@
 import * as React from "react"
-import { CheckIcon, FileTextIcon, UploadIcon, XIcon } from "lucide-react"
+import {
+  CheckIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  FileTextIcon,
+  UploadIcon,
+  XIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/styles"
 
@@ -19,6 +32,11 @@ import { cn } from "@/lib/styles"
  *               pesan error menggantikan helper
  * Komponen ini hanya tampilan + pemilih file; proses unggah diatur
  * pemanggil lewat `status` dan `progress`.
+ *
+ * Pratinjau: bila `file` berupa File gambar (JPG/PNG/…) atau PDF, kartu file
+ * menampilkan thumbnail (gambar) dan tombol "Lihat" yang membuka dialog
+ * pratinjau beserta "Buka di tab baru". URL blob dibuat lewat ref callback
+ * React 19 dan dicabut saat elemen dilepas.
  */
 type UploadStatus = "idle" | "uploading" | "success" | "error"
 
@@ -27,6 +45,95 @@ function formatFileSize(bytes: number) {
     return `${(bytes / (1024 * 1024)).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`
   }
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+type PreviewKind = "image" | "pdf"
+
+function previewKindOf(file: unknown): PreviewKind | null {
+  if (!(file instanceof File)) return null
+  if (file.type.startsWith("image/")) return "image"
+  if (file.type === "application/pdf") return "pdf"
+  return null
+}
+
+/* Ref callback yang memasang URL blob `file` ke src elemen, lalu mencabutnya */
+function useBlobSrc<T extends HTMLImageElement | HTMLIFrameElement>(
+  file: File
+) {
+  return React.useCallback(
+    (element: T | null) => {
+      if (!element) return
+      const url = URL.createObjectURL(file)
+      element.src = url
+      return () => URL.revokeObjectURL(url)
+    },
+    [file]
+  )
+}
+
+function openInNewTab(file: File) {
+  const url = URL.createObjectURL(file)
+  window.open(url, "_blank", "noopener")
+  /* Beri waktu tab baru memuat sebelum URL dicabut */
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+function FileThumbnail({ file }: { file: File }) {
+  const ref = useBlobSrc<HTMLImageElement>(file)
+  return (
+    <img
+      ref={ref}
+      alt=""
+      className="size-10 shrink-0 rounded-sm border border-grayscale-border-default object-cover"
+    />
+  )
+}
+
+function FilePreviewDialog({
+  file,
+  kind,
+  open,
+  onOpenChange,
+}: {
+  file: File
+  kind: PreviewKind
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const imageRef = useBlobSrc<HTMLImageElement>(file)
+  const frameRef = useBlobSrc<HTMLIFrameElement>(file)
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="gap-ns-l sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle className="truncate pr-ns-2xl">{file.name}</DialogTitle>
+        </DialogHeader>
+        <div className="flex max-h-[70vh] min-h-40 items-center justify-center overflow-hidden rounded-(--comp-radius-md) bg-grayscale-surface-subtitle">
+          {kind === "image" ? (
+            <img
+              ref={imageRef}
+              alt={`Pratinjau ${file.name}`}
+              className="max-h-[70vh] w-auto max-w-full object-contain"
+            />
+          ) : (
+            <iframe
+              ref={frameRef}
+              title={`Pratinjau ${file.name}`}
+              className="h-[70vh] w-full border-0"
+            />
+          )}
+        </div>
+        <Button
+          variant="tertiary"
+          className="w-fit justify-self-end"
+          onClick={() => openInNewTab(file)}
+        >
+          <ExternalLinkIcon aria-hidden="true" />
+          Buka di tab baru
+        </Button>
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 function FileUpload({
@@ -68,6 +175,7 @@ function FileUpload({
   const inputId = id ?? generatedId
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = React.useState(false)
+  const [previewOpen, setPreviewOpen] = React.useState(false)
   const errorId = `${inputId}-error`
   const helperId = `${inputId}-helper`
 
@@ -79,6 +187,8 @@ function FileUpload({
   }
 
   const showFile = file != null && status !== "idle"
+  const previewKind = status === "error" ? null : previewKindOf(file)
+  const previewFile = previewKind ? (file as File) : null
 
   return (
     <div
@@ -115,7 +225,11 @@ function FileUpload({
           )}
         >
           <div className="flex items-center gap-ns-s">
-            <FileTextIcon aria-hidden="true" className="size-6 shrink-0 text-grayscale-text-body" />
+            {previewKind === "image" && previewFile ? (
+              <FileThumbnail file={previewFile} />
+            ) : (
+              <FileTextIcon aria-hidden="true" className="size-6 shrink-0 text-grayscale-text-body" />
+            )}
             <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs">
               <p className="truncate text-subtitle font-bold text-grayscale-text-body">
                 {file.name}
@@ -124,6 +238,18 @@ function FileUpload({
                 {formatFileSize(file.size)}
               </p>
             </div>
+            {previewFile && (
+              <Button
+                variant="tertiary"
+                size="sm"
+                className="shrink-0"
+                aria-label={`Lihat ${file.name}`}
+                onClick={() => setPreviewOpen(true)}
+              >
+                <EyeIcon aria-hidden="true" />
+                Lihat
+              </Button>
+            )}
             {onRemove && (
               <button
                 type="button"
@@ -213,6 +339,15 @@ function FileUpload({
             </Button>
           )}
         </div>
+      )}
+
+      {previewFile && previewKind && (
+        <FilePreviewDialog
+          file={previewFile}
+          kind={previewKind}
+          open={previewOpen}
+          onOpenChange={setPreviewOpen}
+        />
       )}
 
       {error ? (
