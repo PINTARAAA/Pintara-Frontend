@@ -54,11 +54,13 @@ import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
  * berubah. Di lokal tanpa webhook, status baru berubah lewat job
  * rekonsiliasi BE tiap 5 menit (lihat TL-19).
  *
- * Bila popup Snap melaporkan sukses, layar berganti "Pembayaran sedang
- * dikonfirmasi" yang memberi tahu wali bahwa pembayarannya sudah diterima
- * dan konfirmasi memerlukan sekitar 5 menit. Nomor transaksi yang sudah
- * dibayar disimpan di sessionStorage agar pesan tetap tampil saat dimuat
- * ulang.
+ * Bila popup Snap melaporkan sukses, atau wali menekan "Saya Sudah
+ * Membayar", layar berganti "Pembayaran sedang dikonfirmasi" yang memberi
+ * tahu wali bahwa pembayarannya sudah diterima dan konfirmasi memerlukan
+ * sekitar 5 menit. Nomor transaksi itu disimpan di sessionStorage agar pesan
+ * tetap tampil saat dimuat ulang, dan popup Snap tidak lagi dibuka otomatis
+ * untuknya. Tombol manual diperlukan karena callback Snap hilang bila wali
+ * meninggalkan halaman sebelum popup melaporkan sukses.
  *
  * Desktop (≥ lg, frame "… (Desktop)"): Page header "Pembayaran" tanpa
  * tautan kembali, isi 560px di tengah, tombol hasil berukuran medium
@@ -112,6 +114,10 @@ function BayarTagihan() {
   const current = result.data?.payment.billId === billId ? result.data : null
   const { refetch } = result
   const [confirmedTrx, setConfirmedTrx] = React.useState(readConfirmed)
+  const markConfirmed = React.useCallback((trxId: string) => {
+    saveConfirmed(trxId)
+    setConfirmedTrx(trxId)
+  }, [])
 
   const setTrx = (value: string) =>
     setParams(
@@ -129,11 +135,9 @@ function BayarTagihan() {
       openMidtransPayment(payment)
         .then((outcome) => {
           /* Snap sukses: dana diterima Midtrans, tinggal konfirmasi BE */
-          if (outcome === "success") {
-            saveConfirmed(payment.id)
-            setConfirmedTrx(payment.id)
-          }
-          if (outcome !== "close") void refetch()
+          if (outcome === "success") markConfirmed(payment.id)
+          /* Juga saat ditutup: popup mungkin sempat menampilkan sukses */
+          void refetch()
         })
         .catch(() =>
           toast.error("Halaman pembayaran gagal dibuka", {
@@ -141,12 +145,13 @@ function BayarTagihan() {
           })
         )
     },
-    [refetch]
+    [refetch, markConfirmed]
   )
 
   /*
-   * Datang dari PayButton dengan transaksi menunggu → buka Snap sekali.
-   * State navigasi dibersihkan agar muat ulang tidak membuka popup lagi.
+   * Datang dari PayButton dengan transaksi menunggu → buka Snap sekali,
+   * kecuali transaksi itu sudah ditandai dibayar. State navigasi dibersihkan
+   * agar muat ulang tidak membuka popup lagi.
    */
   const shouldOpen =
     (location.state as { openGateway?: boolean } | null)?.openGateway === true
@@ -159,8 +164,16 @@ function BayarTagihan() {
       replace: true,
       state: null,
     })
-    openGateway(current.payment)
-  }, [shouldOpen, current, navigate, location.pathname, location.search, openGateway])
+    if (confirmedTrx !== current.payment.id) openGateway(current.payment)
+  }, [
+    shouldOpen,
+    current,
+    confirmedTrx,
+    navigate,
+    location.pathname,
+    location.search,
+    openGateway,
+  ])
 
   /* Bayar ulang sisa tagihan; gagal dimulai → hasil sebelumnya tampil lagi */
   const retry = (bill: Bill) => {
@@ -207,6 +220,7 @@ function BayarTagihan() {
         confirming={confirmedTrx === current.payment.id}
         checking={result.isFetching}
         onPay={() => openGateway(current.payment)}
+        onConfirmPaid={() => markConfirmed(current.payment.id)}
         onCheck={() => void refetch()}
         onBack={backToBills}
       />
@@ -262,14 +276,16 @@ function PendingPaymentScreen({
   confirming,
   checking,
   onPay,
+  onConfirmPaid,
   onCheck,
   onBack,
 }: {
   result: PaymentResult
-  /* Popup Snap sudah melaporkan sukses; menunggu konfirmasi BE */
+  /* Snap melaporkan sukses atau wali menyatakan sudah membayar */
   confirming: boolean
   checking: boolean
   onPay: () => void
+  onConfirmPaid: () => void
   onCheck: () => void
   onBack: () => void
 }) {
@@ -314,7 +330,9 @@ function PendingPaymentScreen({
             <Button size="lg" onClick={onPay} className={RESULT_BUTTON_DESKTOP}>
               Lanjutkan Pembayaran
             </Button>
-            {checkButton}
+            <Button variant="secondary" onClick={onConfirmPaid}>
+              Saya Sudah Membayar
+            </Button>
             <Button variant="tertiary" onClick={onBack}>
               Kembali ke Tagihan
             </Button>
@@ -346,7 +364,7 @@ function PendingPaymentScreen({
       >
         {confirming
           ? `Halaman ini diperbarui otomatis. Anda boleh meninggalkan halaman ini; status pembayaran juga tampil di Riwayat Pembayaran dalam sekitar ${CONFIRM_MINUTES} menit.`
-          : `Sudah membayar? Mohon tunggu sekitar ${CONFIRM_MINUTES} menit; status akan berubah otomatis tanpa perlu membayar ulang.`}
+          : `Sudah membayar? Tekan "Saya Sudah Membayar" dan tunggu sekitar ${CONFIRM_MINUTES} menit; status akan berubah otomatis tanpa perlu membayar ulang.`}
       </p>
     </ResultScreen>
   )
