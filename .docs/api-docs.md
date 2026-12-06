@@ -145,6 +145,7 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
 - **Usulan:** pilih salah satu, atau keduanya:
   1. `recordManualPayment` menolak dengan `409 payment_pending` (`details.payment`) selama ada transaksi gateway `menunggu` yang belum kedaluwarsa;
   2. sebelum mencatat pembayaran manual, BE membatalkan transaksi itu di Midtrans (`POST /v2/:orderId/cancel` atau `/expire`) lalu menandainya `kedaluwarsa`.
+  Tambahan: saat transaksi gateway dibuat atau selesai, kirim `notifications.invalidate(<id pengelola>, 'tagihan')` (event SSE yang sudah ada) agar layar pengelola langsung menonaktifkan/mengaktifkan Catat Pembayaran tanpa menunggu polling.
   Kasus `overpaid` saat ini sudah memberi notifikasi "Pembayaran perlu ditinjau" ke pengelola, tetapi pengembalian dana tetap manual.
 - **FE sementara:** tombol Catat Pembayaran Manual dan Simpan Pembayaran dinonaktifkan selama ada transaksi `menunggu` (halaman memeriksa ulang tiap 10 detik); di sisi wali, transaksi menunggu untuk tagihan yang sudah lunas ditandai tidak perlu dibayar; transaksi `gagal` karena melebihi sisa tagihan menampilkan arahan menghubungi pengelola. Penahanan di FE tidak mencegah panggilan API langsung, jadi pemeriksaan tetap dibutuhkan di BE.
 
