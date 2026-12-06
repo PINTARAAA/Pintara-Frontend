@@ -12,6 +12,7 @@ import {
   isReportNotFoundError,
   studentBillQuery,
 } from "@/features/keuangan/api"
+import { channelLabel } from "@/features/tagihan/lib"
 import type { BillPayment } from "@/types/keuangan"
 import { formatRupiah, formatDayMonth } from "@/lib/format"
 
@@ -30,9 +31,23 @@ import { formatRupiah, formatDayMonth } from "@/lib/format"
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 const PAYMENT_STATUS: Record<BillPayment["status"], string> = {
+  menunggu: "Menunggu pembayaran",
   berhasil: "Berhasil",
   kedaluwarsa: "Kedaluwarsa",
   gagal: "Gagal",
+}
+
+/*
+ * "6 Des · VA BCA · Berhasil". Kanal Midtrans (channel) lebih spesifik
+ * daripada metode; pembayaran yang dicatat pengelola diberi label manual.
+ */
+function paymentLabel(p: BillPayment) {
+  const method = p.channel ? channelLabel(p.channel) : p.method
+  const status =
+    p.source === "pengelola" || p.manual
+      ? "Dicatat manual"
+      : PAYMENT_STATUS[p.status] ?? p.status
+  return `${formatDayMonth(p.createdAt)} · ${method} · ${status}`
 }
 
 function Row({
@@ -177,7 +192,7 @@ function RincianTagihan() {
                       .map((p) => (
                         <Row
                           key={p.id}
-                          label={`${formatDayMonth(p.createdAt)} · ${p.method} · ${p.manual ? "Dicatat manual" : PAYMENT_STATUS[p.status]}`}
+                          label={paymentLabel(p)}
                           value={formatRupiah(
                             p.status === "berhasil" ? p.amount : 0
                           )}

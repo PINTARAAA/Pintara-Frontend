@@ -23,6 +23,24 @@ export const PAYMENT_STATUS: Record<
   gagal: { label: "Gagal", className: "text-grayscale-text-negative" },
 }
 
+/* Kanal Midtrans → label singkat: "bca_va" → "VA BCA" */
+const CHANNEL_LABEL: Record<string, string> = {
+  qris: "QRIS",
+  gopay: "GoPay",
+  shopeepay: "ShopeePay",
+  credit_card: "Kartu kredit",
+  bca_va: "VA BCA",
+  bni_va: "VA BNI",
+  bri_va: "VA BRI",
+  cimb_va: "VA CIMB",
+  permata_va: "VA Permata",
+  echannel: "Mandiri Bill",
+  other_va: "Virtual Account",
+}
+
+export const channelLabel = (channel: string) =>
+  CHANNEL_LABEL[channel] ?? channel.replace(/_/g, " ").toUpperCase()
+
 /* Nama metode ringkas untuk daftar: "Virtual Account BCA" → "VA BCA" */
 export const shortMethod = (method: PaymentMethod) =>
   method === "Virtual Account BCA" ? "VA BCA" : method

@@ -5,6 +5,7 @@ import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
 import {
+  AlertBanner,
   DetailScreen,
   Button,
   DataState,
@@ -41,6 +42,9 @@ import { formatRupiah } from "@/lib/format"
  * hari ini) → Metode (tetap "Tunai di LBB") → Bukti pembayaran (opsional;
  * JPG/PNG/PDF maks. 5 MB). Setelah tersimpan kembali ke Rincian Tagihan
  * dengan toast.
+ *
+ * Bila wali masih punya transaksi Midtrans "menunggu", tampil peringatan
+ * agar dana tidak tertarik dua kali (BE belum membatalkan transaksi itu).
  *
  * Kesepakatan tim: wali membayar tunai langsung ke pengelola LBB, jadi opsi
  * "Transfer bank" dihapus dan metode tidak bisa dipilih. Riwayat lama yang
@@ -110,6 +114,8 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const goBack = useGoBack()
   const queryClient = useQueryClient()
   const remaining = billRemaining(bill)
+  /* Transaksi Midtrans yang belum selesai (lihat BE-1 di .docs/api-docs.md) */
+  const pending = bill.payments.find((p) => p.status === "menunggu")
 
   const [amount, setAmount] = React.useState(remaining)
   const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
@@ -220,6 +226,14 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
           Sisa tagihan {formatRupiah(remaining)}
         </p>
       </div>
+
+      {pending && (
+        <AlertBanner
+          status="warning"
+          title="Wali sedang membayar lewat aplikasi"
+          description={`Transaksi ${pending.id} sebesar ${formatRupiah(pending.amount)} masih menunggu pembayaran${pending.expiresAt ? ` hingga ${format(pending.expiresAt, "d MMM, HH.mm", { locale: localeId })}` : ""}. Bila wali tetap menyelesaikannya setelah pembayaran tunai dicatat, dananya bisa tertarik dua kali. Pastikan wali tidak melanjutkan pembayaran online.`}
+        />
+      )}
 
       <form
         noValidate
