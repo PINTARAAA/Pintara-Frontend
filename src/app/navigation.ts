@@ -78,7 +78,17 @@ export const ROLE_NAV: Record<
   pengelola: {
     main: [
       { label: "Beranda", to: "/", icon: HouseIcon, end: true },
-      { label: "Pendaftaran", to: "/pengelola/pendaftaran", icon: UserPlusIcon },
+      {
+        label: "Pendaftaran",
+        to: "/pengelola/pendaftaran",
+        icon: UserPlusIcon,
+        activeOn: ["/pengelola/konsultasi"],
+        /* Anak pertama sama dengan tujuan induk */
+        children: [
+          { label: "Pendaftaran", to: "/pengelola/pendaftaran" },
+          { label: "Konsultasi", to: "/pengelola/konsultasi" },
+        ],
+      },
       { label: "Les", to: "/pengelola/les", icon: CalendarIcon },
       { label: "Keuangan", to: "/pengelola/keuangan", icon: WalletIcon },
     ],
@@ -108,7 +118,16 @@ export const ROLE_SIDEBAR: Partial<
       {
         label: "Operasional",
         items: [
-          { label: "Pendaftaran", to: "/pengelola/pendaftaran", icon: UserPlusIcon },
+          {
+            label: "Pendaftaran",
+            to: "/pengelola/pendaftaran",
+            icon: UserPlusIcon,
+            activeOn: ["/pengelola/konsultasi"],
+            children: [
+              { label: "Pendaftaran", to: "/pengelola/pendaftaran" },
+              { label: "Konsultasi", to: "/pengelola/konsultasi" },
+            ],
+          },
           { label: "Les", to: "/pengelola/les", icon: CalendarIcon },
           { label: "Presensi", to: "/pengelola/presensi", icon: ClipboardCheckIcon },
           { label: "Keuangan", to: "/pengelola/keuangan", icon: WalletIcon },

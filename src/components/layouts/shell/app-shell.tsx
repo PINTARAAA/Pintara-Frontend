@@ -1,5 +1,6 @@
 import * as React from "react"
 import type { LucideIcon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 import {
   NavLink,
   Outlet,
@@ -18,6 +19,7 @@ import {
   SidebarNav,
   SidebarNavItem,
   SidebarToggle,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks"
 import { cn } from "@/lib/styles"
@@ -44,6 +46,8 @@ import { cn } from "@/lib/styles"
  *
  * Navigasi tidak ikut di-render ulang saat berpindah halaman.
  */
+type NavSubItem = { label: string; to: string }
+
 type NavItem = {
   label: string
   to: string
@@ -57,6 +61,13 @@ type NavItem = {
    * tetap aktif di /tutor/penawaran (dibuka dari tugas Beranda)
    */
   activeOn?: string[]
+  /*
+   * Sub-menu sidebar bertingkat (hanya desktop). Induk tetap menaut ke `to`,
+   * otomatis terbuka saat salah satu anak aktif. Bottom navigation mobile
+   * memakai menu induk apa adanya; halaman anak dijangkau lewat sub-nav di
+   * dalam layar.
+   */
+  children?: NavSubItem[]
 }
 
 /* Grup menu sidebar desktop; label opsional tampil sebagai judul kecil */
@@ -151,15 +162,18 @@ function useShellSidebar({ collapsible }: { collapsible: boolean }) {
   }
 }
 
+/* Cocok bila URL sama persis atau berada di bawah path ini */
+function matchesPath(pathname: string, path: string) {
+  return pathname === path || pathname.startsWith(`${path}/`)
+}
+
 function useIsActive(item: NavItem) {
   const match = useMatch({ path: item.to, end: item.end ?? false }) != null
   const { pathname } = useLocation()
   return (
     match ||
-    (item.activeOn?.some(
-      (path) => pathname === path || pathname.startsWith(`${path}/`)
-    ) ??
-      false)
+    item.children?.some((child) => matchesPath(pathname, child.to)) ||
+    (item.activeOn?.some((path) => matchesPath(pathname, path)) ?? false)
   )
 }
 
@@ -176,14 +190,101 @@ function BottomItem({ item }: { item: NavItem }) {
 }
 
 function SideItem({ item }: { item: NavItem }) {
+  const active = useIsActive(item)
+  if (item.children?.length) {
+    return <SideGroupItem item={item} active={active} />
+  }
+
   const Icon = item.icon
   return (
     <SidebarNavItem
       icon={<Icon />}
       label={item.sidebarLabel ?? item.label}
-      active={useIsActive(item)}
+      active={active}
       render={<NavLink to={item.to} end={item.end} />}
     />
+  )
+}
+
+/*
+ * Menu sidebar bertingkat: baris induk tetap menaut ke `item.to`, tombol
+ * panah membuka/menutup daftar anak. Terbuka otomatis saat salah satu anak
+ * aktif (termasuk saat halaman dibuka langsung lewat tautan/notifikasi).
+ */
+function SideGroupItem({
+  item,
+  active,
+}: {
+  item: NavItem
+  active: boolean
+}) {
+  const Icon = item.icon
+  const { pathname } = useLocation()
+  const { collapsed } = useSidebar()
+  const hasActiveChild =
+    item.children?.some((child) => matchesPath(pathname, child.to)) ?? false
+  const [open, setOpen] = React.useState(hasActiveChild)
+  const [seen, setSeen] = React.useState(pathname)
+  if (seen !== pathname) {
+    setSeen(pathname)
+    if (hasActiveChild) setOpen(true)
+  }
+
+  /* Rail sempit: submenu tidak muat, tampilkan menu induk saja */
+  if (collapsed) {
+    return (
+      <SidebarNavItem
+        icon={<Icon />}
+        label={item.sidebarLabel ?? item.label}
+        active={active}
+        render={<NavLink to={item.to} end={item.end} />}
+      />
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-ns-3xs">
+      <div className="relative">
+        <SidebarNavItem
+          icon={<Icon />}
+          label={item.sidebarLabel ?? item.label}
+          active={active}
+          render={<NavLink to={item.to} end={item.end} />}
+          className="pr-11"
+        />
+        <button
+          type="button"
+          aria-label={open ? "Tutup submenu" : "Buka submenu"}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="absolute inset-y-0 right-ns-s flex w-8 items-center justify-center rounded-(--comp-radius-sm) text-grayscale-text-body outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+        >
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={cn("size-4 transition-transform", open && "rotate-180")}
+          />
+        </button>
+      </div>
+      {open && (
+        <div className="flex flex-col gap-ns-3xs">
+          {item.children?.map((child) => (
+            <SidebarNavItem
+              key={child.to}
+              icon={
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-current"
+                />
+              }
+              label={child.label}
+              active={matchesPath(pathname, child.to)}
+              render={<NavLink to={child.to} end />}
+              className="h-10 pl-ns-3xl"
+            />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

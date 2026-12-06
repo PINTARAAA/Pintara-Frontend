@@ -62,10 +62,11 @@ const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType
 /* Layar turunan per peran (di luar tab navigasi) */
 const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
   pengelola: [
-    /* P2b · Konsultasi calon wali dari landing page (temuan #44) */
+    /* P2b · Konsultasi calon wali dari landing page (temuan #44) —
+       submenu Pendaftaran (sidebar desktop, sub-nav di layar) */
     {
       path: "konsultasi",
-      handle: { title: "Konsultasi Calon Wali", hideBottomNav: true },
+      handle: { title: "Konsultasi" },
       lazy: () => import("@/pages/konsultasi/daftar-konsultasi").then(toRoute),
     },
     {

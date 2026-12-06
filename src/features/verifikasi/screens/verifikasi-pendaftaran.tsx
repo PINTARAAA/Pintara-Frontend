@@ -1,344 +1,237 @@
-import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import {
-  FilterIcon,
-  MessageCircleIcon,
-  SearchIcon,
-  UserIcon,
-  UserPlusIcon,
-} from "lucide-react"
-import { Link, useSearchParams } from "react-router"
+import { SearchIcon, UserIcon, UserPlusIcon } from "lucide-react"
+import { Link } from "react-router"
 
 import {
-  TabScreen,
+  DataTable,
   DataState,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-  Input,
-  List,
+  DetailScreen,
   ListItem,
-  Tabs,
-  TabsCount,
-  TabsList,
-  TabsTrigger,
+  StatusBadge,
+  createDataTableColumnHelper,
+  type FilterValues,
 } from "@/components"
-import {
-  ExpandableList,
-  NotificationButton,
-} from "@/features/dashboard/components"
-
-import { consultationsQuery } from "@/features/konsultasi/api"
+import { PendaftaranSubnav } from "@/features/verifikasi/components"
+import { usePendaftaranFilter } from "@/features/verifikasi/hooks"
 import { gradeLabel, registrationsQuery } from "@/features/verifikasi/api"
+import { formatDate, formatDaysAgo } from "@/lib/format"
 import type {
   Level,
   PengelolaRegistration,
   RegistrationStatus,
 } from "@/types/verifikasi"
-import { getErrorMessage } from "@/lib/api"
-import { formatDaysAgo } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
 
 /*
- * P2 · Verifikasi Pendaftaran (tab pengelola) · Figma "Verifikasi
- * Pendaftaran / Daftar" dan "/ Kosong".
+ * P2 · Verifikasi Pendaftaran (submenu Pendaftaran) · Figma "Verifikasi
+ * Pendaftaran / Daftar".
  *
- * Kolom cari (nama siswa atau wali) + tombol filter jenjang → tab Menunggu
- * (counter) · Terverifikasi · Ditolak → daftar pendaftar (ketuk → detail).
- * Tab, kata kunci, dan jenjang disimpan di ?tab=…&q=…&jenjang=….
- * Di tab Menunggu, kartu Konsultasi calon wali (temuan #44) membuka daftar
- * permintaan dari landing page beserta jumlah yang masih baru.
+ * Satu tabel semua status (kolom Status), bukan tab status. Toolbar Data
+ * Table: cari nama siswa/wali + filter Status · Jenjang dalam sheet.
+ * Status tetap bisa difilter karena BE mengembalikan semua pendaftaran bila
+ * `status` tidak dikirim (lihat .docs/backend-pendaftaran-semua-status.md).
+ * Ketuk baris → detail verifikasi.
  *
- * Desktop (Figma "… / Daftar (Desktop)" dan "/ Kosong (Desktop)"): Page
- * header "Pendaftaran"; tab di kiri dan kolom cari + filter di kanan dalam
- * satu baris; daftar selebar konten.
+ * Desktop (Figma "… / Daftar (Desktop)"): Page header "Pendaftaran" tanpa
+ * tautan kembali; submenu Pendaftaran · Konsultasi ada di sidebar.
  */
-const TABS: { value: RegistrationStatus; param: string; label: string }[] = [
-  { value: "menunggu_verifikasi", param: "menunggu", label: "Menunggu" },
-  { value: "terverifikasi", param: "terverifikasi", label: "Terverifikasi" },
-  { value: "ditolak", param: "ditolak", label: "Ditolak" },
+const STATUS_OPTIONS: { value: RegistrationStatus; label: string }[] = [
+  { value: "menunggu_verifikasi", label: "Menunggu" },
+  { value: "terverifikasi", label: "Terverifikasi" },
+  { value: "ditolak", label: "Ditolak" },
 ]
 const LEVELS: Level[] = ["SD", "SMP", "SMA"]
-const ALL = "semua"
 
-const EMPTY: Record<
-  RegistrationStatus,
-  { title: string; description: string }
-> = {
-  menunggu_verifikasi: {
-    title: "Tidak ada pendaftar menunggu",
-    description: "Pendaftaran baru dari wali murid akan muncul di sini.",
-  },
-  terverifikasi: {
-    title: "Belum ada pendaftaran terverifikasi",
-    description: "Pendaftaran yang Anda verifikasi akan muncul di sini.",
-  },
-  ditolak: {
-    title: "Belum ada pendaftaran ditolak",
-    description: "Pendaftaran yang Anda tolak akan muncul di sini.",
-  },
-}
+const registrationColumn = createDataTableColumnHelper<PengelolaRegistration>()
 
-function VerifikasiPendaftaran() {
-  const [params, setParams] = useSearchParams()
-  const tab = TABS.find((t) => t.param === params.get("tab")) ?? TABS[0]
-  const query = params.get("q") ?? ""
-  const levelParam = params.get("jenjang")?.toUpperCase()
-  const level = LEVELS.find((l) => l === levelParam)
-
-  const unread = usePengelolaUnreadNotifications()
-
-  const list = useQuery({
-    ...registrationsQuery({ status: tab.value, query, level }),
-    placeholderData: keepPreviousData,
-  })
-
-  const update = (next: { tab?: string; q?: string; jenjang?: string }) => {
-    const merged = {
-      tab: next.tab ?? tab.param,
-      q: next.q ?? query,
-      jenjang: next.jenjang ?? level?.toLowerCase() ?? ALL,
-    }
-    const search = new URLSearchParams()
-    if (merged.tab !== TABS[0].param) search.set("tab", merged.tab)
-    if (merged.q.trim()) search.set("q", merged.q.trim())
-    if (merged.jenjang !== ALL) search.set("jenjang", merged.jenjang)
-    setParams(search, { replace: true })
-  }
-
-  const filtered = Boolean(query.trim() || level)
-
-  return (
-    <Tabs
-      value={tab.param}
-      onValueChange={(value) => update({ tab: value as string })}
-      className="contents"
-    >
-      <TabScreen
-        title="Pendaftaran"
-        desktopHeader="page"
-        action={
-          <NotificationButton to="/pengelola/notifikasi" unread={unread} />
-        }
-        subheader={
-          <div className="gap-ns-s lg:gap-ns-2xl flex flex-col wide:flex-row wide:items-end wide:justify-between">
-            <div className="gap-ns-s lg:gap-ns-m flex items-end wide:w-95">
-              <SearchField value={query} onCommit={(q) => update({ q })} />
-              <LevelFilter
-                value={level}
-                onValueChange={(v) => update({ jenjang: v })}
-              />
-            </div>
-            <TabsList className="border-grayscale-border-default w-full border-b *:-mb-px wide:order-first wide:w-105">
-              {TABS.map((t) => (
-                <TabsTrigger key={t.param} value={t.param}>
-                  {t.label}
-                  {t.value === "menunggu_verifikasi" &&
-                    (list.data?.counts.menunggu_verifikasi ?? 0) > 0 && (
-                      <TabsCount>
-                        {list.data?.counts.menunggu_verifikasi}
-                      </TabsCount>
-                    )}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-        }
+const columns = registrationColumn.columns([
+  registrationColumn.accessor((r) => r.student.name, {
+    id: "student",
+    header: "Siswa",
+    cell: ({ row }) => (
+      <Link
+        to={`/pengelola/pendaftaran/${row.original.id}`}
+        className="font-bold text-primary-text-primary hover:underline"
       >
-        {tab.value === "menunggu_verifikasi" && <ConsultationEntry />}
-        {list.isPending ? (
-          <DataState state="loading" loadingLabel="Memuat pendaftaran…" />
-        ) : list.isError ? (
-          <DataState
-            state="error"
-            title="Pendaftaran gagal dimuat"
-            description={getErrorMessage(list.error)}
-            action={{ label: "Coba lagi", onClick: () => list.refetch() }}
-          />
-        ) : list.data.items.length > 0 ? (
-          <div
-            aria-busy={list.isPlaceholderData}
-            className={cn(
-              "gap-ns-m flex flex-col transition-opacity",
-              list.isPlaceholderData && "opacity-60"
-            )}
-          >
-            <p className="text-caption text-grayscale-text-caption leading-normal">
-              {tab.value === "menunggu_verifikasi"
-                ? "Diurutkan dari yang paling lama menunggu"
-                : "Diurutkan dari yang terbaru"}
-            </p>
-            <ExpandableList
-              key={params.toString()}
-              items={list.data.items}
-              renderItem={(r) => (
-                <RegistrationItem key={r.id} registration={r} />
-              )}
-            />
-          </div>
-        ) : filtered ? (
-          <DataState
-            state="empty"
-            icon={<SearchIcon />}
-            title="Pendaftaran tidak ditemukan"
-            description="Tidak ada pendaftaran yang cocok dengan pencarian atau filter jenjang."
-            action={{
-              label: "Hapus pencarian & filter",
-              onClick: () => update({ q: "", jenjang: ALL }),
-            }}
-          />
-        ) : (
-          <DataState
-            state="empty"
-            icon={<UserPlusIcon />}
-            {...EMPTY[tab.value]}
-          />
-        )}
-      </TabScreen>
-    </Tabs>
-  )
+        {row.original.student.name}
+      </Link>
+    ),
+  }),
+  registrationColumn.accessor((r) => gradeLabel(r.student), {
+    id: "grade",
+    header: "Jenjang",
+    cell: ({ row }) => gradeLabel(row.original.student),
+  }),
+  registrationColumn.accessor((r) => r.needs.subjects.join(", "), {
+    id: "subjects",
+    header: "Mata pelajaran",
+    cell: ({ row }) => row.original.needs.subjects.join(", "),
+  }),
+  registrationColumn.accessor((r) => r.parent.name, {
+    id: "parent",
+    header: "Wali",
+    cell: ({ row }) => row.original.parent.name,
+  }),
+  registrationColumn.accessor((r) => r.submittedAt, {
+    id: "submittedAt",
+    header: "Dikirim",
+    cell: ({ row }) => {
+      const r = row.original
+      const when =
+        r.status === "terverifikasi" && r.verifiedAt
+          ? `diverifikasi ${formatDaysAgo(r.verifiedAt)}`
+          : r.status === "ditolak" && r.rejection
+            ? `ditolak ${formatDaysAgo(r.rejection.at)}`
+            : formatDaysAgo(r.submittedAt)
+      return (
+        <div className="flex flex-col gap-ns-2xs">
+          <span>{formatDate(r.submittedAt)}</span>
+          <span className="text-caption text-grayscale-text-caption">
+            {when}
+          </span>
+        </div>
+      )
+    },
+  }),
+  registrationColumn.accessor((r) => r.status, {
+    id: "status",
+    header: "Status",
+    cell: ({ row }) => (
+      <StatusBadge category="pendaftaran" status={row.original.status} />
+    ),
+  }),
+])
+
+const toFilterPatch = (values: FilterValues) => {
+  const str = (v: FilterValues[string]) => (typeof v === "string" ? v : "")
+  return {
+    jenjang: str(values.jenjang),
+    status: str(values.status),
+  }
 }
 
-/* Kartu masuk ke Konsultasi calon wali; galat cukup menyembunyikan jumlah */
-function ConsultationEntry() {
-  const consultations = useQuery(consultationsQuery())
-  const fresh = (consultations.data ?? []).filter(
-    (c) => c.status === "baru",
-  ).length
-  return (
-    <List>
-      <ListItem
-        icon={<MessageCircleIcon />}
-        title="Konsultasi calon wali"
-        description={
-          consultations.isSuccess
-            ? fresh > 0
-              ? `${fresh} permintaan baru perlu dihubungi`
-              : "Tidak ada permintaan baru"
-            : "Permintaan dari formulir konsultasi di landing page"
-        }
-        chevron
-        render={<Link to="/pengelola/konsultasi" />}
-      />
-    </List>
-  )
-}
-
-function RegistrationItem({
-  registration: r,
-}: {
-  registration: PengelolaRegistration
-}) {
+/* Ringkasan satu baris untuk kartu mobile */
+function describe(r: PengelolaRegistration) {
   const when =
     r.status === "terverifikasi" && r.verifiedAt
       ? `diverifikasi ${formatDaysAgo(r.verifiedAt)}`
       : r.status === "ditolak" && r.rejection
         ? `ditolak ${formatDaysAgo(r.rejection.at)}`
         : formatDaysAgo(r.submittedAt)
-
-  return (
-    <ListItem
-      icon={<UserIcon />}
-      title={`${r.student.name} · ${gradeLabel(r.student)}`}
-      description={`${r.needs.subjects.join(", ")} · Wali: ${r.parent.name} · ${when}`}
-      chevron
-      render={<Link to={`/pengelola/pendaftaran/${r.id}`} />}
-    />
-  )
+  return [
+    gradeLabel(r.student),
+    r.needs.subjects.join(", "),
+    `Wali: ${r.parent.name}`,
+    when,
+  ].join(" · ")
 }
 
-/* Kolom cari: kata kunci diterapkan 300 ms setelah berhenti mengetik */
-function SearchField({
-  value,
-  onCommit,
-}: {
-  value: string
-  onCommit: (value: string) => void
-}) {
-  const [draft, setDraft] = React.useState(value)
-  const commit = React.useEffectEvent((next: string) => onCommit(next))
+function VerifikasiPendaftaran() {
+  const { filter, update, reset, filtered } = usePendaftaranFilter()
 
-  /* Ikuti perubahan dari luar (mis. tombol "Hapus pencarian") */
-  const [synced, setSynced] = React.useState(value)
-  if (value !== synced) {
-    setSynced(value)
-    setDraft(value)
+  const list = useQuery({
+    ...registrationsQuery({ query: filter.query, level: filter.level }),
+    placeholderData: keepPreviousData,
+  })
+
+  /* Filter status diterapkan di klien: daftar memuat semua status */
+  const rows = (list.data?.items ?? []).filter(
+    (r) => !filter.status || r.status === filter.status
+  )
+  const counts = list.data?.counts
+
+  const filterValues: FilterValues = {
+    jenjang: filter.level ?? "",
+    status: filter.status ?? "",
   }
 
-  React.useEffect(() => {
-    if (draft.trim() === value.trim()) return
-    const timer = window.setTimeout(() => commit(draft), 300)
-    return () => window.clearTimeout(timer)
-  }, [draft, value])
-
   return (
-    <div className="relative min-w-0 flex-1">
-      <Input
-        type="search"
-        aria-label="Cari nama siswa atau wali"
-        placeholder="Cari nama siswa atau wali"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        className="pr-12"
-      />
-      <SearchIcon
-        aria-hidden="true"
-        className="right-ns-l text-grayscale-text-body pointer-events-none absolute top-1/2 size-5 -translate-y-1/2"
-      />
-    </div>
-  )
-}
-
-/* Tombol filter 48px: pilih jenjang, titik biru bila filter aktif */
-function LevelFilter({
-  value,
-  onValueChange,
-}: {
-  value: Level | undefined
-  onValueChange: (value: string) => void
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Filter jenjang: ${value ?? "Semua jenjang"}`}
-        className="border-grayscale-border-default bg-grayscale-surface-default text-grayscale-text-body hover:border-grayscale-border-darker focus-visible:ring-primary-border-lighter data-popup-open:border-primary-border-default relative flex size-12 shrink-0 items-center justify-center rounded-(--comp-radius-md) border outline-none focus-visible:ring-2"
-      >
-        <FilterIcon aria-hidden="true" className="size-5" />
-        {value && (
-          <span
-            aria-hidden="true"
-            className="bg-primary-surface-default absolute top-2.5 right-2.5 size-2 rounded-full"
-          />
+    <DetailScreen
+      title="Pendaftaran"
+      backLabel={null}
+      desktopHeader="page"
+      desktopWidth="wide"
+      subheader={<PendaftaranSubnav />}
+      desktopSubheader="hidden"
+    >
+      <div
+        aria-busy={list.isPlaceholderData}
+        className={cn(
+          "flex flex-col transition-opacity",
+          list.isPlaceholderData && "opacity-60"
         )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-48">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Jenjang</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={value?.toLowerCase() ?? ALL}
-            onValueChange={(v) => onValueChange(v as string)}
-          >
-            <DropdownMenuRadioItem value={ALL} className="min-h-12">
-              Semua jenjang
-            </DropdownMenuRadioItem>
-            {LEVELS.map((l) => (
-              <DropdownMenuRadioItem
-                key={l}
-                value={l.toLowerCase()}
-                className="min-h-12"
-              >
-                {l}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      >
+        <DataTable
+          columns={columns}
+          data={rows}
+          getRowId={(r) => r.id}
+          manualPagination={false}
+          manualSorting={false}
+          defaultPageSize={8}
+          pageSizeOptions={[8, 16, 24, 48]}
+          itemLabel="pendaftaran"
+          searchValue={filter.query}
+          onSearchChange={(q) => update({ q })}
+          searchPlaceholder="Cari nama siswa atau wali"
+          filters={[
+            {
+              id: "status",
+              label: "Status",
+              options: STATUS_OPTIONS.map((s) => ({
+                value: s.value,
+                label:
+                  counts && counts[s.value] > 0
+                    ? `${s.label} (${counts[s.value]})`
+                    : s.label,
+              })),
+            },
+            {
+              id: "jenjang",
+              label: "Jenjang",
+              options: LEVELS.map((l) => ({ value: l, label: l })),
+            },
+          ]}
+          filterValues={filterValues}
+          onFilterChange={(values) => update(toFilterPatch(values))}
+          filterTitle="Filter pendaftaran"
+          isLoading={list.isPending}
+          isError={list.isError}
+          onRetry={() => list.refetch()}
+          emptyState={
+            <DataState
+              state="empty"
+              icon={filtered ? <SearchIcon /> : <UserPlusIcon />}
+              title={
+                filtered
+                  ? "Pendaftaran tidak ditemukan"
+                  : "Belum ada pendaftaran"
+              }
+              description={
+                filtered
+                  ? "Tidak ada pendaftaran yang cocok dengan pencarian atau filter."
+                  : "Pendaftaran baru dari wali murid akan muncul di sini."
+              }
+              action={
+                filtered
+                  ? { label: "Hapus pencarian & filter", onClick: reset }
+                  : undefined
+              }
+            />
+          }
+          renderListItem={(r) => (
+            <ListItem
+              key={r.id}
+              icon={<UserIcon />}
+              title={r.student.name}
+              description={describe(r)}
+              badge={<StatusBadge category="pendaftaran" status={r.status} />}
+              chevron
+              render={<Link to={`/pengelola/pendaftaran/${r.id}`} />}
+            />
+          )}
+        />
+      </div>
+    </DetailScreen>
   )
 }
 

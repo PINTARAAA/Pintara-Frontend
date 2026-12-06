@@ -11,6 +11,7 @@ import {
   rowSelectionFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
+  sortFn_datetime,
   sortFn_text,
   tableFeatures,
   type RowData,
@@ -38,6 +39,7 @@ export const dataTableFeatures = tableFeatures({
   },
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
     text: sortFn_text,
   },
 })
