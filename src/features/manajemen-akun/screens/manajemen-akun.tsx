@@ -1,25 +1,21 @@
-import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { PlusIcon, SearchIcon, UserIcon } from "lucide-react"
+import { SearchIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
+  DataTable,
   DetailScreen,
-  Button,
   StatusBadge,
   DataState,
-  Input,
   ListItem,
   Tabs,
   TabsContent,
   TabsCount,
   TabsList,
   TabsTrigger,
-  TopAppBarButton,
+  createDataTableColumnHelper,
 } from "@/components"
-import { MasterList } from "@/features/data-master/components"
 import { accountsQuery } from "@/features/manajemen-akun/api"
-import { getErrorMessage } from "@/lib/api"
 import type {
   AccountList,
   AccountRole,
@@ -30,13 +26,17 @@ import { cn } from "@/lib/styles"
 /*
  * P10 · Manajemen Akun · Figma "Manajemen Akun / Daftar".
  *
- * Kolom cari (nama, email, username) → tab Wali · Tutor · Pengelola dengan
- * jumlah → daftar akun (email · siswa tertaut; nonaktif = badge). Tombol +
- * → Tambah Akun (peran mengikuti tab). Disimpan di ?peran=…&q=….
+ * Tab Wali · Tutor · Pengelola dengan jumlah → tabel (desktop) / daftar kartu
+ * (mobile) berisi kolom Akun · Email · (Siswa tertaut, khusus Wali) · Status,
+ * dengan pencarian & paginasi dari Data Table. Tombol + → Tambah Akun (peran
+ * mengikuti tab). Disimpan di ?peran=…&q=….
+ *
+ * Pencarian diproses server (query BE). Paginasi & sorting di klien karena
+ * `GET /pengelola/akun` mengembalikan seluruh item per peran; saat BE menambah
+ * page/limit/sort, cukup hapus `manualPagination`/`manualSorting`.
  *
  * Desktop (Figma "Manajemen Akun / Daftar (Desktop)"): Page header tanpa
- * tautan kembali dengan tombol Tambah Akun; tab (420px) di kiri dan kolom
- * cari (360px) di kanan dalam satu baris; daftar selebar konten.
+ * tautan kembali dengan tombol Tambah Akun; tab di subheader.
  */
 const ROLES: { value: AccountRole; label: string }[] = [
   { value: "wali", label: "Wali" },
@@ -44,6 +44,50 @@ const ROLES: { value: AccountRole; label: string }[] = [
   { value: "pengelola", label: "Pengelola" },
 ]
 
+const accountColumn = createDataTableColumnHelper<AccountRow>()
+
+function buildColumns(role: AccountRole) {
+  return accountColumn.columns([
+    accountColumn.accessor("name", {
+      header: "Akun",
+      cell: ({ row }) => (
+        <Link
+          to={`/pengelola/akun/${row.original.id}`}
+          className="font-bold text-primary-text-primary hover:underline"
+        >
+          {row.getValue("name")}
+        </Link>
+      ),
+    }),
+    accountColumn.accessor("email", {
+      header: "Email",
+      cell: ({ row }) => (
+        <span className="break-all">{row.getValue("email")}</span>
+      ),
+    }),
+    ...(role === "wali"
+      ? [
+          accountColumn.accessor("students", {
+            header: "Siswa tertaut",
+            cell: ({ row }) => {
+              const students = row.getValue("students") as number
+              return students > 0
+                ? `${students} siswa`
+                : "belum tertaut"
+            },
+          }),
+        ]
+      : []),
+    accountColumn.accessor("status", {
+      header: "Status",
+      cell: ({ row }) => (
+        <StatusBadge category="akun" status={row.original.status} />
+      ),
+    }),
+  ])
+}
+
+/* Kartu mobile: email + info siswa tertaut (hanya wali) */
 function describe(a: AccountRow) {
   if (a.role !== "wali") return a.email
   return `${a.email} · ${a.students > 0 ? `${a.students} siswa tertaut` : "belum tertaut ke siswa"}`
@@ -79,62 +123,37 @@ function ManajemenAkun() {
         backLabel={null}
         desktopHeader="page"
         desktopWidth="wide"
-        desktopHeaderActions={
-          <Button
-            onClick={() => navigate(`/pengelola/akun/tambah?peran=${role}`)}
-          >
-            Tambah Akun
-          </Button>
-        }
-        action={
-          /* Ikon + khusus mobile; desktop memakai tombol di Page header */
-          <TopAppBarButton
-            label="Tambah akun"
-            variant="plain"
-            className="text-primary-text-link lg:hidden"
-            onClick={() => navigate(`/pengelola/akun/tambah?peran=${role}`)}
-          >
-            <PlusIcon />
-          </TopAppBarButton>
-        }
         subheader={
-          <div className="gap-ns-s lg:gap-ns-2xl flex flex-col wide:flex-row wide:items-end wide:justify-between">
-            <SearchField value={query} onCommit={(q) => update({ q })} />
-            <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px wide:order-first wide:mb-0 wide:w-105">
-              {ROLES.map((r) => (
-                <TabsTrigger key={r.value} value={r.value}>
-                  {r.label}
-                  {/* Figma "Manajemen Akun / Kosong": counter 0 disembunyikan */}
-                  {(list.data?.counts[r.value] ?? 0) > 0 && (
-                    <TabsCount>{list.data?.counts[r.value]}</TabsCount>
-                  )}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
+          <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px lg:mb-0 lg:w-105">
+            {ROLES.map((r) => (
+              <TabsTrigger key={r.value} value={r.value}>
+                {r.label}
+                {/* Figma "Manajemen Akun / Kosong": counter 0 disembunyikan */}
+                {(list.data?.counts[r.value] ?? 0) > 0 && (
+                  <TabsCount>{list.data?.counts[r.value]}</TabsCount>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
         }
       >
         {ROLES.map((r) => (
           <TabsContent key={r.value} value={r.value} className="flex flex-col">
-            {list.isPending ? (
-              <DataState state="loading" loadingLabel="Memuat akun…" />
-            ) : list.isError ? (
-              <DataState
-                state="error"
-                title="Daftar akun gagal dimuat"
-                description={getErrorMessage(list.error)}
-                action={{ label: "Coba lagi", onClick: () => list.refetch() }}
-              />
-            ) : (
-              <AccountItems
-                /* Kembali ringkas saat tab atau kata kunci berubah */
-                key={`${role}:${query}`}
-                data={list.data}
-                busy={list.isPlaceholderData}
-                searching={!!query.trim()}
-                onClear={() => update({ q: "" })}
-              />
-            )}
+            <AccountTable
+              /* Kembali ringkas saat tab atau kata kunci berubah */
+              key={`${r.value}:${query}`}
+              role={r.value}
+              data={list.data}
+              busy={list.isPlaceholderData}
+              pending={list.isPending}
+              error={list.error}
+              onRetry={() => list.refetch()}
+              query={query}
+              onSearchChange={(q) => update({ q })}
+              onAdd={() =>
+                navigate(`/pengelola/akun/tambah?peran=${r.value}`)
+              }
+            />
           </TabsContent>
         ))}
       </DetailScreen>
@@ -142,48 +161,69 @@ function ManajemenAkun() {
   )
 }
 
-function AccountItems({
+function AccountTable({
+  role,
   data,
   busy,
-  searching,
-  onClear,
+  pending,
+  error,
+  onRetry,
+  query,
+  onSearchChange,
+  onAdd,
 }: {
-  data: AccountList
+  role: AccountRole
+  data: AccountList | undefined
   busy: boolean
-  searching: boolean
-  onClear: () => void
+  pending: boolean
+  error: unknown
+  onRetry: () => void
+  query: string
+  onSearchChange: (value: string) => void
+  onAdd: () => void
 }) {
-  if (data.items.length === 0) {
-    return (
-      <DataState
-        state="empty"
-        icon={searching ? <SearchIcon /> : <UserIcon />}
-        title={searching ? "Akun tidak ditemukan" : "Belum ada akun"}
-        description={
-          searching
-            ? "Tidak ada akun yang cocok dengan nama, email, atau username tersebut."
-            : "Akun yang Anda buat akan muncul di sini."
-        }
-        action={
-          searching ? { label: "Hapus pencarian", onClick: onClear } : undefined
-        }
-      />
-    )
-  }
+  const searching = !!query.trim()
+
   return (
     <div
       aria-busy={busy}
-      className={cn(
-        "gap-ns-m flex flex-col transition-opacity",
-        busy && "opacity-60"
-      )}
+      className={cn("flex flex-col transition-opacity", busy && "opacity-60")}
     >
-      {/* 10 baris pertama; sisanya lewat "Lihat N akun lainnya" (sama
-          seperti Data Tutor / Data Siswa) */}
-      <MasterList
-        items={data.items}
-        noun="akun"
-        renderItem={(a) => (
+      <DataTable
+        columns={buildColumns(role)}
+        data={data?.items ?? []}
+        getRowId={(a) => a.id}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={8}
+        pageSizeOptions={[8, 16, 24, 48]}
+        itemLabel="akun"
+        searchValue={query}
+        onSearchChange={onSearchChange}
+        searchPlaceholder="Cari nama, email, atau username"
+        onAdd={onAdd}
+        addLabel="Tambah Akun"
+        isLoading={pending}
+        isError={!!error}
+        onRetry={onRetry}
+        emptyState={
+          <DataState
+            state="empty"
+            icon={searching ? <SearchIcon /> : <UserIcon />}
+            title={searching ? "Akun tidak ditemukan" : "Belum ada akun"}
+            description={
+              searching
+                ? "Tidak ada akun yang cocok dengan nama, email, atau username tersebut."
+                : "Akun yang Anda buat akan muncul di sini."
+            }
+            action={
+              searching
+                ? { label: "Hapus pencarian", onClick: () => onSearchChange("") }
+                : undefined
+            }
+          />
+        }
+        renderListItem={(a) => (
           <ListItem
             key={a.id}
             icon={<UserIcon />}
@@ -203,45 +243,5 @@ function AccountItems({
   )
 }
 
-/* Kolom cari: kata kunci diterapkan 300 ms setelah berhenti mengetik */
-function SearchField({
-  value,
-  onCommit,
-}: {
-  value: string
-  onCommit: (value: string) => void
-}) {
-  const [draft, setDraft] = React.useState(value)
-  const commit = React.useEffectEvent((next: string) => onCommit(next))
-
-  const [synced, setSynced] = React.useState(value)
-  if (value !== synced) {
-    setSynced(value)
-    setDraft(value)
-  }
-
-  React.useEffect(() => {
-    if (draft.trim() === value.trim()) return
-    const timer = window.setTimeout(() => commit(draft), 300)
-    return () => window.clearTimeout(timer)
-  }, [draft, value])
-
-  return (
-    <div className="relative wide:w-90 wide:shrink-0">
-      <Input
-        type="search"
-        aria-label="Cari nama, email, atau username"
-        placeholder="Cari nama, email, atau username"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        className="pr-12"
-      />
-      <SearchIcon
-        aria-hidden="true"
-        className="right-ns-l text-grayscale-text-body pointer-events-none absolute top-1/2 size-5 -translate-y-1/2"
-      />
-    </div>
-  )
-}
-
+/* Error layar penuh hanya sebelum ada data; setelahnya DataTable menangani */
 export { ManajemenAkun }
