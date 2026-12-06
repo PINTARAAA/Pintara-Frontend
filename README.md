@@ -58,6 +58,8 @@ Buka `http://localhost:5173`. Pengunjung tanpa sesi melihat landing page; masuk 
 | Nama           | Wajib | Keterangan                                                                          |
 | -------------- | ----- | ----------------------------------------------------------------------------------- |
 | `VITE_API_URL` | Ya    | URL dasar API backend, tanpa garis miring di akhir. Contoh: `http://localhost:4000` |
+| `VITE_MIDTRANS_CLIENT_KEY` | Tidak | Client key Midtrans (publik) untuk popup Snap; samakan dengan `MIDTRANS_CLIENT_KEY` di BE. Kosong = halaman Snap dibuka di tab baru. |
+| `VITE_MIDTRANS_IS_PRODUCTION` | Tidak | `true` untuk Snap produksi; default sandbox. |
 
 Semua variabel yang dibaca di browser harus berawalan `VITE_`. File `.env` tidak ikut di-commit.
 
@@ -70,12 +72,27 @@ Semua variabel yang dibaca di browser harus berawalan `VITE_`. File `.env` tidak
 | `bun run preview` | Menjalankan hasil build secara lokal                     |
 | `bun run lint`    | ESLint untuk seluruh proyek                              |
 | `bun run test`    | Vitest                                                   |
+| `bun run midtrans:relay` | Relay notifikasi Midtrans untuk uji pembayaran di lokal (lihat di bawah) |
 
 Format kode dengan Prettier (tanpa titik koma, trailing comma `es5`, urutan class Tailwind lewat `prettier-plugin-tailwindcss`):
 
 ```bash
 bunx prettier --no-semi --trailing-comma es5 --write <file>
 ```
+
+### Uji pembayaran Midtrans di lokal
+
+Midtrans tidak bisa mengirim webhook ke `localhost`, sehingga tanpa bantuan BE baru menandai pembayaran berhasil lewat job rekonsiliasi tiap 5 menit. Selama menguji, jalankan relay di terminal terpisah:
+
+```bash
+bun run midtrans:relay
+```
+
+Relay (`scripts/midtrans-relay.ts`) membaca transaksi Midtrans berstatus menunggu dari DB lokal, menanyakan statusnya ke API sandbox Midtrans tiap 3 detik, lalu meneruskan status final ke webhook BE (`POST /publik/pembayaran/midtrans`) dengan signature yang sama seperti yang diverifikasi BE. Layar pembayaran langsung berubah dalam beberapa detik setelah pembayaran di simulator.
+
+- Konfigurasi dibaca dari `../Pintara-Backend/.env` saat berjalan (`PAYMENT_PROVIDER=midtrans`, `MIDTRANS_SERVER_KEY`, `DATABASE_URL`, `PORT`); tidak ada kunci di repo ini.
+- Hanya untuk sandbox/pengembangan; relay menolak berjalan bila `MIDTRANS_IS_PRODUCTION=true`.
+- Opsional: `MIDTRANS_RELAY_BE_ENV` (path `.env` BE), `MIDTRANS_RELAY_BE_URL`, `MIDTRANS_RELAY_INTERVAL` (ms).
 
 ## Struktur folder
 
