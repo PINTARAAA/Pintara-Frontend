@@ -141,6 +141,7 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
 - **Endpoint:** `POST /pengelola/tagihan/:id/pembayaran` (`modules/pengelola/pengelola.service.ts`, `recordManualPayment`) dan penyelesaian webhook (`modules/payments/payments.service.ts`, `settle`).
 - **Masalah:** `recordManualPayment` tidak memeriksa maupun membatalkan transaksi gateway `menunggu` milik tagihan yang sama. Bila wali tetap menyelesaikan transaksi itu, `settle` menandainya `gagal` ("Nominal melebihi sisa tagihan") padahal dana sudah diterima Midtrans; tidak ada alur pengembalian dana.
 - **Bukti (lokal, 6 Desember 2026):** `TRX-20261206-0007` (Midtrans, dibuat 14.58) masih menunggu saat pengelola mencatat tunai `TRX-20261206-0008` (15.03, tagihan lunas). Wali membayar VA BCA pukul 15.04.19 → Midtrans `settlement`, BE `gagal`. Dana tertarik dua kali.
+- **Bukti kedua (race):** pengelola membuka Catat Pembayaran sebelum wali memulai `TRX-20261206-0010` (15.13.14), lalu menyimpan tunai `TRX-20261206-0011` pukul 15.13.31. Pemeriksaan di FE memakai data yang sudah usang, jadi hanya BE yang bisa menjamin satu pembayaran berlangsung pada satu waktu.
 - **Usulan:** pilih salah satu, atau keduanya:
   1. `recordManualPayment` menolak dengan `409 payment_pending` (`details.payment`) selama ada transaksi gateway `menunggu` yang belum kedaluwarsa;
   2. sebelum mencatat pembayaran manual, BE membatalkan transaksi itu di Midtrans (`POST /v2/:orderId/cancel` atau `/expire`) lalu menandainya `kedaluwarsa`.
