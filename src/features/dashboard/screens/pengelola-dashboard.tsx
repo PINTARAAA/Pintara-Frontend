@@ -75,7 +75,7 @@ function MobileDashboard({ data }: { data: PengelolaDashboardData }) {
   return (
     <div className="flex flex-col gap-ns-2xl lg:hidden">
       <HeroCard
-        to="/pengelola/les"
+        to="/pengelola/les/jadwal"
         label={`Hari ini ${data.today.sessions} sesi les, lihat detail`}
         eyebrow={`Hari ini · ${formatWeekdayDate(data.today.date)}`}
         title={`${data.today.sessions} sesi les`}
@@ -139,7 +139,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
         <DashboardSection
           title={`Hari ini · ${formatWeekdayDate(today.date)}`}
           headingClassName="text-headline"
-          action={{ label: "Lihat jadwal", to: "/pengelola/les" }}
+          action={{ label: "Lihat jadwal", to: "/pengelola/les/jadwal" }}
           className="gap-ns-l"
         >
           <dl className="grid grid-cols-3">

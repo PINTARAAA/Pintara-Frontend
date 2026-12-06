@@ -43,7 +43,7 @@ function ProfilSiswa() {
             items={[
               {
                 label: "Lihat jadwal les",
-                onClick: () => navigate("/pengelola/les?tab=jadwal"),
+                onClick: () => navigate("/pengelola/les/jadwal"),
               },
               {
                 label: "Lihat tagihan",

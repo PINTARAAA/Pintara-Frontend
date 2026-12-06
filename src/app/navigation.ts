@@ -12,6 +12,7 @@ import {
   SettingsIcon,
   UserIcon,
   UserPlusIcon,
+  UserSearchIcon,
   UsersIcon,
   WalletIcon,
 } from "lucide-react"
@@ -128,7 +129,34 @@ export const ROLE_SIDEBAR: Partial<
               { label: "Konsultasi", to: "/pengelola/konsultasi" },
             ],
           },
-          { label: "Les", to: "/pengelola/les", icon: CalendarIcon },
+          {
+            label: "Pencocokan",
+            to: "/pengelola/les/pencocokan",
+            icon: UserSearchIcon,
+            /* Satu alur: antrean siswa → pilih tutor → kirim penawaran */
+            children: [
+              { label: "Antrean", to: "/pengelola/les/pencocokan" },
+              { label: "Penawaran", to: "/pengelola/les/penawaran" },
+            ],
+          },
+          {
+            label: "Jadwal",
+            to: "/pengelola/les/jadwal",
+            icon: CalendarIcon,
+            /* Pengajuan berhenti/cuti diputuskan dari halaman Pengajuan Perubahan */
+            activeOn: ["/pengelola/pengajuan-berhenti"],
+            children: [
+              { label: "Jadwal Aktif", to: "/pengelola/les/jadwal", exact: true },
+              {
+                label: "Pengajuan Perubahan",
+                to: "/pengelola/les/jadwal/pengajuan",
+              },
+              {
+                label: "Perlu Dijadwalkan",
+                to: "/pengelola/les/jadwal/perlu-dijadwalkan",
+              },
+            ],
+          },
           { label: "Presensi", to: "/pengelola/presensi", icon: ClipboardCheckIcon },
           { label: "Keuangan", to: "/pengelola/keuangan", icon: WalletIcon },
         ],

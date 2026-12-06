@@ -52,7 +52,7 @@ const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType
   "/tutor/akun": () => import("@/pages/akun/akun-tutor").then(toRoute),
   "/pengelola/pendaftaran": () =>
     import("@/pages/verifikasi/verifikasi-pendaftaran").then(toRoute),
-  "/pengelola/les": () => import("@/pages/pencocokan/les-pengelola").then(toRoute),
+  "/pengelola/les": () => import("@/pages/les/les-redirect").then(toRoute),
   "/pengelola/keuangan": () =>
     import("@/pages/tagihan/keuangan-pengelola").then(toRoute),
   "/pengelola/lainnya": () =>
@@ -89,6 +89,36 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       path: "pendaftaran/:registrationId/ubah",
       handle: { title: "Perbaiki Data", hideBottomNav: true },
       lazy: () => import("@/pages/verifikasi/perbaiki-pendaftaran").then(toRoute),
+    },
+    /* P3–P5 · Daftar Les: menu sendiri di sidebar, sub-nav di mobile */
+    {
+      path: "les/pencocokan",
+      handle: { title: "Pencocokan" },
+      lazy: () =>
+        import("@/pages/pencocokan/pencocokan-pengelola").then(toRoute),
+    },
+    {
+      path: "les/penawaran",
+      handle: { title: "Penawaran" },
+      lazy: () =>
+        import("@/pages/penawaran/penawaran-pengelola").then(toRoute),
+    },
+    {
+      path: "les/jadwal",
+      handle: { title: "Jadwal Aktif" },
+      lazy: () => import("@/pages/jadwal-les/jadwal-aktif").then(toRoute),
+    },
+    {
+      path: "les/jadwal/pengajuan",
+      handle: { title: "Pengajuan Perubahan" },
+      lazy: () =>
+        import("@/pages/jadwal-les/pengajuan-perubahan").then(toRoute),
+    },
+    {
+      path: "les/jadwal/perlu-dijadwalkan",
+      handle: { title: "Perlu Dijadwalkan" },
+      lazy: () =>
+        import("@/pages/jadwal-les/perlu-dijadwalkan").then(toRoute),
     },
     /* P3 · Pencocokan Tutor (?sebagian=1 → kecocokan sebagian) */
     {

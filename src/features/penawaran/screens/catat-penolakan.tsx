@@ -108,7 +108,7 @@ function CatatPenolakan() {
           description="Penolakan hanya bisa dicatat untuk penawaran yang masih menunggu jawaban tutor."
           action={{
             label: "Kembali ke Penawaran",
-            onClick: () => navigate(`${LES}?tab=penawaran`, { replace: true }),
+            onClick: () => navigate("/pengelola/les/penawaran", { replace: true }),
           }}
         />
       )}
@@ -295,7 +295,7 @@ function DeclinedResult({ offer }: { offer: Offer }) {
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate(`${LES}?tab=penawaran`, { replace: true })}
+            onClick={() => navigate("/pengelola/les/penawaran", { replace: true })}
           >
             Kembali ke Penawaran
           </Button>

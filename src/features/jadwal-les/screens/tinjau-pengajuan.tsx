@@ -47,7 +47,7 @@ import { firstName } from "@/lib/format"
  * konten, lalu Perubahan + hasil cek bentrok di kiri dan Persetujuan pihak
  * terkait 420px di kanan (jarak 40).
  */
-const LES_JADWAL = "/pengelola/les?tab=jadwal"
+const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
 const dayMonthYear = (date: Date) =>
   format(date, "d MMM yyyy", { locale: localeId })
@@ -64,8 +64,8 @@ function TinjauPengajuan() {
   return (
     <DetailScreen
       title="Pengajuan Perubahan"
-      backLabel="Les"
-      backTo={LES_JADWAL}
+      backLabel="Pengajuan Perubahan"
+      backTo={PENGAJUAN}
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -92,7 +92,7 @@ function TinjauPengajuan() {
           }
           action={{
             label: "Kembali ke Jadwal",
-            onClick: () => navigate(LES_JADWAL, { replace: true }),
+            onClick: () => navigate(PENGAJUAN, { replace: true }),
           }}
         />
       )}
@@ -126,7 +126,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           ? `Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)}. Wali sudah diberi tahu.`
           : `${request.parentName} sudah diberi tahu bahwa jadwal tetap.`,
       })
-      navigate(LES_JADWAL, { replace: true })
+      navigate(PENGAJUAN, { replace: true })
     },
     onError: (error) => {
       if (scheduleConflictOf(error)) {
@@ -142,7 +142,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           description: "Status terbaru ditampilkan.",
         })
         void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-        navigate(LES_JADWAL, { replace: true })
+        navigate(PENGAJUAN, { replace: true })
         return
       }
       toast.error("Keputusan gagal disimpan", {
@@ -159,8 +159,8 @@ function ReviewForm({ review }: { review: ChangeReview }) {
   return (
     <DetailScreen
       title="Pengajuan Perubahan"
-      backLabel="Les"
-      backTo={LES_JADWAL}
+      backLabel="Pengajuan Perubahan"
+      backTo={PENGAJUAN}
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

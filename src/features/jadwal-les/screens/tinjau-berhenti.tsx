@@ -41,7 +41,7 @@ import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
  * alasan wali) → dampak persetujuan → catatan untuk wali (opsional). Bilah
  * aksi: Tolak · Setujui (konfirmasi). Data dari GET detail (TL-3).
  */
-const LES_JADWAL = "/pengelola/les?tab=jadwal"
+const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
 const NOTE_MAX = 500
 
 const TYPE_LABEL = { berhenti: "Berhenti les", cuti: "Cuti sementara" } as const
@@ -62,8 +62,8 @@ function TinjauBerhenti() {
   return (
     <DetailScreen
       title="Pengajuan Berhenti / Cuti"
-      backLabel="Les"
-      backTo={LES_JADWAL}
+      backLabel="Pengajuan Perubahan"
+      backTo={PENGAJUAN}
       desktopHeader="page"
       desktopWidth="wide"
     >
@@ -83,7 +83,7 @@ function TinjauBerhenti() {
           description="Pengajuan ini mungkin sudah dihapus atau tautannya keliru."
           action={{
             label: "Kembali ke Jadwal",
-            onClick: () => navigate(LES_JADWAL, { replace: true }),
+            onClick: () => navigate(PENGAJUAN, { replace: true }),
           }}
         />
       ) : (
@@ -176,7 +176,7 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
               : "Wali sudah diberi tahu bahwa les tetap berjalan.",
         }
       )
-      navigate(LES_JADWAL, { replace: true })
+      navigate(PENGAJUAN, { replace: true })
     },
     onError: (error) => {
       void queryClient.invalidateQueries({ queryKey: ["jadwal-les", "berhenti"] })
@@ -202,8 +202,8 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
   return (
     <DetailScreen
       title="Pengajuan Berhenti / Cuti"
-      backLabel="Les"
-      backTo={LES_JADWAL}
+      backLabel="Pengajuan Perubahan"
+      backTo={PENGAJUAN}
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"

@@ -10,8 +10,8 @@ import { cn } from "@/lib/styles"
  * Mobile (sesuai Figma): Top app bar "Main" menempel di atas, konten berlatar
  *   Grayscale/Surface/subtitle, padding 16 (bawah 24), jarak antar bagian 24.
  * Desktop (≥ lg, Figma "… (Desktop)"): konten rata kiri setelah sidebar
- *   dengan padding 40 (`--gutter`), lebar maks. 1440px (90rem); sisa ruang
- *   masuk ke padding kanan (`--gutter-end`). Top app bar memakai nilai sama.
+ *   dengan padding 40 (`--gutter`), mengisi seluruh lebar tersedia (penuh
+ *   sampai gutter kanan 40). Top app bar memakai nilai sama.
  *   Susun bagian konten dalam grid (mis. `lg:grid-cols-2`) bila perlu.
  *   desktopHeader="page" : Top app bar diganti Page header (judul H3, tanpa
  *     aksi — notifikasi sudah ada di sidebar), halaman putih, header dan
@@ -59,7 +59,7 @@ function TabScreen({
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col [--gutter:var(--spacing-ns-l)] [--gutter-end:var(--spacing-ns-l)] lg:[--gutter:var(--spacing-ns-4xl)] lg:[--gutter-end:max(var(--spacing-ns-4xl),calc(100%-90rem-var(--spacing-ns-4xl)))]",
+        "flex flex-1 flex-col [--gutter:var(--spacing-ns-l)] [--gutter-end:var(--spacing-ns-l)] lg:[--gutter:var(--spacing-ns-4xl)] lg:[--gutter-end:var(--spacing-ns-4xl)]",
         page && "lg:bg-grayscale-surface-default"
       )}
     >

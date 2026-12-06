@@ -46,7 +46,12 @@ import { cn } from "@/lib/styles"
  *
  * Navigasi tidak ikut di-render ulang saat berpindah halaman.
  */
-type NavSubItem = { label: string; to: string }
+type NavSubItem = {
+  label: string
+  to: string
+  /* true = aktif hanya bila URL persis sama (anak yang menjadi awalan anak lain) */
+  exact?: boolean
+}
 
 type NavItem = {
   label: string
@@ -277,7 +282,11 @@ function SideGroupItem({
                 />
               }
               label={child.label}
-              active={matchesPath(pathname, child.to)}
+              active={
+                child.exact
+                  ? pathname === child.to
+                  : matchesPath(pathname, child.to)
+              }
               render={<NavLink to={child.to} end />}
               className="h-10 pl-ns-3xl"
             />

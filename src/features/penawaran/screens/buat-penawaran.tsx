@@ -42,6 +42,7 @@ import { isNotFoundError } from "@/features/verifikasi/api"
  * kanan di bawah garis pemisah, dengan tombol Batal khusus desktop.
  */
 const LES = "/pengelola/les"
+const PENAWARAN = "/pengelola/les/penawaran"
 const MESSAGE_MAX = 500
 
 function BuatPenawaran() {
@@ -62,8 +63,8 @@ function BuatPenawaran() {
   return (
     <DetailScreen
       title="Buat Penawaran"
-      backLabel="Les"
-      backTo="/pengelola/les?tab=penawaran"
+      backLabel="Penawaran"
+      backTo="/pengelola/les/penawaran"
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -79,7 +80,7 @@ function BuatPenawaran() {
           description="Pilih tutor untuk siswa ini di tab Pencocokan terlebih dahulu."
           action={{
             label: "Kembali ke Les",
-            onClick: () => navigate(LES, { replace: true }),
+            onClick: () => navigate(PENAWARAN, { replace: true }),
           }}
         />
       ) : (
@@ -160,8 +161,8 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
   return (
     <DetailScreen
       title="Buat Penawaran"
-      backLabel="Les"
-      backTo="/pengelola/les?tab=penawaran"
+      backLabel="Penawaran"
+      backTo="/pengelola/les/penawaran"
       desktopHeader="page"
       desktopWidth="wide"
       footer={
