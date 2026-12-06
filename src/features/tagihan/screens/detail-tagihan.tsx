@@ -18,6 +18,7 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
+import { BillBreakdown } from "@/features/tagihan/components"
 import { formatDue, formatPeriod } from "@/features/tagihan/lib"
 import { formatRupiah, formatDate } from "@/lib/format"
 import type { Bill } from "@/types/tagihan"
@@ -117,10 +118,6 @@ function BillCard({ bill }: { bill: Bill }) {
 
 /* "Rincian Biaya": item per mapel, garis pemisah, total, dibayar, sisa */
 function CostBreakdown({ bill }: { bill: Bill }) {
-  const row = "flex items-start justify-between gap-ns-m leading-normal"
-  const label = "min-w-0 flex-1 text-caption text-grayscale-text-caption"
-  const value = "shrink-0 font-bold whitespace-nowrap text-grayscale-text-title"
-
   return (
     <Card size="compact">
       <CardHeader>
@@ -130,39 +127,7 @@ function CostBreakdown({ bill }: { bill: Bill }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <dl className="flex flex-col gap-ns-m">
-          {bill.items.map((item) => (
-            <div key={item.subject} className={row}>
-              <dt className={label}>
-                {item.subject} · {item.sessions} sesi ×{" "}
-                {formatRupiah(item.unitPrice)}
-              </dt>
-              <dd className={value}>
-                {formatRupiah(item.sessions * item.unitPrice)}
-              </dd>
-            </div>
-          ))}
-          <div
-            aria-hidden="true"
-            className="h-px bg-grayscale-border-disabled"
-          />
-          <div className={row}>
-            <dt className={label}>Total tagihan</dt>
-            <dd className={value}>{formatRupiah(bill.total)}</dd>
-          </div>
-          <div className={row}>
-            <dt className={label}>Sudah dibayar</dt>
-            <dd className={value}>{formatRupiah(bill.paid)}</dd>
-          </div>
-          <div className={row}>
-            <dt className="flex-1 font-bold text-grayscale-text-title">
-              Sisa tagihan
-            </dt>
-            <dd className="shrink-0 text-body font-bold text-grayscale-text-title">
-              {formatRupiah(remainingOf(bill))}
-            </dd>
-          </div>
-        </dl>
+        <BillBreakdown bill={bill} showRemaining />
       </CardContent>
     </Card>
   )
