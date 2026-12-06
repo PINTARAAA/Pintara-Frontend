@@ -94,6 +94,8 @@ Relay (`scripts/midtrans-relay.ts`) membaca transaksi Midtrans berstatus menungg
 - Hanya untuk sandbox/pengembangan; relay menolak berjalan bila `MIDTRANS_IS_PRODUCTION=true`.
 - Opsional: `MIDTRANS_RELAY_BE_ENV` (path `.env` BE), `MIDTRANS_RELAY_BE_URL`, `MIDTRANS_RELAY_INTERVAL` (ms).
 
+Agar wali kembali ke PINTARA setelah membayar di halaman Snap (bukan popup), isi `.env` BE dengan `PAYMENT_FINISH_URL=http://localhost:5173/wali/pembayaran/selesai`. Rute itu membaca `order_id` dari Midtrans lalu meneruskan ke layar status pembayaran.
+
 ## Struktur folder
 
 ```

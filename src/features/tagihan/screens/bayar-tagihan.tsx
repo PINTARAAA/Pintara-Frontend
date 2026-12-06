@@ -33,7 +33,12 @@ import {
   statusOf,
 } from "@/features/tagihan/api"
 import { usePayBill } from "@/features/tagihan/components"
-import { formatPeriod, openMidtransPayment } from "@/features/tagihan/lib"
+import {
+  formatPeriod,
+  openMidtransPayment,
+  readConfirmedPayment,
+  saveConfirmedPayment,
+} from "@/features/tagihan/lib"
 import { formatRupiah, formatDate, formatDateTime } from "@/lib/format"
 import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
 
@@ -73,24 +78,6 @@ import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
 const POLL_INTERVAL = 5_000
 /* Perkiraan jeda konfirmasi: job rekonsiliasi BE berjalan tiap 5 menit */
 const CONFIRM_MINUTES = 5
-const CONFIRMED_KEY = "pintara:pembayaran-dibayar"
-
-/* Nomor transaksi yang sudah dibayar di Snap (per tab); aman bila diblokir */
-function readConfirmed() {
-  try {
-    return window.sessionStorage.getItem(CONFIRMED_KEY)
-  } catch {
-    return null
-  }
-}
-
-function saveConfirmed(trxId: string) {
-  try {
-    window.sessionStorage.setItem(CONFIRMED_KEY, trxId)
-  } catch {
-    /* Tanpa penyimpanan, pesan hanya tampil sampai halaman dimuat ulang */
-  }
-}
 
 function BayarTagihan() {
   const { billId = "" } = useParams()
@@ -113,9 +100,9 @@ function BayarTagihan() {
   })
   const current = result.data?.payment.billId === billId ? result.data : null
   const { refetch } = result
-  const [confirmedTrx, setConfirmedTrx] = React.useState(readConfirmed)
+  const [confirmedTrx, setConfirmedTrx] = React.useState(readConfirmedPayment)
   const markConfirmed = React.useCallback((trxId: string) => {
-    saveConfirmed(trxId)
+    saveConfirmedPayment(trxId)
     setConfirmedTrx(trxId)
   }, [])
 

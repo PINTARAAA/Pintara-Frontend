@@ -422,6 +422,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Detail Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/detail-pembayaran").then(toRoute),
     },
+    /* Tujuan PAYMENT_FINISH_URL BE setelah halaman Snap Midtrans */
+    {
+      path: "pembayaran/selesai",
+      handle: { title: "Pembayaran", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/pembayaran-selesai").then(toRoute),
+    },
     /* W5 · Validasi Absensi & Ulasan */
     {
       path: "absensi/:sessionId",
