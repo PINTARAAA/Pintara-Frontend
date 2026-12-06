@@ -5,7 +5,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 11 tindak lanjut (TL-10 s.d. TL-20) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 12 tindak lanjut (TL-10 s.d. TL-20, TL-23) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -32,9 +32,10 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 9 | TL-18 | 🟢 | – | repo | Nama folder koleksi Bruno memakai `>` sehingga cabang tidak bisa di-checkout di Windows | ⏳ |
 | 10 | TL-19 | 🟡 | – | perilaku | Status transaksi Midtrans `menunggu` baru berubah lewat webhook atau rekonsiliasi 5 menit | ⏳ |
 | 11 | TL-20 | 🟡 | – | konfigurasi | `MIDTRANS_SNAP_BASE_URL=`/`MIDTRANS_API_BASE_URL=` kosong (bawaan `.env.example`) membuat semua charge gagal | ⏳ |
+| 13 | TL-23 | 🔴 | – | perilaku | Pembayaran manual tidak membatalkan transaksi Midtrans yang masih menunggu, sehingga dana wali bisa tertarik dua kali | ⏳ |
 | 12 | TL-22 | 🟢 | – | field | Transaksi Snap belum mengirim `callbacks.finish`, jadi halaman Snap hosted tidak kembali ke PINTARA | ✅ selesai di `b89fd7d` (`PAYMENT_FINISH_URL`) |
 
-TL-17 s.d. TL-20 dan TL-22 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
+TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
 
 ## 3. Detail tindak lanjut
 
@@ -134,6 +135,17 @@ TL-17 s.d. TL-20 dan TL-22 ditambahkan 6 Desember 2026 saat FE menyambungkan pay
   dengan `FRONTEND_URL` dari variabel lingkungan baru (mis. `http://localhost:5173` di lokal). Midtrans menambahkan `order_id`, `status_code`, dan `transaction_status` ke URL; FE mengabaikannya dan membaca status dari BE.
 - **FE:** tidak perlu perubahan. Rute `/wali/tagihan/:billId/bayar?trx=…` sudah menampilkan layar Menunggu pembayaran / Pembayaran sedang dikonfirmasi / Berhasil / Gagal sesuai status transaksi.
 - **Penyelesaian BE (`b89fd7d`):** BE memilih satu URL tetap dari `PAYMENT_FINISH_URL` untuk `callbacks.finish`/`unfinish`/`error` (bukan URL per transaksi). FE menambah rute penerima `/wali/pembayaran/selesai` yang membaca `order_id`, memanggil `GET /wali/pembayaran/:order_id`, lalu meneruskan ke `/wali/tagihan/:billId/bayar?trx=…`. Nilai lokal: `PAYMENT_FINISH_URL=http://localhost:5173/wali/pembayaran/selesai`.
+
+### TL-23 · Pembayaran manual saat transaksi Midtrans masih menunggu
+
+- **Endpoint:** `POST /pengelola/tagihan/:id/pembayaran` (`modules/pengelola/pengelola.service.ts`, `recordManualPayment`) dan penyelesaian webhook (`modules/payments/payments.service.ts`, `settle`).
+- **Masalah:** `recordManualPayment` tidak memeriksa maupun membatalkan transaksi gateway `menunggu` milik tagihan yang sama. Bila wali tetap menyelesaikan transaksi itu, `settle` menandainya `gagal` ("Nominal melebihi sisa tagihan") padahal dana sudah diterima Midtrans; tidak ada alur pengembalian dana.
+- **Bukti (lokal, 6 Desember 2026):** `TRX-20261206-0007` (Midtrans, dibuat 14.58) masih menunggu saat pengelola mencatat tunai `TRX-20261206-0008` (15.03, tagihan lunas). Wali membayar VA BCA pukul 15.04.19 → Midtrans `settlement`, BE `gagal`. Dana tertarik dua kali.
+- **Usulan:** pilih salah satu, atau keduanya:
+  1. `recordManualPayment` menolak dengan `409 payment_pending` (`details.payment`) selama ada transaksi gateway `menunggu` yang belum kedaluwarsa;
+  2. sebelum mencatat pembayaran manual, BE membatalkan transaksi itu di Midtrans (`POST /v2/:orderId/cancel` atau `/expire`) lalu menandainya `kedaluwarsa`.
+  Selain itu, kasus `overpaid` di `settle` sebaiknya memberi tahu pengelola (notifikasi) agar dana bisa dikembalikan.
+- **FE sementara:** tombol Catat Pembayaran Manual dan Simpan Pembayaran dinonaktifkan selama ada transaksi `menunggu` (halaman memeriksa ulang tiap 10 detik); di sisi wali, transaksi menunggu untuk tagihan yang sudah lunas ditandai tidak perlu dibayar; transaksi `gagal` karena melebihi sisa tagihan menampilkan arahan menghubungi pengelola. Penahanan di FE tidak mencegah panggilan API langsung, jadi pemeriksaan tetap dibutuhkan di BE.
 
 ## 4. Di luar putaran ini
 
