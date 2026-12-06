@@ -73,10 +73,20 @@ const EMPTY_DOC: DocState = {
   error: null,
 }
 
+/*
+ * Wali bisa memulai pembayaran Midtrans kapan saja; BE belum mengirim event
+ * realtime untuk itu (TL-23), jadi halaman ini memeriksa ulang tiap 5 detik
+ * agar tombol Simpan cepat dinonaktifkan.
+ */
+const FORM_POLL_INTERVAL = 5_000
+
 function CatatPembayaranTagihan() {
   const { billId = "" } = useParams()
   const navigate = useNavigate()
-  const query = useQuery(studentBillQuery(billId))
+  const query = useQuery({
+    ...studentBillQuery(billId),
+    refetchInterval: FORM_POLL_INTERVAL,
+  })
 
   if (query.data && billStatus(query.data) !== "lunas") {
     return <PaymentForm bill={query.data} />
