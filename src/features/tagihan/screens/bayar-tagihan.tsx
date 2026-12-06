@@ -79,8 +79,23 @@ const POLL_INTERVAL = 5_000
 /* Perkiraan jeda konfirmasi: job rekonsiliasi BE berjalan tiap 5 menit */
 const CONFIRM_MINUTES = 5
 
-function BayarTagihan() {
-  const { billId = "" } = useParams()
+/*
+ * Dipakai dua rute:
+ *   /wali/tagihan/:billId/bayar?trx=…   layar proses (props kosong)
+ *   /wali/pembayaran/selesai?order_id=… halaman akhir; PembayaranSelesai
+ *     mengisi `billId` & `trx` dari transaksi.
+ * Di layar proses, begitu pembayaran selesai (Snap sukses, atau polling
+ * melihat status berubah dari menunggu ke final) wali diarahkan ke halaman
+ * akhir /wali/pembayaran/selesai, tujuan PAYMENT_FINISH_URL BE.
+ */
+function BayarTagihan({
+  billId: billIdProp,
+  trx: trxProp,
+}: { billId?: string; trx?: string } = {}) {
+  const routeParams = useParams()
+  const billId = billIdProp ?? routeParams.billId ?? ""
+  /* Ditampilkan sebagai halaman akhir /wali/pembayaran/selesai */
+  const finishPage = trxProp != null
   const navigate = useNavigate()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
@@ -89,7 +104,7 @@ function BayarTagihan() {
   const pay = usePayBill(billId)
 
   /* Hasil transaksi dari URL; diabaikan bila bukan untuk tagihan ini */
-  const trx = params.get("trx")
+  const trx = trxProp ?? params.get("trx")
   const result = useQuery({
     ...paymentResultQuery(trx ?? ""),
     enabled: !!trx && !processing,
@@ -106,7 +121,15 @@ function BayarTagihan() {
     setConfirmedTrx(trxId)
   }, [])
 
-  const setTrx = (value: string) =>
+  /* Transaksi baru (bayar ulang): kembali ke layar proses */
+  const setTrx = (value: string) => {
+    if (finishPage) {
+      navigate(
+        `/wali/tagihan/${billId}/bayar?trx=${encodeURIComponent(value)}`,
+        { replace: true }
+      )
+      return
+    }
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -115,12 +138,24 @@ function BayarTagihan() {
       },
       { replace: true }
     )
+  }
+
+  /* Halaman akhir pembayaran (tujuan PAYMENT_FINISH_URL) */
+  const goToFinish = React.useCallback(
+    (payment: Payment, gatewayStatus?: string) => {
+      const query = new URLSearchParams({
+        order_id: payment.number ?? payment.id,
+      })
+      if (gatewayStatus) query.set("transaction_status", gatewayStatus)
+      navigate(`/wali/pembayaran/selesai?${query}`, { replace: true })
+    },
+    [navigate]
+  )
 
   /*
    * Buka popup Snap / halaman hosted; status tetap dibaca dari BE.
-   * Snap sukses → arahkan ke /wali/pembayaran/selesai (tujuan
-   * PAYMENT_FINISH_URL), sama seperti redirect Midtrans pada halaman Snap
-   * penuh; halaman itu meneruskan kembali ke layar status transaksi.
+   * Snap sukses → halaman akhir, sama seperti redirect Midtrans pada halaman
+   * Snap penuh.
    */
   const openGateway = React.useCallback(
     (payment: Payment) => {
@@ -128,12 +163,10 @@ function BayarTagihan() {
         .then((outcome) => {
           if (outcome === "success") {
             markConfirmed(payment.id)
-            const orderId = encodeURIComponent(payment.number ?? payment.id)
-            navigate(
-              `/wali/pembayaran/selesai?order_id=${orderId}&transaction_status=settlement`,
-              { replace: true }
-            )
-            return
+            if (!finishPage) {
+              goToFinish(payment, "settlement")
+              return
+            }
           }
           /* Juga saat ditutup: popup mungkin sempat menampilkan sukses */
           void refetch()
@@ -144,8 +177,25 @@ function BayarTagihan() {
           })
         )
     },
-    [refetch, markConfirmed, navigate]
+    [refetch, markConfirmed, finishPage, goToFinish]
   )
+
+  /*
+   * Polling melihat transaksi berubah dari menunggu ke final (mis. callback
+   * Snap hilang karena popup ditutup) → tetap arahkan ke halaman akhir.
+   */
+  const sawPending = React.useRef(false)
+  React.useEffect(() => {
+    if (finishPage || !current) return
+    if (current.payment.status === "menunggu") {
+      sawPending.current = true
+      return
+    }
+    if (sawPending.current) {
+      sawPending.current = false
+      goToFinish(current.payment)
+    }
+  }, [finishPage, current, goToFinish])
 
   /*
    * Datang dari PayButton dengan transaksi menunggu → buka Snap sekali,

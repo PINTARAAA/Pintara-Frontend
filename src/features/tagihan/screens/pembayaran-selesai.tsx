@@ -1,19 +1,22 @@
 import { useQuery } from "@tanstack/react-query"
-import { Navigate, useNavigate, useSearchParams } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 
 import { DataState, DetailScreen } from "@/components"
 import { isNotFoundError, paymentResultQuery } from "@/features/tagihan/api"
 import { saveConfirmedPayment } from "@/features/tagihan/lib"
+
+import { BayarTagihan } from "./bayar-tagihan"
 
 /*
  * W6 · Kembali dari Midtrans · /wali/pembayaran/selesai
  *
  * Tujuan PAYMENT_FINISH_URL di BE (callbacks.finish/unfinish/error Snap;
  * docs/API.md §3.7.2). Midtrans menambahkan ?order_id=…&status_code=…&
- * transaction_status=…. Layar ini mencari tagihan transaksi lewat
- * GET /wali/pembayaran/:order_id lalu meneruskan ke layar status
- * /wali/tagihan/:billId/bayar?trx=… (menunggu / sedang dikonfirmasi /
- * berhasil / gagal).
+ * transaction_status=…. FE juga mengarahkan ke sini setelah popup Snap
+ * sukses atau saat polling melihat transaksi selesai. Layar ini mengambil
+ * transaksi lewat GET /wali/pembayaran/:order_id lalu menampilkan hasilnya
+ * di tempat (menunggu / sedang dikonfirmasi / berhasil / gagal) dengan
+ * komponen yang sama seperti layar proses pembayaran.
  *
  * Redirect bukan bukti lunas: query bisa dimanipulasi, jadi status selalu
  * dibaca dari BE. `transaction_status` settlement/capture hanya dipakai
@@ -41,12 +44,7 @@ function PembayaranSelesai() {
     ) {
       saveConfirmedPayment(payment.id)
     }
-    return (
-      <Navigate
-        to={`/wali/tagihan/${payment.billId}/bayar?trx=${encodeURIComponent(payment.id)}`}
-        replace
-      />
-    )
+    return <BayarTagihan billId={payment.billId} trx={payment.id} />
   }
 
   return (
