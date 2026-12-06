@@ -48,14 +48,15 @@ import { getErrorMessage } from "@/lib/api"
  * terlaksana", "Error - Isian belum lengkap", "Tersimpan" dan "Error -
  * Sudah terisi".
  *
- * Status sesi menentukan isian: terlaksana → waktu pelaksanaan, kehadiran
- * siswa, materi (wajib), catatan, dokumentasi; tidak terlaksana → alasan
- * (wajib) + info "tidak dihitung dalam rekap honor".
+ * Status sesi menentukan isian: terlaksana → waktu pelaksanaan, materi
+ * (wajib), catatan, dokumentasi; tidak terlaksana → alasan (wajib) + info
+ * "tidak dihitung dalam rekap honor". Kehadiran siswa tidak ditanyakan:
+ * sesi terlaksana berarti siswa hadir.
  * Setiap sesi hanya bisa dipresensi sekali.
  *
  * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header (kembali
  * "Presensi", judul "Isi Presensi"). Form: ringkasan sesi selebar halaman,
- * isian dua kolom (jarak 40) — kiri status/waktu/kehadiran (pilihan radio
+ * isian dua kolom (jarak 40) — kiri status/waktu (pilihan radio
  * berdampingan), kanan materi/catatan/dokumentasi atau alasan + info —
  * lalu [Batal] [Simpan Presensi] rata kanan di bawah garis. Sudah terisi:
  * selebar 720px, tombol di bawah garis. Tersimpan: hasil di tengah halaman.
@@ -183,7 +184,6 @@ function AttendanceForm({
   const [held, setHeld] = React.useState<"ya" | "tidak">("ya")
   const [start, setStart] = React.useState(scheduled.start)
   const [end, setEnd] = React.useState(scheduled.end)
-  const [present, setPresent] = React.useState<"hadir" | "tidak">("hadir")
   const [topic, setTopic] = React.useState("")
   const [notes, setNotes] = React.useState("")
   const [reason, setReason] = React.useState("")
@@ -296,7 +296,6 @@ function AttendanceForm({
             held: true,
             actualStart: start,
             actualEnd: end,
-            studentPresent: present === "hadir",
             topic,
             notes,
             attachment:
@@ -403,18 +402,6 @@ function AttendanceForm({
                   </Field>
                 </div>
                 {errors.time && <FieldError>{errors.time}</FieldError>}
-              </FormGroup>
-
-              <FormGroup title="Kehadiran siswa *" className={GROUP}>
-                <RadioGroup
-                  aria-label="Kehadiran siswa"
-                  value={present}
-                  onValueChange={(v) => setPresent(v as typeof present)}
-                  className={RADIOS}
-                >
-                  <RadioGroupItem value="hadir" label="Hadir" />
-                  <RadioGroupItem value="tidak" label="Tidak hadir" />
-                </RadioGroup>
               </FormGroup>
             </>
           )}
@@ -548,11 +535,7 @@ function AttendanceSummary({ session }: { session: TutorSession }) {
               ? `${record.actualStart}–${record.actualEnd}`
               : "Tidak terlaksana"}
           </SummaryRow>
-          {record?.held ? (
-            <SummaryRow label="Kehadiran siswa" align="between">
-              {record.studentPresent ? "Hadir" : "Tidak hadir"}
-            </SummaryRow>
-          ) : (
+          {!record?.held && (
             <SummaryRow label="Alasan" align="between">
               {record?.cancelReason}
             </SummaryRow>
