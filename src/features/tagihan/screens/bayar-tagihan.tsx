@@ -14,13 +14,6 @@ import {
   DataState,
   PageHeader,
   RESULT_BUTTON_DESKTOP,
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  Input,
-  RadioGroup,
-  RadioGroupItem,
   toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
@@ -42,12 +35,12 @@ import type { Bill, PaymentResult } from "@/types/tagihan"
  * W6 · Pembayaran · frame "Pilih nominal" → "Memproses" → "Berhasil -
  * Lunas" / "Berhasil - Sebagian" / "Gagal".
  *
- * Nominal: bayar penuh (sisa tagihan) atau sebagian (min. Rp10.000, maks.
- * sisa tagihan). Selama pembayaran diproses BE tampil layar "Memproses"
- * tanpa top app bar.
+ * Nominal: selalu bayar penuh sebesar sisa tagihan (opsi bayar sebagian
+ * dihapus atas masukan meeting). Selama pembayaran diproses BE tampil layar
+ * "Memproses" tanpa top app bar.
  *
- * Desktop (≥ lg, frame "… (Desktop)"): Pilih nominal = Page header (kembali
- * "Detail Tagihan"), formulir selebar 720px (pilihan nominal berdampingan,
+ * Desktop (≥ lg, frame "… (Desktop)"): Konfirmasi nominal = Page header
+ * (kembali "Detail Tagihan"), formulir selebar 720px (kotak nominal penuh,
  * tombol Batal + Lanjut di bawah garis).
  * Memproses & hasil: Page header "Pembayaran" tanpa tautan kembali, isi
  * 560px di tengah, tombol hasil berukuran medium berdampingan.
@@ -55,8 +48,6 @@ import type { Bill, PaymentResult } from "@/types/tagihan"
  * Nomor transaksi disimpan di URL (?trx=…) agar hasil tetap tampil saat
  * halaman dimuat ulang.
  */
-const MIN_PARTIAL = 10_000
-
 type Stage =
   | { name: "form" }
   | { name: "processing" }
@@ -198,10 +189,12 @@ function BayarTagihan() {
   )
 }
 
-/* ---------- Pilih nominal ---------- */
+/* ---------- Konfirmasi nominal ---------- */
 
-const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
-
+/*
+ * Masukan meeting: opsi "Bayar sebagian" dihapus; wali selalu membayar
+ * penuh sebesar sisa tagihan.
+ */
 function PaymentForm({
   bill,
   submitting,
@@ -213,27 +206,7 @@ function PaymentForm({
 }) {
   const goBack = useGoBack()
   const remaining = remainingOf(bill)
-  const [mode, setMode] = React.useState<"penuh" | "sebagian">("penuh")
-  const [partial, setPartial] = React.useState(0)
-  const [error, setError] = React.useState<string | null>(null)
-  const inputRef = React.useRef<HTMLInputElement>(null)
-
-  const validate = (amount: number) => {
-    if (amount === 0) return "Nominal yang dibayar wajib diisi."
-    if (amount < MIN_PARTIAL)
-      return `Nominal minimal ${formatRupiah(MIN_PARTIAL)}.`
-    if (amount > remaining)
-      return `Nominal melebihi sisa tagihan ${formatRupiah(remaining)}.`
-    return null
-  }
-
-  const handleSubmit = () => {
-    if (mode === "penuh") return onSubmit(remaining)
-    const message = validate(partial)
-    setError(message)
-    if (message) inputRef.current?.focus()
-    else onSubmit(partial)
-  }
+  const handleSubmit = () => onSubmit(remaining)
 
   return (
     <DetailScreen
@@ -260,59 +233,26 @@ function PaymentForm({
           </p>
         </div>
 
-        <fieldset className="flex min-w-0 flex-col gap-ns-l">
-          <legend className="mb-ns-l text-body leading-normal font-bold text-grayscale-text-title">
+        <section className="flex flex-col gap-ns-m leading-normal">
+          <h2 className="text-body font-bold text-grayscale-text-title">
             Nominal pembayaran
-          </legend>
-          <RadioGroup
-            value={mode}
-            onValueChange={(v) => {
-              setMode(v as typeof mode)
-              setError(null)
-              if (v === "sebagian")
-                requestAnimationFrame(() => inputRef.current?.focus())
-            }}
-            className="gap-ns-l lg:grid-cols-2 lg:gap-ns-2xl"
-          >
-            <RadioGroupItem
-              value="penuh"
-              label={`Bayar penuh · ${formatRupiah(remaining)}`}
-            />
-            <RadioGroupItem value="sebagian" label="Bayar sebagian" />
-          </RadioGroup>
-
-          {mode === "sebagian" && (
-            <Field>
-              <FieldLabel htmlFor="amount" required>
-                Nominal yang dibayar
-              </FieldLabel>
-              <Input
-                id="amount"
-                ref={inputRef}
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="Contoh: Rp200.000"
-                value={partial > 0 ? formatRupiah(partial) : ""}
-                onChange={(e) => {
-                  const amount = digitsOnly(e.target.value)
-                  setPartial(amount)
-                  if (error) setError(validate(amount))
-                }}
-                onBlur={() => partial > 0 && setError(validate(partial))}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? "amount-error" : undefined}
-              />
-              {error ? (
-                <FieldError id="amount-error">{error}</FieldError>
-              ) : (
-                <FieldDescription>
-                  Maksimal {formatRupiah(remaining)} (sisa tagihan). Sisa akan
-                  tetap tercatat.
-                </FieldDescription>
-              )}
-            </Field>
-          )}
-        </fieldset>
+          </h2>
+          <div className="flex items-center justify-between gap-ns-m rounded-(--comp-radius-md) border border-primary-border-default px-ns-l py-ns-m">
+            <div className="flex min-w-0 flex-col gap-ns-2xs">
+              <p className="text-subtitle font-bold text-grayscale-text-title">
+                Bayar penuh
+              </p>
+              <p className="text-caption text-grayscale-text-caption">
+                {bill.paid > 0
+                  ? "Melunasi sisa tagihan sekaligus."
+                  : "Melunasi tagihan sekaligus."}
+              </p>
+            </div>
+            <p className="shrink-0 text-h4 font-bold whitespace-nowrap text-grayscale-text-title">
+              {formatRupiah(remaining)}
+            </p>
+          </div>
+        </section>
 
         <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-2xl lg:flex">
           <Button variant="secondary" onClick={() => goBack()}>
