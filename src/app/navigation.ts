@@ -9,7 +9,6 @@ import {
   LockIcon,
   MenuIcon,
   MessageCircleIcon,
-  SettingsIcon,
   UserIcon,
   UserPlusIcon,
   UserSearchIcon,
@@ -17,7 +16,7 @@ import {
   WalletIcon,
 } from "lucide-react"
 
-import type { NavItem, SidebarGroup } from "@/components"
+import type { NavItem, SidebarNavGroup } from "@/components"
 import type { Role } from "@/types/auth"
 export type { Role }
 
@@ -106,7 +105,7 @@ export const ROLE_NAV: Record<
 export const ROLE_SIDEBAR: Partial<
   Record<
     Role,
-    { groups: SidebarGroup[]; utility: NavItem[]; logoutDescription: string }
+    { groups: SidebarNavGroup[]; utility: NavItem[]; logoutDescription: string }
   >
 > = {
   pengelola: {
@@ -188,11 +187,6 @@ export const ROLE_SIDEBAR: Partial<
     ],
     utility: [
       { label: "Notifikasi", to: "/pengelola/notifikasi", icon: BellIcon },
-      {
-        label: "Pengaturan notifikasi",
-        to: "/pengelola/pengaturan-notifikasi",
-        icon: SettingsIcon,
-      },
     ],
   },
 }

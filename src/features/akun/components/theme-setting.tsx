@@ -1,19 +1,7 @@
-import * as React from "react"
 import { Radio as RadioPrimitive } from "@base-ui/react/radio"
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
-import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { useSidebar } from "@/components/ui/sidebar"
 import { useTheme, type Theme } from "@/app/theme-context"
 import { DashboardSection } from "@/features/dashboard/components"
 import { cn } from "@/lib/styles"
@@ -23,12 +11,10 @@ import { cn } from "@/lib/styles"
  * Terang · Gelap · Ikuti sistem, disimpan di localStorage ("pintara-theme"),
  * lihat src/app/theme.tsx.
  *
- * ThemeSetting    : seksi "Tampilan" (Theme option, 3 kartu radiogroup) di
- *                   layar Akun (W8 · T6) dan Lainnya pengelola (mobile).
- * SidebarThemeRow : baris "Tema" + Theme switcher di sidebar desktop; saat
- *                   sidebar diciutkan menjadi tombol ikon tema aktif yang
- *                   membuka popover 3 pilihan.
- * Tidak ada lagi shortcut tema di top app bar mobile (keputusan 1 Des 2026).
+ * ThemeSetting : seksi "Tampilan" (Theme option, 3 kartu radiogroup) di layar
+ *                Akun (W8 · T6) dan Lainnya pengelola (mobile).
+ * Kontrol tema di sidebar desktop sudah dihapus (keputusan terbaru); tema
+ * tetap mengikuti nilai tersimpan/default.
  */
 const OPTIONS = [
   { value: "light", label: "Terang", fullLabel: "Terang", icon: SunIcon },
@@ -134,136 +120,4 @@ function ThemeSetting({ className }: { className?: string }) {
   )
 }
 
-/* ---------- Theme switcher (segmented, sidebar desktop) ---------- */
-
-function ThemeSwitcher({ className }: { className?: string }) {
-  const { active, setTheme } = useThemeOption()
-  return (
-    <TooltipPrimitive.Provider delay={300}>
-      <div
-        role="group"
-        aria-label="Tema tampilan"
-        className={cn(
-          "flex shrink-0 gap-0.5 rounded-full border border-neutral-500 bg-grayscale-surface-subtitle p-0.75 dark:border-grayscale-border-default",
-          className
-        )}
-      >
-        {OPTIONS.map((option) => {
-          const Icon = option.icon
-          const selected = option.value === active.value
-          return (
-            <TooltipPrimitive.Root key={option.value}>
-              <TooltipPrimitive.Trigger
-                render={
-                  <button
-                    type="button"
-                    aria-label={option.fullLabel}
-                    aria-pressed={selected}
-                    onClick={() => setTheme(option.value)}
-                    className={cn(
-                      "flex h-7.5 w-9 items-center justify-center rounded-full border border-transparent text-grayscale-text-subtitle outline-none transition-colors hover:text-grayscale-text-title focus-visible:ring-2 focus-visible:ring-primary-border-lighter",
-                      selected &&
-                        "border-neutral-500 bg-grayscale-surface-default text-primary-text-link shadow-[0_1px_3px_rgba(13,38,102,0.1)] hover:text-primary-text-link dark:border-grayscale-border-default"
-                    )}
-                  />
-                }
-              >
-                <Icon aria-hidden="true" className="size-4.5" strokeWidth={2} />
-              </TooltipPrimitive.Trigger>
-              <TooltipPrimitive.Portal>
-                <TooltipPrimitive.Positioner sideOffset={6} className="z-50">
-                  <TooltipPrimitive.Popup className="rounded-(--comp-radius-sm) bg-neutral-black/85 px-ns-s py-ns-2xs text-caption leading-normal text-neutral-white shadow-md data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0">
-                    {option.fullLabel}
-                  </TooltipPrimitive.Popup>
-                </TooltipPrimitive.Positioner>
-              </TooltipPrimitive.Portal>
-            </TooltipPrimitive.Root>
-          )
-        })}
-      </div>
-    </TooltipPrimitive.Provider>
-  )
-}
-
-/* ---------- Baris Tema sidebar ---------- */
-
-function ThemeMenuContent({
-  value,
-  onValueChange,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuContent> & {
-  value: string
-  onValueChange: (value: Theme) => void
-}) {
-  return (
-    <DropdownMenuContent className="w-auto min-w-48" {...props}>
-      <DropdownMenuGroup>
-        <DropdownMenuLabel>Tema tampilan</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={value}
-          onValueChange={(v) => onValueChange(v as Theme)}
-        >
-          {OPTIONS.map((option) => (
-            <DropdownMenuRadioItem
-              key={option.value}
-              value={option.value}
-              className="min-h-12"
-              closeOnClick
-            >
-              <option.icon aria-hidden="true" />
-              {option.fullLabel}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuGroup>
-    </DropdownMenuContent>
-  )
-}
-
-/*
- * Open   : baris 40px, pl 12 pr 4, "Tema" Subtitle/Bold Grayscale/Text/subtitle
- *          + Theme switcher di kanan.
- * Toggle : tombol ikon tema aktif (44px) → popover 3 pilihan.
- */
-function SidebarThemeRow() {
-  const { collapsed } = useSidebar()
-  const { active, setTheme } = useThemeOption()
-
-  if (!collapsed) {
-    return (
-      <div
-        data-slot="sidebar-theme-row"
-        className="flex h-10 shrink-0 items-center justify-between pr-ns-2xs pl-ns-m"
-      >
-        <span className="text-subtitle leading-normal font-bold text-grayscale-text-subtitle">
-          Tema
-        </span>
-        <ThemeSwitcher />
-      </div>
-    )
-  }
-
-  const Icon = active.icon
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Tema: ${active.fullLabel}. Ganti`}
-        title={`Tema: ${active.fullLabel}`}
-        className="flex min-h-13 w-full shrink-0 flex-col items-center justify-center gap-ns-2xs rounded-md px-ns-2xs py-ns-xs text-primary-text-link outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter data-popup-open:bg-grayscale-surface-subtitle"
-      >
-        <Icon aria-hidden="true" className="size-5" />
-        <span aria-hidden="true" className="text-caption leading-tight text-grayscale-text-body">
-          Tema
-        </span>
-      </DropdownMenuTrigger>
-      <ThemeMenuContent
-        side="right"
-        align="end"
-        value={active.value}
-        onValueChange={setTheme}
-      />
-    </DropdownMenu>
-  )
-}
-
-export { ThemeSetting, ThemeOptionGroup, ThemeSwitcher, SidebarThemeRow }
+export { ThemeSetting, ThemeOptionGroup }

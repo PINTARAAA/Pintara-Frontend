@@ -2,62 +2,59 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ChevronRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
-import { DetailScreen, DataState, Switch, toast } from "@/components"
+import { DataState, Switch, toast } from "@/components"
 import {
   describeSetting,
   notificationSettingsQuery,
   saveNotificationSetting,
 } from "@/features/pengaturan-notifikasi/api"
 import { getErrorMessage } from "@/lib/api"
+import { cn } from "@/lib/styles"
 import type { NotificationSetting } from "@/types/pengaturan-notifikasi"
 
 /*
- * P12 · Pengaturan Notifikasi · Figma "Pengaturan Notifikasi / Daftar" dan
+ * Pengaturan notifikasi · Figma "Pengaturan Notifikasi / Daftar" dan
  * "Tersimpan".
  *
  * Pengingat otomatis (jadwal les, presensi) dan Notifikasi kejadian. Tiap
  * baris: judul, penerima · waktu/pemicu, Switch aktif (langsung tersimpan),
  * chevron → layar ubah waktu & template.
  *
- * Desktop (Figma "… / Daftar (Desktop)" dan "Tersimpan (Desktop)"): Page
- * header tanpa tautan kembali; dua grup berdampingan (dua kolom sama
- * lebar, jarak 32).
+ * `NotificationSettingsPanel` ditanam langsung di halaman Lainnya pengelola
+ * (satu kolom, menyusul keputusan menu); halaman daftar terpisah dialihkan
+ * ke sana. Layar ubah per-setting tetap di /pengelola/pengaturan-notifikasi/:id.
  */
-function PengaturanNotifikasi() {
+function NotificationSettingsPanel({ className }: { className?: string }) {
   const query = useQuery(notificationSettingsQuery())
 
+  if (query.isPending) {
+    return <DataState state="loading" loadingLabel="Memuat pengaturan…" />
+  }
+
+  if (query.isError) {
+    return (
+      <DataState
+        state="error"
+        title="Pengaturan gagal dimuat"
+        description="Periksa koneksi Anda, lalu coba lagi."
+        action={{ label: "Coba lagi", onClick: () => query.refetch() }}
+      />
+    )
+  }
+
   return (
-    <DetailScreen
-      title="Pengaturan Notifikasi"
-      backLabel={null}
-      desktopHeader="page"
-      desktopWidth="wide"
-      className="gap-ns-2xl"
-    >
-      {query.isPending ? (
-        <DataState state="loading" loadingLabel="Memuat pengaturan…" />
-      ) : query.isError ? (
-        <DataState
-          state="error"
-          title="Pengaturan gagal dimuat"
-          description="Periksa koneksi Anda, lalu coba lagi."
-          action={{ label: "Coba lagi", onClick: () => query.refetch() }}
-        />
-      ) : (
-        <div className="gap-ns-2xl lg:gap-ns-3xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start">
-          <SettingGroup
-            title="Pengingat otomatis"
-            description="Dikirim terjadwal oleh sistem. Ketuk untuk mengubah waktu dan template."
-            items={query.data.filter((s) => s.group === "pengingat")}
-          />
-          <SettingGroup
-            title="Notifikasi kejadian"
-            description="Dikirim saat ada kejadian di sistem."
-            items={query.data.filter((s) => s.group === "kejadian")}
-          />
-        </div>
-      )}
-    </DetailScreen>
+    <div className={cn("gap-ns-2xl flex flex-col", className)}>
+      <SettingGroup
+        title="Notifikasi"
+        description="Dikirim terjadwal oleh sistem. Ketuk untuk mengubah waktu dan template."
+        items={query.data.filter((s) => s.group === "pengingat")}
+      />
+      <SettingGroup
+        title="Notifikasi kejadian"
+        description="Dikirim saat ada kejadian di sistem."
+        items={query.data.filter((s) => s.group === "kejadian")}
+      />
+    </div>
   )
 }
 
@@ -73,9 +70,9 @@ function SettingGroup({
   return (
     <section className="gap-ns-m flex flex-col">
       <div className="gap-ns-2xs flex flex-col">
-        <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+        <h3 className="text-body text-grayscale-text-title leading-normal font-bold">
           {title}
-        </h2>
+        </h3>
         <p className="text-caption text-grayscale-text-caption leading-normal">
           {description}
         </p>
@@ -154,4 +151,4 @@ function SettingRow({ setting: s }: { setting: NotificationSetting }) {
   )
 }
 
-export { PengaturanNotifikasi }
+export { NotificationSettingsPanel }
