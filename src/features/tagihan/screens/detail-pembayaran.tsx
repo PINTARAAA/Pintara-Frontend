@@ -5,6 +5,7 @@ import { DownloadIcon } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
+  AlertBanner,
   Link as TextLink,
   DetailScreen,
   StatusBadge,
@@ -28,6 +29,7 @@ import {
   PAYMENT_STATUS,
   downloadReceipt,
   formatPeriod,
+  isFundsCapturedFailure,
 } from "@/features/tagihan/lib"
 import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
@@ -135,6 +137,13 @@ function DetailPembayaran() {
         )
       ) : result ? (
         <>
+          {isFundsCapturedFailure(result.payment) && (
+            <AlertBanner
+              status="warning"
+              title="Dana diterima, tagihan sudah dibayar lebih dulu"
+              description={`Pembayaran ${formatRupiah(result.payment.amount)} ini tidak diterapkan ke tagihan karena tagihan sudah dibayar sebelumnya. Hubungi pengelola LBB dan sebutkan ID transaksi ${result.payment.number ?? result.payment.id} untuk pengembalian dana.`}
+            />
+          )}
           <SummaryCard payment={result.payment} />
           <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
             <TransactionCard payment={result.payment} />

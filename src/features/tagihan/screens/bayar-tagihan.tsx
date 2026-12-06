@@ -35,6 +35,7 @@ import {
 import { usePayBill } from "@/features/tagihan/components"
 import {
   formatPeriod,
+  isFundsCapturedFailure,
   openMidtransPayment,
   readConfirmedPayment,
   saveConfirmedPayment,
@@ -440,6 +441,46 @@ function PaymentResultScreen({
       Kembali ke Tagihan
     </Button>
   )
+
+  /* Dana sudah diterima Midtrans tetapi tidak diterapkan ke tagihan */
+  if (isFundsCapturedFailure(payment)) {
+    return (
+      <ResultScreen
+        status="warning"
+        title="Pembayaran perlu ditindaklanjuti"
+        pageTitle="Pembayaran"
+        highlight={formatRupiah(payment.amount)}
+        description={`Dana sudah diterima, tetapi tagihan ${period} sudah dibayar lebih dulu (mis. tunai di LBB), sehingga pembayaran ini tidak diterapkan ke tagihan. Hubungi pengelola LBB dan sebutkan ID transaksi ${payment.number ?? payment.id} untuk pengembalian dana.`}
+        footer={
+          <>
+            <Button
+              size="lg"
+              onClick={onViewBill}
+              className={RESULT_BUTTON_DESKTOP}
+            >
+              Lihat Detail Tagihan
+            </Button>
+            {backButton}
+          </>
+        }
+      >
+        <TransactionCard>
+          <SummaryRow label="ID transaksi" align="between">
+            {payment.number ?? payment.id}
+          </SummaryRow>
+          <SummaryRow label="Tagihan" align="between">
+            {period}
+          </SummaryRow>
+          <SummaryRow label="Dana diterima" align="between">
+            {formatRupiah(payment.amount)}
+          </SummaryRow>
+          <SummaryRow label="Status tagihan" align="between">
+            <StatusBadge category="pembayaran" status={statusOf(bill)} />
+          </SummaryRow>
+        </TransactionCard>
+      </ResultScreen>
+    )
+  }
 
   if (payment.status !== "berhasil") {
     return (

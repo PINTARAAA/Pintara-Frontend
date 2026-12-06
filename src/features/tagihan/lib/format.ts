@@ -3,7 +3,12 @@ import { id as localeId } from "date-fns/locale"
 
 import { daysUntilDue } from "@/features/tagihan/api"
 import { formatDate, formatDayMonth } from "@/lib/format"
-import type { Bill, PaymentMethod, PaymentStatus } from "@/types/tagihan"
+import type {
+  Bill,
+  Payment,
+  PaymentMethod,
+  PaymentStatus,
+} from "@/types/tagihan"
 
 /* "November 2026" */
 export const formatPeriod = (date: Date) =>
@@ -22,6 +27,17 @@ export const PAYMENT_STATUS: Record<
   },
   gagal: { label: "Gagal", className: "text-grayscale-text-negative" },
 }
+
+/*
+ * Transaksi gagal yang dananya SUDAH diterima Midtrans: BE menolak
+ * menerapkannya karena tagihan sudah lunas/berkurang lebih dulu (mis.
+ * pengelola mencatat pembayaran tunai saat transaksi Midtrans masih
+ * menunggu). failureReason dari payments.service.ts: "Nominal melebihi
+ * sisa tagihan". Wali perlu menghubungi pengelola untuk pengembalian dana.
+ */
+export const isFundsCapturedFailure = (payment: Payment) =>
+  payment.status !== "berhasil" &&
+  /melebihi sisa tagihan/i.test(payment.failureReason ?? "")
 
 /* Kanal Midtrans → label singkat: "bca_va" → "VA BCA" */
 const CHANNEL_LABEL: Record<string, string> = {
