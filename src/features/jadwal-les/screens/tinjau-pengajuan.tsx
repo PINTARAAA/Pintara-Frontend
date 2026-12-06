@@ -13,7 +13,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Checkbox,
   DataState,
   toast,
 } from "@/components"
@@ -25,6 +24,8 @@ import {
   suggestFreeSlot,
 } from "@/features/jadwal-les/api"
 import type { ChangeReview } from "@/types/jadwal-les"
+import type { ChangeRole } from "@/types/jadwal"
+import { CHANGE_STATUS_LABEL, counterpartOf } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
   isAlreadyProcessedError,
@@ -38,14 +39,18 @@ import { firstName } from "@/lib/format"
  * pengajuan perubahan".
  *
  * Ringkasan (pasangan, pengaju · waktu) → kartu Perubahan (Dari · Menjadi ·
- * Berlaku + alasan wali) → hasil cek bentrok (success/error) → Persetujuan
- * pihak terkait (wali & tutor, wajib dicentang). Bilah aksi: Tolak
- * (konfirmasi) · Setujui Perubahan. Keputusan dikirim ke wali (W4 · W9).
+ * Berlaku + alasan pengaju) → hasil cek bentrok (success/error) → Langkah
+ * berikutnya. Bilah aksi: Tolak (konfirmasi) · Setujui Perubahan.
+ *
+ * Konfirmasi dua arah (BE feat/schedule-confirmation-bruno): pengaju bisa
+ * wali atau tutor. Setuju tidak langsung memindah jadwal, tetapi meneruskan
+ * ke pihak lawan (konfirmasi_tutor / konfirmasi_wali) yang mengonfirmasi di
+ * aplikasinya; centang persetujuan manual tidak lagi diperlukan.
  *
  * Desktop (Figma "… / Tinjau pengajuan perubahan (Desktop)"): Page header
  * "← Les" dengan Tolak · Setujui Perubahan di kanan; ringkasan selebar
- * konten, lalu Perubahan + hasil cek bentrok di kiri dan Persetujuan pihak
- * terkait 420px di kanan (jarak 40).
+ * konten, lalu Perubahan + hasil cek bentrok di kiri dan Langkah berikutnya
+ * 420px di kanan (jarak 40).
  */
 const LES_JADWAL = "/pengelola/les?tab=jadwal"
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
@@ -83,12 +88,14 @@ function TinjauPengajuan() {
           title={
             query.isError
               ? "Pengajuan tidak ditemukan"
-              : "Pengajuan sudah diputuskan"
+              : query.data && isAwaitingConfirmation(query.data.request.status)
+                ? CHANGE_STATUS_LABEL[query.data.request.status]
+                : "Pengajuan sudah diputuskan"
           }
           description={
             query.data
-              ? `Pengajuan ini sudah ${query.data.request.status === "disetujui" ? "disetujui" : "ditolak"}.`
-              : "Pengajuan ini mungkin sudah dibatalkan wali."
+              ? decidedDescription(query.data)
+              : "Pengajuan ini mungkin sudah dibatalkan."
           }
           action={{
             label: "Kembali ke Jadwal",
@@ -100,6 +107,31 @@ function TinjauPengajuan() {
   )
 }
 
+const isAwaitingConfirmation = (status: ChangeReview["request"]["status"]) =>
+  status === "konfirmasi_tutor" || status === "konfirmasi_wali"
+
+/* Nama + peran pihak dalam pengajuan: "Sari Wulandari (wali)" */
+function partyOf(request: ChangeReview["request"], role: ChangeRole) {
+  return role === "wali"
+    ? `${request.parentName} (wali)`
+    : `${request.tutor.name} (tutor)`
+}
+
+function decidedDescription({ request }: ChangeReview) {
+  const counterpart = partyOf(request, counterpartOf(request))
+  switch (request.status) {
+    case "konfirmasi_tutor":
+    case "konfirmasi_wali":
+      return `Anda sudah menyetujui. Jadwal berubah setelah ${counterpart} mengonfirmasi di aplikasi.`
+    case "disetujui":
+      return "Pengajuan ini sudah disetujui dan jadwal baru berlaku."
+    default:
+      return request.decisionNote
+        ? `Pengajuan ini ditolak ${counterpart}: “${request.decisionNote}”`
+        : "Pengajuan ini sudah ditolak."
+  }
+}
+
 function ReviewForm({ review }: { review: ChangeReview }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -107,11 +139,10 @@ function ReviewForm({ review }: { review: ChangeReview }) {
   const tutorShort = request.tutor.shortName
   const student = firstName(request.studentName)
 
-  const [parentAgreed, setParentAgreed] = React.useState(false)
-  const [tutorAgreed, setTutorAgreed] = React.useState(false)
-  const [showConsentError, setShowConsentError] = React.useState(false)
   const [confirmReject, setConfirmReject] = React.useState(false)
-  const consented = parentAgreed && tutorAgreed
+  const requester = partyOf(request, request.initiatedByRole)
+  const counterpartRole = counterpartOf(request)
+  const counterpart = partyOf(request, counterpartRole)
 
   const decide = useMutation({
     mutationFn: (approved: boolean) =>
@@ -121,11 +152,16 @@ function ReviewForm({ review }: { review: ChangeReview }) {
       void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
       void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
       void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      toast.success(approved ? "Perubahan disetujui" : "Pengajuan ditolak", {
-        description: approved
-          ? `Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)}. Wali sudah diberi tahu.`
-          : `${request.parentName} sudah diberi tahu bahwa jadwal tetap.`,
-      })
+      toast.success(
+        approved
+          ? `Diteruskan ke ${counterpartRole} untuk konfirmasi`
+          : "Pengajuan ditolak",
+        {
+          description: approved
+            ? `${counterpart} mengonfirmasi di aplikasi. Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)} setelah ia setuju.`
+            : `${requester} sudah diberi tahu bahwa jadwal tetap.`,
+        }
+      )
       navigate(LES_JADWAL, { replace: true })
     },
     onError: (error) => {
@@ -176,13 +212,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
             Tolak
           </Button>
           <Button
-            onClick={() => {
-              if (!consented) {
-                setShowConsentError(true)
-                return
-              }
-              decide.mutate(true)
-            }}
+            onClick={() => decide.mutate(true)}
             disabled={decide.isPending || !!conflict}
           >
             {decide.isPending ? "Menyimpan…" : "Setujui Perubahan"}
@@ -195,7 +225,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           {request.studentName} × {request.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          Diajukan {request.parentName} (wali) · {stamp(request.submittedAt)}
+          Diajukan {requester} · {stamp(request.submittedAt)}
         </p>
       </div>
 
@@ -234,8 +264,8 @@ function ReviewForm({ review }: { review: ChangeReview }) {
             title="Jadwal baru bentrok"
             description={
               conflict.with === "tutor"
-                ? `${tutorShort} mengajar ${conflict.other.studentName} setiap ${conflict.other.day} ${formatRange(conflict.other)}. Slot kosong: ${suggestFreeSlot(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke wali.`
-                : `${student} sudah les ${conflict.other.day} ${formatRange(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke wali.`
+                ? `${tutorShort} mengajar ${conflict.other.studentName} setiap ${conflict.other.day} ${formatRange(conflict.other)}. Slot kosong: ${suggestFreeSlot(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke ${request.initiatedByRole}.`
+                : `${student} sudah les ${conflict.other.day} ${formatRange(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke ${request.initiatedByRole}.`
             }
           />
         ) : (
@@ -247,40 +277,12 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           />
         )}
 
-        <fieldset
-          className="gap-ns-m flex flex-col wide:col-start-2 wide:row-span-2 wide:row-start-1"
-          aria-describedby="consent-help"
-          disabled={!!conflict}
-        >
-          <legend className="mb-ns-2xs text-body text-grayscale-text-title leading-normal font-bold">
-            Persetujuan pihak terkait <span className="text-grayscale-text-negative">*</span>
-          </legend>
-          <p
-            id="consent-help"
-            className={
-              showConsentError && !consented
-                ? "text-caption text-grayscale-text-negative leading-normal"
-                : "text-caption text-grayscale-text-caption leading-normal"
-            }
-            role={showConsentError && !consented ? "alert" : undefined}
-          >
-            {showConsentError && !consented
-              ? "Centang keduanya setelah wali dan tutor mengonfirmasi."
-              : "Catat setelah dikonfirmasi. Jadwal baru berlaku jika keduanya setuju."}
-          </p>
-          <div className="flex flex-col *:min-h-12">
-            <Checkbox
-              checked={parentAgreed}
-              onCheckedChange={(v) => setParentAgreed(v === true)}
-              label={`Wali (${request.parentName}) menyetujui`}
-            />
-            <Checkbox
-              checked={tutorAgreed}
-              onCheckedChange={(v) => setTutorAgreed(v === true)}
-              label={`Tutor (${tutorShort}) menyetujui`}
-            />
-          </div>
-        </fieldset>
+        <AlertBanner
+          className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
+          status="info"
+          title="Langkah berikutnya"
+          description={`Bila Anda setuju, ${counterpart} menerima notifikasi untuk mengonfirmasi di aplikasi. Jadwal baru berlaku setelah ia setuju; bila ia menolak, jadwal lama tetap berjalan.`}
+        />
       </div>
 
       <ConfirmDialog
@@ -288,7 +290,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         onOpenChange={setConfirmReject}
         tone="destructive"
         title="Tolak pengajuan perubahan?"
-        description={`Jadwal ${request.subject} ${student} tetap ${fromSession.day}, ${formatRange(fromSession)}. ${request.parentName} akan menerima notifikasi.`}
+        description={`Jadwal ${request.subject} ${student} tetap ${fromSession.day}, ${formatRange(fromSession)}. ${requester} akan menerima notifikasi.`}
         confirmLabel="Tolak Pengajuan"
         onConfirm={async () => {
           await decide.mutateAsync(false).catch(() => undefined)
