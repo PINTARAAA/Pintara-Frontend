@@ -1,5 +1,10 @@
 import * as React from "react"
-import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from "lucide-react"
+import {
+  CircleCheckIcon,
+  CircleXIcon,
+  Clock3Icon,
+  TriangleAlertIcon,
+} from "lucide-react"
 
 import { PageHeader } from "@/components/ui/page-header"
 import { cn } from "@/lib/styles"
@@ -37,9 +42,10 @@ function ResultScreen({
   description?: React.ReactNode
   /*
    * success = ikon centang hijau; error = ikon silang merah (mis. Pembayaran
-   * gagal); warning = segitiga peringatan kuning (mis. Penolakan tercatat)
+   * gagal); warning = segitiga peringatan kuning (mis. Penolakan tercatat);
+   * pending = ikon jam kuning (mis. Menunggu pembayaran)
    */
-  status?: "success" | "error" | "warning"
+  status?: "success" | "error" | "warning" | "pending"
   align?: "center" | "top"
   footer?: React.ReactNode
   footerVariant?: "plain" | "bar"
@@ -80,12 +86,18 @@ function ResultScreen({
               "flex size-22 shrink-0 items-center justify-center rounded-full",
               status === "error"
                 ? "bg-error-subtle"
-                : status === "warning"
+                : status === "warning" || status === "pending"
                   ? "bg-warning-subtle"
                   : "bg-success-subtle"
             )}
           >
-            {status === "warning" ? (
+            {status === "pending" ? (
+              <Clock3Icon
+                aria-hidden="true"
+                strokeWidth={2}
+                className="text-grayscale-text-body size-11"
+              />
+            ) : status === "warning" ? (
               <TriangleAlertIcon
                 aria-hidden="true"
                 strokeWidth={2}

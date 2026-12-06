@@ -1,6 +1,14 @@
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Navigate, useNavigate, useParams, useSearchParams } from "react-router"
+import { format } from "date-fns"
+import { id as localeId } from "date-fns/locale"
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router"
 
 import {
   DetailScreen,
@@ -14,6 +22,7 @@ import {
   DataState,
   PageHeader,
   RESULT_BUTTON_DESKTOP,
+  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
@@ -24,19 +33,26 @@ import {
   statusOf,
 } from "@/features/tagihan/api"
 import { usePayBill } from "@/features/tagihan/components"
-import { formatPeriod } from "@/features/tagihan/lib"
+import { formatPeriod, openMidtransPayment } from "@/features/tagihan/lib"
 import { formatRupiah, formatDate, formatDateTime } from "@/lib/format"
-import type { Bill, PaymentResult } from "@/types/tagihan"
+import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
 
 /*
- * W6 · Pembayaran · frame "Memproses" → "Berhasil - Lunas" /
- * "Berhasil - Sebagian" / "Gagal".
+ * W6 · Pembayaran · frame "Memproses" → "Menunggu pembayaran" (Midtrans) →
+ * "Berhasil - Lunas" / "Berhasil - Sebagian" / "Gagal".
  *
  * Masukan meeting: halaman konfirmasi nominal dihapus. Pembayaran penuh
  * dimulai dari tombol "Bayar Rp…" (PayButton) di kartu Segera dibayar dan
  * Detail Tagihan, lalu layar ini menampilkan hasilnya. "Coba Bayar Lagi"
  * langsung membayar ulang sisa tagihan dengan layar "Memproses" tanpa top
  * app bar.
+ *
+ * Mode Midtrans (BE PAYMENT_PROVIDER=midtrans): transaksi baru berstatus
+ * "menunggu". Layar "Menunggu pembayaran" membuka popup Snap (otomatis saat
+ * datang dari PayButton, atau lewat tombol "Lanjutkan Pembayaran") dan
+ * mem-poll GET /wali/pembayaran/:trxId tiap 5 detik sampai statusnya
+ * berubah. Di lokal tanpa webhook, status baru berubah lewat job
+ * rekonsiliasi BE tiap 5 menit (lihat TL-19).
  *
  * Desktop (≥ lg, frame "… (Desktop)"): Page header "Pembayaran" tanpa
  * tautan kembali, isi 560px di tengah, tombol hasil berukuran medium
@@ -46,30 +62,30 @@ import type { Bill, PaymentResult } from "@/types/tagihan"
  * halaman dimuat ulang. Tanpa ?trx= (mis. tautan lama ke halaman
  * konfirmasi) dan tagihan belum lunas → kembali ke Tagihan.
  */
-type Stage =
-  | { name: "idle" }
-  | { name: "processing" }
-  | { name: "result"; result: PaymentResult }
+const POLL_INTERVAL = 5_000
 
 function BayarTagihan() {
   const { billId = "" } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const [params, setParams] = useSearchParams()
   const query = useQuery(billQuery(billId))
-  const [stage, setStage] = React.useState<Stage>({ name: "idle" })
+  const [processing, setProcessing] = React.useState(false)
   const pay = usePayBill(billId)
 
   /* Hasil transaksi dari URL; diabaikan bila bukan untuk tagihan ini */
   const trx = params.get("trx")
-  const restore = useQuery({
+  const result = useQuery({
     ...paymentResultQuery(trx ?? ""),
-    enabled: !!trx && stage.name === "idle",
+    enabled: !!trx && !processing,
     retry: false,
+    /* Transaksi Midtrans yang masih menunggu: cek ulang berkala */
+    refetchInterval: (q) =>
+      q.state.data?.payment.status === "menunggu" ? POLL_INTERVAL : false,
   })
-  const restored =
-    stage.name === "idle" && restore.data?.payment.billId === billId
-      ? restore.data
-      : null
+  const current = result.data?.payment.billId === billId ? result.data : null
+  const { refetch } = result
+
   const setTrx = (value: string) =>
     setParams(
       (prev) => {
@@ -80,24 +96,57 @@ function BayarTagihan() {
       { replace: true }
     )
 
+  /* Buka popup Snap / halaman hosted; status tetap dibaca dari BE */
+  const openGateway = React.useCallback(
+    (payment: Payment) => {
+      openMidtransPayment(payment)
+        .then((outcome) => {
+          if (outcome !== "close") void refetch()
+        })
+        .catch(() =>
+          toast.error("Halaman pembayaran gagal dibuka", {
+            description: "Periksa koneksi Anda, lalu coba lagi.",
+          })
+        )
+    },
+    [refetch]
+  )
+
+  /*
+   * Datang dari PayButton dengan transaksi menunggu → buka Snap sekali.
+   * State navigasi dibersihkan agar muat ulang tidak membuka popup lagi.
+   */
+  const shouldOpen =
+    (location.state as { openGateway?: boolean } | null)?.openGateway === true
+  const opened = React.useRef(false)
+  React.useEffect(() => {
+    if (opened.current) return
+    if (!shouldOpen || current?.payment.status !== "menunggu") return
+    opened.current = true
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: null,
+    })
+    openGateway(current.payment)
+  }, [shouldOpen, current, navigate, location.pathname, location.search, openGateway])
+
   /* Bayar ulang sisa tagihan; gagal dimulai → hasil sebelumnya tampil lagi */
   const retry = (bill: Bill) => {
-    setStage({ name: "processing" })
+    setProcessing(true)
     window.scrollTo({ top: 0 })
     pay.mutate(remainingOf(bill), {
-      onSuccess: (result) => {
-        setStage({ name: "result", result })
-        setTrx(result.payment.id)
+      onSuccess: (next) => {
+        setProcessing(false)
+        setTrx(next.payment.id)
+        if (next.payment.status === "menunggu") openGateway(next.payment)
       },
-      onError: () => setStage({ name: "idle" }),
+      onError: () => setProcessing(false),
     })
   }
 
   const backToBills = () => navigate("/wali/tagihan", { replace: true })
 
-  const restoring = stage.name === "idle" && !!trx && restore.isPending
-
-  if (stage.name === "processing" || restoring) {
+  if (processing || (!!trx && result.isPending)) {
     return (
       <div className="flex flex-1 flex-col bg-grayscale-surface-default">
         <PageHeader
@@ -119,12 +168,23 @@ function BayarTagihan() {
     )
   }
 
-  if (stage.name === "result" || restored) {
-    const result = stage.name === "result" ? stage.result : restored!
+  if (current?.payment.status === "menunggu") {
+    return (
+      <PendingPaymentScreen
+        result={current}
+        checking={result.isFetching}
+        onPay={() => openGateway(current.payment)}
+        onCheck={() => void refetch()}
+        onBack={backToBills}
+      />
+    )
+  }
+
+  if (current) {
     return (
       <PaymentResultScreen
-        result={result}
-        onRetry={() => retry(result.bill)}
+        result={current}
+        onRetry={() => retry(current.bill)}
         onViewBill={() =>
           navigate(`/wali/tagihan/${billId}`, { replace: true })
         }
@@ -162,6 +222,71 @@ function BayarTagihan() {
   )
 }
 
+/* ---------- Menunggu pembayaran (Midtrans) ---------- */
+
+function PendingPaymentScreen({
+  result,
+  checking,
+  onPay,
+  onCheck,
+  onBack,
+}: {
+  result: PaymentResult
+  checking: boolean
+  onPay: () => void
+  onCheck: () => void
+  onBack: () => void
+}) {
+  const { payment, bill } = result
+  const deadline = payment.expiresAt
+    ? format(payment.expiresAt, "d MMMM yyyy, HH.mm", { locale: localeId })
+    : null
+
+  return (
+    <ResultScreen
+      status="pending"
+      title="Menunggu pembayaran"
+      pageTitle="Pembayaran"
+      highlight={formatRupiah(payment.amount)}
+      description={`Selesaikan pembayaran tagihan ${formatPeriod(bill.period)} di halaman Midtrans${deadline ? ` sebelum ${deadline}` : ""}. Status diperbarui otomatis setelah pembayaran diterima.`}
+      footer={
+        <>
+          <Button size="lg" onClick={onPay} className={RESULT_BUTTON_DESKTOP}>
+            Lanjutkan Pembayaran
+          </Button>
+          <Button variant="tertiary" onClick={onCheck} disabled={checking}>
+            {checking ? "Memeriksa…" : "Cek Status"}
+          </Button>
+          <Button variant="tertiary" onClick={onBack}>
+            Kembali ke Tagihan
+          </Button>
+        </>
+      }
+    >
+      <TransactionCard>
+        <SummaryRow label="ID transaksi" align="between">
+          {payment.number ?? payment.id}
+        </SummaryRow>
+        <SummaryRow label="Tagihan" align="between">
+          {formatPeriod(bill.period)} · {bill.studentName}
+        </SummaryRow>
+        {deadline && (
+          <SummaryRow label="Bayar sebelum" align="between">
+            {deadline}
+          </SummaryRow>
+        )}
+        <SummaryRow label="Status" align="between">
+          <span className="font-bold text-secondary-text-label">Menunggu</span>
+        </SummaryRow>
+      </TransactionCard>
+      <p className="text-center text-caption leading-normal text-grayscale-text-caption">
+        Sudah membayar tetapi status belum berubah? Konfirmasi dari Midtrans
+        bisa memerlukan beberapa menit.
+      </p>
+    </ResultScreen>
+  )
+}
+
 /* ---------- Hasil pembayaran ---------- */
 
 function PaymentResultScreen({
@@ -190,7 +315,7 @@ function PaymentResultScreen({
         status="error"
         title="Pembayaran gagal"
         pageTitle="Pembayaran"
-        description="Transaksi kedaluwarsa atau dibatalkan. Tidak ada dana yang ditarik dan status tagihan tidak berubah."
+        description={`${payment.failureReason ? `${payment.failureReason.replace(/\.?$/, ".")} ` : "Transaksi kedaluwarsa atau dibatalkan. "}Tidak ada dana yang ditarik dan status tagihan tidak berubah.`}
         footer={
           <>
             <Button

@@ -11,6 +11,9 @@ import { usePayBill } from "./use-pay-bill"
  * Tombol "Bayar Rp…" (sisa tagihan). Masukan meeting: tidak ada lagi
  * halaman konfirmasi nominal; tombol langsung memulai pembayaran penuh lalu
  * membuka layar hasil /wali/tagihan/:id/bayar?trx=….
+ *
+ * Mode Midtrans: transaksi kembali berstatus "menunggu"; state
+ * `openGateway` meminta layar hasil langsung membuka popup Snap.
  */
 function PayButton({ bill, className }: { bill: Bill; className?: string }) {
   const navigate = useNavigate()
@@ -25,7 +28,12 @@ function PayButton({ bill, className }: { bill: Bill; className?: string }) {
         pay.mutate(remaining, {
           onSuccess: (result) =>
             navigate(
-              `/wali/tagihan/${bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`
+              `/wali/tagihan/${bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`,
+              {
+                state: {
+                  openGateway: result.payment.status === "menunggu",
+                },
+              }
             ),
         })
       }

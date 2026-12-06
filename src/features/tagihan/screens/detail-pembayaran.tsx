@@ -87,6 +87,18 @@ function DetailPembayaran() {
             >
               Lihat Tagihan
             </Button>
+            {result.payment.status === "menunggu" && (
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    to={`/wali/tagihan/${result.bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`}
+                  />
+                }
+              >
+                Lanjutkan Pembayaran
+              </Button>
+            )}
             {result.payment.status === "berhasil" && (
               <Button
                 disabled={receipt.isPending}

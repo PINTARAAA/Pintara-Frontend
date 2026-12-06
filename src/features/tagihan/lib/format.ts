@@ -14,6 +14,7 @@ export const PAYMENT_STATUS: Record<
   PaymentStatus,
   { label: string; className: string }
 > = {
+  menunggu: { label: "Menunggu", className: "text-secondary-text-label" },
   berhasil: { label: "Berhasil", className: "text-grayscale-text-caption" },
   kedaluwarsa: {
     label: "Kedaluwarsa",
