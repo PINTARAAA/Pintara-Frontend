@@ -16,23 +16,17 @@ import {
   FileUpload,
   type UploadStatus,
   Input,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   toast,
 } from "@/components"
 import {
   billRemaining,
   billStatus,
-  MANUAL_METHODS,
+  MANUAL_METHOD,
   isReportNotFoundError,
   recordManualPayment,
   studentBillQuery,
 } from "@/features/keuangan/api"
-import type { ManualMethod, StudentBill } from "@/types/keuangan"
+import type { StudentBill } from "@/types/keuangan"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
@@ -44,9 +38,13 @@ import { formatRupiah } from "@/lib/format"
  *
  * Ringkasan (siswa · tagihan bulan, sisa tagihan) → Nominal diterima (maks.
  * sisa; kurang dari sisa = Dibayar Sebagian) → Tanggal pembayaran (maks.
- * hari ini) → Metode (Tunai di LBB / Transfer bank) → Bukti pembayaran
- * (opsional; JPG/PNG/PDF maks. 5 MB). Setelah tersimpan kembali ke Rincian
- * Tagihan dengan toast.
+ * hari ini) → Metode (tetap "Tunai di LBB") → Bukti pembayaran (opsional;
+ * JPG/PNG/PDF maks. 5 MB). Setelah tersimpan kembali ke Rincian Tagihan
+ * dengan toast.
+ *
+ * Kesepakatan tim: wali membayar tunai langsung ke pengelola LBB, jadi opsi
+ * "Transfer bank" dihapus dan metode tidak bisa dipilih. Riwayat lama yang
+ * tercatat "Transfer bank" tetap tampil apa adanya.
  */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
@@ -115,7 +113,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
 
   const [amount, setAmount] = React.useState(remaining)
   const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
-  const [method, setMethod] = React.useState<ManualMethod>("Tunai di LBB")
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
   const [errors, setErrors] = React.useState<Errors>({})
 
@@ -156,7 +153,12 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       if (proof) setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
       return recordManualPayment(
         bill.id,
-        { amount, paidAt: paidAt ?? new Date(), method, proof },
+        {
+          amount,
+          paidAt: paidAt ?? new Date(),
+          method: MANUAL_METHOD,
+          proof,
+        },
         (progress) => setDoc((d) => ({ ...d, progress }))
       )
     },
@@ -272,27 +274,17 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="method" required>
-              Metode
-            </FieldLabel>
-            <Select
-              items={MANUAL_METHODS.map((m) => ({ value: m, label: m }))}
-              value={method}
-              onValueChange={(v) => v && setMethod(v as ManualMethod)}
-            >
-              <SelectTrigger id="method">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup className="p-0">
-                  {MANUAL_METHODS.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            <FieldLabel htmlFor="method">Metode</FieldLabel>
+            <Input
+              id="method"
+              value={MANUAL_METHOD}
+              readOnly
+              aria-describedby="method-help"
+              className="bg-grayscale-surface-subtitle"
+            />
+            <FieldDescription id="method-help">
+              Pembayaran tagihan diterima tunai langsung oleh pengelola LBB.
+            </FieldDescription>
           </Field>
         </div>
 

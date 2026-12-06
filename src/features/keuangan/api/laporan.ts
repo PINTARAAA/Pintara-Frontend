@@ -6,6 +6,7 @@ import { httpClient, isApiError } from "@/lib/api"
 import type { BillStatus } from "@/types/tagihan"
 import type {
   FinanceSummary,
+  ManualMethod,
   ManualPaymentInput,
   ReportFile,
   ReportInput,
@@ -29,7 +30,12 @@ import type {
  * Tambahkan ?unduh=gagal pada layar laporan untuk menguji "Gagal dibuat".
  */
 
-export const MANUAL_METHODS = ["Tunai di LBB", "Transfer bank"] as const
+/*
+ * Pembayaran tagihan manual selalu tunai di LBB (kesepakatan tim: wali
+ * membayar langsung ke pengelola). "Transfer bank" tetap ada di tipe
+ * ManualMethod untuk riwayat lama.
+ */
+export const MANUAL_METHOD = "Tunai di LBB" satisfies ManualMethod
 
 /* ---------- Turunan ---------- */
 
