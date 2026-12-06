@@ -1,7 +1,7 @@
 /*
  * Penanda "transaksi ini sudah dibayar di Midtrans, tinggal konfirmasi BE".
- * Diisi saat popup Snap melaporkan sukses, saat wali menekan "Saya Sudah
- * Membayar", atau saat kembali dari halaman Snap dengan status settlement.
+ * Diisi hanya dari sinyal Midtrans: popup Snap melaporkan sukses, atau
+ * kembali dari halaman Snap dengan status settlement.
  * Hanya memengaruhi pesan di layar pembayaran; status sebenarnya selalu
  * dibaca dari BE. Disimpan per tab (sessionStorage) dan aman bila diblokir.
  */

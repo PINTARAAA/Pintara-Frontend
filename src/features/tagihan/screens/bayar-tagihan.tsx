@@ -61,13 +61,13 @@ import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
  * berubah. Di lokal tanpa webhook, status baru berubah lewat job
  * rekonsiliasi BE tiap 5 menit (lihat TL-19).
  *
- * Bila popup Snap melaporkan sukses, atau wali menekan "Saya Sudah
- * Membayar", layar berganti "Pembayaran sedang dikonfirmasi" yang memberi
+ * Bila popup Snap melaporkan sukses, atau wali kembali dari Midtrans dengan
+ * status settlement, layar berganti "Pembayaran sedang dikonfirmasi" yang memberi
  * tahu wali bahwa pembayarannya sudah diterima dan konfirmasi memerlukan
  * sekitar 5 menit. Nomor transaksi itu disimpan di sessionStorage agar pesan
  * tetap tampil saat dimuat ulang, dan popup Snap tidak lagi dibuka otomatis
- * untuknya. Tombol manual diperlukan karena callback Snap hilang bila wali
- * meninggalkan halaman sebelum popup melaporkan sukses.
+ * untuknya. Tidak ada penanda manual dari wali (bisa disalahgunakan tanpa
+ * membayar); bila callback Snap hilang, polling tetap mendeteksi lunas.
  *
  * Desktop (≥ lg, frame "… (Desktop)"): Page header "Pembayaran" tanpa
  * tautan kembali, isi 560px di tengah, tombol hasil berukuran medium
@@ -317,7 +317,6 @@ function BayarTagihan({
         confirming={confirmedTrx === current.payment.id}
         checking={result.isFetching}
         onPay={() => openGateway(current.payment)}
-        onConfirmPaid={() => markConfirmed(current.payment.id)}
         onCheck={() => void refetch()}
         onBack={backToBills}
       />
@@ -373,16 +372,20 @@ function PendingPaymentScreen({
   confirming,
   checking,
   onPay,
-  onConfirmPaid,
   onCheck,
   onBack,
 }: {
+  /*
+   * confirming: Snap melaporkan sukses, atau wali kembali dari Midtrans
+   * dengan status settlement. Tidak ada lagi tombol "Saya Sudah Membayar":
+   * wali bisa menekannya tanpa membayar lalu terkunci dari Lanjutkan
+   * Pembayaran. Di layar konfirmasi, "Buka Halaman Pembayaran" tetap ada
+   * sehingga wali selalu bisa melanjutkan atau melihat status di Snap.
+   */
   result: PaymentResult
-  /* Snap melaporkan sukses atau wali menyatakan sudah membayar */
   confirming: boolean
   checking: boolean
   onPay: () => void
-  onConfirmPaid: () => void
   onCheck: () => void
   onBack: () => void
 }) {
@@ -418,6 +421,9 @@ function PendingPaymentScreen({
         confirming ? (
           <>
             {checkButton}
+            <Button variant="secondary" onClick={onPay}>
+              Buka Halaman Pembayaran
+            </Button>
             <Button variant="tertiary" onClick={onBack}>
               Kembali ke Tagihan
             </Button>
@@ -427,9 +433,7 @@ function PendingPaymentScreen({
             <Button size="lg" onClick={onPay} className={RESULT_BUTTON_DESKTOP}>
               Lanjutkan Pembayaran
             </Button>
-            <Button variant="secondary" onClick={onConfirmPaid}>
-              Saya Sudah Membayar
-            </Button>
+            {checkButton}
             <Button variant="tertiary" onClick={onBack}>
               Kembali ke Tagihan
             </Button>
@@ -460,8 +464,8 @@ function PendingPaymentScreen({
         aria-live="polite"
       >
         {confirming
-          ? `Halaman ini diperbarui otomatis. Anda boleh meninggalkan halaman ini; status pembayaran juga tampil di Riwayat Pembayaran dalam sekitar ${CONFIRM_MINUTES} menit.`
-          : `Sudah membayar? Tekan "Saya Sudah Membayar" dan tunggu sekitar ${CONFIRM_MINUTES} menit; status akan berubah otomatis tanpa perlu membayar ulang.`}
+          ? `Halaman ini diperbarui otomatis. Belum menyelesaikan pembayaran? Tekan "Buka Halaman Pembayaran" untuk melanjutkan.`
+          : `Sudah membayar? Halaman ini berubah otomatis dalam sekitar ${CONFIRM_MINUTES} menit; tidak perlu membayar ulang.`}
       </p>
     </ResultScreen>
   )
