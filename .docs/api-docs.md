@@ -5,7 +5,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 12 tindak lanjut (TL-10 s.d. TL-20, TL-23) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 13 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-26) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -33,6 +33,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 10 | TL-19 | 🟡 | – | perilaku | Status transaksi Midtrans `menunggu` baru berubah lewat webhook atau rekonsiliasi 5 menit | ⏳ |
 | 11 | TL-20 | 🟡 | – | konfigurasi | `MIDTRANS_SNAP_BASE_URL=`/`MIDTRANS_API_BASE_URL=` kosong (bawaan `.env.example`) membuat semua charge gagal | ⏳ |
 | 13 | TL-23 | 🔴 | – | perilaku | Pembayaran manual tidak membatalkan transaksi Midtrans yang masih menunggu, sehingga dana wali bisa tertarik dua kali | ⏳ |
+| 15 | TL-26 | 🟡 | – | endpoint baru | Tutor tidak bisa menemukan pengajuan perubahan jadwal yang perlu ia konfirmasi (tidak ada daftar, notifikasi tanpa id) | ⏳ |
 | 12 | TL-22 | 🟢 | – | field | Transaksi Snap belum mengirim `callbacks.finish`, jadi halaman Snap hosted tidak kembali ke PINTARA | ✅ selesai di `b89fd7d` (`PAYMENT_FINISH_URL`) |
 
 TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
@@ -148,6 +149,19 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
   Tambahan: saat transaksi gateway dibuat atau selesai, kirim `notifications.invalidate(<id pengelola>, 'tagihan')` (event SSE yang sudah ada) agar layar pengelola langsung menonaktifkan/mengaktifkan Catat Pembayaran tanpa menunggu polling.
   Kasus `overpaid` saat ini sudah memberi notifikasi "Pembayaran perlu ditinjau" ke pengelola, tetapi pengembalian dana tetap manual.
 - **FE sementara:** tombol Catat Pembayaran Manual dan Simpan Pembayaran dinonaktifkan selama ada transaksi `menunggu` (halaman memeriksa ulang tiap 10 detik); di sisi wali, transaksi menunggu untuk tagihan yang sudah lunas ditandai tidak perlu dibayar; transaksi `gagal` karena melebihi sisa tagihan menampilkan arahan menghubungi pengelola. Penahanan di FE tidak mencegah panggilan API langsung, jadi pemeriksaan tetap dibutuhkan di BE.
+
+### TL-26 · Tutor tidak bisa membuka pengajuan perubahan jadwal yang perlu dikonfirmasi
+
+- **Endpoint:** `GET /tutor/pengajuan-jadwal/:id` dan `POST /tutor/pengajuan-jadwal/:id/konfirmasi` (branch `feat/schedule-confirmation-bruno`, `modules/shared/schedule-change.service.ts`).
+- **Masalah:** kedua endpoint butuh id pengajuan, tetapi tutor tidak pernah menerimanya untuk pengajuan dari wali:
+  - `notifyCounterpart` (tutor) dan task dashboard "Konfirmasi perubahan jadwal" sama-sama menaut ke `/tutor/jadwal` tanpa id;
+  - `requesterPath` untuk pengajuan tutor juga `/tutor/jadwal`, jadi notifikasi "disetujui/ditolak" tidak membuka pengajuannya;
+  - tidak ada `GET /tutor/pengajuan-jadwal` (daftar), dan `GET /tutor/jadwal` tidak membawa pengajuan terbuka.
+- **Dampak:** pengajuan wali yang sudah disetujui pengelola berhenti di `konfirmasi_tutor`; tutor melihat notifikasi tetapi tidak bisa mengonfirmasinya.
+- **Usulan (pilih satu, idealnya keduanya):**
+  1. Ubah `to` notifikasi tutor dan task dashboard menjadi `/tutor/jadwal/pengajuan/:id` (rute ini sudah ada di FE).
+  2. Tambah `GET /tutor/pengajuan-jadwal?status=` yang mengembalikan `ChangeRequest[]` milik tutor (pengajuannya sendiri dan pengajuan wali untuk sesinya), terbaru dulu.
+- **FE:** `feature/konfirmasi-perubahan-jadwal` sudah punya layar Detail Pengajuan tutor (`/tutor/jadwal/pengajuan/:id`) beserta Setujui/Tolak. Saat ini layar itu hanya terbuka dari halaman Pengajuan terkirim atau dari 409 `already_processed` (`details.requestId`). Setelah usulan 1, notifikasi langsung membukanya; setelah usulan 2, FE menambah bagian "Pengajuan" di Jadwal tutor.
 
 ## 4. Di luar putaran ini
 
