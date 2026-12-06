@@ -1,11 +1,11 @@
 # Tindak Lanjut API untuk Backend · PINTARA
 
-Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 4 Desember 2026
+Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 6 Desember 2026
 
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 7 tindak lanjut (TL-10 s.d. TL-16) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 9 tindak lanjut (TL-10 s.d. TL-18) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -28,6 +28,10 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 5 | TL-12 | 🟡 | 44 | field | Email konsultasi tidak bisa dilengkapi, padahal wajib untuk membuat akun | ⏳ |
 | 6 | TL-11 | 🟢 | 44 | endpoint baru | Belum ada `GET /pengelola/konsultasi/:id` | ⏳ |
 | 7 | TL-14 | 🟢 | 36, 39 | perilaku | Password sementara dari pengiriman simulasi tidak bisa diketahui saat pengujian lokal | ⏳ |
+| 8 | TL-17 | 🟢 | – | field | Respons tagihan wali belum membawa `studentId` | ⏳ |
+| 9 | TL-18 | 🟢 | – | repo | Nama folder koleksi Bruno memakai `>` sehingga cabang tidak bisa di-checkout di Windows | ⏳ |
+
+TL-17 dan TL-18 ditambahkan 6 Desember 2026 saat FE mulai menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`); keduanya tidak mendesak.
 
 ## 3. Detail tindak lanjut
 
@@ -81,6 +85,22 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Perilaku:** bila pengiriman kredensial disimulasikan (kanal WhatsApp, atau SMTP kosong) dan `NODE_ENV` bukan `production`, cetak isi pesan termasuk password sementara ke log server.
 - **Alasan:** pesan di Riwayat Notifikasi disamarkan sejak BUG-03, jadi password akun tanpa email tidak bisa diketahui siapa pun saat pengujian lokal. Email sudah bisa dibaca lewat Mailpit.
 - **FE:** tidak ada perubahan.
+
+### TL-17 · `studentId` pada respons tagihan wali
+
+- **Endpoint:** `GET /wali/tagihan`, `GET /wali/tagihan/:id` (`serializeBill`, `modules/shared/serializers.ts:418`).
+- **Masalah:** tagihan hanya membawa `studentName`, padahal endpoint wali lain (mis. `GET /wali/riwayat-les?siswa=<id>`) memakai id siswa.
+- **Kebutuhan FE:** kartu "Segera dibayar" kini menampilkan "Sesi sudah berjalan · X dari Y sesi" yang menautkan ke Riwayat Les anak dan bulan tagihan.
+- **Usulan:** tambahkan `studentId` di `serializeBill`.
+- **FE sementara:** mencocokkan nama siswa dengan daftar `students` dari `GET /wali/riwayat-les` (`features/tagihan/components/bill-sessions.tsx`). Keliru bila dua anak satu wali bernama sama.
+
+### TL-18 · Nama folder koleksi Bruno tidak valid di Windows
+
+- **Lokasi:** `bruno/pintara-api/50 Alur End-to-End/B. Tutor ajukan -> Wali konfirmasi/` (10 file di `feat/payment-gateway-midtrans`, 37 path di `feat/schedule-confirmation-bruno`).
+- **Masalah:** karakter `>` tidak diizinkan di nama file Windows. Git for Windows menolak `checkout`/`merge` cabang tersebut (`error: invalid path`), dan sparse-checkout tidak menolong karena penolakan terjadi di index.
+- **Dampak:** anggota tim di Windows tidak bisa memakai cabang itu, dan `main` juga tidak akan bisa di-pull setelah cabang di-merge.
+- **Usulan:** ganti `->` dengan karakter aman (mis. `B. Tutor ajukan - Wali konfirmasi`) sebelum cabang di-merge, termasuk rujukannya di `docs/BRUNO.md` bila ada.
+- **FE sementara:** cabang uji lokal dibuat dengan menggabungkan kedua cabang tanpa folder `bruno/`.
 
 ## 4. Di luar putaran ini
 
