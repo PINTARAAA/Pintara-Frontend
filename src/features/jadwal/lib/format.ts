@@ -6,6 +6,7 @@ import { formatDateLong, formatDateRange } from "@/lib/format"
 import type {
   ChangeRequest,
   ChangeRequestStatus,
+  ChangeRole,
   WaliStopRequest,
 } from "@/types/jadwal"
 
@@ -39,8 +40,31 @@ export function formatChangeTitle(request: ChangeRequest) {
 export const CHANGE_STATUS_LABEL: Record<ChangeRequestStatus, string> = {
   ditinjau_pengelola: "Menunggu persetujuan Pengelola",
   konfirmasi_tutor: "Menunggu konfirmasi tutor",
+  konfirmasi_wali: "Menunggu konfirmasi wali",
   disetujui: "Disetujui",
   ditolak: "Ditolak",
+}
+
+/* Pihak lawan pengaju: dialah yang mengonfirmasi setelah pengelola setuju */
+export const counterpartOf = (
+  request: Pick<ChangeRequest, "initiatedByRole">
+): ChangeRole => (request.initiatedByRole === "wali" ? "tutor" : "wali")
+
+/* Pengajuan sedang menunggu konfirmasi `role` (pihak lawan pengaju) */
+export const awaitsConfirmationFrom = (
+  request: Pick<ChangeRequest, "status" | "initiatedByRole">,
+  role: ChangeRole
+) =>
+  counterpartOf(request) === role && request.status === `konfirmasi_${role}`
+
+/* Label status dari sudut pandang `viewer`: "Perlu konfirmasi Anda" */
+export function changeStatusLabelFor(
+  request: Pick<ChangeRequest, "status" | "initiatedByRole">,
+  viewer: ChangeRole
+) {
+  return awaitsConfirmationFrom(request, viewer)
+    ? "Perlu konfirmasi Anda"
+    : CHANGE_STATUS_LABEL[request.status]
 }
 
 /* ---------- Jadwal tutor (T5) ---------- */

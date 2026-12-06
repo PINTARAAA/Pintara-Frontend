@@ -33,7 +33,7 @@ import {
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import {
-  CHANGE_STATUS_LABEL,
+  changeStatusLabelFor,
   formatChangeTitle,
   formatStopTitle,
   STOP_STATUS_LABEL,
@@ -178,7 +178,7 @@ function JadwalLes() {
                           key={request.id}
                           icon={<RotateCwIcon />}
                           title={formatChangeTitle(request)}
-                          description={`${CHANGE_STATUS_LABEL[request.status]} · diajukan ${formatDayMonth(request.submittedAt)}`}
+                          description={`${changeStatusLabelFor(request, "wali")} · diajukan ${request.initiatedByRole === "tutor" ? "tutor " : ""}${formatDayMonth(request.submittedAt)}`}
                           chevron
                           render={
                             <Link to={`/wali/jadwal/pengajuan/${request.id}`} />

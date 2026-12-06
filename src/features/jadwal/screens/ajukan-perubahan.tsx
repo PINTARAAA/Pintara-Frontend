@@ -74,7 +74,7 @@ function AjukanPerubahan() {
     return (
       <ResultScreen
         title="Pengajuan terkirim"
-        description={`Pengelola LBB akan mengonfirmasi dengan ${sent.tutor.shortName} dan mengabari Anda.`}
+        description={`Pengelola LBB meninjau dulu, lalu ${sent.tutor.shortName} mengonfirmasi di aplikasi. Anda akan dikabari hasilnya.`}
         align="top"
         footerVariant="bar"
         pageTitle="Ajukan Perubahan"
@@ -98,7 +98,7 @@ function AjukanPerubahan() {
       >
         <div className="flex w-full flex-col gap-ns-2xl lg:grid lg:grid-cols-2">
           <ChangeSummaryCard request={sent} />
-          <ChangeProgressCard request={sent} />
+          <ChangeProgressCard request={sent} viewer="wali" />
         </div>
       </ResultScreen>
     )
