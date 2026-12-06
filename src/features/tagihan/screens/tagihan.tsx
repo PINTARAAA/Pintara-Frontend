@@ -37,7 +37,11 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
-import { BillBreakdown, BillSessions } from "@/features/tagihan/components"
+import {
+  BillBreakdown,
+  BillSessions,
+  PayButton,
+} from "@/features/tagihan/components"
 import {
   PAYMENT_STATUS,
   formatDue,
@@ -201,7 +205,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
  * Kartu "Priority bill": padding 20, gap 16. Header (periode + badge, no.
  * invoice · siswa) · sisa tagihan H3 · rincian biaya (item per mapel, total,
  * sudah dibayar) · "Sesi sudah berjalan" (akordion daftar sesi) · pil jatuh tempo (Secondary/Surface/subtitle bila lewat) ·
- * Bayar (Primary).
+ * Bayar (Primary, langsung memulai pembayaran penuh).
  *
  * Masukan meeting: rincian dari halaman Detail Tagihan digabung ke kartu ini
  * agar wali tidak perlu membuka halaman lain, dan tautan "Lihat rincian"
@@ -252,13 +256,7 @@ function PriorityBill({ bill }: { bill: Bill }) {
         {formatDue(bill, "long")}
       </p>
 
-      <Button
-        className="w-full"
-        nativeButton={false}
-        render={<Link to={`/wali/tagihan/${bill.id}/bayar`} />}
-      >
-        Bayar {formatRupiah(remaining)}
-      </Button>
+      <PayButton bill={bill} className="w-full" />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useNavigate, useParams, useSearchParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router"
 
 import {
   DetailScreen,
@@ -14,42 +14,40 @@ import {
   DataState,
   PageHeader,
   RESULT_BUTTON_DESKTOP,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
   billQuery,
-  createPayment,
   isNotFoundError,
   paymentResultQuery,
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
+import { usePayBill } from "@/features/tagihan/components"
 import { formatPeriod } from "@/features/tagihan/lib"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
 import { formatRupiah, formatDate, formatDateTime } from "@/lib/format"
 import type { Bill, PaymentResult } from "@/types/tagihan"
 
 /*
- * W6 · Pembayaran · frame "Pilih nominal" → "Memproses" → "Berhasil -
- * Lunas" / "Berhasil - Sebagian" / "Gagal".
+ * W6 · Pembayaran · frame "Memproses" → "Berhasil - Lunas" /
+ * "Berhasil - Sebagian" / "Gagal".
  *
- * Nominal: selalu bayar penuh sebesar sisa tagihan (opsi bayar sebagian
- * dihapus atas masukan meeting). Selama pembayaran diproses BE tampil layar
- * "Memproses" tanpa top app bar.
+ * Masukan meeting: halaman konfirmasi nominal dihapus. Pembayaran penuh
+ * dimulai dari tombol "Bayar Rp…" (PayButton) di kartu Segera dibayar dan
+ * Detail Tagihan, lalu layar ini menampilkan hasilnya. "Coba Bayar Lagi"
+ * langsung membayar ulang sisa tagihan dengan layar "Memproses" tanpa top
+ * app bar.
  *
- * Desktop (≥ lg, frame "… (Desktop)"): Konfirmasi nominal = Page header
- * (kembali "Detail Tagihan"), formulir selebar 720px (kotak nominal penuh,
- * tombol Batal + Lanjut di bawah garis).
- * Memproses & hasil: Page header "Pembayaran" tanpa tautan kembali, isi
- * 560px di tengah, tombol hasil berukuran medium berdampingan.
+ * Desktop (≥ lg, frame "… (Desktop)"): Page header "Pembayaran" tanpa
+ * tautan kembali, isi 560px di tengah, tombol hasil berukuran medium
+ * berdampingan.
  *
  * Nomor transaksi disimpan di URL (?trx=…) agar hasil tetap tampil saat
- * halaman dimuat ulang.
+ * halaman dimuat ulang. Tanpa ?trx= (mis. tautan lama ke halaman
+ * konfirmasi) dan tagihan belum lunas → kembali ke Tagihan.
  */
 type Stage =
-  | { name: "form" }
+  | { name: "idle" }
   | { name: "processing" }
   | { name: "result"; result: PaymentResult }
 
@@ -57,64 +55,47 @@ function BayarTagihan() {
   const { billId = "" } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const queryClient = useQueryClient()
   const query = useQuery(billQuery(billId))
-  const [stage, setStage] = React.useState<Stage>({ name: "form" })
+  const [stage, setStage] = React.useState<Stage>({ name: "idle" })
+  const pay = usePayBill(billId)
 
   /* Hasil transaksi dari URL; diabaikan bila bukan untuk tagihan ini */
   const trx = params.get("trx")
   const restore = useQuery({
     ...paymentResultQuery(trx ?? ""),
-    enabled: !!trx && stage.name === "form",
+    enabled: !!trx && stage.name === "idle",
     retry: false,
   })
   const restored =
-    stage.name === "form" && restore.data?.payment.billId === billId
+    stage.name === "idle" && restore.data?.payment.billId === billId
       ? restore.data
       : null
-  const setTrx = (value: string | null) =>
+  const setTrx = (value: string) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
-        if (value) next.set("trx", value)
-        else next.delete("trx")
+        next.set("trx", value)
         return next
       },
       { replace: true }
     )
 
-  const pay = useMutation({
-    mutationFn: (amount: number) =>
-      createPayment(billId, amount, {
-        /* Hanya development: ?hasil=gagal mensimulasikan transaksi kedaluwarsa */
-        simulateFailure: import.meta.env.DEV && params.get("hasil") === "gagal",
-      }),
-    networkMode: "always",
-    onMutate: () => {
-      setStage({ name: "processing" })
-      window.scrollTo({ top: 0 })
-    },
-    onSuccess: (result) => {
-      queryClient.setQueryData(billQuery(billId).queryKey, result.bill)
-      void queryClient.invalidateQueries({ queryKey: ["tagihan"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      setStage({ name: "result", result })
-      setTrx(result.payment.id)
-    },
-    onError: (error) => {
-      setStage({ name: "form" })
-      /* Sisa tagihan mungkin sudah berubah (mis. 400 nominal tidak valid) */
-      void queryClient.invalidateQueries({ queryKey: billQuery(billId).queryKey })
-      toast.error("Pembayaran gagal dimulai", {
-        /* Pesan BE tidak selalu diakhiri titik */
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Tidak ada dana yang ditarik.`,
-      })
-    },
-  })
+  /* Bayar ulang sisa tagihan; gagal dimulai → hasil sebelumnya tampil lagi */
+  const retry = (bill: Bill) => {
+    setStage({ name: "processing" })
+    window.scrollTo({ top: 0 })
+    pay.mutate(remainingOf(bill), {
+      onSuccess: (result) => {
+        setStage({ name: "result", result })
+        setTrx(result.payment.id)
+      },
+      onError: () => setStage({ name: "idle" }),
+    })
+  }
 
   const backToBills = () => navigate("/wali/tagihan", { replace: true })
 
-  const restoring = stage.name === "form" && !!trx && restore.isPending
+  const restoring = stage.name === "idle" && !!trx && restore.isPending
 
   if (stage.name === "processing" || restoring) {
     return (
@@ -139,13 +120,11 @@ function BayarTagihan() {
   }
 
   if (stage.name === "result" || restored) {
+    const result = stage.name === "result" ? stage.result : restored!
     return (
       <PaymentResultScreen
-        result={stage.name === "result" ? stage.result : restored!}
-        onRetry={() => {
-          setStage({ name: "form" })
-          setTrx(null)
-        }}
+        result={result}
+        onRetry={() => retry(result.bill)}
         onViewBill={() =>
           navigate(`/wali/tagihan/${billId}`, { replace: true })
         }
@@ -155,13 +134,7 @@ function BayarTagihan() {
   }
 
   if (query.data && remainingOf(query.data) > 0) {
-    return (
-      <PaymentForm
-        bill={query.data}
-        submitting={pay.isPending}
-        onSubmit={(amount) => pay.mutate(amount)}
-      />
-    )
+    return <Navigate to="/wali/tagihan" replace />
   }
 
   return (
@@ -185,84 +158,6 @@ function BayarTagihan() {
           action={{ label: "Kembali ke Tagihan", onClick: backToBills }}
         />
       )}
-    </DetailScreen>
-  )
-}
-
-/* ---------- Konfirmasi nominal ---------- */
-
-/*
- * Masukan meeting: opsi "Bayar sebagian" dihapus; wali selalu membayar
- * penuh sebesar sisa tagihan.
- */
-function PaymentForm({
-  bill,
-  submitting,
-  onSubmit,
-}: {
-  bill: Bill
-  submitting: boolean
-  onSubmit: (amount: number) => void
-}) {
-  const goBack = useGoBack()
-  const remaining = remainingOf(bill)
-  const handleSubmit = () => onSubmit(remaining)
-
-  return (
-    <DetailScreen
-      title="Pembayaran"
-      surface="default"
-      desktopHeader="page"
-      backLabel="Detail Tagihan"
-      desktopWidth="form"
-      desktopActions="none"
-      className="gap-ns-2xl lg:pt-ns-3xl"
-      footer={
-        <Button onClick={handleSubmit} disabled={submitting}>
-          Lanjut ke Pembayaran
-        </Button>
-      }
-    >
-      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
-        <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-          <p className="text-caption text-grayscale-text-caption">
-            Tagihan {formatPeriod(bill.period)} · {bill.studentName}
-          </p>
-          <p className="text-body font-bold text-grayscale-text-title">
-            Sisa tagihan {formatRupiah(remaining)}
-          </p>
-        </div>
-
-        <section className="flex flex-col gap-ns-m leading-normal">
-          <h2 className="text-body font-bold text-grayscale-text-title">
-            Nominal pembayaran
-          </h2>
-          <div className="flex items-center justify-between gap-ns-m rounded-(--comp-radius-md) border border-primary-border-default px-ns-l py-ns-m">
-            <div className="flex min-w-0 flex-col gap-ns-2xs">
-              <p className="text-subtitle font-bold text-grayscale-text-title">
-                Bayar penuh
-              </p>
-              <p className="text-caption text-grayscale-text-caption">
-                {bill.paid > 0
-                  ? "Melunasi sisa tagihan sekaligus."
-                  : "Melunasi tagihan sekaligus."}
-              </p>
-            </div>
-            <p className="shrink-0 text-h4 font-bold whitespace-nowrap text-grayscale-text-title">
-              {formatRupiah(remaining)}
-            </p>
-          </div>
-        </section>
-
-        <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-2xl lg:flex">
-          <Button variant="secondary" onClick={() => goBack()}>
-            Batal
-          </Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
-            Lanjut ke Pembayaran
-          </Button>
-        </div>
-      </div>
     </DetailScreen>
   )
 }

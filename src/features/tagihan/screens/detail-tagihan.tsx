@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link, useNavigate, useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 
 import {
   DetailScreen,
   StatusBadge,
-  Button,
   Card,
   CardContent,
   CardDescription,
@@ -18,7 +17,7 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
-import { BillBreakdown } from "@/features/tagihan/components"
+import { BillBreakdown, PayButton } from "@/features/tagihan/components"
 import { formatDue, formatPeriod } from "@/features/tagihan/lib"
 import { formatRupiah, formatDate } from "@/lib/format"
 import type { Bill } from "@/types/tagihan"
@@ -50,14 +49,7 @@ function DetailTagihan() {
       className="lg:pt-ns-3xl"
       footer={
         bill &&
-        remaining > 0 && (
-          <Button
-            nativeButton={false}
-            render={<Link to={`/wali/tagihan/${bill.id}/bayar`} />}
-          >
-            Bayar {formatRupiah(remaining)}
-          </Button>
-        )
+        remaining > 0 && <PayButton bill={bill} />
       }
     >
       {query.isPending ? (
