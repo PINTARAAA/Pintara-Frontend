@@ -37,11 +37,13 @@ import { formatRupiah } from "@/lib/format"
  * P8 · Catat Pembayaran Manual · Figma "Laporan Keuangan / Catat pembayaran
  * manual".
  *
- * Ringkasan (siswa · tagihan bulan, sisa tagihan) → Nominal diterima (maks.
- * sisa; kurang dari sisa = Dibayar Sebagian) → Tanggal pembayaran (maks.
- * hari ini) → Metode (tetap "Tunai di LBB") → Bukti pembayaran (opsional;
- * JPG/PNG/PDF maks. 5 MB). Setelah tersimpan kembali ke Rincian Tagihan
- * dengan toast.
+ * Ringkasan (siswa · tagihan bulan, sisa tagihan) → Nominal diterima (tetap
+ * sebesar sisa tagihan) → Tanggal pembayaran (maks. hari ini) → Metode
+ * (tetap "Tunai di LBB") → Bukti pembayaran (opsional; JPG/PNG/PDF maks.
+ * 5 MB). Setelah tersimpan kembali ke Rincian Tagihan dengan toast.
+ *
+ * Nominal tidak bisa diubah: pembayaran tunai dicatat penuh sebesar sisa
+ * tagihan, sama seperti pembayaran wali di aplikasi (tanpa bayar sebagian).
  *
  * Bila wali masih punya transaksi Midtrans "menunggu", tampil peringatan
  * agar dana tidak tertarik dua kali (BE belum membatalkan transaksi itu).
@@ -51,7 +53,6 @@ import { formatRupiah } from "@/lib/format"
  * tercatat "Transfer bank" tetap tampil apa adanya.
  */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
-const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 
 type DocState = {
   file: File | null
@@ -108,7 +109,7 @@ function CatatPembayaranTagihan() {
   )
 }
 
-type Errors = Partial<Record<"amount" | "date" | "file", string>>
+type Errors = Partial<Record<"date" | "file", string>>
 
 function PaymentForm({ bill }: { bill: StudentBill }) {
   const goBack = useGoBack()
@@ -117,7 +118,8 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   /* Transaksi Midtrans yang belum selesai (lihat BE-1 di .docs/api-docs.md) */
   const pending = bill.payments.find((p) => p.status === "menunggu")
 
-  const [amount, setAmount] = React.useState(remaining)
+  /* Nominal tetap: seluruh sisa tagihan */
+  const amount = remaining
   const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
   const [errors, setErrors] = React.useState<Errors>({})
@@ -138,9 +140,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
 
   const validate = () => {
     const next: Errors = {}
-    if (amount <= 0) next.amount = "Nominal diterima wajib diisi."
-    else if (amount > remaining)
-      next.amount = `Nominal melebihi sisa tagihan ${formatRupiah(remaining)}.`
     if (!paidAt) next.date = "Pilih tanggal pembayaran."
     else if (isAfter(startOfDay(paidAt), startOfDay(new Date())))
       next.date = "Tanggal pembayaran tidak boleh di masa depan."
@@ -244,30 +243,17 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       >
         <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
           <Field>
-            <FieldLabel htmlFor="amount" required>
-              Nominal diterima
-            </FieldLabel>
+            <FieldLabel htmlFor="amount">Nominal diterima</FieldLabel>
             <Input
               id="amount"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder={`Contoh: ${formatRupiah(remaining)}`}
-              value={amount > 0 ? formatRupiah(amount) : ""}
-              onChange={(e) => {
-                setAmount(digitsOnly(e.target.value))
-                clear("amount")
-              }}
-              aria-invalid={errors.amount ? true : undefined}
-              aria-describedby={errors.amount ? "amount-error" : "amount-help"}
+              value={formatRupiah(amount)}
+              readOnly
+              aria-describedby="amount-help"
+              className="bg-grayscale-surface-subtitle"
             />
-            {errors.amount ? (
-              <FieldError id="amount-error">{errors.amount}</FieldError>
-            ) : (
-              <FieldDescription id="amount-help">
-                Maksimal sisa tagihan. Kurang dari sisa akan tercatat Dibayar
-                Sebagian.
-              </FieldDescription>
-            )}
+            <FieldDescription id="amount-help">
+              Pembayaran dicatat penuh sebesar sisa tagihan.
+            </FieldDescription>
           </Field>
 
           <Field>
