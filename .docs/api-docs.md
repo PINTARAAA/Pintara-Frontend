@@ -153,14 +153,16 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
 ### TL-24 · Url dokumentasi sesi untuk wali
 
 - **Endpoint:** `GET /wali/presensi/:id` dan daftar `GET /wali/presensi`, `GET /wali/riwayat-les` (`modules/shared/serializers.ts`, `serializeAttendanceSession`).
-- **Masalah:** `serializeAttendanceSession` hanya mengirim `attachments: [attachmentName]`. Temuan #27 sudah menambah `attachment.url` di serializer sesi tutor, dan `lessonInclude` wali pun sudah memuat `attendance.attachment`, tetapi url-nya tidak ikut dikirim ke wali.
+- **Masalah:** `serializeAttendanceSession` hanya mengirim `attachments: [attachmentName]`, padahal temuan #27 sudah menambah `attachment.url` di serializer sesi tutor. Selain itu, detail `GET /wali/presensi/:id` memuat sesi lewat `access.sessionForUser` (`modules/shared/access.service.ts`) yang memakai `attendance: true` tanpa relasi `attachment`; hanya daftar wali (`lessonInclude`) yang sudah memuat `attendance.attachment`.
 - **Bukti (lokal, 6 Desember 2026):** sesi `ls-hanpik-1` punya berkas `File` `/uploads/f1ef6afb-….png` (`image/png`, 63 KB, bisa diambil dengan 200). Di Detail Sesi wali hanya tampil nama `TRX-20261206-0008-qris.png`; nama berkas di server acak, jadi FE tidak bisa menyusun url sendiri.
 - **Dampak:** wali memvalidasi kehadiran tanpa bisa melihat bukti dokumentasi yang diunggah tutor.
 - **Usulan:** tambahkan field dengan bentuk yang sama seperti respons tutor, tanpa menghapus `attachments`:
   ```json
   "attachment": { "name": "TRX-20261206-0008-qris.png", "size": 64748, "url": "/uploads/f1ef6afb-….png" }
   ```
-  Kirim `url` hanya bila berkas tertaut ke `File` (sama seperti #27).
+  Kirim `url` hanya bila berkas tertaut ke `File` (sama seperti #27). Perubahannya dua tempat:
+  1. `serializeAttendanceSession`: tambahkan field `attachment` di atas, di samping `attachments`.
+  2. `access.sessionForUser`: ubah `attendance: true` menjadi `attendance: { include: { attachment: true } }` agar detail sesi wali ikut membawa url.
 - **FE:** sudah siap (`fix/absensi-audit`). Kartu Catatan & Dokumentasi di Detail Sesi dan Riwayat Les menampilkan thumbnail serta tombol Lihat (dialog pratinjau gambar/PDF + Buka di tab baru) begitu `attachment.url` ada; sebelum itu tetap menampilkan nama berkas.
 
 ## 4. Di luar putaran ini
