@@ -54,6 +54,12 @@ import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
  * berubah. Di lokal tanpa webhook, status baru berubah lewat job
  * rekonsiliasi BE tiap 5 menit (lihat TL-19).
  *
+ * Bila popup Snap melaporkan sukses, layar berganti "Pembayaran sedang
+ * dikonfirmasi" yang memberi tahu wali bahwa pembayarannya sudah diterima
+ * dan konfirmasi memerlukan sekitar 5 menit. Nomor transaksi yang sudah
+ * dibayar disimpan di sessionStorage agar pesan tetap tampil saat dimuat
+ * ulang.
+ *
  * Desktop (≥ lg, frame "… (Desktop)"): Page header "Pembayaran" tanpa
  * tautan kembali, isi 560px di tengah, tombol hasil berukuran medium
  * berdampingan.
@@ -63,6 +69,26 @@ import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
  * konfirmasi) dan tagihan belum lunas → kembali ke Tagihan.
  */
 const POLL_INTERVAL = 5_000
+/* Perkiraan jeda konfirmasi: job rekonsiliasi BE berjalan tiap 5 menit */
+const CONFIRM_MINUTES = 5
+const CONFIRMED_KEY = "pintara:pembayaran-dibayar"
+
+/* Nomor transaksi yang sudah dibayar di Snap (per tab); aman bila diblokir */
+function readConfirmed() {
+  try {
+    return window.sessionStorage.getItem(CONFIRMED_KEY)
+  } catch {
+    return null
+  }
+}
+
+function saveConfirmed(trxId: string) {
+  try {
+    window.sessionStorage.setItem(CONFIRMED_KEY, trxId)
+  } catch {
+    /* Tanpa penyimpanan, pesan hanya tampil sampai halaman dimuat ulang */
+  }
+}
 
 function BayarTagihan() {
   const { billId = "" } = useParams()
@@ -85,6 +111,7 @@ function BayarTagihan() {
   })
   const current = result.data?.payment.billId === billId ? result.data : null
   const { refetch } = result
+  const [confirmedTrx, setConfirmedTrx] = React.useState(readConfirmed)
 
   const setTrx = (value: string) =>
     setParams(
@@ -101,6 +128,11 @@ function BayarTagihan() {
     (payment: Payment) => {
       openMidtransPayment(payment)
         .then((outcome) => {
+          /* Snap sukses: dana diterima Midtrans, tinggal konfirmasi BE */
+          if (outcome === "success") {
+            saveConfirmed(payment.id)
+            setConfirmedTrx(payment.id)
+          }
           if (outcome !== "close") void refetch()
         })
         .catch(() =>
@@ -172,6 +204,7 @@ function BayarTagihan() {
     return (
       <PendingPaymentScreen
         result={current}
+        confirming={confirmedTrx === current.payment.id}
         checking={result.isFetching}
         onPay={() => openGateway(current.payment)}
         onCheck={() => void refetch()}
@@ -226,41 +259,67 @@ function BayarTagihan() {
 
 function PendingPaymentScreen({
   result,
+  confirming,
   checking,
   onPay,
   onCheck,
   onBack,
 }: {
   result: PaymentResult
+  /* Popup Snap sudah melaporkan sukses; menunggu konfirmasi BE */
+  confirming: boolean
   checking: boolean
   onPay: () => void
   onCheck: () => void
   onBack: () => void
 }) {
   const { payment, bill } = result
+  const period = formatPeriod(bill.period)
   const deadline = payment.expiresAt
     ? format(payment.expiresAt, "d MMMM yyyy, HH.mm", { locale: localeId })
     : null
+  const checkButton = (
+    <Button
+      variant={confirming ? "primary" : "tertiary"}
+      size={confirming ? "lg" : undefined}
+      className={confirming ? RESULT_BUTTON_DESKTOP : undefined}
+      onClick={onCheck}
+      disabled={checking}
+    >
+      {checking ? "Memeriksa…" : "Cek Status"}
+    </Button>
+  )
 
   return (
     <ResultScreen
       status="pending"
-      title="Menunggu pembayaran"
+      title={confirming ? "Pembayaran sedang dikonfirmasi" : "Menunggu pembayaran"}
       pageTitle="Pembayaran"
       highlight={formatRupiah(payment.amount)}
-      description={`Selesaikan pembayaran tagihan ${formatPeriod(bill.period)} di halaman Midtrans${deadline ? ` sebelum ${deadline}` : ""}. Status diperbarui otomatis setelah pembayaran diterima.`}
+      description={
+        confirming
+          ? `Pembayaran tagihan ${period} sudah kami terima. Konfirmasi memerlukan sekitar ${CONFIRM_MINUTES} menit, lalu status berubah otomatis menjadi Lunas.`
+          : `Selesaikan pembayaran tagihan ${period} di halaman Midtrans${deadline ? ` sebelum ${deadline}` : ""}. Setelah membayar, konfirmasi memerlukan sekitar ${CONFIRM_MINUTES} menit.`
+      }
       footer={
-        <>
-          <Button size="lg" onClick={onPay} className={RESULT_BUTTON_DESKTOP}>
-            Lanjutkan Pembayaran
-          </Button>
-          <Button variant="tertiary" onClick={onCheck} disabled={checking}>
-            {checking ? "Memeriksa…" : "Cek Status"}
-          </Button>
-          <Button variant="tertiary" onClick={onBack}>
-            Kembali ke Tagihan
-          </Button>
-        </>
+        confirming ? (
+          <>
+            {checkButton}
+            <Button variant="tertiary" onClick={onBack}>
+              Kembali ke Tagihan
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button size="lg" onClick={onPay} className={RESULT_BUTTON_DESKTOP}>
+              Lanjutkan Pembayaran
+            </Button>
+            {checkButton}
+            <Button variant="tertiary" onClick={onBack}>
+              Kembali ke Tagihan
+            </Button>
+          </>
+        )
       }
     >
       <TransactionCard>
@@ -268,20 +327,26 @@ function PendingPaymentScreen({
           {payment.number ?? payment.id}
         </SummaryRow>
         <SummaryRow label="Tagihan" align="between">
-          {formatPeriod(bill.period)} · {bill.studentName}
+          {period} · {bill.studentName}
         </SummaryRow>
-        {deadline && (
+        {deadline && !confirming && (
           <SummaryRow label="Bayar sebelum" align="between">
             {deadline}
           </SummaryRow>
         )}
         <SummaryRow label="Status" align="between">
-          <span className="font-bold text-secondary-text-label">Menunggu</span>
+          <span className="font-bold text-secondary-text-label">
+            {confirming ? "Sedang dikonfirmasi" : "Menunggu pembayaran"}
+          </span>
         </SummaryRow>
       </TransactionCard>
-      <p className="text-center text-caption leading-normal text-grayscale-text-caption">
-        Sudah membayar tetapi status belum berubah? Konfirmasi dari Midtrans
-        bisa memerlukan beberapa menit.
+      <p
+        className="text-center text-caption leading-normal text-grayscale-text-caption"
+        aria-live="polite"
+      >
+        {confirming
+          ? `Halaman ini diperbarui otomatis. Anda boleh meninggalkan halaman ini; status pembayaran juga tampil di Riwayat Pembayaran dalam sekitar ${CONFIRM_MINUTES} menit.`
+          : `Sudah membayar? Mohon tunggu sekitar ${CONFIRM_MINUTES} menit; status akan berubah otomatis tanpa perlu membayar ulang.`}
       </p>
     </ResultScreen>
   )
