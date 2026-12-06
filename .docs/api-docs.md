@@ -5,7 +5,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 9 tindak lanjut (TL-10 s.d. TL-18) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 10 tindak lanjut (TL-10 s.d. TL-19) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -30,8 +30,9 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 7 | TL-14 | 🟢 | 36, 39 | perilaku | Password sementara dari pengiriman simulasi tidak bisa diketahui saat pengujian lokal | ⏳ |
 | 8 | TL-17 | 🟢 | – | field | Respons tagihan wali belum membawa `studentId` | ⏳ |
 | 9 | TL-18 | 🟢 | – | repo | Nama folder koleksi Bruno memakai `>` sehingga cabang tidak bisa di-checkout di Windows | ⏳ |
+| 10 | TL-19 | 🟡 | – | perilaku | Status transaksi Midtrans `menunggu` baru berubah lewat webhook atau rekonsiliasi 5 menit | ⏳ |
 
-TL-17 dan TL-18 ditambahkan 6 Desember 2026 saat FE mulai menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`); keduanya tidak mendesak.
+TL-17 s.d. TL-19 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
 
 ## 3. Detail tindak lanjut
 
@@ -101,6 +102,14 @@ TL-17 dan TL-18 ditambahkan 6 Desember 2026 saat FE mulai menyambungkan payment 
 - **Dampak:** anggota tim di Windows tidak bisa memakai cabang itu, dan `main` juga tidak akan bisa di-pull setelah cabang di-merge.
 - **Usulan:** ganti `->` dengan karakter aman (mis. `B. Tutor ajukan - Wali konfirmasi`) sebelum cabang di-merge, termasuk rujukannya di `docs/BRUNO.md` bila ada.
 - **FE sementara:** cabang uji lokal dibuat dengan menggabungkan kedua cabang tanpa folder `bruno/`.
+
+### TL-19 · Cek status Midtrans saat transaksi `menunggu` dibaca
+
+- **Endpoint:** `GET /wali/pembayaran/:trxId` (`modules/wali/wali.service.ts:1285`, `paymentResult`).
+- **Masalah:** endpoint hanya membaca DB. Status transaksi `menunggu` baru berubah lewat webhook Midtrans atau `reconcilePending` di job tiap 5 menit (`modules/payments/payments.scheduler.ts:21`).
+- **Dampak:** di lokal/staging tanpa URL webhook publik, wali yang sudah membayar di popup Snap melihat "Menunggu pembayaran" hingga 5 menit. Di produksi, keterlambatan atau kegagalan webhook menimbulkan hal yang sama.
+- **Usulan:** bila transaksi yang dibaca berstatus `menunggu` dan `provider = "midtrans"`, panggil `gateway.getStatus(externalId)` lalu `settle` (sama seperti `reconcilePending`) sebelum membalas, dengan batas frekuensi (mis. paling sering sekali per 5 detik per transaksi).
+- **FE:** sudah mem-poll endpoint ini tiap 5 detik selama status `menunggu` dan membuka ulang Snap lewat "Lanjutkan Pembayaran"; tidak perlu perubahan FE setelah perbaikan.
 
 ## 4. Di luar putaran ini
 
