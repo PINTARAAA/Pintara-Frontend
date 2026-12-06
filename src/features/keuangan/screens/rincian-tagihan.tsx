@@ -4,12 +4,19 @@ import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
 
-import { DetailScreen, StatusBadge, Button, DataState } from "@/components"
+import {
+  AlertBanner,
+  DetailScreen,
+  StatusBadge,
+  Button,
+  DataState,
+} from "@/components"
 import {
   billRemaining,
   billStatus,
   billTotal,
   isReportNotFoundError,
+  pendingGatewayPayment,
   studentBillQuery,
 } from "@/features/keuangan/api"
 import { channelLabel } from "@/features/tagihan/lib"
@@ -92,6 +99,8 @@ function RincianTagihan() {
   const query = useQuery(studentBillQuery(billId))
   const bill = query.data
   const status = bill && billStatus(bill)
+  /* Wali sedang membayar lewat Midtrans: pencatatan manual ditahan */
+  const pending = bill ? pendingGatewayPayment(bill) : null
 
   return (
     <DetailScreen
@@ -103,7 +112,12 @@ function RincianTagihan() {
       desktopWidth="wide"
       footer={
         bill &&
-        status !== "lunas" && (
+        status !== "lunas" &&
+        (pending ? (
+          <Button variant="secondary" disabled>
+            Catat Pembayaran Manual
+          </Button>
+        ) : (
           <Button
             variant="secondary"
             nativeButton={false}
@@ -115,7 +129,7 @@ function RincianTagihan() {
           >
             Catat Pembayaran Manual
           </Button>
-        )
+        ))
       }
     >
       {query.isPending ? (
@@ -142,6 +156,13 @@ function RincianTagihan() {
         )
       ) : bill && status ? (
         <>
+          {pending && status !== "lunas" && (
+            <AlertBanner
+              status="info"
+              title="Wali sedang membayar lewat aplikasi"
+              description={`Transaksi ${pending.id} sebesar ${formatRupiah(pending.amount)} masih menunggu pembayaran${pending.expiresAt ? ` hingga ${format(pending.expiresAt, "d MMM, HH.mm", { locale: localeId })}` : ""}. Pembayaran manual bisa dicatat setelah transaksi itu berhasil, gagal, atau kedaluwarsa. Halaman ini diperbarui otomatis.`}
+            />
+          )}
           <section
             aria-label="Ringkasan tagihan"
             className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"

@@ -24,6 +24,7 @@ import {
   billStatus,
   MANUAL_METHOD,
   isReportNotFoundError,
+  pendingGatewayPayment,
   recordManualPayment,
   studentBillQuery,
 } from "@/features/keuangan/api"
@@ -45,8 +46,11 @@ import { formatRupiah } from "@/lib/format"
  * Nominal tidak bisa diubah: pembayaran tunai dicatat penuh sebesar sisa
  * tagihan, sama seperti pembayaran wali di aplikasi (tanpa bayar sebagian).
  *
- * Bila wali masih punya transaksi Midtrans "menunggu", tampil peringatan
- * agar dana tidak tertarik dua kali (BE belum membatalkan transaksi itu).
+ * Selama wali masih punya transaksi Midtrans "menunggu", penyimpanan
+ * ditahan: satu pembayaran harus selesai (berhasil/gagal/kedaluwarsa)
+ * sebelum pembayaran lain dicatat, agar dana tidak tertarik dua kali (BE
+ * belum membatalkan transaksi itu, BE-1). Data diperiksa ulang tiap 10
+ * detik (studentBillQuery) sehingga form terbuka otomatis.
  *
  * Kesepakatan tim: wali membayar tunai langsung ke pengelola LBB, jadi opsi
  * "Transfer bank" dihapus dan metode tidak bisa dipilih. Riwayat lama yang
@@ -116,7 +120,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const queryClient = useQueryClient()
   const remaining = billRemaining(bill)
   /* Transaksi Midtrans yang belum selesai (lihat BE-1 di .docs/api-docs.md) */
-  const pending = bill.payments.find((p) => p.status === "menunggu")
+  const pending = pendingGatewayPayment(bill)
 
   /* Nominal tetap: seluruh sisa tagihan */
   const amount = remaining
@@ -209,8 +213,8 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
             Batal
           </Button>
           <Button
-            onClick={() => validate() && save.mutate()}
-            disabled={save.isPending}
+            onClick={() => !pending && validate() && save.mutate()}
+            disabled={save.isPending || !!pending}
           >
             {save.isPending ? "Menyimpan…" : "Simpan Pembayaran"}
           </Button>
@@ -229,8 +233,8 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       {pending && (
         <AlertBanner
           status="warning"
-          title="Wali sedang membayar lewat aplikasi"
-          description={`Transaksi ${pending.id} sebesar ${formatRupiah(pending.amount)} masih menunggu pembayaran${pending.expiresAt ? ` hingga ${format(pending.expiresAt, "d MMM, HH.mm", { locale: localeId })}` : ""}. Bila wali tetap menyelesaikannya setelah pembayaran tunai dicatat, dananya bisa tertarik dua kali. Pastikan wali tidak melanjutkan pembayaran online.`}
+          title="Tunggu pembayaran wali selesai"
+          description={`Wali sedang membayar lewat aplikasi: transaksi ${pending.id} sebesar ${formatRupiah(pending.amount)} masih menunggu pembayaran${pending.expiresAt ? ` hingga ${format(pending.expiresAt, "d MMM, HH.mm", { locale: localeId })}` : ""}. Pembayaran tunai bisa dicatat setelah transaksi itu berhasil, gagal, atau kedaluwarsa agar dana tidak tertarik dua kali. Halaman ini diperbarui otomatis.`}
         />
       )}
 

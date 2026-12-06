@@ -209,6 +209,8 @@ function BayarTagihan({
   React.useEffect(() => {
     if (opened.current) return
     if (!shouldOpen || current?.payment.status !== "menunggu") return
+    /* Tagihan sudah lunas lewat cara lain: transaksi ini tak perlu dibayar */
+    if (remainingOf(current.bill) === 0) return
     opened.current = true
     navigate(`${location.pathname}${location.search}`, {
       replace: true,
@@ -260,6 +262,40 @@ function BayarTagihan({
           </p>
         </main>
       </div>
+    )
+  }
+
+  /*
+   * Transaksi Midtrans masih menunggu, tetapi tagihan sudah lunas lewat cara
+   * lain (mis. dicatat tunai oleh pengelola): jangan minta wali membayar.
+   */
+  if (
+    current?.payment.status === "menunggu" &&
+    remainingOf(current.bill) === 0
+  ) {
+    return (
+      <ResultScreen
+        status="success"
+        title="Tagihan sudah lunas"
+        pageTitle="Pembayaran"
+        description={`Tagihan ${formatPeriod(current.bill.period)} untuk ${current.bill.studentName} sudah dibayar, sehingga transaksi ${current.payment.number ?? current.payment.id} tidak perlu diselesaikan. Jangan lanjutkan pembayaran di Midtrans; transaksi ini akan kedaluwarsa otomatis.`}
+        footer={
+          <>
+            <Button
+              size="lg"
+              onClick={() =>
+                navigate(`/wali/tagihan/${billId}`, { replace: true })
+              }
+              className={RESULT_BUTTON_DESKTOP}
+            >
+              Lihat Detail Tagihan
+            </Button>
+            <Button variant="tertiary" onClick={backToBills}>
+              Kembali ke Tagihan
+            </Button>
+          </>
+        }
+      />
     )
   }
 

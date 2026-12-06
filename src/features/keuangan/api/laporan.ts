@@ -53,6 +53,23 @@ export const billRemaining = (bill: Pick<StudentBill, "items" | "payments">) =>
 export const billSessions = (bill: Pick<StudentBill, "items">) =>
   bill.items.reduce((sum, i) => sum + i.sessions, 0)
 
+/*
+ * Transaksi Midtrans wali yang masih berlangsung (status "menunggu" dan
+ * belum lewat batas waktu). Selama ada, pembayaran manual tidak boleh
+ * dicatat: BE belum membatalkan transaksi itu, sehingga bila wali tetap
+ * menyelesaikannya dana tertarik dua kali (BE-1, .docs/api-docs.md).
+ */
+export function pendingGatewayPayment(bill: Pick<StudentBill, "payments">) {
+  const now = Date.now()
+  return (
+    bill.payments.find(
+      (p) =>
+        p.status === "menunggu" &&
+        (!p.expiresAt || p.expiresAt.getTime() > now)
+    ) ?? null
+  )
+}
+
 export function billStatus(
   bill: Pick<StudentBill, "items" | "payments">
 ): BillStatus {
@@ -125,6 +142,11 @@ export const studentBillQuery = (id: string) =>
   queryOptions({
     queryKey: ["laporan-keuangan", "tagihan-detail", id],
     queryFn: () => getStudentBill(id),
+    /* Selama wali masih membayar lewat Midtrans, cek ulang tiap 10 detik */
+    refetchInterval: (query) =>
+      query.state.data && pendingGatewayPayment(query.state.data)
+        ? 10_000
+        : false,
   })
 
 /* Unggahan bukti (maks. 5 MB) butuh waktu lebih lama dari batas umum 15 detik */

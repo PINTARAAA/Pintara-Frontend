@@ -89,7 +89,8 @@ function DetailPembayaran() {
             >
               Lihat Tagihan
             </Button>
-            {result.payment.status === "menunggu" && (
+            {result.payment.status === "menunggu" &&
+              remainingOf(result.bill) > 0 && (
               <Button
                 nativeButton={false}
                 render={
