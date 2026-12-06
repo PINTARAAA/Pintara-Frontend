@@ -5,7 +5,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 10 tindak lanjut (TL-10 s.d. TL-19) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 11 tindak lanjut (TL-10 s.d. TL-20) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -31,8 +31,9 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 8 | TL-17 | 🟢 | – | field | Respons tagihan wali belum membawa `studentId` | ⏳ |
 | 9 | TL-18 | 🟢 | – | repo | Nama folder koleksi Bruno memakai `>` sehingga cabang tidak bisa di-checkout di Windows | ⏳ |
 | 10 | TL-19 | 🟡 | – | perilaku | Status transaksi Midtrans `menunggu` baru berubah lewat webhook atau rekonsiliasi 5 menit | ⏳ |
+| 11 | TL-20 | 🟡 | – | konfigurasi | `MIDTRANS_SNAP_BASE_URL=`/`MIDTRANS_API_BASE_URL=` kosong (bawaan `.env.example`) membuat semua charge gagal | ⏳ |
 
-TL-17 s.d. TL-19 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
+TL-17 s.d. TL-20 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
 
 ## 3. Detail tindak lanjut
 
@@ -110,6 +111,15 @@ TL-17 s.d. TL-19 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gatew
 - **Dampak:** di lokal/staging tanpa URL webhook publik, wali yang sudah membayar di popup Snap melihat "Menunggu pembayaran" hingga 5 menit. Di produksi, keterlambatan atau kegagalan webhook menimbulkan hal yang sama.
 - **Usulan:** bila transaksi yang dibaca berstatus `menunggu` dan `provider = "midtrans"`, panggil `gateway.getStatus(externalId)` lalu `settle` (sama seperti `reconcilePending`) sebelum membalas, dengan batas frekuensi (mis. paling sering sekali per 5 detik per transaksi).
 - **FE:** sudah mem-poll endpoint ini tiap 5 detik selama status `menunggu` dan membuka ulang Snap lewat "Lanjutkan Pembayaran"; tidak perlu perubahan FE setelah perbaikan.
+
+### TL-20 · Base URL Midtrans kosong tidak memakai nilai bawaan
+
+- **Lokasi:** `config/env.ts` (`snapBaseUrl`, `apiBaseUrl`), dipakai `modules/payments/midtrans.gateway.ts:82` dan `:128`.
+- **Masalah:** nilai bawaan dipilih dengan `process.env.MIDTRANS_SNAP_BASE_URL ?? …`. `.env.example` menulis `MIDTRANS_SNAP_BASE_URL=` dan `MIDTRANS_API_BASE_URL=` (kosong, dengan komentar "Opsional"), sehingga nilainya string kosong, bukan `undefined`, dan `??` tidak memakai URL bawaan.
+- **Bukti (lokal, 6 Desember 2026):** `POST /wali/tagihan/:id/bayar` gagal dengan log `Gagal membuat charge TRX-20261206-0001: Failed to parse URL from /snap/v1/transactions`; transaksi tercatat `gagal` ("Gagal membuat transaksi pembayaran"). Rekonsiliasi status (`/v2/:orderId/status`) akan gagal dengan cara yang sama.
+- **Usulan:** pakai `||` (atau `?.trim() ||`) untuk kedua base URL, atau hapus kedua baris kosong itu dari `.env.example`.
+- **Jalan pintas sementara:** hapus atau jadikan komentar baris `MIDTRANS_SNAP_BASE_URL=` dan `MIDTRANS_API_BASE_URL=` di `.env` BE.
+- **FE:** tidak ada perubahan.
 
 ## 4. Di luar putaran ini
 
