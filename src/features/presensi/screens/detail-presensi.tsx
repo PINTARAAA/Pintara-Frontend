@@ -5,6 +5,7 @@ import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
+  AttachmentPreview,
   DetailScreen,
   StatusBadge,
   Button,
@@ -19,7 +20,6 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  Link as TextLink,
   Textarea,
   Timeline,
   TimelineItem,
@@ -327,23 +327,14 @@ function FilledDataCard({ session }: { session: TutorSession }) {
               )}
               {record.attachment && (
                 <SummaryRow label="Dokumentasi">
-                  {record.attachment.url ? (
-                    <TextLink
-                      size="sm"
-                      className="break-all"
-                      render={
-                        <a
-                          href={resolveFileUrl(record.attachment.url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        />
-                      }
-                    >
-                      {record.attachment.name}
-                    </TextLink>
-                  ) : (
-                    record.attachment.name
-                  )}
+                  <AttachmentPreview
+                    name={record.attachment.name}
+                    src={
+                      record.attachment.url
+                        ? resolveFileUrl(record.attachment.url)
+                        : null
+                    }
+                  />
                 </SummaryRow>
               )}
             </>
