@@ -34,6 +34,7 @@ import {
 } from "@/features/tagihan/api"
 import { usePayBill } from "@/features/tagihan/components"
 import {
+  closeMidtransPopup,
   formatPeriod,
   isFundsCapturedFailure,
   openMidtransPayment,
@@ -180,6 +181,16 @@ function BayarTagihan({
     },
     [refetch, markConfirmed, finishPage, goToFinish]
   )
+
+  /*
+   * Tagihan lunas lewat cara lain (mis. pengelola mencatat tunai) selagi
+   * transaksi masih menunggu: tutup popup Snap agar wali tidak membayar.
+   */
+  const billPaidElsewhere =
+    current?.payment.status === "menunggu" && remainingOf(current.bill) === 0
+  React.useEffect(() => {
+    if (billPaidElsewhere) closeMidtransPopup()
+  }, [billPaidElsewhere])
 
   /*
    * Polling melihat transaksi berubah dari menunggu ke final (mis. callback

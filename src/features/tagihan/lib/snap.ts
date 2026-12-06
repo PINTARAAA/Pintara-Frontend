@@ -24,7 +24,10 @@ type SnapCallbacks = {
 
 declare global {
   interface Window {
-    snap?: { pay: (token: string, callbacks?: SnapCallbacks) => void }
+    snap?: {
+      pay: (token: string, callbacks?: SnapCallbacks) => void
+      hide?: () => void
+    }
   }
 }
 
@@ -55,6 +58,15 @@ function loadSnap() {
     document.head.appendChild(script)
   })
   return loading
+}
+
+/* Tutup popup Snap yang sedang terbuka (mis. tagihan sudah lunas) */
+export function closeMidtransPopup() {
+  try {
+    window.snap?.hide?.()
+  } catch {
+    /* Popup tidak terbuka */
+  }
 }
 
 /* Halaman Snap hosted sebagai cadangan (tab yang sama) */

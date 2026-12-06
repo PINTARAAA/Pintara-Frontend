@@ -142,11 +142,15 @@ export const studentBillQuery = (id: string) =>
   queryOptions({
     queryKey: ["laporan-keuangan", "tagihan-detail", id],
     queryFn: () => getStudentBill(id),
-    /* Selama wali masih membayar lewat Midtrans, cek ulang tiap 10 detik */
+    /*
+     * Data harus segar karena wali bisa memulai pembayaran Midtrans kapan
+     * saja: cek ulang tiap 10 detik selama ada transaksi menunggu, tiap 30
+     * detik di luar itu.
+     */
     refetchInterval: (query) =>
       query.state.data && pendingGatewayPayment(query.state.data)
         ? 10_000
-        : false,
+        : 30_000,
   })
 
 /* Unggahan bukti (maks. 5 MB) butuh waktu lebih lama dari batas umum 15 detik */

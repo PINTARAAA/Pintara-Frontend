@@ -49,8 +49,10 @@ import { formatRupiah } from "@/lib/format"
  * Selama wali masih punya transaksi Midtrans "menunggu", penyimpanan
  * ditahan: satu pembayaran harus selesai (berhasil/gagal/kedaluwarsa)
  * sebelum pembayaran lain dicatat, agar dana tidak tertarik dua kali (BE
- * belum membatalkan transaksi itu, BE-1). Data diperiksa ulang tiap 10
- * detik (studentBillQuery) sehingga form terbuka otomatis.
+ * belum membatalkan transaksi itu, BE-1). Data diperiksa ulang berkala
+ * (studentBillQuery) sehingga form terbuka otomatis, dan sekali lagi tepat
+ * sebelum menyimpan: wali bisa memulai pembayaran Midtrans setelah halaman
+ * ini dibuka (race condition TRX-20261206-0010/0011).
  *
  * Kesepakatan tim: wali membayar tunai langsung ke pengelola LBB, jadi opsi
  * "Transfer bank" dihapus dan metode tidak bisa dipilih. Riwayat lama yang
@@ -127,6 +129,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
   const [errors, setErrors] = React.useState<Errors>({})
+  const [checking, setChecking] = React.useState(false)
 
   const clear = (key: keyof Errors) =>
     setErrors((e) => ({ ...e, [key]: undefined }))
@@ -153,6 +156,42 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     else if (doc.status === "error") next.file = doc.error ?? "Unggahan gagal."
     setErrors(next)
     return Object.keys(next).length === 0
+  }
+
+  /*
+   * Ambil data tagihan terbaru tepat sebelum menyimpan. Bila wali baru saja
+   * memulai pembayaran Midtrans, atau sisa tagihan berubah, batalkan; cache
+   * diperbarui sehingga banner blokir/nominal baru langsung tampil.
+   */
+  const submit = async () => {
+    if (!validate()) return
+    setChecking(true)
+    try {
+      const fresh = await queryClient.fetchQuery({
+        ...studentBillQuery(bill.id),
+        staleTime: 0,
+      })
+      if (pendingGatewayPayment(fresh)) {
+        toast.warning("Wali baru saja memulai pembayaran", {
+          description:
+            "Pembayaran tunai bisa dicatat setelah pembayaran wali selesai atau kedaluwarsa.",
+        })
+        return
+      }
+      if (billRemaining(fresh) !== amount) {
+        toast.warning("Sisa tagihan berubah", {
+          description: "Periksa nominal terbaru, lalu simpan lagi.",
+        })
+        return
+      }
+      save.mutate()
+    } catch (error) {
+      toast.error("Tagihan gagal diperiksa", {
+        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Coba lagi.`,
+      })
+    } finally {
+      setChecking(false)
+    }
   }
 
   const save = useMutation({
@@ -213,10 +252,14 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
             Batal
           </Button>
           <Button
-            onClick={() => !pending && validate() && save.mutate()}
-            disabled={save.isPending || !!pending}
+            onClick={() => void submit()}
+            disabled={save.isPending || checking || !!pending}
           >
-            {save.isPending ? "Menyimpan…" : "Simpan Pembayaran"}
+            {checking
+              ? "Memeriksa…"
+              : save.isPending
+                ? "Menyimpan…"
+                : "Simpan Pembayaran"}
           </Button>
         </>
       }
