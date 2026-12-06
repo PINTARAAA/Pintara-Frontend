@@ -5,7 +5,8 @@
  * VITE_MIDTRANS_CLIENT_KEY (kunci publik, aman di FE). Sandbox/produksi
  * mengikuti VITE_MIDTRANS_IS_PRODUCTION. Tanpa client key, atau bila skrip
  * gagal dimuat, pembayaran dibuka lewat `paymentUrl` (halaman Snap hosted)
- * di tab baru.
+ * di tab yang sama, sehingga redirect PAYMENT_FINISH_URL dari Midtrans
+ * kembali ke PINTARA (/wali/pembayaran/selesai) di tab itu juga.
  *
  * Hasil popup hanya petunjuk untuk UI: status transaksi tetap dibaca dari
  * BE (GET /wali/pembayaran/:trxId), yang diperbarui webhook Midtrans atau
@@ -56,14 +57,14 @@ function loadSnap() {
   return loading
 }
 
-/* Halaman Snap hosted sebagai cadangan */
+/* Halaman Snap hosted sebagai cadangan (tab yang sama) */
 function openHosted(paymentUrl: string) {
-  window.open(paymentUrl, "_blank", "noopener")
+  window.location.assign(paymentUrl)
 }
 
 /*
  * Buka pembayaran Midtrans: popup Snap bila bisa, selain itu halaman hosted.
- * Resolve saat popup ditutup/selesai ("hosted" bila memakai tab baru).
+ * Resolve saat popup ditutup/selesai ("hosted" bila pindah ke halaman Snap).
  */
 export async function openMidtransPayment({
   token,

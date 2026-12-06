@@ -58,7 +58,7 @@ Buka `http://localhost:5173`. Pengunjung tanpa sesi melihat landing page; masuk 
 | Nama           | Wajib | Keterangan                                                                          |
 | -------------- | ----- | ----------------------------------------------------------------------------------- |
 | `VITE_API_URL` | Ya    | URL dasar API backend, tanpa garis miring di akhir. Contoh: `http://localhost:4000` |
-| `VITE_MIDTRANS_CLIENT_KEY` | Tidak | Client key Midtrans (publik) untuk popup Snap; samakan dengan `MIDTRANS_CLIENT_KEY` di BE. Kosong = halaman Snap dibuka di tab baru. |
+| `VITE_MIDTRANS_CLIENT_KEY` | Tidak | Client key Midtrans (publik) untuk popup Snap; samakan dengan `MIDTRANS_CLIENT_KEY` di BE. Kosong = pembayaran dibuka di halaman Snap penuh (tab yang sama), lalu kembali lewat `PAYMENT_FINISH_URL`. |
 | `VITE_MIDTRANS_IS_PRODUCTION` | Tidak | `true` untuk Snap produksi; default sandbox. |
 
 Semua variabel yang dibaca di browser harus berawalan `VITE_`. File `.env` tidak ikut di-commit.

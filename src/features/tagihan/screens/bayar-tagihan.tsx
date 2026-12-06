@@ -116,13 +116,25 @@ function BayarTagihan() {
       { replace: true }
     )
 
-  /* Buka popup Snap / halaman hosted; status tetap dibaca dari BE */
+  /*
+   * Buka popup Snap / halaman hosted; status tetap dibaca dari BE.
+   * Snap sukses → arahkan ke /wali/pembayaran/selesai (tujuan
+   * PAYMENT_FINISH_URL), sama seperti redirect Midtrans pada halaman Snap
+   * penuh; halaman itu meneruskan kembali ke layar status transaksi.
+   */
   const openGateway = React.useCallback(
     (payment: Payment) => {
       openMidtransPayment(payment)
         .then((outcome) => {
-          /* Snap sukses: dana diterima Midtrans, tinggal konfirmasi BE */
-          if (outcome === "success") markConfirmed(payment.id)
+          if (outcome === "success") {
+            markConfirmed(payment.id)
+            const orderId = encodeURIComponent(payment.number ?? payment.id)
+            navigate(
+              `/wali/pembayaran/selesai?order_id=${orderId}&transaction_status=settlement`,
+              { replace: true }
+            )
+            return
+          }
           /* Juga saat ditutup: popup mungkin sempat menampilkan sukses */
           void refetch()
         })
@@ -132,7 +144,7 @@ function BayarTagihan() {
           })
         )
     },
-    [refetch, markConfirmed]
+    [refetch, markConfirmed, navigate]
   )
 
   /*
