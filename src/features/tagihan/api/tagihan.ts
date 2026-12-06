@@ -66,6 +66,26 @@ export const paymentsQuery = () =>
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
+/*
+ * 409 payment_pending: tagihan masih punya transaksi Midtrans "menunggu"
+ * dengan nominal berbeda (mis. setelah pengelola mencatat pembayaran
+ * sebagian). `details.payment` berisi transaksi itu; null bila bukan kasus ini.
+ */
+export function pendingPaymentOf(
+  error: unknown
+): { id: string; billId: string } | null {
+  if (!isApiError(error) || error.serverCode !== "payment_pending") return null
+  const payment = (error.details as { payment?: Record<string, unknown> })
+    ?.payment
+  if (typeof payment?.id !== "string" || typeof payment.billId !== "string")
+    return null
+  return { id: payment.id, billId: payment.billId }
+}
+
+/* 409 payment_conflict: transaksi tagihan sedang diproses bersamaan */
+export const isPaymentConflictError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "payment_conflict"
+
 export async function getBill(id: string): Promise<Bill> {
   const { data } = await httpClient.get<Bill>(
     `/wali/tagihan/${encodeURIComponent(id)}`

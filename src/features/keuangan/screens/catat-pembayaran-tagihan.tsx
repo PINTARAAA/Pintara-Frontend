@@ -5,6 +5,7 @@ import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
 import {
+  AlertBanner,
   DetailScreen,
   Button,
   DataState,
@@ -16,23 +17,18 @@ import {
   FileUpload,
   type UploadStatus,
   Input,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   toast,
 } from "@/components"
 import {
   billRemaining,
   billStatus,
-  MANUAL_METHODS,
+  MANUAL_METHOD,
   isReportNotFoundError,
+  pendingGatewayPayment,
   recordManualPayment,
   studentBillQuery,
 } from "@/features/keuangan/api"
-import type { ManualMethod, StudentBill } from "@/types/keuangan"
+import type { StudentBill } from "@/types/keuangan"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
@@ -42,14 +38,27 @@ import { formatRupiah } from "@/lib/format"
  * P8 · Catat Pembayaran Manual · Figma "Laporan Keuangan / Catat pembayaran
  * manual".
  *
- * Ringkasan (siswa · tagihan bulan, sisa tagihan) → Nominal diterima (maks.
- * sisa; kurang dari sisa = Dibayar Sebagian) → Tanggal pembayaran (maks.
- * hari ini) → Metode (Tunai di LBB / Transfer bank) → Bukti pembayaran
- * (opsional; JPG/PNG/PDF maks. 5 MB). Setelah tersimpan kembali ke Rincian
- * Tagihan dengan toast.
+ * Ringkasan (siswa · tagihan bulan, sisa tagihan) → Nominal diterima (tetap
+ * sebesar sisa tagihan) → Tanggal pembayaran (maks. hari ini) → Metode
+ * (tetap "Tunai di LBB") → Bukti pembayaran (opsional; JPG/PNG/PDF maks.
+ * 5 MB). Setelah tersimpan kembali ke Rincian Tagihan dengan toast.
+ *
+ * Nominal tidak bisa diubah: pembayaran tunai dicatat penuh sebesar sisa
+ * tagihan, sama seperti pembayaran wali di aplikasi (tanpa bayar sebagian).
+ *
+ * Selama wali masih punya transaksi Midtrans "menunggu", penyimpanan
+ * ditahan: satu pembayaran harus selesai (berhasil/gagal/kedaluwarsa)
+ * sebelum pembayaran lain dicatat, agar dana tidak tertarik dua kali (BE
+ * belum membatalkan transaksi itu, BE-1). Data diperiksa ulang berkala
+ * (studentBillQuery) sehingga form terbuka otomatis, dan sekali lagi tepat
+ * sebelum menyimpan: wali bisa memulai pembayaran Midtrans setelah halaman
+ * ini dibuka (race condition TRX-20261206-0010/0011).
+ *
+ * Kesepakatan tim: wali membayar tunai langsung ke pengelola LBB, jadi opsi
+ * "Transfer bank" dihapus dan metode tidak bisa dipilih. Riwayat lama yang
+ * tercatat "Transfer bank" tetap tampil apa adanya.
  */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
-const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 
 type DocState = {
   file: File | null
@@ -64,10 +73,20 @@ const EMPTY_DOC: DocState = {
   error: null,
 }
 
+/*
+ * Wali bisa memulai pembayaran Midtrans kapan saja; BE belum mengirim event
+ * realtime untuk itu (TL-23), jadi halaman ini memeriksa ulang tiap 5 detik
+ * agar tombol Simpan cepat dinonaktifkan.
+ */
+const FORM_POLL_INTERVAL = 5_000
+
 function CatatPembayaranTagihan() {
   const { billId = "" } = useParams()
   const navigate = useNavigate()
-  const query = useQuery(studentBillQuery(billId))
+  const query = useQuery({
+    ...studentBillQuery(billId),
+    refetchInterval: FORM_POLL_INTERVAL,
+  })
 
   if (query.data && billStatus(query.data) !== "lunas") {
     return <PaymentForm bill={query.data} />
@@ -106,18 +125,21 @@ function CatatPembayaranTagihan() {
   )
 }
 
-type Errors = Partial<Record<"amount" | "date" | "file", string>>
+type Errors = Partial<Record<"date" | "file", string>>
 
 function PaymentForm({ bill }: { bill: StudentBill }) {
   const goBack = useGoBack()
   const queryClient = useQueryClient()
   const remaining = billRemaining(bill)
+  /* Transaksi Midtrans yang belum selesai (lihat BE-1 di .docs/api-docs.md) */
+  const pending = pendingGatewayPayment(bill)
 
-  const [amount, setAmount] = React.useState(remaining)
+  /* Nominal tetap: seluruh sisa tagihan */
+  const amount = remaining
   const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
-  const [method, setMethod] = React.useState<ManualMethod>("Tunai di LBB")
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
   const [errors, setErrors] = React.useState<Errors>({})
+  const [checking, setChecking] = React.useState(false)
 
   const clear = (key: keyof Errors) =>
     setErrors((e) => ({ ...e, [key]: undefined }))
@@ -135,9 +157,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
 
   const validate = () => {
     const next: Errors = {}
-    if (amount <= 0) next.amount = "Nominal diterima wajib diisi."
-    else if (amount > remaining)
-      next.amount = `Nominal melebihi sisa tagihan ${formatRupiah(remaining)}.`
     if (!paidAt) next.date = "Pilih tanggal pembayaran."
     else if (isAfter(startOfDay(paidAt), startOfDay(new Date())))
       next.date = "Tanggal pembayaran tidak boleh di masa depan."
@@ -149,6 +168,42 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     return Object.keys(next).length === 0
   }
 
+  /*
+   * Ambil data tagihan terbaru tepat sebelum menyimpan. Bila wali baru saja
+   * memulai pembayaran Midtrans, atau sisa tagihan berubah, batalkan; cache
+   * diperbarui sehingga banner blokir/nominal baru langsung tampil.
+   */
+  const submit = async () => {
+    if (!validate()) return
+    setChecking(true)
+    try {
+      const fresh = await queryClient.fetchQuery({
+        ...studentBillQuery(bill.id),
+        staleTime: 0,
+      })
+      if (pendingGatewayPayment(fresh)) {
+        toast.warning("Wali baru saja memulai pembayaran", {
+          description:
+            "Pembayaran tunai bisa dicatat setelah pembayaran wali selesai atau kedaluwarsa.",
+        })
+        return
+      }
+      if (billRemaining(fresh) !== amount) {
+        toast.warning("Sisa tagihan berubah", {
+          description: "Periksa nominal terbaru, lalu simpan lagi.",
+        })
+        return
+      }
+      save.mutate()
+    } catch (error) {
+      toast.error("Tagihan gagal diperiksa", {
+        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Coba lagi.`,
+      })
+    } finally {
+      setChecking(false)
+    }
+  }
+
   const save = useMutation({
     mutationFn: () => {
       const proof = doc.file && doc.status === "success" ? doc.file : undefined
@@ -156,7 +211,12 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       if (proof) setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
       return recordManualPayment(
         bill.id,
-        { amount, paidAt: paidAt ?? new Date(), method, proof },
+        {
+          amount,
+          paidAt: paidAt ?? new Date(),
+          method: MANUAL_METHOD,
+          proof,
+        },
         (progress) => setDoc((d) => ({ ...d, progress }))
       )
     },
@@ -202,10 +262,14 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
             Batal
           </Button>
           <Button
-            onClick={() => validate() && save.mutate()}
-            disabled={save.isPending}
+            onClick={() => void submit()}
+            disabled={save.isPending || checking || !!pending}
           >
-            {save.isPending ? "Menyimpan…" : "Simpan Pembayaran"}
+            {checking
+              ? "Memeriksa…"
+              : save.isPending
+                ? "Menyimpan…"
+                : "Simpan Pembayaran"}
           </Button>
         </>
       }
@@ -219,6 +283,14 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         </p>
       </div>
 
+      {pending && (
+        <AlertBanner
+          status="warning"
+          title="Tunggu pembayaran wali selesai"
+          description={`Wali sedang membayar lewat aplikasi: transaksi ${pending.id} sebesar ${formatRupiah(pending.amount)} masih menunggu pembayaran${pending.expiresAt ? ` hingga ${format(pending.expiresAt, "d MMM, HH.mm", { locale: localeId })}` : ""}. Pembayaran tunai bisa dicatat setelah transaksi itu berhasil, gagal, atau kedaluwarsa agar dana tidak tertarik dua kali. Halaman ini diperbarui otomatis.`}
+        />
+      )}
+
       <form
         noValidate
         aria-label="Formulir pembayaran tagihan"
@@ -228,30 +300,17 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       >
         <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
           <Field>
-            <FieldLabel htmlFor="amount" required>
-              Nominal diterima
-            </FieldLabel>
+            <FieldLabel htmlFor="amount">Nominal diterima</FieldLabel>
             <Input
               id="amount"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder={`Contoh: ${formatRupiah(remaining)}`}
-              value={amount > 0 ? formatRupiah(amount) : ""}
-              onChange={(e) => {
-                setAmount(digitsOnly(e.target.value))
-                clear("amount")
-              }}
-              aria-invalid={errors.amount ? true : undefined}
-              aria-describedby={errors.amount ? "amount-error" : "amount-help"}
+              value={formatRupiah(amount)}
+              readOnly
+              aria-describedby="amount-help"
+              className="bg-grayscale-surface-subtitle"
             />
-            {errors.amount ? (
-              <FieldError id="amount-error">{errors.amount}</FieldError>
-            ) : (
-              <FieldDescription id="amount-help">
-                Maksimal sisa tagihan. Kurang dari sisa akan tercatat Dibayar
-                Sebagian.
-              </FieldDescription>
-            )}
+            <FieldDescription id="amount-help">
+              Pembayaran dicatat penuh sebesar sisa tagihan.
+            </FieldDescription>
           </Field>
 
           <Field>
@@ -272,27 +331,17 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="method" required>
-              Metode
-            </FieldLabel>
-            <Select
-              items={MANUAL_METHODS.map((m) => ({ value: m, label: m }))}
-              value={method}
-              onValueChange={(v) => v && setMethod(v as ManualMethod)}
-            >
-              <SelectTrigger id="method">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup className="p-0">
-                  {MANUAL_METHODS.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            <FieldLabel htmlFor="method">Metode</FieldLabel>
+            <Input
+              id="method"
+              value={MANUAL_METHOD}
+              readOnly
+              aria-describedby="method-help"
+              className="bg-grayscale-surface-subtitle"
+            />
+            <FieldDescription id="method-help">
+              Pembayaran tagihan diterima tunai langsung oleh pengelola LBB.
+            </FieldDescription>
           </Field>
         </div>
 

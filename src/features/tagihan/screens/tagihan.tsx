@@ -11,7 +11,6 @@ import {
 import { Link, useSearchParams } from "react-router"
 
 import {
-  Link as TextLink,
   TabScreen,
   StatusBadge,
   Button,
@@ -38,6 +37,11 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
+import {
+  BillBreakdown,
+  BillSessions,
+  PayButton,
+} from "@/features/tagihan/components"
 import {
   PAYMENT_STATUS,
   formatDue,
@@ -167,7 +171,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
   return (
     <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
       <DashboardSection title="Segera dibayar" className="wide:row-span-2">
-        <PriorityBill bill={priority} studentName={studentOf(priority)} />
+        <PriorityBill bill={priority} />
       </DashboardSection>
 
       {others.length > 0 && (
@@ -198,28 +202,30 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
 }
 
 /*
- * Kartu "Priority bill": padding 20, gap 16. Header (periode + badge) ·
- * sisa tagihan H3 · pil jatuh tempo (Secondary/Surface/subtitle bila lewat)
- * · Bayar (Primary) + Lihat rincian (Tertiary small).
+ * Kartu "Priority bill": padding 20, gap 16. Header (periode + badge, no.
+ * invoice · siswa) · sisa tagihan H3 · rincian biaya (item per mapel, total,
+ * sudah dibayar) · "Sesi sudah berjalan" (akordion daftar sesi) · pil jatuh tempo (Secondary/Surface/subtitle bila lewat) ·
+ * Bayar (Primary, langsung memulai pembayaran penuh).
+ *
+ * Masukan meeting: rincian dari halaman Detail Tagihan digabung ke kartu ini
+ * agar wali tidak perlu membuka halaman lain, dan tautan "Lihat rincian"
+ * dihapus. Halaman detail tetap ada untuk "Tagihan lain" dan notifikasi.
  */
-function PriorityBill({
-  bill,
-  studentName,
-}: {
-  bill: Bill
-  /* Nama depan anak; diisi hanya bila tagihan berasal dari >1 anak */
-  studentName?: string
-}) {
+function PriorityBill({ bill }: { bill: Bill }) {
   const remaining = remainingOf(bill)
   const overdue = daysUntilDue(bill) < 0
 
   return (
     <div className="flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-xl">
-      <div className="flex items-center justify-between gap-ns-s">
-        <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">
-          Tagihan {formatPeriod(bill.period)}
-          {studentName && ` · ${studentName}`}
-        </p>
+      <div className="flex items-start justify-between gap-ns-s">
+        <div className="flex min-w-0 flex-col gap-ns-2xs leading-normal">
+          <p className="text-subtitle font-bold text-grayscale-text-title">
+            Tagihan {formatPeriod(bill.period)}
+          </p>
+          <p className="text-caption text-grayscale-text-caption">
+            {bill.number} · {bill.studentName}
+          </p>
+        </div>
         <StatusBadge category="pembayaran" status={statusOf(bill)} />
       </div>
 
@@ -228,12 +234,11 @@ function PriorityBill({
         <p className="text-h3 font-bold text-grayscale-text-title">
           {formatRupiah(remaining)}
         </p>
-        <p className="text-caption text-grayscale-text-caption">
-          {bill.paid > 0
-            ? `Sudah dibayar ${formatRupiah(bill.paid)} dari ${formatRupiah(bill.total)}`
-            : `Total tagihan ${formatRupiah(bill.total)}`}
-        </p>
       </div>
+
+      <BillBreakdown bill={bill} />
+
+      <BillSessions bill={bill} />
 
       <p
         className={cn(
@@ -251,22 +256,7 @@ function PriorityBill({
         {formatDue(bill, "long")}
       </p>
 
-      <div className="flex flex-col items-center gap-ns-2xs">
-        <Button
-          className="w-full"
-          nativeButton={false}
-          render={<Link to={`/wali/tagihan/${bill.id}/bayar`} />}
-        >
-          Bayar {formatRupiah(remaining)}
-        </Button>
-        <TextLink
-          size="sm"
-          chevron
-          render={<Link to={`/wali/tagihan/${bill.id}`} />}
-        >
-          Lihat rincian
-        </TextLink>
-      </div>
+      <PayButton bill={bill} className="w-full" />
     </div>
   )
 }

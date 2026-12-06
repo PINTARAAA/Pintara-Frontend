@@ -19,10 +19,13 @@ export type PaymentMethod =
   | "QRIS"
   | "Virtual Account BCA"
   | "GoPay"
+  /* Transaksi payment gateway; kanal sebenarnya di `channel` */
+  | "Midtrans"
   /* Pembayaran yang dicatat pengelola */
   | "Tunai di LBB"
   | "Transfer bank"
-export type PaymentStatus = "berhasil" | "kedaluwarsa" | "gagal"
+/* "menunggu": charge Midtrans sudah dibuat, dana belum diterima */
+export type PaymentStatus = "menunggu" | "berhasil" | "kedaluwarsa" | "gagal"
 
 export type Payment = {
   id: string
@@ -47,6 +50,16 @@ export type Payment = {
   balanceAfter?: number
   /* Bukti pembayaran manual; url sudah absolut setelah withProofUrl */
   proof?: { name: string; url: string }
+  /*
+   * Payment gateway (mode PAYMENT_PROVIDER=midtrans). `token` membuka popup
+   * Snap; `paymentUrl` halaman Snap hosted sebagai cadangan.
+   */
+  provider?: "mock" | "midtrans"
+  channel?: string | null
+  token?: string | null
+  paymentUrl?: string | null
+  expiresAt?: Date | null
+  failureReason?: string | null
 }
 
 export type BillsOverview = {

@@ -1,11 +1,11 @@
 # Tindak Lanjut API untuk Backend · PINTARA
 
-Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 4 Desember 2026
+Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 6 Desember 2026
 
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 7 tindak lanjut (TL-10 s.d. TL-16) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 12 tindak lanjut (TL-10 s.d. TL-20, TL-23) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -28,6 +28,14 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 5 | TL-12 | 🟡 | 44 | field | Email konsultasi tidak bisa dilengkapi, padahal wajib untuk membuat akun | ⏳ |
 | 6 | TL-11 | 🟢 | 44 | endpoint baru | Belum ada `GET /pengelola/konsultasi/:id` | ⏳ |
 | 7 | TL-14 | 🟢 | 36, 39 | perilaku | Password sementara dari pengiriman simulasi tidak bisa diketahui saat pengujian lokal | ⏳ |
+| 8 | TL-17 | 🟢 | – | field | Respons tagihan wali belum membawa `studentId` | ⏳ |
+| 9 | TL-18 | 🟢 | – | repo | Nama folder koleksi Bruno memakai `>` sehingga cabang tidak bisa di-checkout di Windows | ⏳ |
+| 10 | TL-19 | 🟡 | – | perilaku | Status transaksi Midtrans `menunggu` baru berubah lewat webhook atau rekonsiliasi 5 menit | ⏳ |
+| 11 | TL-20 | 🟡 | – | konfigurasi | `MIDTRANS_SNAP_BASE_URL=`/`MIDTRANS_API_BASE_URL=` kosong (bawaan `.env.example`) membuat semua charge gagal | ⏳ |
+| 13 | TL-23 | 🔴 | – | perilaku | Pembayaran manual tidak membatalkan transaksi Midtrans yang masih menunggu, sehingga dana wali bisa tertarik dua kali | ⏳ |
+| 12 | TL-22 | 🟢 | – | field | Transaksi Snap belum mengirim `callbacks.finish`, jadi halaman Snap hosted tidak kembali ke PINTARA | ✅ selesai di `b89fd7d` (`PAYMENT_FINISH_URL`) |
+
+TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
 
 ## 3. Detail tindak lanjut
 
@@ -81,6 +89,65 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 - **Perilaku:** bila pengiriman kredensial disimulasikan (kanal WhatsApp, atau SMTP kosong) dan `NODE_ENV` bukan `production`, cetak isi pesan termasuk password sementara ke log server.
 - **Alasan:** pesan di Riwayat Notifikasi disamarkan sejak BUG-03, jadi password akun tanpa email tidak bisa diketahui siapa pun saat pengujian lokal. Email sudah bisa dibaca lewat Mailpit.
 - **FE:** tidak ada perubahan.
+
+### TL-17 · `studentId` pada respons tagihan wali
+
+- **Endpoint:** `GET /wali/tagihan`, `GET /wali/tagihan/:id` (`serializeBill`, `modules/shared/serializers.ts:418`).
+- **Masalah:** tagihan hanya membawa `studentName`, padahal endpoint wali lain (mis. `GET /wali/riwayat-les?siswa=<id>`) memakai id siswa.
+- **Kebutuhan FE:** kartu "Segera dibayar" kini menampilkan "Sesi sudah berjalan · X dari Y sesi" yang menautkan ke Riwayat Les anak dan bulan tagihan.
+- **Usulan:** tambahkan `studentId` di `serializeBill`.
+- **FE sementara:** mencocokkan nama siswa dengan daftar `students` dari `GET /wali/riwayat-les` (`features/tagihan/components/bill-sessions.tsx`). Keliru bila dua anak satu wali bernama sama.
+
+### TL-18 · Nama folder koleksi Bruno tidak valid di Windows
+
+- **Lokasi:** `bruno/pintara-api/50 Alur End-to-End/B. Tutor ajukan -> Wali konfirmasi/` (10 file di `feat/payment-gateway-midtrans`, 37 path di `feat/schedule-confirmation-bruno`).
+- **Masalah:** karakter `>` tidak diizinkan di nama file Windows. Git for Windows menolak `checkout`/`merge` cabang tersebut (`error: invalid path`), dan sparse-checkout tidak menolong karena penolakan terjadi di index.
+- **Dampak:** anggota tim di Windows tidak bisa memakai cabang itu, dan `main` juga tidak akan bisa di-pull setelah cabang di-merge.
+- **Usulan:** ganti `->` dengan karakter aman (mis. `B. Tutor ajukan - Wali konfirmasi`) sebelum cabang di-merge, termasuk rujukannya di `docs/BRUNO.md` bila ada.
+- **FE sementara:** cabang uji lokal dibuat dengan menggabungkan kedua cabang tanpa folder `bruno/`.
+
+### TL-19 · Cek status Midtrans saat transaksi `menunggu` dibaca
+
+- **Endpoint:** `GET /wali/pembayaran/:trxId` (`modules/wali/wali.service.ts:1285`, `paymentResult`).
+- **Masalah:** endpoint hanya membaca DB. Status transaksi `menunggu` baru berubah lewat webhook Midtrans atau `reconcilePending` di job tiap 5 menit (`modules/payments/payments.scheduler.ts:21`).
+- **Dampak:** di lokal/staging tanpa URL webhook publik, wali yang sudah membayar di popup Snap melihat "Menunggu pembayaran" hingga 5 menit. Di produksi, keterlambatan atau kegagalan webhook menimbulkan hal yang sama.
+- **Usulan:** bila transaksi yang dibaca berstatus `menunggu` dan `provider = "midtrans"`, panggil `gateway.getStatus(externalId)` lalu `settle` (sama seperti `reconcilePending`) sebelum membalas, dengan batas frekuensi (mis. paling sering sekali per 5 detik per transaksi).
+- **FE:** sudah mem-poll endpoint ini tiap 5 detik selama status `menunggu` dan membuka ulang Snap lewat "Lanjutkan Pembayaran"; tidak perlu perubahan FE setelah perbaikan.
+
+### TL-20 · Base URL Midtrans kosong tidak memakai nilai bawaan
+
+- **Lokasi:** `config/env.ts` (`snapBaseUrl`, `apiBaseUrl`), dipakai `modules/payments/midtrans.gateway.ts:82` dan `:128`.
+- **Masalah:** nilai bawaan dipilih dengan `process.env.MIDTRANS_SNAP_BASE_URL ?? …`. `.env.example` menulis `MIDTRANS_SNAP_BASE_URL=` dan `MIDTRANS_API_BASE_URL=` (kosong, dengan komentar "Opsional"), sehingga nilainya string kosong, bukan `undefined`, dan `??` tidak memakai URL bawaan.
+- **Bukti (lokal, 6 Desember 2026):** `POST /wali/tagihan/:id/bayar` gagal dengan log `Gagal membuat charge TRX-20261206-0001: Failed to parse URL from /snap/v1/transactions`; transaksi tercatat `gagal` ("Gagal membuat transaksi pembayaran"). Rekonsiliasi status (`/v2/:orderId/status`) akan gagal dengan cara yang sama.
+- **Usulan:** pakai `||` (atau `?.trim() ||`) untuk kedua base URL, atau hapus kedua baris kosong itu dari `.env.example`.
+- **Jalan pintas sementara:** hapus atau jadikan komentar baris `MIDTRANS_SNAP_BASE_URL=` dan `MIDTRANS_API_BASE_URL=` di `.env` BE.
+- **FE:** tidak ada perubahan.
+
+### TL-22 · Finish redirect Snap kembali ke layar status PINTARA
+
+- **Lokasi:** `modules/payments/midtrans.gateway.ts` (`createCharge`, payload `POST /snap/v1/transactions`).
+- **Masalah:** payload hanya berisi `transaction_details`, `customer_details`, dan `expiry`; tidak ada `callbacks.finish`. Finish Redirect URL di dashboard Midtrans juga belum diisi.
+- **Dampak:** FE memakai popup Snap (tanpa redirect), tetapi bila popup gagal dimuat FE membuka `paymentUrl` (halaman Snap hosted) di tab baru. Setelah membayar di sana, wali diarahkan ke halaman bawaan Midtrans, bukan kembali ke PINTARA.
+- **Usulan (disepakati tim FE):** kirim per transaksi
+  ```json
+  { "callbacks": { "finish": "<FRONTEND_URL>/wali/tagihan/<billId>/bayar?trx=<orderId>" } }
+  ```
+  dengan `FRONTEND_URL` dari variabel lingkungan baru (mis. `http://localhost:5173` di lokal). Midtrans menambahkan `order_id`, `status_code`, dan `transaction_status` ke URL; FE mengabaikannya dan membaca status dari BE.
+- **FE:** tidak perlu perubahan. Rute `/wali/tagihan/:billId/bayar?trx=…` sudah menampilkan layar Menunggu pembayaran / Pembayaran sedang dikonfirmasi / Berhasil / Gagal sesuai status transaksi.
+- **Penyelesaian BE (`b89fd7d`):** BE memilih satu URL tetap dari `PAYMENT_FINISH_URL` untuk `callbacks.finish`/`unfinish`/`error` (bukan URL per transaksi). FE menambah rute penerima `/wali/pembayaran/selesai` yang membaca `order_id`, memanggil `GET /wali/pembayaran/:order_id`, lalu meneruskan ke `/wali/tagihan/:billId/bayar?trx=…`. Nilai lokal: `PAYMENT_FINISH_URL=http://localhost:5173/wali/pembayaran/selesai`.
+
+### TL-23 · Pembayaran manual saat transaksi Midtrans masih menunggu
+
+- **Endpoint:** `POST /pengelola/tagihan/:id/pembayaran` (`modules/pengelola/pengelola.service.ts`, `recordManualPayment`) dan penyelesaian webhook (`modules/payments/payments.service.ts`, `settle`).
+- **Masalah:** `recordManualPayment` tidak memeriksa maupun membatalkan transaksi gateway `menunggu` milik tagihan yang sama. Bila wali tetap menyelesaikan transaksi itu, `settle` menandainya `gagal` ("Nominal melebihi sisa tagihan") padahal dana sudah diterima Midtrans; tidak ada alur pengembalian dana.
+- **Bukti (lokal, 6 Desember 2026):** `TRX-20261206-0007` (Midtrans, dibuat 14.58) masih menunggu saat pengelola mencatat tunai `TRX-20261206-0008` (15.03, tagihan lunas). Wali membayar VA BCA pukul 15.04.19 → Midtrans `settlement`, BE `gagal`. Dana tertarik dua kali.
+- **Bukti kedua (race):** pengelola membuka Catat Pembayaran sebelum wali memulai `TRX-20261206-0010` (15.13.14), lalu menyimpan tunai `TRX-20261206-0011` pukul 15.13.31. Pemeriksaan di FE memakai data yang sudah usang, jadi hanya BE yang bisa menjamin satu pembayaran berlangsung pada satu waktu.
+- **Usulan:** pilih salah satu, atau keduanya:
+  1. `recordManualPayment` menolak dengan `409 payment_pending` (`details.payment`) selama ada transaksi gateway `menunggu` yang belum kedaluwarsa;
+  2. sebelum mencatat pembayaran manual, BE membatalkan transaksi itu di Midtrans (`POST /v2/:orderId/cancel` atau `/expire`) lalu menandainya `kedaluwarsa`.
+  Tambahan: saat transaksi gateway dibuat atau selesai, kirim `notifications.invalidate(<id pengelola>, 'tagihan')` (event SSE yang sudah ada) agar layar pengelola langsung menonaktifkan/mengaktifkan Catat Pembayaran tanpa menunggu polling.
+  Kasus `overpaid` saat ini sudah memberi notifikasi "Pembayaran perlu ditinjau" ke pengelola, tetapi pengembalian dana tetap manual.
+- **FE sementara:** tombol Catat Pembayaran Manual dan Simpan Pembayaran dinonaktifkan selama ada transaksi `menunggu` (halaman memeriksa ulang tiap 10 detik); di sisi wali, transaksi menunggu untuk tagihan yang sudah lunas ditandai tidak perlu dibayar; transaksi `gagal` karena melebihi sisa tagihan menampilkan arahan menghubungi pengelola. Penahanan di FE tidak mencegah panggilan API langsung, jadi pemeriksaan tetap dibutuhkan di BE.
 
 ## 4. Di luar putaran ini
 
