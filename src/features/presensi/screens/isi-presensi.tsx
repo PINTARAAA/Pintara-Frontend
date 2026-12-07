@@ -49,7 +49,8 @@ import { getErrorMessage } from "@/lib/api"
  * Sudah terisi".
  *
  * Status sesi menentukan isian: terlaksana → waktu pelaksanaan, materi
- * (wajib), catatan, dokumentasi; tidak terlaksana → alasan (wajib) + info
+ * (wajib), catatan, dokumentasi (wajib; BE menerimanya opsional, jadi FE
+ * yang mewajibkan sebagai bukti sesi untuk wali); tidak terlaksana → alasan (wajib) + info
  * "tidak dihitung dalam rekap honor". Kehadiran siswa tidak ditanyakan:
  * sesi terlaksana berarti siswa hadir.
  * Setiap sesi hanya bisa dipresensi sekali.
@@ -242,6 +243,7 @@ function AttendanceForm({
       if (!start || !end) next.time = "Pilih jam mulai dan selesai."
       else if (end <= start) next.time = "Jam selesai harus setelah jam mulai."
       if (!topic.trim()) next.topic = "Materi pembelajaran wajib diisi."
+      if (doc.status === "idle") next.file = "Dokumentasi sesi wajib diunggah."
       if (doc.status === "error") next.file = doc.error ?? "Unggahan gagal."
       if (doc.status === "uploading")
         next.file = "Tunggu hingga file selesai diunggah."
@@ -448,6 +450,7 @@ function AttendanceForm({
               <FileUpload
                 id="documentation"
                 label="Dokumentasi sesi"
+                required
                 accept={DOC_ACCEPT}
                 helper="JPG, PNG, atau PDF · maks. 5 MB"
                 file={doc.file}
