@@ -3,34 +3,24 @@ import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
-import {
-  DetailScreen,
-  AlertBanner,
-  StatusBadge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataState,
-} from "@/components"
+import { DetailScreen, AlertBanner, StatusBadge, DataState } from "@/components"
 import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
 import type { Attendance, AttendanceSession } from "@/types/absensi"
-import { NotesCard, ReviewCard } from "@/features/absensi/components"
-import { SummaryRow } from "@/features/pendaftaran/components"
+import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
 import { formatTimeRange } from "@/lib/format"
 
 /*
  * W7 · Riwayat Les / Wali - Detail sesi (hanya baca)
  *
- * Kartu sesi (judul hari lengkap, jam · tutor, badge, Kehadiran · Materi,
- * label 104px) · "Catatan tutor" · "Ulasan Anda" bila ada. Sesi yang belum
- * divalidasi menampilkan banner dengan tautan ke layar validasi (W5).
+ * Satu kartu "Ringkasan sesi" (judul + badge, strip Waktu · Tutor ·
+ * Kehadiran · Materi, Catatan tutor + thumbnail lampiran) · "Ulasan Anda"
+ * bila ada. Sesi yang belum divalidasi menampilkan banner dengan tautan ke
+ * layar validasi (W5). Sesi tidak terlaksana: tanpa badge dan catatan,
+ * alasan tampil di bawah strip.
  *
  * Desktop (≥ lg, frame "Riwayat Les / Wali - Detail sesi (Desktop)"):
  * halaman putih, Page header (kembali "Riwayat Les", judul "Detail Sesi");
- * kartu sesi + "Catatan tutor" di kolom utama (gap 24), "Ulasan Anda" 380px
- * di kanan (jarak 32).
+ * kartu ringkasan di kolom utama, "Ulasan Anda" 380px di kanan (jarak 32).
  */
 const attendanceText = (who: string, value: Attendance) =>
   `${who} ${value === "Tidak hadir" ? "tidak hadir" : value.toLowerCase()}`
@@ -84,24 +74,9 @@ function DetailRiwayat() {
               }}
             />
           )}
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl">
-            <SessionSummary
-              session={session}
-              className="wide:col-start-1 wide:row-start-1"
-            />
-            {!session.cancelReason && (
-              <NotesCard
-                session={session}
-                title="Catatan tutor"
-                className="wide:col-start-1 wide:row-start-2"
-              />
-            )}
-            {session.review && (
-              <ReviewCard
-                review={session.review}
-                className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
-              />
-            )}
+          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl">
+            <SessionSummary session={session} />
+            {session.review && <ReviewCard review={session.review} />}
           </div>
         </>
       ) : null}
@@ -109,42 +84,34 @@ function DetailRiwayat() {
   )
 }
 
-function SessionSummary({
-  session,
-  className,
-}: {
-  session: AttendanceSession
-  className?: string
-}) {
+function SessionSummary({ session }: { session: AttendanceSession }) {
+  const cancelled = Boolean(session.cancelReason)
   return (
-    <Card size="compact" className={className}>
-      <CardHeader>
-        <CardTitle>
-          {session.subject} ·{" "}
-          {format(session.start, "EEEE, d MMM yyyy", { locale: localeId })}
-        </CardTitle>
-        <CardDescription>
-          {formatTimeRange(session.start, session.end)} · {session.tutor.name}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {session.cancelReason ? (
-          <p className="text-grayscale-text-body">
-            Sesi tidak terlaksana · {session.cancelReason}.
-          </p>
-        ) : (
+    <SessionSummaryCard
+      title={`${session.subject} · ${format(session.start, "EEEE, d MMM yyyy", { locale: localeId })}`}
+      badge={
+        cancelled ? undefined : (
           <StatusBadge category="presensi" status={session.status} />
-        )}
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Kehadiran" labelClassName="w-[104px]">
-            {attendanceText("Tutor", session.tutorAttendance)}
-          </SummaryRow>
-          <SummaryRow label="Materi" labelClassName="w-[104px]">
-            {session.topic}
-          </SummaryRow>
-        </dl>
-      </CardContent>
-    </Card>
+        )
+      }
+      facts={[
+        { label: "Waktu", value: formatTimeRange(session.start, session.end) },
+        { label: "Tutor", value: session.tutor.name, grow: true },
+        {
+          label: "Kehadiran",
+          value: attendanceText("Tutor", session.tutorAttendance),
+        },
+        { label: "Materi", value: session.topic, grow: true },
+      ]}
+      session={cancelled ? undefined : session}
+      notesTitle="Catatan tutor"
+    >
+      {cancelled && (
+        <p className="leading-normal text-grayscale-text-body">
+          Sesi tidak terlaksana · {session.cancelReason}.
+        </p>
+      )}
+    </SessionSummaryCard>
   )
 }
 

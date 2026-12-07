@@ -6,11 +6,6 @@ import {
   AlertBanner,
   StatusBadge,
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   DataState,
   toast,
 } from "@/components"
@@ -21,17 +16,17 @@ import {
   sessionQuery,
 } from "@/features/absensi/api"
 import type { AttendanceSession } from "@/types/absensi"
-import { NotesCard, ReviewCard } from "@/features/absensi/components"
+import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
 import { formatSessionTitle } from "@/features/absensi/lib"
-import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 /*
  * W5 · Validasi Absensi / Detail sesi
  *
- * Kartu sesi (judul, jam, badge, Tutor · Kehadiran tutor
- * · Materi) dan kartu "Catatan & Dokumentasi" (catatan + lampiran).
+ * Satu kartu "Ringkasan sesi": judul + badge, strip Waktu · Tutor ·
+ * Kehadiran tutor · Materi, lalu "Catatan & Dokumentasi" dengan thumbnail
+ * lampiran. Ulasan (bila ada) di kartu terpisah.
  * Bilah aksi sesuai status:
  *   belum_divalidasi → Ajukan Keberatan (Secondary) · Setujui Kehadiran
  *   sudah_divalidasi tanpa ulasan → Beri Ulasan (Secondary)
@@ -39,7 +34,7 @@ import { formatTimeRange } from "@/lib/format"
  *
  * Desktop (≥ lg, frame "Detail sesi (Desktop)"): Page header (kembali
  * "Validasi Absensi", judul "Detail Sesi") dengan tombol aksi di kanan;
- * kartu sesi dan "Catatan & Dokumentasi" berdampingan (gap 24, sama tinggi).
+ * kartu ringkasan selebar konten, "Ulasan Anda" 380px di kanan bila ada.
  */
 function DetailSesi() {
   const { sessionId = "" } = useParams()
@@ -138,9 +133,14 @@ function DetailSesi() {
               description={`Pengelola LBB akan meninjau keberatan Anda sebelum presensi diverifikasi. Alasan: ${session.objection.reason}`}
             />
           )}
-          <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
+          <div
+            className={
+              session.review
+                ? "contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl"
+                : "contents"
+            }
+          >
             <SessionCard session={session} />
-            <NotesCard session={session} />
             {session.review && <ReviewCard review={session.review} />}
           </div>
         </>
@@ -151,26 +151,17 @@ function DetailSesi() {
 
 function SessionCard({ session }: { session: AttendanceSession }) {
   return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>
-          {formatSessionTitle(session.subject, session.start)}
-        </CardTitle>
-        <CardDescription>
-          {formatTimeRange(session.start, session.end)}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <StatusBadge category="presensi" status={session.status} />
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Tutor">{session.tutor.name}</SummaryRow>
-          <SummaryRow label="Kehadiran tutor">
-            {session.tutorAttendance}
-          </SummaryRow>
-          <SummaryRow label="Materi">{session.topic}</SummaryRow>
-        </dl>
-      </CardContent>
-    </Card>
+    <SessionSummaryCard
+      title={formatSessionTitle(session.subject, session.start)}
+      badge={<StatusBadge category="presensi" status={session.status} />}
+      facts={[
+        { label: "Waktu", value: formatTimeRange(session.start, session.end) },
+        { label: "Tutor", value: session.tutor.name, grow: true },
+        { label: "Kehadiran tutor", value: session.tutorAttendance },
+        { label: "Materi", value: session.topic, grow: true },
+      ]}
+      session={session}
+    />
   )
 }
 
