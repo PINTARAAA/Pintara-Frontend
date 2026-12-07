@@ -1,6 +1,7 @@
-import { PaperclipIcon, StarIcon } from "lucide-react"
+import { StarIcon } from "lucide-react"
 
 import {
+  AttachmentPreview,
   Card,
   CardContent,
   CardDescription,
@@ -9,12 +10,26 @@ import {
 } from "@/components"
 import type { AttendanceSession } from "@/types/absensi"
 import { RATING_LABELS } from "@/features/absensi/lib"
+import { resolveFileUrl } from "@/lib/api"
 import { formatDateTime } from "@/lib/format"
 
 /*
- * Kartu bersama Detail Sesi (W5) dan Riwayat Les / Detail sesi (W7):
+ * Kartu bersama Detail Sesi (W5), Riwayat Les / Detail sesi (W7), dan
+ * Ajukan Keberatan:
  * catatan tutor + lampiran, dan ulasan wali (bintang 20px + komentar).
+ *
+ * Lampiran: bila BE mengirim `attachment.url` (TL-24), dokumentasi tutor
+ * tampil sebagai gambar (atau PDF dengan tombol Buka ke tab baru) lewat
+ * AttachmentPreview, sama seperti Detail Presensi tutor. Tanpa url hanya
+ * nama berkas yang ditampilkan. Dipakai juga di Ajukan Keberatan.
  */
+type Attachment = { name: string; url?: string }
+
+function attachmentsOf(session: AttendanceSession): Attachment[] {
+  if (session.attachment) return [session.attachment]
+  return session.attachments.map((name) => ({ name }))
+}
+
 function NotesCard({
   session,
   title = "Catatan & Dokumentasi",
@@ -24,6 +39,7 @@ function NotesCard({
   title?: string
   className?: string
 }) {
+  const files = attachmentsOf(session)
   return (
     <Card size="compact" className={className}>
       <CardHeader>
@@ -31,15 +47,14 @@ function NotesCard({
       </CardHeader>
       <CardContent>
         <p>{session.notes || "Tutor tidak menambahkan catatan."}</p>
-        {session.attachments.length > 0 && (
+        {files.length > 0 && (
           <ul className="flex flex-col gap-ns-m" aria-label="Lampiran">
-            {session.attachments.map((file) => (
-              <li
-                key={file}
-                className="flex items-center gap-ns-s rounded-md bg-grayscale-surface-subtitle px-ns-m py-ns-s text-caption text-grayscale-text-body"
-              >
-                <PaperclipIcon aria-hidden="true" className="size-5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{file}</span>
+            {files.map((file) => (
+              <li key={file.name}>
+                <AttachmentPreview
+                  name={file.name}
+                  src={file.url ? resolveFileUrl(file.url) : null}
+                />
               </li>
             ))}
           </ul>

@@ -132,7 +132,6 @@ export type AttendanceInput =
       held: true
       actualStart: string
       actualEnd: string
-      studentPresent: boolean
       topic: string
       notes: string
       /* `url` hasil POST /tutor/dokumentasi agar BE menautkan berkasnya */

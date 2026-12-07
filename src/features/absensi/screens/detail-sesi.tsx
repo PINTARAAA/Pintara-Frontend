@@ -30,7 +30,7 @@ import { formatTimeRange } from "@/lib/format"
 /*
  * W5 · Validasi Absensi / Detail sesi
  *
- * Kartu sesi (judul, jam, badge, Tutor · Kehadiran tutor · Kehadiran siswa
+ * Kartu sesi (judul, jam, badge, Tutor · Kehadiran tutor
  * · Materi) dan kartu "Catatan & Dokumentasi" (catatan + lampiran).
  * Bilah aksi sesuai status:
  *   belum_divalidasi → Ajukan Keberatan (Secondary) · Setujui Kehadiran
@@ -166,9 +166,6 @@ function SessionCard({ session }: { session: AttendanceSession }) {
           <SummaryRow label="Tutor">{session.tutor.name}</SummaryRow>
           <SummaryRow label="Kehadiran tutor">
             {session.tutorAttendance}
-          </SummaryRow>
-          <SummaryRow label="Kehadiran siswa">
-            {session.studentAttendance}
           </SummaryRow>
           <SummaryRow label="Materi">{session.topic}</SummaryRow>
         </dl>
