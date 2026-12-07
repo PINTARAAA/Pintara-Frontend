@@ -166,7 +166,7 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
   Kirim `url` hanya bila berkas tertaut ke `File` (sama seperti #27). Perubahannya dua tempat:
   1. `serializeAttendanceSession`: tambahkan field `attachment` di atas, di samping `attachments`.
   2. `access.sessionForUser`: ubah `attendance: true` menjadi `attendance: { include: { attachment: true } }` agar detail sesi wali ikut membawa url.
-- **FE:** sudah siap (`fix/absensi-audit`). Kartu Catatan & Dokumentasi di Detail Sesi dan Riwayat Les menampilkan thumbnail serta tombol Lihat (dialog pratinjau gambar/PDF + Buka di tab baru) begitu `attachment.url` ada; sebelum itu tetap menampilkan nama berkas.
+- **FE:** sudah siap (`fix/absensi-audit`). Kartu Catatan & Dokumentasi di Detail Sesi dan Riwayat Les menampilkan gambar dengan dialog pratinjau, atau tombol Buka untuk PDF (tab baru, karena `/uploads` dikirim dengan X-Frame-Options SAMEORIGIN), begitu `attachment.url` ada; sebelum itu tetap menampilkan nama berkas.
 - **Status:** ✅ selesai di `a930059` (`feat/presensi-attachment-url`). Detail dan daftar presensi wali kini mengirim `attachment: { name, size, url? }`; FE menampilkan pratinjau dokumentasi untuk wali.
 
 ### TL-25 · Detail presensi yang siap diverifikasi untuk pengelola
