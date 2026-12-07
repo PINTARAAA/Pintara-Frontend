@@ -1,5 +1,10 @@
 import * as React from "react"
-import { ExternalLinkIcon, FileTextIcon, PaperclipIcon } from "lucide-react"
+import {
+  ExternalLinkIcon,
+  FileTextIcon,
+  ImageIcon,
+  PaperclipIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +24,10 @@ import { cn } from "@/lib/styles"
  *                  iframe: BE mengirim `/uploads` dengan X-Frame-Options
  *                  SAMEORIGIN, jadi PDF dari origin BE diblokir di dalam dialog
  *   tanpa src    : kartu berkas berisi nama saja (BE belum mengirim url)
+ *
+ * variant="thumbnail" (kartu Ringkasan sesi wali): kotak 88×66 + nama berkas
+ * satu baris. Gambar membuka dialog yang sama, PDF membuka tab baru, tanpa
+ * src hanya ikon (tidak bisa diklik).
  *
  * `src` sudah berupa url absolut (pemanggil memakai `resolveFileUrl`), jadi
  * komponen ini tidak bergantung pada lapisan API. Pratinjau berkas lokal
@@ -74,17 +83,102 @@ function ImagePreviewDialog({
   )
 }
 
-function AttachmentPreview({
+const THUMB_BOX =
+  "flex h-16.5 w-22 items-center justify-center overflow-hidden rounded-(--comp-radius-sm) border border-grayscale-border-default bg-grayscale-surface-subtitle text-grayscale-text-body [&_svg]:size-6"
+
+function AttachmentThumbnail({
   name,
   src,
+  kind,
   className,
 }: {
   name: string
   src?: string | null
+  kind: PreviewKind | null
+  className?: string
+}) {
+  const [open, setOpen] = React.useState(false)
+  const icon =
+    kind === "pdf" ? (
+      <FileTextIcon aria-hidden="true" />
+    ) : kind === "image" ? (
+      <ImageIcon aria-hidden="true" />
+    ) : (
+      <PaperclipIcon aria-hidden="true" />
+    )
+  const interactive =
+    "cursor-pointer outline-none transition-colors hover:border-primary-border-lighter focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+
+  return (
+    <figure className={cn("flex w-22 flex-col gap-ns-2xs", className)}>
+      {src && kind === "image" ? (
+        <button
+          type="button"
+          aria-label={`Lihat ${name}`}
+          onClick={() => setOpen(true)}
+          className={cn(THUMB_BOX, interactive, "cursor-zoom-in")}
+        >
+          <img
+            src={src}
+            alt={`Dokumentasi ${name}`}
+            className="size-full object-cover"
+          />
+        </button>
+      ) : src && kind === "pdf" ? (
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Buka ${name} di tab baru`}
+          className={cn(THUMB_BOX, interactive)}
+        >
+          {icon}
+        </a>
+      ) : (
+        <span className={THUMB_BOX}>{icon}</span>
+      )}
+      <figcaption
+        className="truncate text-caption text-grayscale-text-body"
+        title={name}
+      >
+        {name}
+      </figcaption>
+      {src && kind === "image" && (
+        <ImagePreviewDialog
+          name={name}
+          src={src}
+          open={open}
+          onOpenChange={setOpen}
+        />
+      )}
+    </figure>
+  )
+}
+
+function AttachmentPreview({
+  name,
+  src,
+  variant = "default",
+  className,
+}: {
+  name: string
+  src?: string | null
+  variant?: "default" | "thumbnail"
   className?: string
 }) {
   const [open, setOpen] = React.useState(false)
   const kind = previewKindOf(name)
+
+  if (variant === "thumbnail") {
+    return (
+      <AttachmentThumbnail
+        name={name}
+        src={src}
+        kind={kind}
+        className={className}
+      />
+    )
+  }
 
   if (!src || !kind) {
     return (
