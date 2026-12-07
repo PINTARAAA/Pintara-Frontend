@@ -137,8 +137,7 @@ function SessionSummary({
         )}
         <dl className="flex flex-col gap-ns-m">
           <SummaryRow label="Kehadiran" labelClassName="w-[104px]">
-            {attendanceText("Siswa", session.studentAttendance)} ·{" "}
-            {attendanceText("tutor", session.tutorAttendance)}
+            {attendanceText("Tutor", session.tutorAttendance)}
           </SummaryRow>
           <SummaryRow label="Materi" labelClassName="w-[104px]">
             {session.topic}

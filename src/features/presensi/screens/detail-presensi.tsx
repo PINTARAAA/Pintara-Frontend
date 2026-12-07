@@ -318,9 +318,6 @@ function FilledDataCard({ session }: { session: TutorSession }) {
               <SummaryRow label="Waktu tercatat">
                 {record.actualStart}–{record.actualEnd}
               </SummaryRow>
-              <SummaryRow label="Kehadiran siswa">
-                {record.studentPresent ? "Hadir" : "Tidak hadir"}
-              </SummaryRow>
               <SummaryRow label="Materi">{record.topic}</SummaryRow>
               {record.notes && (
                 <SummaryRow label="Catatan">{record.notes}</SummaryRow>

@@ -237,9 +237,6 @@ function ReviewForm({ session }: { session: TutorSession }) {
               <SummaryRow label="Waktu" labelClassName="w-[104px]">
                 {tutorStart}–{tutorEnd}
               </SummaryRow>
-              <SummaryRow label="Kehadiran siswa" labelClassName="w-[104px]">
-                {record.studentPresent === false ? "Tidak hadir" : "Hadir"}
-              </SummaryRow>
               {record.topic && (
                 <SummaryRow label="Materi" labelClassName="w-[104px]">
                   {record.topic}
