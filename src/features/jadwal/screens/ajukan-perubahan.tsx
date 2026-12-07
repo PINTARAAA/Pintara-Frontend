@@ -35,7 +35,7 @@ import {
   submitScheduleChange,
 } from "@/features/jadwal/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, isApiError } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import type { ChangeRequest, RoutineDetail } from "@/types/jadwal"
 import {
@@ -74,7 +74,7 @@ function AjukanPerubahan() {
     return (
       <ResultScreen
         title="Pengajuan terkirim"
-        description={`Pengelola LBB akan mengonfirmasi dengan ${sent.tutor.shortName} dan mengabari Anda.`}
+        description={`Pengelola LBB meninjau dulu, lalu ${sent.tutor.shortName} mengonfirmasi di aplikasi. Anda akan dikabari hasilnya.`}
         align="top"
         footerVariant="bar"
         pageTitle="Ajukan Perubahan"
@@ -98,7 +98,7 @@ function AjukanPerubahan() {
       >
         <div className="flex w-full flex-col gap-ns-2xl lg:grid lg:grid-cols-2">
           <ChangeSummaryCard request={sent} />
-          <ChangeProgressCard request={sent} />
+          <ChangeProgressCard request={sent} viewer="wali" />
         </div>
       </ResultScreen>
     )
@@ -186,6 +186,7 @@ export function ChangeForm({
   const otherParty = audience === "wali" ? "tutor" : "wali"
   const queryClient = useQueryClient()
   const goBack = useGoBack()
+  const navigate = useNavigate()
   const [attempted, setAttempted] = React.useState(false)
   const currentDay = WEEKDAYS[routine.weekday]
 
@@ -219,9 +220,21 @@ export function ChangeForm({
     },
     onError: (error) => {
       if (isOpenChangeRequestError(error)) {
+        /* BE menyertakan id pengajuan yang masih berjalan */
+        const details = isApiError(error) ? error.details : undefined
+        const requestId =
+          details && typeof details === "object" && "requestId" in details
+            ? String(details.requestId)
+            : null
         toast.error("Pengajuan sudah ada", {
-          description:
-            "Sesi ini masih punya pengajuan yang menunggu keputusan Pengelola LBB.",
+          description: "Sesi ini masih punya pengajuan perubahan yang berjalan.",
+          ...(requestId && {
+            action: {
+              label: "Lihat Pengajuan",
+              onClick: () =>
+                navigate(`/${audience}/jadwal/pengajuan/${requestId}`),
+            },
+          }),
         })
         void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
         return

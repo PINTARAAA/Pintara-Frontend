@@ -1,11 +1,11 @@
 # Tindak Lanjut API untuk Backend · PINTARA
 
-Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 6 Desember 2026
+Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 7 Desember 2026
 
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 13 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-24) di dokumen ini, dan 7 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 14 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-26, TL-27) di dokumen ini, dan 9 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -33,7 +33,9 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 10 | TL-19 | 🟡 | – | perilaku | Status transaksi Midtrans `menunggu` baru berubah lewat webhook atau rekonsiliasi 5 menit | ⏳ |
 | 11 | TL-20 | 🟡 | – | konfigurasi | `MIDTRANS_SNAP_BASE_URL=`/`MIDTRANS_API_BASE_URL=` kosong (bawaan `.env.example`) membuat semua charge gagal | ⏳ |
 | 13 | TL-23 | 🔴 | – | perilaku | Pembayaran manual tidak membatalkan transaksi Midtrans yang masih menunggu, sehingga dana wali bisa tertarik dua kali | ⏳ |
-| 14 | TL-24 | 🟡 | 27 | field | Detail sesi wali hanya mengirim nama dokumentasi tanpa `url`, sehingga wali tidak bisa melihat dokumentasi tutor | ⏳ |
+| 14 | TL-24 | 🟡 | 27 | field | Detail sesi wali hanya mengirim nama dokumentasi tanpa `url`, sehingga wali tidak bisa melihat dokumentasi tutor | ✅ selesai di `a930059` (`feat/presensi-attachment-url`) |
+| 15 | TL-26 | 🟡 | – | endpoint baru | Tutor tidak bisa menemukan pengajuan perubahan jadwal yang perlu ia konfirmasi (tidak ada daftar, notifikasi tanpa id) | ⏳ |
+| 16 | TL-27 | 🟡 | – | field | Pengelola tidak bisa menulis alasan saat menolak pengajuan perubahan jadwal | ⏳ |
 | 12 | TL-22 | 🟢 | – | field | Transaksi Snap belum mengirim `callbacks.finish`, jadi halaman Snap hosted tidak kembali ke PINTARA | ✅ selesai di `b89fd7d` (`PAYMENT_FINISH_URL`) |
 
 TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
@@ -164,6 +166,32 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
   1. `serializeAttendanceSession`: tambahkan field `attachment` di atas, di samping `attachments`.
   2. `access.sessionForUser`: ubah `attendance: true` menjadi `attendance: { include: { attachment: true } }` agar detail sesi wali ikut membawa url.
 - **FE:** sudah siap (`fix/absensi-audit`). Kartu Catatan & Dokumentasi di Detail Sesi dan Riwayat Les menampilkan thumbnail serta tombol Lihat (dialog pratinjau gambar/PDF + Buka di tab baru) begitu `attachment.url` ada; sebelum itu tetap menampilkan nama berkas.
+- **Status:** ✅ selesai di `a930059` (`feat/presensi-attachment-url`). Detail dan daftar presensi wali kini mengirim `attachment: { name, size, url? }`; FE menampilkan pratinjau dokumentasi untuk wali.
+
+### TL-26 · Tutor tidak bisa membuka pengajuan perubahan jadwal yang perlu dikonfirmasi
+
+- **Endpoint:** `GET /tutor/pengajuan-jadwal/:id` dan `POST /tutor/pengajuan-jadwal/:id/konfirmasi` (branch `feat/schedule-confirmation-bruno`, `modules/shared/schedule-change.service.ts`).
+- **Masalah:** kedua endpoint butuh id pengajuan, tetapi tutor tidak pernah menerimanya untuk pengajuan dari wali:
+  - `notifyCounterpart` (tutor) dan task dashboard "Konfirmasi perubahan jadwal" sama-sama menaut ke `/tutor/jadwal` tanpa id;
+  - `requesterPath` untuk pengajuan tutor juga `/tutor/jadwal`, jadi notifikasi "disetujui/ditolak" tidak membuka pengajuannya;
+  - tidak ada `GET /tutor/pengajuan-jadwal` (daftar), dan `GET /tutor/jadwal` tidak membawa pengajuan terbuka.
+- **Dampak:** pengajuan wali yang sudah disetujui pengelola berhenti di `konfirmasi_tutor`; tutor melihat notifikasi tetapi tidak bisa mengonfirmasinya.
+- **Usulan (pilih satu, idealnya keduanya):**
+  1. Ubah `to` notifikasi tutor dan task dashboard menjadi `/tutor/jadwal/pengajuan/:id` (rute ini sudah ada di FE).
+  2. Tambah `GET /tutor/pengajuan-jadwal?status=` yang mengembalikan `ChangeRequest[]` milik tutor (pengajuannya sendiri dan pengajuan wali untuk sesinya), terbaru dulu.
+- **FE:** `feature/konfirmasi-perubahan-jadwal` sudah punya layar Detail Pengajuan tutor (`/tutor/jadwal/pengajuan/:id`) beserta Setujui/Tolak. Saat ini layar itu hanya terbuka dari halaman Pengajuan terkirim atau dari 409 `already_processed` (`details.requestId`). Setelah usulan 1, notifikasi langsung membukanya; setelah usulan 2, FE menambah bagian "Pengajuan" di Jadwal tutor.
+
+### TL-27 · Alasan penolakan pengajuan perubahan jadwal oleh pengelola
+
+- **Endpoint:** `POST /pengelola/pengajuan-jadwal/:id` (`modules/pengelola/pengelola.controller.ts:214`, `ChangeDecisionDto` di `modules/pengelola/pengelola.dto.ts:89`, `ScheduleChangeService.decide` di `modules/shared/schedule-change.service.ts:103`).
+- **Masalah:** `ChangeDecisionDto` hanya punya `approved`. Saat pengelola menolak, `decide` mengubah status menjadi `ditolak` dan memberi tahu pengaju tanpa catatan. Sebaliknya, penolakan oleh wali/tutor (`confirm`) sudah menyimpan `note` ke `decisionNote` dan menyertakannya di notifikasi.
+- **Dampak:** wali/tutor hanya menerima "Pengajuan perubahan jadwal ditolak" tanpa alasan. Layar Tinjau Pengajuan pengelola bahkan menyarankan "Tolak pengajuan dan tawarkan jam lain" saat jadwal bentrok, tetapi jam lain itu tidak bisa disampaikan lewat sistem.
+- **Usulan:**
+  1. Tambah `@IsString() @IsOptional() note?: string` (maks. 300 karakter) di `ChangeDecisionDto`.
+  2. Di `decide`, cabang `approved: false`: simpan `decisionNote: dto.note?.trim() || null` dan teruskan `note` ke `notifyRequester`, sama seperti `confirm`.
+  3. Opsional: tolak `approved: false` tanpa `note` dengan `400 validation_error`. FE tetap mewajibkannya di form.
+- **Kontrak:** body `{ "approved": false, "note": "Jam itu tutor sudah mengajar siswa lain, bagaimana kalau 16.00?" }`. Respons tetap `ChangeRequest` dengan `decisionNote`.
+- **FE:** detail pengajuan wali dan tutor (`ChangeProgressCard`) dan Tinjau Pengajuan pengelola sudah menampilkan `decisionNote` bila ada. Setelah TL ini, FE menambah isian catatan (wajib saat menolak) di dialog Tolak pengelola, sama seperti panel konfirmasi wali/tutor.
 
 ## 4. Di luar putaran ini
 

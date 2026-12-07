@@ -1,11 +1,11 @@
 # Laporan Bug Backend · PINTARA
 
-Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 4 Desember 2026
+Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`) · Diperbarui 7 Desember 2026
 
 ## 1. Ringkasan
 
-- **Dasar pemeriksaan:** `Pintara-Backend` @ `605ba9b` (cabang `fix/bug-reports-p7`). Semua bug di bawah sudah dicek masih ada di commit ini. **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per `605ba9b`.
-- **Yang perlu dikerjakan BE:** 7 bug yang belum disentuh (5 🟡, 2 🟢) dan 1 sisa perbaikan BUG-14 dari `605ba9b`. Tindak lanjut endpoint/field (TL-10 s.d. TL-16) ada di `api-docs.md`; urutan pengerjaan gabungan ada di bagian 2.
+- **Dasar pemeriksaan:** `Pintara-Backend` @ `605ba9b` (cabang `fix/bug-reports-p7`). Semua bug di bawah sudah dicek masih ada di commit ini. **Lokasi kode** relatif terhadap `Pintara-Backend/src/`, nomor baris per `605ba9b`. Pengecualian: BUG-30 dan BUG-31 diperiksa pada alur konfirmasi dua arah (`feat/schedule-confirmation-bruno`, `ScheduleService`/`ScheduleChangeService` dari `a713a1e`), dengan nomor baris per commit itu.
+- **Yang perlu dikerjakan BE:** 9 bug yang belum disentuh (7 🟡, 2 🟢) dan 1 sisa perbaikan BUG-14 dari `605ba9b`. Tindak lanjut endpoint/field (TL-10 s.d. TL-16) ada di `api-docs.md`; urutan pengerjaan gabungan ada di bagian 2.
 - **Yang sudah selesai** (BUG-01 s.d. BUG-12, BUG-15 s.d. BUG-17, BUG-21, BUG-24, BUG-25, BUG-27 s.d. BUG-29, di `fd374df` dan `605ba9b`) sudah dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor bug tidak diubah.
 - **Kontrak FE:** tidak ada perbaikan di bawah yang mengubah bentuk respons, kecuali BUG-18 (lihat poinnya). FE akan menyesuaikan sendiri setelah perbaikan masuk.
 
@@ -14,6 +14,8 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | ID | Prioritas | Ringkasan | Endpoint | Status |
 | --- | --- | --- | --- | --- |
 | BUG-14 | 🟡 | Sisa: job perpanjang sesi membuat ulang sesi asal yang sudah dipindah "sekali", dan job hanya jalan pukul 01.00 | job `extendLessons`, `POST /pengelola/pengajuan-jadwal/:id` | ⏳ |
+| BUG-30 | 🟡 | Perubahan jadwal "sekali" ke hari yang lebih awal dalam minggu jatuh ke minggu berikutnya, bukan minggu sesi asal | `POST /pengelola/pengajuan-jadwal/:id`, `POST /{wali,tutor}/pengajuan-jadwal/:id/konfirmasi` | ⏳ |
+| BUG-31 | 🟡 | Persetujuan perubahan jadwal tidak dicek waktunya: tetap memindahkan sesi yang sudah lewat atau sudah `selesai` | `POST /pengelola/pengajuan-jadwal/:id`, `POST /{wali,tutor}/pengajuan-jadwal/:id/konfirmasi` | ⏳ |
 | BUG-23 | 🟡 | Perbaikan data pendaftaran oleh pengelola tidak sampai ke data siswa (tarif tagihan bisa salah jenjang) | `PUT /pengelola/pendaftaran/:id` | ⏳ |
 | BUG-22 | 🟡 | Hitung ulang honor menghapus konfirmasi tutor dan bisa menghapus riwayat pembayaran honor | `POST /pengelola/honor/hitung` | ⏳ |
 | BUG-13 | 🟡 | Anak yang pendaftarannya ditolak/menunggu tetap muncul di pilihan anak wali | `GET /wali/dashboard`, `GET /wali/jadwal` (semua pemakai `waliStudents`) | ⏳ |
@@ -29,7 +31,7 @@ Gabungan bug di dokumen ini dan tindak lanjut di `api-docs.md`, diurutkan dari d
 1. **BUG-23** · tagihan memakai jenjang lama, jadi wali bisa ditagih dengan tarif yang salah.
 2. **BUG-22** · jejak konfirmasi dan pembayaran honor hilang; tidak bisa dipakai untuk audit.
 3. **TL-15** · wali dinonaktifkan padahal masih punya les aktif atau tagihan belum lunas; ia tetap ditagih tanpa bisa masuk untuk membayar.
-4. **BUG-14 (sisa)** · sesi ganda setelah pindah jadwal "sekali": tutor diingatkan dua kali dan sesi ikut ditagih.
+4. **BUG-30 + BUG-31 + BUG-14 (sisa)** · kerjakan bersamaan karena semuanya di `ScheduleService.applyChange`: sesi pindah ke minggu yang salah, sesi yang sudah lewat ikut dipindah, dan sesi ganda setelah pindah "sekali" (tutor diingatkan dua kali dan sesi ikut ditagih). Memperbaiki BUG-30 juga mengurangi kasus BUG-14 masalah 1.
 5. **TL-13** · tarif yang salah tidak bisa dihapus, jadi tagihan berikutnya ikut salah.
 6. **TL-10** · jumlah sesi di rekap honor berbeda dengan daftar sesinya (mohon jawaban dulu, lalu perbaikan bila perlu).
 7. **BUG-13 + BUG-18** · kerjakan bersamaan: setelah BUG-13, wali yang semua pendaftarannya masih menunggu juga akan kena 404 BUG-18.
@@ -52,6 +54,36 @@ Gabungan bug di dokumen ini dan tindak lanjut di `api-docs.md`, diurutkan dari d
   - Simpan asal sesi yang dipindah (mis. kolom `originalStart` pada `LessonSession`) dan masukkan tanggal asal itu ke `exactDays` di `extendLessons`. Alternatif tanpa migrasi: lewati tanggal yang menjadi `effectiveDate` sebuah `ScheduleChangeRequest` `scope: "sekali"` yang disetujui untuk pasangan itu.
   - Panggil `extendLessons` juga saat bootstrap dan dari `POST /pengelola/pengingat/jalankan`. Job ini hanya menambah tanggal yang kosong, jadi aman dipanggil berulang.
 - **Kontrak FE:** tidak berubah.
+
+#### BUG-30 · Perubahan "sekali" ke hari yang lebih awal jatuh ke minggu berikutnya
+
+- **Lokasi:** `modules/shared/schedule.service.ts:133` (`applyChange`), baris `:171` (`diff`).
+- **Masalah:** untuk `scope: "sekali"`, hari tujuan selalu dicari **maju** dari tanggal sesi asal: `diff = (toWeekday - hariAsal + 7) % 7`. Bila hari tujuan lebih awal dalam minggu dibanding hari asal, sesi jatuh ke minggu berikutnya. Contoh: sesi Selasa 8 Des → Senin menghasilkan `(1 - 2 + 7) % 7 = 6` hari, jadi Senin **14 Des**, bukan Senin 7 Des.
+- **Reproduksi (sudah dicoba di lokal, 7 Des 2026):** rutin Selasa 17.00 → wali mengajukan "sekali" pindah ke Senin 17.00 (sesi asal Selasa 8 Des) → pengelola meneruskan → tutor menyetujui → sesi `ls-hanpik-2` menjadi Senin 14 Des 17.00.
+- **Dampak:**
+  - Wali memilih hari dalam minggu yang sama, tetapi sesi pindah ke minggu depan. Minggu ini jadi tanpa les, dan tidak ada yang memberi tahu wali bahwa tanggalnya bergeser.
+  - Minggu depan berisi dua sesi berturut-turut (Senin 14 Des pindahan dan Selasa 15 Des rutin).
+  - Tanggal asal jadi kosong, sehingga `extendLessons` membuat ulang sesi asal (BUG-14 masalah 1).
+- **Catatan aturan:** pengajuan hanya bisa untuk sesi mulai besok (`common/utils.ts:126`, `nextDateForDay` mulai dari `getDate() + 1`). Jadi pemindahan ke hari yang lebih awal bisa jatuh **hari ini atau kemarin**. Contoh di atas: Senin 7 Des adalah hari pengajuan. BE perlu memutuskan aturannya, tidak cukup membalik arah rumusnya.
+- **Saran:**
+  - Tambahkan field opsional `toDate` (`YYYY-MM-DD`) pada `POST /wali/pengajuan-jadwal` dan `POST /tutor/pengajuan-jadwal`, lalu simpan sebagai tanggal tujuan. Validasi: tidak di masa lalu, tidak bentrok, dan (bila ingin) dalam rentang tertentu dari sesi asal.
+  - Sekaligus tambahkan pilihan sesi asal (`lessonId`, id `LessonSession`) agar wali dan tutor bisa memilih tanggal tertentu, bukan hanya sesi terdekat. Model sudah punya `effectiveDate`; cukup diisi dari sesi yang dipilih.
+  - Bila tetap hanya memakai nama hari: tujuan dihitung dalam minggu yang sama dengan sesi asal (Senin–Minggu), dan pengajuan ditolak bila hasilnya hari ini atau sudah lewat.
+- **Kontrak FE:** bertambah (field opsional). FE akan menambah pemilih tanggal di form Ajukan Perubahan setelah field tersedia. Tanpa field baru, FE tidak bisa menghindari bug ini.
+
+#### BUG-31 · Persetujuan perubahan jadwal tidak dicek waktunya
+
+- **Lokasi:** `modules/shared/schedule-change.service.ts:103` (`decide`), `:169` (`confirm`), `:255` (`applyApproved`); `modules/shared/schedule.service.ts:177` (pencarian sesi asal, filter `status: { not: 'dibatalkan' }` di `:184`).
+- **Masalah:**
+  1. Saat pengelola menyetujui atau pihak lawan mengonfirmasi, BE tidak mengecek apakah `effectiveDate` (tanggal sesi asal) sudah lewat. Pengajuan yang dibuat H-1 lalu disetujui setelah jam les tetap memindahkan sesi tanggal itu.
+  2. Sesi asal dicari dengan semua status kecuali `dibatalkan`, jadi sesi `selesai` (sudah ada presensinya) ikut dipindah ke tanggal tujuan.
+- **Reproduksi (dari kode):** rutin Senin 17.00 → wali mengajukan pada Minggu malam (sesi asal Senin) → tutor baru mengonfirmasi Senin 19.00 setelah presensi diisi → sesi Senin yang sudah `selesai` pindah ke tanggal tujuan beserta presensinya.
+- **Dampak:** riwayat les dan presensi menunjuk tanggal yang salah; honor dan tagihan dihitung dari sesi yang tanggalnya berubah setelah terjadi.
+- **Saran:**
+  - Di `decide` dan `confirm`, tolak dengan `409` (mis. `code: "expired"`, pesan "Sesi asal sudah lewat") bila sesi asal sudah dimulai, dan ubah status pengajuan menjadi `kedaluwarsa` (atau `ditolak` dengan catatan otomatis).
+  - Di `applyChange`, cari sesi asal hanya yang `status: 'terjadwal'`.
+  - Opsional: job harian yang menandai pengajuan terbuka yang sesi asalnya sudah lewat, lalu memberi tahu pengaju.
+- **Kontrak FE:** status/kode error baru. FE akan menampilkan pesan dari `error.message` seperti error `409` lainnya.
 
 #### BUG-23 · Perbaikan data pendaftaran tidak sampai ke data siswa
 
