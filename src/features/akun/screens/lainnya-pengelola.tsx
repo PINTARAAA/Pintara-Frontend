@@ -33,7 +33,7 @@ import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
  * P1 · Menu Lainnya (pengelola) · Figma "Lainnya / Pengelola"
  *
  * Mobile satu kolom; desktop lebar dua kolom seperti Akun wali/tutor (kanan:
- * Keamanan · Keluar). Urutan: Profil (avatar 48px, nama, Pengelola LBB · email) →
+ * Tampilan · Keamanan · Keluar). Urutan: Profil (avatar 48px, nama, Pengelola LBB · email) →
  * [mobile] Operasional · Data master · Laporan → Notifikasi (pengaturan
  * inline + Riwayat) → Tampilan (Theme option) → Keamanan → Keluar.
  * Pengaturan notifikasi ditanam di sini; halaman daftar terpisah dialihkan
@@ -161,12 +161,16 @@ function LainnyaPengelola() {
                 render={<Link to="/pengelola/riwayat-notifikasi" />}
               />
             </DashboardList>
-
-            <ThemeSetting />
           </div>
 
-          {/* Desktop lebar: kolom kanan 380px seperti halaman Akun wali/tutor */}
+          {/*
+           * Desktop lebar: kolom kanan 380px seperti halaman Akun wali/tutor.
+           * Kartu Tampilan dirancang selebar mobile, jadi diletakkan di sini
+           * agar tidak melar di kolom utama.
+           */}
           <div className="flex flex-col gap-ns-2xl">
+            <ThemeSetting />
+
             <SecuritySection />
 
             <LogoutItem description="Anda perlu masuk lagi dengan email/username dan password untuk mengelola data LBB." />
