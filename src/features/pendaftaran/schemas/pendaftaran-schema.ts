@@ -27,6 +27,14 @@ export const FREQUENCY_OPTIONS = [
   { value: "3", label: "3× per minggu" },
 ] as const
 
+/*
+ * Satu pertemuan untuk satu mata pelajaran (BE: `LessonSession.subject`
+ * tunggal; draf jadwal membagi mapel per sesi), jadi frekuensi minimal sama
+ * dengan jumlah mapel. Jumlah mapel dibatasi frekuensi terbanyak sampai BE
+ * mendukung mapel dan frekuensi custom.
+ */
+export const MAX_SUBJECTS = FREQUENCY_OPTIONS.length
+
 export const DAY_OPTIONS = [
   "Senin",
   "Selasa",
@@ -65,6 +73,16 @@ export const pendaftaranSchema = z
   })
   .superRefine(
     (value, ctx) => {
+      if (
+        value.frequency &&
+        Number(value.frequency) < value.subjects.length
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["frequency"],
+          message: `${value.subjects.length} mata pelajaran butuh minimal ${value.subjects.length}× per minggu.`,
+        })
+      }
       const needed = Number(value.frequency) || 1
       if (value.days.length < needed) {
         ctx.addIssue({
