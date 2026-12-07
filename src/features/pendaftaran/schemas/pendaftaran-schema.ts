@@ -84,11 +84,18 @@ export const pendaftaranSchema = z
         })
       }
       const needed = Number(value.frequency) || 1
-      if (value.days.length < needed) {
+      /*
+       * Tepat sebanyak frekuensi: BE mencocokkan tutor yang kosong di semua
+       * hari terpilih dan draf jadwal hanya memakai `perWeek` hari pertama.
+       */
+      if (value.days.length !== needed) {
         ctx.addIssue({
           code: "custom",
           path: ["days"],
-          message: `Pilih minimal ${needed} hari sesuai frekuensi les.`,
+          message:
+            value.days.length < needed
+              ? `Pilih ${needed} hari sesuai frekuensi les.`
+              : `Frekuensi les ${needed}× per minggu, jadi pilih ${needed} hari saja.`,
         })
       }
     },
