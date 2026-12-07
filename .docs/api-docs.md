@@ -5,7 +5,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 14 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-26, TL-27) di dokumen ini, dan 9 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 15 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-25 s.d. TL-27) di dokumen ini, dan 9 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -34,6 +34,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 11 | TL-20 | 🟡 | – | konfigurasi | `MIDTRANS_SNAP_BASE_URL=`/`MIDTRANS_API_BASE_URL=` kosong (bawaan `.env.example`) membuat semua charge gagal | ⏳ |
 | 13 | TL-23 | 🔴 | – | perilaku | Pembayaran manual tidak membatalkan transaksi Midtrans yang masih menunggu, sehingga dana wali bisa tertarik dua kali | ⏳ |
 | 14 | TL-24 | 🟡 | 27 | field | Detail sesi wali hanya mengirim nama dokumentasi tanpa `url`, sehingga wali tidak bisa melihat dokumentasi tutor | ✅ selesai di `a930059` (`feat/presensi-attachment-url`) |
+| 17 | TL-25 | 🟡 | – | endpoint baru | Pengelola memverifikasi final presensi tanpa bisa melihat data dan dokumentasi sesi yang siap diverifikasi | ⏳ |
 | 15 | TL-26 | 🟡 | – | endpoint baru | Tutor tidak bisa menemukan pengajuan perubahan jadwal yang perlu ia konfirmasi (tidak ada daftar, notifikasi tanpa id) | ⏳ |
 | 16 | TL-27 | 🟡 | – | field | Pengelola tidak bisa menulis alasan saat menolak pengajuan perubahan jadwal | ⏳ |
 | 12 | TL-22 | 🟢 | – | field | Transaksi Snap belum mengirim `callbacks.finish`, jadi halaman Snap hosted tidak kembali ke PINTARA | ✅ selesai di `b89fd7d` (`PAYMENT_FINISH_URL`) |
@@ -167,6 +168,20 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
   2. `access.sessionForUser`: ubah `attendance: true` menjadi `attendance: { include: { attachment: true } }` agar detail sesi wali ikut membawa url.
 - **FE:** sudah siap (`fix/absensi-audit`). Kartu Catatan & Dokumentasi di Detail Sesi dan Riwayat Les menampilkan thumbnail serta tombol Lihat (dialog pratinjau gambar/PDF + Buka di tab baru) begitu `attachment.url` ada; sebelum itu tetap menampilkan nama berkas.
 - **Status:** ✅ selesai di `a930059` (`feat/presensi-attachment-url`). Detail dan daftar presensi wali kini mengirim `attachment: { name, size, url? }`; FE menampilkan pratinjau dokumentasi untuk wali.
+
+### TL-25 · Detail presensi yang siap diverifikasi untuk pengelola
+
+- **Endpoint:** `GET /pengelola/presensi?bulan=` (`modules/pengelola/pengelola.controller.ts:220`, `PengelolaService.attendanceOverview` di `modules/pengelola/pengelola.service.ts:1345`) dan `POST /pengelola/presensi/final` (`finalizeAttendance`, `:1399`).
+- **Masalah:**
+  - Untuk presensi `sudah_divalidasi` (siap diverifikasi), `attendanceOverview` hanya mengirim jumlah (`ready`) dan `readyByTutor: [{ tutor, count }]`. Daftar sesinya tidak dikirim, padahal query sudah memuat `attendance.attachment`.
+  - Satu-satunya detail sesi untuk pengelola adalah `GET /pengelola/presensi/:id/keberatan` (`objection`, `:1571`), dan endpoint itu mengembalikan 404 untuk sesi yang bukan `keberatan` (temuan #32a).
+  - `POST /pengelola/presensi/final` memfinalkan semua presensi siap dalam satu bulan sekaligus.
+- **Dampak:** pengelola memverifikasi final (dasar honor tutor dan tagihan wali) tanpa bisa melihat jam, materi, catatan, atau dokumentasi sesi yang ia finalkan. Data yang salah baru ketahuan setelah final.
+- **Usulan:**
+  1. Tambah `GET /pengelola/presensi/:id` untuk sesi berstatus apa pun, dengan bentuk `TutorSession` (`serializeTutorSession`, termasuk `attachment: { name, size, url? }`).
+  2. Tambah `readySessions: TutorSession[]` di respons `GET /pengelola/presensi` (atau `GET /pengelola/presensi?status=siap`), terurut per tutor lalu tanggal.
+  3. Opsional: `POST /pengelola/presensi/final` menerima `sessionIds?: string[]` agar pengelola bisa memfinalkan sebagian dan menahan sesi yang meragukan.
+- **FE:** setelah usulan 1 dan 2, Verifikasi Presensi (P6) menampilkan daftar sesi siap per tutor yang bisa dibuka ke detail (pola layar Tinjau Keberatan, tanpa aksi keberatan). Sementara itu pengelola hanya bisa memeriksa lewat Rekap & Riwayat Les, yang tidak memuat dokumentasi.
 
 ### TL-26 · Tutor tidak bisa membuka pengajuan perubahan jadwal yang perlu dikonfirmasi
 
