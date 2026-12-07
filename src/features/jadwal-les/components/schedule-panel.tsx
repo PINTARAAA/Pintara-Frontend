@@ -12,7 +12,7 @@ import {
   DashboardSection,
   ExpandableList,
 } from "@/features/dashboard/components"
-import { formatChangeTitle } from "@/features/jadwal/lib"
+import { CHANGE_STATUS_LABEL, formatChangeTitle } from "@/features/jadwal/lib"
 import {
   formatSessions,
   stopPeriod,
@@ -60,7 +60,7 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
         {requests.length > 0 && (
           <DashboardSection
             title="Pengajuan perubahan"
-            description="Diajukan wali, perlu persetujuan Anda"
+            description="Diajukan wali atau tutor; yang menunggu tinjauan perlu persetujuan Anda"
           >
             <ExpandableList
               items={requests}
@@ -69,7 +69,11 @@ function SchedulePanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
                   key={r.id}
                   icon={<RotateCwIcon />}
                   title={`${r.studentName} × ${r.tutor.name}`}
-                  description={`${r.subject} · ${formatChangeTitle(r)} · diajukan ${formatDayMonth(r.submittedAt)}`}
+                  description={`${r.subject} · ${formatChangeTitle(r)} · ${
+                    r.status === "ditinjau_pengelola"
+                      ? `diajukan ${r.initiatedByRole} ${formatDayMonth(r.submittedAt)}`
+                      : CHANGE_STATUS_LABEL[r.status]
+                  }`}
                   chevron
                   render={<Link to={`${BASE}/pengajuan/${r.id}`} />}
                 />

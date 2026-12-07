@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query"
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
 import { httpClient, isApiError } from "@/lib/api"
 import type {
+  ChangeConfirmationInput,
   ChangeRequest,
   TutorSchedule,
   TutorScheduleDetail,
@@ -77,6 +78,39 @@ export async function submitTutorScheduleChange(
       startTime: input.startTime,
       reason: input.reason.trim(),
     }
+  )
+  return data
+}
+
+/* ---------- Detail & konfirmasi pengajuan (tutor) ---------- */
+
+/*
+ * Detail pengajuan milik tutor (yang ia ajukan, atau yang diajukan wali
+ * untuk sesinya). 404 bila bukan milik tutor ini. BE belum punya daftar
+ * pengajuan tutor (TL-26), jadi id didapat dari respons POST atau dari
+ * `details.requestId` pada 409 already_processed.
+ */
+export async function getTutorChangeRequest(id: string): Promise<ChangeRequest> {
+  const { data } = await httpClient.get<ChangeRequest>(
+    `/tutor/pengajuan-jadwal/${encodeURIComponent(id)}`
+  )
+  return data
+}
+
+export const tutorChangeRequestQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["jadwal", "tutor", "pengajuan", id],
+    queryFn: () => getTutorChangeRequest(id),
+  })
+
+/* Konfirmasi tutor atas pengajuan wali (status konfirmasi_tutor) */
+export async function confirmTutorChangeRequest(
+  id: string,
+  input: ChangeConfirmationInput
+): Promise<ChangeRequest> {
+  const { data } = await httpClient.post<ChangeRequest>(
+    `/tutor/pengajuan-jadwal/${encodeURIComponent(id)}/konfirmasi`,
+    { approved: input.approved, ...(input.note?.trim() && { note: input.note.trim() }) }
   )
   return data
 }

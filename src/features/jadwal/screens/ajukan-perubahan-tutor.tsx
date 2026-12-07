@@ -51,7 +51,7 @@ function AjukanPerubahanTutor() {
     return (
       <ResultScreen
         title="Pengajuan terkirim"
-        description={`Pengelola LBB akan mengonfirmasi dengan wali ${session?.student.name ?? "siswa"} dan mengabari Anda.`}
+        description={`Pengelola LBB meninjau dulu, lalu wali ${session?.student.name ?? "siswa"} mengonfirmasi di aplikasi. Anda akan dikabari hasilnya.`}
         align="top"
         footerVariant="bar"
         pageTitle="Ajukan Perubahan"
@@ -61,9 +61,21 @@ function AjukanPerubahanTutor() {
         }}
         pageWidth="default"
         footer={
-          <Button onClick={() => navigate(JADWAL, { replace: true })}>
-            Kembali ke Jadwal
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => navigate(JADWAL, { replace: true })}
+            >
+              Kembali ke Jadwal
+            </Button>
+            <Button
+              onClick={() =>
+                navigate(`${JADWAL}/pengajuan/${sent.id}`, { replace: true })
+              }
+            >
+              Lihat Pengajuan
+            </Button>
+          </>
         }
       >
         <ChangeSummaryCard request={sent} />

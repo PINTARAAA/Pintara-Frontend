@@ -348,6 +348,13 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
     /* T5 · Jadwal */
     {
+      /* Detail & konfirmasi pengajuan perubahan jadwal */
+      path: "jadwal/pengajuan/:requestId",
+      handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
+      lazy: () =>
+        import("@/pages/jadwal/detail-pengajuan-tutor").then(toRoute),
+    },
+    {
       path: "jadwal/:sessionId",
       handle: { title: "Detail Jadwal", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal/detail-jadwal-tutor").then(toRoute),

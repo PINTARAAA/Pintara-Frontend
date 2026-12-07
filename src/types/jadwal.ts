@@ -14,8 +14,20 @@ export type Routine = {
   since: Date
 }
 
+/*
+ * Alur BE (feat/schedule-confirmation-bruno): pengaju → ditinjau_pengelola →
+ * konfirmasi pihak lawan (konfirmasi_tutor bila diajukan wali,
+ * konfirmasi_wali bila diajukan tutor) → disetujui. Ditolak bisa terjadi di
+ * tahap pengelola maupun pihak lawan.
+ */
 export type ChangeRequestStatus =
-  "ditinjau_pengelola" | "konfirmasi_tutor" | "disetujui" | "ditolak"
+  | "ditinjau_pengelola"
+  | "konfirmasi_tutor"
+  | "konfirmasi_wali"
+  | "disetujui"
+  | "ditolak"
+
+export type ChangeRole = "wali" | "tutor"
 
 export type ChangeRequest = {
   id: string
@@ -31,7 +43,18 @@ export type ChangeRequest = {
   reason: string
   status: ChangeRequestStatus
   submittedAt: Date
+  /* Pengaju; BE mengisi "wali" untuk data lama */
+  initiatedByRole: ChangeRole
+  /* Waktu tiap pihak setuju (pengaju otomatis tercatat saat mengajukan) */
+  confirmations: { wali: Date | null; tutor: Date | null }
+  /* Waktu pengelola memutuskan */
+  reviewedAt?: Date
+  /* Catatan penolakan dari pihak lawan */
+  decisionNote?: string
 }
+
+/* Body POST …/pengajuan-jadwal/:id/konfirmasi */
+export type ChangeConfirmationInput = { approved: boolean; note?: string }
 
 export type Session = {
   id: string
