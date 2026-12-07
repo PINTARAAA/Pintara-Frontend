@@ -14,6 +14,7 @@ import {
   DetailScreen,
   Field,
   FieldDescription,
+  FieldError,
   FieldLabel,
   Textarea,
   toast,
@@ -51,7 +52,8 @@ import type {
  * Konfirmasi dua arah (BE feat/schedule-confirmation-bruno): setelah
  * Pengelola LBB setuju, pihak lawan pengaju (tutor untuk pengajuan wali,
  * wali untuk pengajuan tutor) menyetujui atau menolak di sini, dengan
- * catatan opsional untuk pengaju. Jadwal baru berlaku saat ia setuju.
+ * catatan untuk pengaju (wajib bila menolak). Jadwal baru berlaku saat ia
+ * setuju.
  *
  * Desktop (≥ lg): mengikuti pola W3 Status Pendaftaran (desktop) — Page
  * header (kembali, judul, keterangan mapel · status · tanggal), kartu
@@ -177,14 +179,17 @@ function ConfirmationPanel({
   config: ScreenConfig
 }) {
   const queryClient = useQueryClient()
+  const noteRef = React.useRef<HTMLTextAreaElement>(null)
   const [note, setNote] = React.useState("")
+  const [noteMissing, setNoteMissing] = React.useState(false)
   const [confirmApprove, setConfirmApprove] = React.useState(false)
   const initiator = request.initiatedByRole
   const queryKey = config.query(request.id).queryKey
+  const counter = `${note.length}/${NOTE_MAX}`
 
   const confirm = useMutation({
     mutationFn: (approved: boolean) =>
-      config.confirm(request.id, { approved, note }),
+      config.confirm(request.id, { approved, note: note.trim() }),
     networkMode: "always",
     onSuccess: (updated, approved) => {
       queryClient.setQueryData(queryKey, updated)
@@ -217,6 +222,19 @@ function ConfirmationPanel({
     },
   })
 
+  /*
+   * BE menerima `note` opsional, tetapi pengaju perlu tahu alasan penolakan
+   * (mis. usulan jam lain), jadi FE mewajibkannya saat menolak.
+   */
+  const reject = () => {
+    if (!note.trim()) {
+      setNoteMissing(true)
+      noteRef.current?.focus()
+      return
+    }
+    confirm.mutate(false)
+  }
+
   return (
     <Card size="compact" className="w-full text-left">
       <CardHeader>
@@ -231,21 +249,34 @@ function ConfirmationPanel({
         <Field>
           <FieldLabel htmlFor="confirm-note">Catatan untuk {initiator}</FieldLabel>
           <Textarea
+            ref={noteRef}
             id="confirm-note"
             value={note}
             maxLength={NOTE_MAX}
             placeholder="Contoh: Jam itu saya ada jadwal lain, bagaimana kalau 16.00?"
-            onChange={(e) => setNote(e.target.value)}
+            aria-invalid={noteMissing ? true : undefined}
+            aria-describedby={noteMissing ? "confirm-note-error" : undefined}
+            onChange={(e) => {
+              setNote(e.target.value)
+              if (e.target.value.trim()) setNoteMissing(false)
+            }}
           />
-          <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
-            Opsional. Dikirim bersama notifikasi keputusan Anda.
-          </FieldDescription>
+          {noteMissing ? (
+            <FieldError id="confirm-note-error" counter={counter}>
+              Tuliskan alasan penolakan untuk {initiator}.
+            </FieldError>
+          ) : (
+            <FieldDescription counter={counter}>
+              Wajib diisi bila menolak. Dikirim bersama notifikasi keputusan
+              Anda.
+            </FieldDescription>
+          )}
         </Field>
         <div className="flex flex-col-reverse gap-ns-m sm:flex-row sm:justify-end">
           <Button
             variant="secondary"
             disabled={confirm.isPending}
-            onClick={() => confirm.mutate(false)}
+            onClick={reject}
           >
             Tolak
           </Button>
