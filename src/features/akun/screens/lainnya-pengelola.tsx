@@ -32,7 +32,8 @@ import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
 /*
  * P1 · Menu Lainnya (pengelola) · Figma "Lainnya / Pengelola"
  *
- * Satu kolom: Profil (avatar 48px, nama, Pengelola LBB · email) →
+ * Mobile satu kolom; desktop lebar dua kolom seperti Akun wali/tutor (kanan:
+ * Keamanan · Keluar). Urutan: Profil (avatar 48px, nama, Pengelola LBB · email) →
  * [mobile] Operasional · Data master · Laporan → Notifikasi (pengaturan
  * inline + Riwayat) → Tampilan (Theme option) → Keamanan → Keluar.
  * Pengaturan notifikasi ditanam di sini; halaman daftar terpisah dialihkan
@@ -52,6 +53,9 @@ function LainnyaPengelola() {
   return (
     <TabScreen
       title="Lainnya"
+      /* Desktop: dibuka dari menu pengguna sidebar → "Pengaturan" */
+      desktopTitle="Pengaturan"
+      desktopHeader="page"
       action={<NotificationButton to="/pengelola/notifikasi" unread={unread} />}
     >
       {query.isPending ? (
@@ -64,104 +68,109 @@ function LainnyaPengelola() {
           action={{ label: "Coba lagi", onClick: () => query.refetch() }}
         />
       ) : data ? (
-        <div className="flex w-full max-w-[48rem] flex-col gap-ns-2xl lg:mx-auto">
-          <AccountProfile
-            size="compact"
-            name={data.name}
-            initials={data.initials}
-            avatarUrl={data.avatarUrl}
-            avatarSlot={
-              <OwnProfilePhoto
-                name={data.name}
-                initials={data.initials}
-                avatarUrl={data.avatarUrl}
-                className="size-12"
+        <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl">
+          <div className="flex flex-col gap-ns-2xl">
+            <AccountProfile
+              size="compact"
+              name={data.name}
+              initials={data.initials}
+              avatarUrl={data.avatarUrl}
+              avatarSlot={
+                <OwnProfilePhoto
+                  name={data.name}
+                  initials={data.initials}
+                  avatarUrl={data.avatarUrl}
+                  className="size-12"
+                />
+              }
+              role={data.role}
+              email={data.email}
+            />
+
+            <div className="flex flex-col gap-ns-2xl lg:hidden">
+              <DashboardSection title="Operasional">
+                <DashboardList>
+                  <ListItem
+                    icon={<ClipboardCheckIcon />}
+                    title="Presensi"
+                    description="Verifikasi presensi dan keberatan wali"
+                    chevron
+                    render={<Link to="/pengelola/presensi" />}
+                  />
+                </DashboardList>
+              </DashboardSection>
+
+              <DashboardSection title="Data master">
+                <DashboardList>
+                  <ListItem
+                    icon={<GraduationCapIcon />}
+                    title="Data Tutor"
+                    description={`${data.tutors.total} tutor · ${data.tutors.active} aktif`}
+                    chevron
+                    render={<Link to="/pengelola/tutor" />}
+                  />
+                  <ListItem
+                    icon={<UsersIcon />}
+                    title="Data Siswa"
+                    description={`${data.students.total} siswa · ${data.students.active} aktif`}
+                    chevron
+                    render={<Link to="/pengelola/siswa" />}
+                  />
+                  <ListItem
+                    icon={<LockIcon />}
+                    title="Manajemen Akun"
+                    description="Wali, tutor, dan pengelola"
+                    chevron
+                    render={<Link to="/pengelola/akun" />}
+                  />
+                </DashboardList>
+              </DashboardSection>
+
+              <DashboardSection title="Laporan">
+                <DashboardList>
+                  <ListItem
+                    icon={<BookOpenIcon />}
+                    title="Rekap & Riwayat Les"
+                    description="Sesi per tutor dan siswa"
+                    chevron
+                    render={<Link to="/pengelola/riwayat" />}
+                  />
+                  <ListItem
+                    icon={<ReceiptIcon />}
+                    title="Laporan Keuangan"
+                    description="Tagihan, pembayaran, dan honor"
+                    chevron
+                    render={<Link to="/pengelola/laporan-keuangan" />}
+                  />
+                </DashboardList>
+              </DashboardSection>
+            </div>
+
+            <NotificationSettingsPanel />
+
+            <DashboardList>
+              <ListItem
+                icon={<BellIcon />}
+                title="Riwayat Notifikasi"
+                description={
+                  data.failedNotifications > 0
+                    ? `${data.failedNotifications} gagal terkirim`
+                    : "Semua terkirim"
+                }
+                chevron
+                render={<Link to="/pengelola/riwayat-notifikasi" />}
               />
-            }
-            role={data.role}
-            email={data.email}
-          />
+            </DashboardList>
 
-          <div className="flex flex-col gap-ns-2xl lg:hidden">
-            <DashboardSection title="Operasional">
-              <DashboardList>
-                <ListItem
-                  icon={<ClipboardCheckIcon />}
-                  title="Presensi"
-                  description="Verifikasi presensi dan keberatan wali"
-                  chevron
-                  render={<Link to="/pengelola/presensi" />}
-                />
-              </DashboardList>
-            </DashboardSection>
-
-            <DashboardSection title="Data master">
-              <DashboardList>
-                <ListItem
-                  icon={<GraduationCapIcon />}
-                  title="Data Tutor"
-                  description={`${data.tutors.total} tutor · ${data.tutors.active} aktif`}
-                  chevron
-                  render={<Link to="/pengelola/tutor" />}
-                />
-                <ListItem
-                  icon={<UsersIcon />}
-                  title="Data Siswa"
-                  description={`${data.students.total} siswa · ${data.students.active} aktif`}
-                  chevron
-                  render={<Link to="/pengelola/siswa" />}
-                />
-                <ListItem
-                  icon={<LockIcon />}
-                  title="Manajemen Akun"
-                  description="Wali, tutor, dan pengelola"
-                  chevron
-                  render={<Link to="/pengelola/akun" />}
-                />
-              </DashboardList>
-            </DashboardSection>
-
-            <DashboardSection title="Laporan">
-              <DashboardList>
-                <ListItem
-                  icon={<BookOpenIcon />}
-                  title="Rekap & Riwayat Les"
-                  description="Sesi per tutor dan siswa"
-                  chevron
-                  render={<Link to="/pengelola/riwayat" />}
-                />
-                <ListItem
-                  icon={<ReceiptIcon />}
-                  title="Laporan Keuangan"
-                  description="Tagihan, pembayaran, dan honor"
-                  chevron
-                  render={<Link to="/pengelola/laporan-keuangan" />}
-                />
-              </DashboardList>
-            </DashboardSection>
+            <ThemeSetting />
           </div>
 
-          <NotificationSettingsPanel />
+          {/* Desktop lebar: kolom kanan 380px seperti halaman Akun wali/tutor */}
+          <div className="flex flex-col gap-ns-2xl">
+            <SecuritySection />
 
-          <DashboardList>
-            <ListItem
-              icon={<BellIcon />}
-              title="Riwayat Notifikasi"
-              description={
-                data.failedNotifications > 0
-                  ? `${data.failedNotifications} gagal terkirim`
-                  : "Semua terkirim"
-              }
-              chevron
-              render={<Link to="/pengelola/riwayat-notifikasi" />}
-            />
-          </DashboardList>
-
-          <ThemeSetting />
-
-          <SecuritySection />
-
-          <LogoutItem description="Anda perlu masuk lagi dengan email/username dan password untuk mengelola data LBB." />
+            <LogoutItem description="Anda perlu masuk lagi dengan email/username dan password untuk mengelola data LBB." />
+          </div>
         </div>
       ) : null}
     </TabScreen>
