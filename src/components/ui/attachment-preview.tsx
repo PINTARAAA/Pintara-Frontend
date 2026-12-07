@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  ExternalLinkIcon,
-  EyeIcon,
-  FileTextIcon,
-  PaperclipIcon,
-} from "lucide-react"
+import { ExternalLinkIcon, FileTextIcon, PaperclipIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -20,7 +15,9 @@ import { cn } from "@/lib/styles"
  *
  *   gambar + src : gambarnya langsung tampil (maks. 320×240, rasio asli);
  *                  klik membuka dialog ukuran penuh + "Buka di tab baru"
- *   PDF + src    : kartu berkas + tombol "Lihat" yang membuka dialog PDF
+ *   PDF + src    : kartu berkas + tombol "Buka" ke tab baru. Tidak memakai
+ *                  iframe: BE mengirim `/uploads` dengan X-Frame-Options
+ *                  SAMEORIGIN, jadi PDF dari origin BE diblokir di dalam dialog
  *   tanpa src    : kartu berkas berisi nama saja (BE belum mengirim url)
  *
  * `src` sudah berupa url absolut (pemanggil memakai `resolveFileUrl`), jadi
@@ -39,16 +36,14 @@ function previewKindOf(name: string): PreviewKind | null {
 const FILE_CARD =
   "flex items-center gap-ns-s rounded-md bg-grayscale-surface-subtitle px-ns-m py-ns-s text-caption text-grayscale-text-body"
 
-function AttachmentPreviewDialog({
+function ImagePreviewDialog({
   name,
   src,
-  kind,
   open,
   onOpenChange,
 }: {
   name: string
   src: string
-  kind: PreviewKind
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -59,19 +54,11 @@ function AttachmentPreviewDialog({
           <DialogTitle className="truncate pr-ns-2xl">{name}</DialogTitle>
         </DialogHeader>
         <div className="flex max-h-[70vh] min-h-40 items-center justify-center overflow-hidden rounded-(--comp-radius-md) bg-grayscale-surface-subtitle">
-          {kind === "image" ? (
-            <img
-              src={src}
-              alt={`Pratinjau ${name}`}
-              className="max-h-[70vh] w-auto max-w-full object-contain"
-            />
-          ) : (
-            <iframe
-              src={src}
-              title={`Pratinjau ${name}`}
-              className="h-[70vh] w-full border-0"
-            />
-          )}
+          <img
+            src={src}
+            alt={`Pratinjau ${name}`}
+            className="max-h-[70vh] w-auto max-w-full object-contain"
+          />
         </div>
         <Button
           variant="tertiary"
@@ -108,16 +95,6 @@ function AttachmentPreview({
     )
   }
 
-  const dialog = (
-    <AttachmentPreviewDialog
-      name={name}
-      src={src}
-      kind={kind}
-      open={open}
-      onOpenChange={setOpen}
-    />
-  )
-
   if (kind === "image") {
     return (
       <figure className={cn("flex w-fit max-w-full flex-col gap-ns-xs", className)}>
@@ -136,7 +113,12 @@ function AttachmentPreview({
         <figcaption className="truncate text-caption text-grayscale-text-body">
           {name}
         </figcaption>
-        {dialog}
+        <ImagePreviewDialog
+          name={name}
+          src={src}
+          open={open}
+          onOpenChange={setOpen}
+        />
       </figure>
     )
   }
@@ -149,13 +131,13 @@ function AttachmentPreview({
         variant="tertiary"
         size="sm"
         className="shrink-0"
-        aria-label={`Lihat ${name}`}
-        onClick={() => setOpen(true)}
+        aria-label={`Buka ${name} di tab baru`}
+        nativeButton={false}
+        render={<a href={src} target="_blank" rel="noopener noreferrer" />}
       >
-        <EyeIcon aria-hidden="true" />
-        Lihat
+        <ExternalLinkIcon aria-hidden="true" />
+        Buka
       </Button>
-      {dialog}
     </div>
   )
 }
