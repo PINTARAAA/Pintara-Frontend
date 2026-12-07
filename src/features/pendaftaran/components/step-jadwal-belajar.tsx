@@ -21,12 +21,15 @@ function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
   const { control, formState } = useFormContext<PendaftaranInput>()
   const { errors } = formState
   const frequency = useWatch({ control, name: "frequency" })
+  const days = useWatch({ control, name: "days" })
+  const needed = Number(frequency) || 1
+  const atLimit = days.length >= needed
 
   return (
     <>
       <FormGroup
         title="Pilihan hari *"
-        description={`Pilih hari yang memungkinkan untuk les (sesuai frekuensi: ${frequency || 1} hari).`}
+        description={`Pilih ${needed} hari sesuai frekuensi les (${needed}× per minggu).`}
         aria-describedby={errors.days ? "days-error" : undefined}
       >
         <Controller
@@ -40,6 +43,7 @@ function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
                   label={day}
                   ref={i === 0 ? field.ref : undefined}
                   checked={field.value.includes(day)}
+                  disabled={atLimit && !field.value.includes(day)}
                   aria-invalid={errors.days ? true : undefined}
                   onCheckedChange={(checked) => {
                     field.onChange(
