@@ -9,14 +9,14 @@ import {
   LockIcon,
   MenuIcon,
   MessageCircleIcon,
-  SettingsIcon,
   UserIcon,
   UserPlusIcon,
+  UserSearchIcon,
   UsersIcon,
   WalletIcon,
 } from "lucide-react"
 
-import type { NavItem, SidebarGroup } from "@/components"
+import type { NavItem, SidebarNavGroup } from "@/components"
 import type { Role } from "@/types/auth"
 export type { Role }
 
@@ -78,7 +78,17 @@ export const ROLE_NAV: Record<
   pengelola: {
     main: [
       { label: "Beranda", to: "/", icon: HouseIcon, end: true },
-      { label: "Pendaftaran", to: "/pengelola/pendaftaran", icon: UserPlusIcon },
+      {
+        label: "Pendaftaran",
+        to: "/pengelola/pendaftaran",
+        icon: UserPlusIcon,
+        activeOn: ["/pengelola/konsultasi"],
+        /* Anak pertama sama dengan tujuan induk */
+        children: [
+          { label: "Pendaftaran", to: "/pengelola/pendaftaran" },
+          { label: "Konsultasi", to: "/pengelola/konsultasi" },
+        ],
+      },
       { label: "Les", to: "/pengelola/les", icon: CalendarIcon },
       { label: "Keuangan", to: "/pengelola/keuangan", icon: WalletIcon },
     ],
@@ -95,7 +105,7 @@ export const ROLE_NAV: Record<
 export const ROLE_SIDEBAR: Partial<
   Record<
     Role,
-    { groups: SidebarGroup[]; utility: NavItem[]; logoutDescription: string }
+    { groups: SidebarNavGroup[]; utility: NavItem[]; logoutDescription: string }
   >
 > = {
   pengelola: {
@@ -108,8 +118,44 @@ export const ROLE_SIDEBAR: Partial<
       {
         label: "Operasional",
         items: [
-          { label: "Pendaftaran", to: "/pengelola/pendaftaran", icon: UserPlusIcon },
-          { label: "Les", to: "/pengelola/les", icon: CalendarIcon },
+          {
+            label: "Pendaftaran",
+            to: "/pengelola/pendaftaran",
+            icon: UserPlusIcon,
+            activeOn: ["/pengelola/konsultasi"],
+            children: [
+              { label: "Pendaftaran", to: "/pengelola/pendaftaran" },
+              { label: "Konsultasi", to: "/pengelola/konsultasi" },
+            ],
+          },
+          {
+            label: "Pencocokan",
+            to: "/pengelola/les/pencocokan",
+            icon: UserSearchIcon,
+            /* Satu alur: antrean siswa → pilih tutor → kirim penawaran */
+            children: [
+              { label: "Antrean", to: "/pengelola/les/pencocokan" },
+              { label: "Penawaran", to: "/pengelola/les/penawaran" },
+            ],
+          },
+          {
+            label: "Jadwal",
+            to: "/pengelola/les/jadwal",
+            icon: CalendarIcon,
+            /* Pengajuan berhenti/cuti diputuskan dari halaman Pengajuan Perubahan */
+            activeOn: ["/pengelola/pengajuan-berhenti"],
+            children: [
+              { label: "Jadwal Aktif", to: "/pengelola/les/jadwal", exact: true },
+              {
+                label: "Pengajuan Perubahan",
+                to: "/pengelola/les/jadwal/pengajuan",
+              },
+              {
+                label: "Perlu Dijadwalkan",
+                to: "/pengelola/les/jadwal/perlu-dijadwalkan",
+              },
+            ],
+          },
           { label: "Presensi", to: "/pengelola/presensi", icon: ClipboardCheckIcon },
           { label: "Keuangan", to: "/pengelola/keuangan", icon: WalletIcon },
         ],
@@ -141,11 +187,6 @@ export const ROLE_SIDEBAR: Partial<
     ],
     utility: [
       { label: "Notifikasi", to: "/pengelola/notifikasi", icon: BellIcon },
-      {
-        label: "Pengaturan notifikasi",
-        to: "/pengelola/pengaturan-notifikasi",
-        icon: SettingsIcon,
-      },
     ],
   },
 }

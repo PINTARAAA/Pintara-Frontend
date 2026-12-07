@@ -2,8 +2,7 @@ import type * as React from "react"
 import { useLoaderData, useRouteLoaderData } from "react-router"
 
 import { AppShell } from "@/components"
-import { SidebarLogoutItem } from "@/features/akun/components/account-help"
-import { SidebarThemeRow } from "@/features/akun/components/theme-setting"
+import { SidebarUserMenu } from "@/features/akun/components/account-help"
 import { NotificationWatcher } from "@/features/notifikasi/components"
 import type { Role } from "@/types/auth"
 
@@ -15,6 +14,9 @@ export type HomeData = { role: Role | null; Component: React.ComponentType }
 export function RoleShell({ role }: { role: Role }) {
   const { main, utility, sidebarExtra } = ROLE_NAV[role]
   const sidebar = ROLE_SIDEBAR[role]
+  const logoutDescription =
+    sidebar?.logoutDescription ??
+    "Anda perlu masuk lagi dengan email/username dan password untuk mengakses akun Anda."
   return (
     <>
       <NotificationWatcher role={role} />
@@ -22,16 +24,13 @@ export function RoleShell({ role }: { role: Role }) {
         items={main}
         utilityItems={utility}
         sidebarItems={[...main, ...(sidebarExtra?.main ?? [])]}
-        sidebarUtilityList={[...(sidebarExtra?.utility ?? []), ...utility]}
+        sidebarUtilityList={utility}
         sidebarGroups={sidebar?.groups}
-        sidebarUtilityItems={sidebar?.utility}
-        /* Baris "Tema": pengelola di atas Notifikasi, wali/tutor di atas "Ciutkan sidebar" */
-        sidebarUtilityLead={sidebar && <SidebarThemeRow />}
-        sidebarToggleLead={!sidebar && <SidebarThemeRow />}
+        /* Pengelola: semua item utilitas pindah ke footer (di atas Ciutkan sidebar) */
+        sidebarFooterNav={sidebar?.utility ?? sidebarExtra?.utility}
+        /* Menu pengguna: Pengaturan (halaman Akun) + Keluar */
         sidebarFooter={
-          sidebar && (
-            <SidebarLogoutItem description={sidebar.logoutDescription} />
-          )
+          <SidebarUserMenu logoutDescription={logoutDescription} />
         }
       />
     </>

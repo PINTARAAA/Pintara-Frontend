@@ -1,3 +1,3 @@
 export * from "./cocokkan-tutor"
-export * from "./les-pengelola"
+export * from "./pencocokan-pengelola"
 export * from "./usulkan-jadwal"

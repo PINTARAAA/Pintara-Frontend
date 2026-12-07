@@ -7,15 +7,17 @@ import { Link } from "react-router"
 
 import {
   Link as TextLink,
-  Button,
   DataState,
-  FilterBar,
+  DataTable,
   ListItem,
   StackedProgressBar,
+  StatusBadge,
+  createDataTableColumnHelper,
+  type FilterValues,
 } from "@/components"
-import { DashboardList } from "@/features/dashboard/components"
-import { monthKey, studentBillsQuery } from "@/features/keuangan/api"
+import { studentBillsQuery } from "@/features/keuangan/api"
 import { IssueBillsDialog } from "@/features/keuangan/components/issue-bills-dialog"
+import { PeriodSelect } from "@/features/keuangan/components/period-select"
 import type { StudentBillList, StudentBillRow } from "@/types/keuangan"
 
 import {
@@ -29,21 +31,21 @@ import { cn } from "@/lib/styles"
 /*
  * P8 · Tagihan siswa · Figma "Laporan Keuangan / Tagihan siswa".
  *
- * Pil periode → ringkasan (terbayar dari total, sisa, bar Lunas/Sebagian/
- * Belum bayar) → Belum bayar · N → Dibayar sebagian · N → "Lihat N tagihan
- * lunas". Dipakai layar Tagihan Siswa (P8) dan tab Tagihan Siswa di Keuangan.
+ * Pil periode → ringkasan full-width (terbayar dari total, sisa, bar
+ * Lunas/Sebagian/Belum bayar) → data table tagihan (cari siswa, filter
+ * status, paginasi; baris membuka rincian). Dipakai layar Tagihan Siswa (P8)
+ * dan tab Tagihan Siswa di Keuangan.
  *
  * #42 (belum ada frame Figma): periode kosong → tombol Terbitkan Tagihan;
  * setelah terbit, ringkasan menyebut kapan diterbitkan dan tautan
  * "Tagihkan siswa yang belum" untuk siswa yang baru punya jadwal.
  *
- * Desktop (Figma "Laporan Keuangan / Tagihan siswa (Desktop)"): daftar
- * tagihan di kiri, ringkasan 420px di kanan (jarak 40). Dengan
- * `desktopPill="header"` pil periode disembunyikan di desktop karena layar
- * induk menaruh <StudentBillsPeriodPill> di Page header.
+ * Data dari GET /pengelola/tagihan berupa array penuh, jadi pencarian,
+ * filter, sorting, dan paginasi dikerjakan di klien.
  */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
-const PREVIEW = 3
+
+const billColumn = createDataTableColumnHelper<StudentBillRow>()
 
 /* Pil periode tagihan untuk Page header desktop (cache query yang sama) */
 function StudentBillsPeriodPill({
@@ -59,22 +61,11 @@ function StudentBillsPeriodPill({
   })
   if (!data) return null
   return (
-    <FilterBar
-      showClearAll={false}
-      sheetTitle="Periode"
-      filters={[
-        {
-          id: "value",
-          label: "Periode",
-          value: monthKey(data.month),
-          defaultValue: monthKey(data.months[0] ?? data.month),
-          options: data.months.map((m) => ({
-            value: monthKey(m),
-            label: monthLabel(m),
-          })),
-        },
-      ]}
-      onChange={({ value }) => onMonthChange(value as string)}
+    <PeriodSelect
+      month={data.month}
+      months={data.months}
+      onChange={onMonthChange}
+      showLabel
     />
   )
 }
@@ -124,22 +115,10 @@ function StudentBillsPanel({
       )}
     >
       <div className={cn(desktopPill === "header" && "lg:hidden")}>
-        <FilterBar
-          showClearAll={false}
-          sheetTitle="Periode"
-          filters={[
-            {
-              id: "value",
-              label: "Periode",
-              value: monthKey(data.month),
-              defaultValue: monthKey(data.months[0] ?? data.month),
-              options: data.months.map((m) => ({
-                value: monthKey(m),
-                label: monthLabel(m),
-              })),
-            },
-          ]}
-          onChange={({ value }) => onMonthChange(value as string)}
+        <PeriodSelect
+          month={data.month}
+          months={data.months}
+          onChange={onMonthChange}
         />
       </div>
 
@@ -174,17 +153,74 @@ function BillList({
   data: StudentBillList
   onIssue: () => void
 }) {
-  const [showPaid, setShowPaid] = React.useState(false)
   const open = data.unpaid.length + data.partial.length
   const paidAmount = (rows: StudentBillRow[]) =>
     rows.reduce((sum, r) => sum + r.total - r.remaining, 0)
+  const all = [...data.unpaid, ...data.partial, ...data.paidOff]
+
+  const [search, setSearch] = React.useState("")
+  const [filterValues, setFilterValues] = React.useState<FilterValues>({})
+
+  const columns = React.useMemo(
+    () =>
+      billColumn.columns([
+        billColumn.accessor("studentName", {
+          header: "Siswa",
+          cell: ({ row }) => (
+            <Link
+              to={`/pengelola/laporan-keuangan/tagihan/${row.original.id}`}
+              className="font-bold text-primary-text-primary hover:underline"
+            >
+              {row.original.studentName}
+            </Link>
+          ),
+        }),
+        billColumn.accessor("sessions", {
+          header: "Sesi",
+          cell: ({ row }) => `${row.original.sessions} sesi`,
+        }),
+        billColumn.accessor("dueDate", {
+          header: "Jatuh tempo",
+          cell: ({ row }) => formatDayMonth(row.original.dueDate),
+        }),
+        billColumn.accessor("total", {
+          header: "Total",
+          cell: ({ row }) => formatRupiah(row.original.total),
+        }),
+        billColumn.display({
+          id: "paid",
+          header: "Dibayar",
+          cell: ({ row }) =>
+            formatRupiah(row.original.total - row.original.remaining),
+        }),
+        billColumn.accessor("remaining", {
+          header: "Sisa",
+          cell: ({ row }) => formatRupiah(row.original.remaining),
+        }),
+        billColumn.accessor("status", {
+          header: "Status",
+          cell: ({ row }) => (
+            <StatusBadge category="pembayaran" status={row.original.status} />
+          ),
+        }),
+      ]),
+    []
+  )
+
+  const needle = search.trim().toLowerCase()
+  const statusFilter =
+    typeof filterValues.status === "string" ? filterValues.status : ""
+  const rows = all.filter(
+    (r) =>
+      (!needle || r.studentName.toLowerCase().includes(needle)) &&
+      (!statusFilter || r.status === statusFilter)
+  )
 
   return (
-    /* Desktop: daftar di kiri, ringkasan 420px di kanan */
-    <div className="lg:gap-x-ns-4xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+    <div className="gap-ns-2xl flex flex-col">
       <section
         aria-label="Ringkasan tagihan"
-        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal wide:col-start-2 wide:row-start-1"
+        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"
       >
         <div className="gap-ns-s flex flex-col">
           <p className="text-body text-grayscale-text-title font-bold">
@@ -252,121 +288,52 @@ function BillList({
         </div>
       </section>
 
-      <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
-        {data.unpaid.length > 0 && (
-          <BillSection
-            title={`Belum bayar · ${data.unpaid.length}`}
-            items={data.unpaid}
-            describe={(r) =>
-              `${r.sessions} sesi · jatuh tempo ${formatDayMonth(r.dueDate)}`
-            }
-            amount={(r) => r.remaining}
-          />
-        )}
-
-        {data.partial.length > 0 && (
-          <BillSection
-            title={`Dibayar sebagian · ${data.partial.length}`}
-            items={data.partial}
-            describe={(r) =>
-              `Sisa ${formatRupiah(r.remaining)} dari ${formatRupiah(r.total)}`
-            }
-            amount={(r) => r.remaining}
-          />
-        )}
-
-        {data.paidOff.length > 0 &&
-          (showPaid ? (
-            <BillSection
-              title={`Lunas · ${data.paidOff.length}`}
-              items={data.paidOff}
-              describe={(r) => `${r.sessions} sesi · lunas`}
-              amount={(r) => r.total}
-              action={
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  className="-my-ns-s -mr-ns-l"
-                  aria-expanded
-                  onClick={() => setShowPaid(false)}
-                >
-                  Sembunyikan
-                </Button>
-              }
-              showAll
-            />
-          ) : (
-            <TextLink
-              size="sm"
-              chevron
-              className="-mt-ns-s -ml-ns-2xs"
-              render={<button type="button" />}
-              aria-expanded={false}
-              onClick={() => setShowPaid(true)}
-            >
-              Lihat {data.paidOff.length} tagihan lunas
-            </TextLink>
-          ))}
-      </div>
-    </div>
-  )
-}
-
-function BillSection({
-  title,
-  items,
-  describe,
-  amount,
-  action,
-  showAll: forceAll,
-}: {
-  title: string
-  items: StudentBillRow[]
-  describe: (row: StudentBillRow) => string
-  amount: (row: StudentBillRow) => number
-  action?: React.ReactNode
-  showAll?: boolean
-}) {
-  const [expanded, setExpanded] = React.useState(false)
-  const showAll = forceAll || expanded
-  const visible = showAll ? items : items.slice(0, PREVIEW)
-
-  return (
-    <section className="gap-ns-m flex flex-col">
-      <div className="gap-ns-s flex items-center justify-between">
-        <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
-          {title}
-        </h2>
-        {action ??
-          (items.length > PREVIEW && (
-            <TextLink
-              size="sm"
-              chevron={!expanded}
-              className="-my-ns-s -mr-ns-2xs"
-              render={<button type="button" />}
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-            >
-              {expanded ? "Ringkas" : "Lihat semua"}
-            </TextLink>
-          ))}
-      </div>
-      <DashboardList>
-        {visible.map((row) => (
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(r) => r.id}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={8}
+        pageSizeOptions={[8, 16, 24, 48]}
+        itemLabel="tagihan"
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Cari nama siswa"
+        filters={[
+          {
+            id: "status",
+            label: "Status",
+            options: [
+              { value: "lunas", label: "Lunas" },
+              { value: "sebagian", label: "Sebagian" },
+              { value: "belum_bayar", label: "Belum bayar" },
+            ],
+          },
+        ]}
+        filterValues={filterValues}
+        onFilterChange={setFilterValues}
+        filterTitle="Filter tagihan"
+        emptyTitle="Tagihan tidak ditemukan"
+        emptyDescription="Tidak ada tagihan yang cocok dengan pencarian atau filter."
+        renderListItem={(r) => (
           <ListItem
-            key={row.id}
+            key={r.id}
             icon={<UserIcon />}
-            title={row.studentName}
-            description={describe(row)}
-            trailingText={formatRupiah(amount(row))}
+            title={r.studentName}
+            description={`${r.sessions} sesi · jatuh tempo ${formatDayMonth(r.dueDate)}`}
+            badge={
+              <StatusBadge category="pembayaran" status={r.status} />
+            }
+            trailingText={formatRupiah(r.remaining)}
             chevron
             render={
-              <Link to={`/pengelola/laporan-keuangan/tagihan/${row.id}`} />
+              <Link to={`/pengelola/laporan-keuangan/tagihan/${r.id}`} />
             }
           />
-        ))}
-      </DashboardList>
-    </section>
+        )}
+      />
+    </div>
   )
 }
 

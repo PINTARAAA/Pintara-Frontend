@@ -65,8 +65,8 @@ function UbahNotifikasi() {
   return (
     <DetailScreen
       title="Ubah Notifikasi"
-      backLabel="Pengaturan Notifikasi"
-      backTo="/pengelola/pengaturan-notifikasi"
+      backLabel="Lainnya"
+      backTo="/pengelola/lainnya"
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -77,8 +77,8 @@ function UbahNotifikasi() {
           title="Pengaturan tidak ditemukan"
           description="Tautan pengaturan ini mungkin keliru."
           action={{
-            label: "Kembali ke Pengaturan Notifikasi",
-            onClick: () => navigate("/pengelola/pengaturan-notifikasi", { replace: true }),
+            label: "Kembali ke Lainnya",
+            onClick: () => navigate("/pengelola/lainnya", { replace: true }),
           }}
         />
       ) : (
@@ -184,8 +184,8 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
   return (
     <DetailScreen
       title={setting.screenTitle}
-      backLabel="Pengaturan Notifikasi"
-      backTo="/pengelola/pengaturan-notifikasi"
+      backLabel="Lainnya"
+      backTo="/pengelola/lainnya"
       desktopHeader="page"
       desktopWidth="wide"
       surface="default"

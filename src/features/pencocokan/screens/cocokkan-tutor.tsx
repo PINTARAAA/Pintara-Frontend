@@ -65,6 +65,7 @@ import { firstName, formatDateTime, toWhatsAppUrl } from "@/lib/format"
  * tautan kembali, hasil di tengah (560px), tombol berdampingan.
  */
 const LES = "/pengelola/les"
+const PENCOCOKAN = "/pengelola/les/pencocokan"
 
 function CocokkanTutor() {
   const { registrationId = "" } = useParams()
@@ -86,8 +87,8 @@ function CocokkanTutor() {
   return (
     <DetailScreen
       title="Cocokkan Tutor"
-      backLabel="Les"
-      backTo="/pengelola/les"
+      backLabel="Pencocokan"
+      backTo={PENCOCOKAN}
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -116,7 +117,7 @@ function CocokkanTutor() {
           }
           action={{
             label: "Kembali ke Les",
-            onClick: () => navigate(LES, { replace: true }),
+            onClick: () => navigate(PENCOCOKAN, { replace: true }),
           }}
         />
       )}
@@ -177,7 +178,7 @@ function CandidatePicker({
           description: "Pencocokan ini sudah disimpan sebelumnya.",
         })
         void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
-        navigate(LES, { replace: true })
+        navigate(PENCOCOKAN, { replace: true })
         return
       }
       toast.error("Pilihan tutor gagal disimpan", {
@@ -198,8 +199,8 @@ function CandidatePicker({
   return (
     <DetailScreen
       title="Cocokkan Tutor"
-      backLabel="Les"
-      backTo="/pengelola/les"
+      backLabel="Pencocokan"
+      backTo={PENCOCOKAN}
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"
@@ -313,8 +314,8 @@ function NoCandidate({
   return (
     <DetailScreen
       title="Cocokkan Tutor"
-      backLabel="Les"
-      backTo="/pengelola/les"
+      backLabel="Pencocokan"
+      backTo={PENCOCOKAN}
       desktopHeader="page"
     >
       <StudentNeeds registration={r} />
@@ -424,7 +425,7 @@ function MatchSaved({
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate(LES, { replace: true })}
+            onClick={() => navigate(PENCOCOKAN, { replace: true })}
           >
             Nanti saja
           </Button>

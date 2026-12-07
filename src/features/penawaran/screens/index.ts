@@ -1,6 +1,7 @@
 export * from "./buat-penawaran"
 export * from "./catat-penolakan"
 export * from "./detail-penawaran"
+export * from "./penawaran-pengelola"
 export * from "./penawaran-tutor"
 export * from "./detail-penawaran-tutor"
 export * from "./tolak-penawaran-tutor"

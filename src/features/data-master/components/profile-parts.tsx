@@ -226,7 +226,7 @@ function StatusToggle({
         description={`Masih ada ${blocked ?? 0} jadwal les aktif. ${scheduleHint} terlebih dahulu, lalu coba lagi.`}
         cancelLabel="Tutup"
         confirmLabel="Lihat Jadwal"
-        onConfirm={() => navigate("/pengelola/les?tab=jadwal")}
+        onConfirm={() => navigate("/pengelola/les/jadwal")}
       />
     </>
   )

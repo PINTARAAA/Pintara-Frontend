@@ -1,15 +1,19 @@
-import * as React from "react"
-import { MoreHorizontalIcon } from "lucide-react"
+import * as React from "react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MoreHorizontalIcon,
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { cn } from "@/lib/styles"
+} from "@/components/ui/select";
+import { cn } from "@/lib/styles";
 
 /*
  * Pagination · Figma PINTARA → Components → 04 · Navigation → Pagination
@@ -30,7 +34,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
       className={cn("flex", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PaginationContent({
@@ -43,19 +47,23 @@ function PaginationContent({
       className={cn("flex items-center gap-ns-2xs", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="pagination-item" {...props} />
+  return <li data-slot="pagination-item" {...props} />;
 }
 
 type PaginationLinkProps = {
-  isActive?: boolean
-} & React.ComponentProps<"a">
+  isActive?: boolean;
+} & React.ComponentProps<"a">;
 
 /* Nomor halaman sebagai tautan (untuk paginasi berbasis URL) */
-function PaginationLink({ className, isActive, ...props }: PaginationLinkProps) {
+function PaginationLink({
+  className,
+  isActive,
+  ...props
+}: PaginationLinkProps) {
   return (
     <Button
       variant={isActive ? "primary" : "tertiary"}
@@ -71,7 +79,7 @@ function PaginationLink({ className, isActive, ...props }: PaginationLinkProps) 
         />
       }
     />
-  )
+  );
 }
 
 function PaginationPrevious({
@@ -85,11 +93,17 @@ function PaginationPrevious({
       size="sm"
       className={className}
       nativeButton={false}
-      render={<a aria-label="Halaman sebelumnya" data-slot="pagination-previous" {...props} />}
+      render={
+        <a
+          aria-label="Halaman sebelumnya"
+          data-slot="pagination-previous"
+          {...props}
+        />
+      }
     >
       {text}
     </Button>
-  )
+  );
 }
 
 function PaginationNext({
@@ -103,11 +117,17 @@ function PaginationNext({
       size="sm"
       className={className}
       nativeButton={false}
-      render={<a aria-label="Halaman berikutnya" data-slot="pagination-next" {...props} />}
+      render={
+        <a
+          aria-label="Halaman berikutnya"
+          data-slot="pagination-next"
+          {...props}
+        />
+      }
     >
       {text}
     </Button>
-  )
+  );
 }
 
 function PaginationEllipsis({
@@ -120,29 +140,29 @@ function PaginationEllipsis({
       data-slot="pagination-ellipsis"
       className={cn(
         "flex size-9 items-center justify-center text-primary-text-link [&_svg:not([class*='size-'])]:size-5",
-        className
+        className,
       )}
       {...props}
     >
       <MoreHorizontalIcon />
       <span className="sr-only">Halaman lainnya</span>
     </span>
-  )
+  );
 }
 
 /* Nomor halaman yang ditampilkan: selalu 1 & terakhir, plus tetangga halaman aktif */
 function getPageItems(page: number, pageCount: number, siblings = 1) {
-  const pages = new Set<number>([1, pageCount])
+  const pages = new Set<number>([1, pageCount]);
   for (let p = page - siblings; p <= page + siblings; p++) {
-    if (p >= 1 && p <= pageCount) pages.add(p)
+    if (p >= 1 && p <= pageCount) pages.add(p);
   }
-  const sorted = [...pages].sort((a, b) => a - b)
-  const items: (number | "ellipsis")[] = []
+  const sorted = [...pages].sort((a, b) => a - b);
+  const items: (number | "ellipsis")[] = [];
   sorted.forEach((p, i) => {
-    if (i > 0 && p - sorted[i - 1] > 1) items.push("ellipsis")
-    items.push(p)
-  })
-  return items
+    if (i > 0 && p - sorted[i - 1] > 1) items.push("ellipsis");
+    items.push(p);
+  });
+  return items;
 }
 
 /*
@@ -162,19 +182,19 @@ function PaginationBar({
   className,
 }: {
   /* Halaman aktif, dimulai dari 1 */
-  page: number
-  pageCount: number
-  onPageChange: (page: number) => void
-  pageSize?: number
-  pageSizeOptions?: number[]
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+  pageSize?: number;
+  pageSizeOptions?: number[];
   /* Jika diisi, kontrol "Baris per halaman" ditampilkan */
-  onPageSizeChange?: (size: number) => void
-  totalItems?: number
+  onPageSizeChange?: (size: number) => void;
+  totalItems?: number;
   /* Kata benda pada ringkasan, mis. "pendaftaran" */
-  itemLabel?: string
+  itemLabel?: string;
   /* Ganti teks ringkasan bawaan */
-  summary?: React.ReactNode
-  className?: string
+  summary?: React.ReactNode;
+  className?: string;
 }) {
   const defaultSummary =
     totalItems != null && pageSize != null
@@ -182,20 +202,24 @@ function PaginationBar({
         ? `Tidak ada ${itemLabel}`
         : `Menampilkan ${(page - 1) * pageSize + 1}–${Math.min(
             page * pageSize,
-            totalItems
+            totalItems,
           )} dari ${totalItems} ${itemLabel}`
-      : null
+      : null;
 
   return (
     <div
       data-slot="pagination-bar"
       className={cn(
-        "flex flex-wrap items-center gap-x-ns-2xl gap-y-ns-m bg-grayscale-surface-default",
-        className
+        "flex flex-col gap-ns-m  sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-ns-2xl",
+        className,
       )}
     >
+      <p className="order-1 w-full text-center text-subtitle text-grayscale-text-caption sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:text-left">
+        {summary ?? defaultSummary}
+      </p>
+
       {onPageSizeChange && pageSize != null && (
-        <div className="flex items-center gap-ns-m">
+        <div className="order-2 hidden w-fit items-center gap-ns-m sm:order-1 sm:flex">
           <span className="text-subtitle text-grayscale-text-body">
             Baris per halaman
           </span>
@@ -203,7 +227,11 @@ function PaginationBar({
             value={String(pageSize)}
             onValueChange={(v) => onPageSizeChange(Number(v))}
           >
-            <SelectTrigger aria-label="Baris per halaman" className="w-auto min-w-20">
+            <SelectTrigger
+              aria-label="Baris per halaman"
+              className="w-auto min-w-20"
+              size="sm"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -217,62 +245,67 @@ function PaginationBar({
         </div>
       )}
 
-      <p className="min-w-0 flex-1 text-subtitle text-grayscale-text-caption">
-        {summary ?? defaultSummary}
-      </p>
-
       {pageCount > 1 && (
-        <Pagination>
-          <PaginationContent>
-            {page > 1 && (
-              <PaginationItem>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  aria-label="Halaman sebelumnya"
-                  onClick={() => onPageChange(page - 1)}
-                >
-                  Sebelumnya
-                </Button>
-              </PaginationItem>
-            )}
-            {getPageItems(page, pageCount).map((item, i) =>
-              item === "ellipsis" ? (
-                <PaginationItem key={`e${i}`}>
-                  <PaginationEllipsis />
-                </PaginationItem>
-              ) : (
-                <PaginationItem key={item}>
+        <div className="order-3 flex w-full justify-center sm:w-auto sm:justify-end">
+          <Pagination>
+            <PaginationContent className="justify-center sm:justify-end">
+              {page > 1 && (
+                <PaginationItem>
                   <Button
-                    variant={item === page ? "primary" : "tertiary"}
+                    variant="secondary"
                     size="sm"
-                    className="min-w-9"
-                    aria-current={item === page ? "page" : undefined}
-                    aria-label={`Halaman ${item}`}
-                    onClick={() => onPageChange(item)}
+                    className="size-9 px-0 sm:w-auto sm:px-(--comp-px-sm)"
+                    aria-label="Halaman sebelumnya"
+                    onClick={() => onPageChange(page - 1)}
                   >
-                    {item}
+                    <ChevronLeftIcon aria-hidden="true" className="sm:hidden" />
+                    <span className="hidden sm:inline">Sebelumnya</span>
                   </Button>
                 </PaginationItem>
-              )
-            )}
-            {page < pageCount && (
-              <PaginationItem>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  aria-label="Halaman berikutnya"
-                  onClick={() => onPageChange(page + 1)}
-                >
-                  Berikutnya
-                </Button>
-              </PaginationItem>
-            )}
-          </PaginationContent>
-        </Pagination>
+              )}
+              {getPageItems(page, pageCount).map((item, i) =>
+                item === "ellipsis" ? (
+                  <PaginationItem key={`e${i}`}>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                ) : (
+                  <PaginationItem key={item}>
+                    <Button
+                      variant={item === page ? "primary" : "tertiary"}
+                      size="sm"
+                      className="min-w-9"
+                      aria-current={item === page ? "page" : undefined}
+                      aria-label={`Halaman ${item}`}
+                      onClick={() => onPageChange(item)}
+                    >
+                      {item}
+                    </Button>
+                  </PaginationItem>
+                ),
+              )}
+              {page < pageCount && (
+                <PaginationItem>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="size-9 px-0 sm:w-auto sm:px-(--comp-px-sm)"
+                    aria-label="Halaman berikutnya"
+                    onClick={() => onPageChange(page + 1)}
+                  >
+                    <span className="hidden sm:inline">Berikutnya</span>
+                    <ChevronRightIcon
+                      aria-hidden="true"
+                      className="sm:hidden"
+                    />
+                  </Button>
+                </PaginationItem>
+              )}
+            </PaginationContent>
+          </Pagination>
+        </div>
       )}
     </div>
-  )
+  );
 }
 
 export {
@@ -284,4 +317,4 @@ export {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-}
+};

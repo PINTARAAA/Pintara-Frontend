@@ -1,147 +1,202 @@
 import { useQuery } from "@tanstack/react-query"
-import { MessageCircleIcon } from "lucide-react"
-import { Link, useSearchParams } from "react-router"
+import { MessageCircleIcon, SearchIcon } from "lucide-react"
+import { Link } from "react-router"
 
 import {
   DataState,
+  DataTable,
   DetailScreen,
   ListItem,
-  Tabs,
-  TabsCount,
-  TabsList,
-  TabsTrigger,
+  StatusBadge,
+  createDataTableColumnHelper,
+  type FilterValues,
 } from "@/components"
-import { ExpandableList } from "@/features/dashboard/components"
+import { PendaftaranSubnav } from "@/features/verifikasi/components"
+import { useKonsultasiFilter } from "@/features/konsultasi/hooks"
 import {
   CONSULTATION_TABS,
   consultationsQuery,
   needsSummary,
 } from "@/features/konsultasi/api"
-import { getErrorMessage } from "@/lib/api"
-import { formatDaysAgo } from "@/lib/format"
+import { formatDate, formatDaysAgo, formatPhone } from "@/lib/format"
 import type { Consultation, ConsultationStatus } from "@/types/konsultasi"
 
 /*
- * P2b · Konsultasi Calon Wali (temuan #44) · `/pengelola/konsultasi`.
- * Belum ada frame Figma; pola mengikuti Manajemen Akun / Daftar.
+ * P2b · Konsultasi Calon Wali (temuan #44) · submenu Pendaftaran.
+ * Belum ada frame Figma; pola mengikuti Data Tutor / Data Siswa.
  *
- * Permintaan dari formulir konsultasi landing page. Tab Baru · Dihubungi ·
- * Jadi akun · Ditutup (jumlah dihitung dari satu daftar, ?tab=…) → daftar
- * calon wali (kebutuhan les · kapan masuk; ketuk → detail). Dibuka dari
- * kartu Konsultasi di layar Pendaftaran.
+ * Permintaan dari formulir konsultasi landing page dalam satu tabel semua
+ * status (kolom Status), bukan tab status. Toolbar Data Table: cari nama/
+ * WhatsApp/email/kecamatan + filter Status. Ketuk baris → detail.
+ * Submenu Pendaftaran · Konsultasi ada di sidebar desktop; mobile memakai
+ * sub-nav di dalam layar.
  */
-const EMPTY: Record<
-  ConsultationStatus,
-  { title: string; description: string }
-> = {
-  baru: {
-    title: "Tidak ada konsultasi baru",
-    description:
-      "Permintaan dari formulir konsultasi di landing page akan muncul di sini.",
-  },
-  dihubungi: {
-    title: "Belum ada yang dihubungi",
-    description: "Konsultasi yang sudah Anda hubungi akan muncul di sini.",
-  },
-  jadi_akun: {
-    title: "Belum ada akun dari konsultasi",
-    description: "Calon wali yang sudah dibuatkan akun akan muncul di sini.",
-  },
-  ditutup: {
-    title: "Belum ada konsultasi ditutup",
-    description: "Konsultasi yang tidak dilanjutkan akan muncul di sini.",
-  },
+const STATUS_OPTIONS: { value: ConsultationStatus; label: string }[] =
+  CONSULTATION_TABS
+
+const consultationColumn = createDataTableColumnHelper<Consultation>()
+
+const columns = consultationColumn.columns([
+  consultationColumn.accessor((c) => c.parentName, {
+    id: "parentName",
+    header: "Calon wali",
+    cell: ({ row }) => (
+      <Link
+        to={`/pengelola/konsultasi/${row.original.id}`}
+        className="font-bold text-primary-text-primary hover:underline"
+      >
+        {row.original.parentName}
+      </Link>
+    ),
+  }),
+  consultationColumn.accessor((c) => c.whatsapp, {
+    id: "whatsapp",
+    header: "WhatsApp",
+    cell: ({ row }) => formatPhone(row.original.whatsapp),
+  }),
+  consultationColumn.accessor((c) => c.email, {
+    id: "email",
+    header: "Email",
+    cell: ({ row }) =>
+      row.original.email ? (
+        <span className="break-all">{row.original.email}</span>
+      ) : (
+        <span className="text-grayscale-text-caption">Belum diisi</span>
+      ),
+  }),
+  consultationColumn.accessor((c) => needsSummary(c), {
+    id: "needs",
+    header: "Kebutuhan",
+    cell: ({ row }) => needsSummary(row.original) || "-",
+  }),
+  consultationColumn.accessor((c) => c.district, {
+    id: "district",
+    header: "Kecamatan",
+    cell: ({ row }) => row.original.district || "-",
+  }),
+  consultationColumn.accessor((c) => c.createdAt, {
+    id: "createdAt",
+    header: "Masuk",
+    cell: ({ row }) => (
+      <div className="flex flex-col gap-ns-2xs">
+        <span>{formatDate(row.original.createdAt)}</span>
+        <span className="text-caption text-grayscale-text-caption">
+          {formatDaysAgo(row.original.createdAt)}
+        </span>
+      </div>
+    ),
+  }),
+  consultationColumn.accessor((c) => c.status, {
+    id: "status",
+    header: "Status",
+    cell: ({ row }) => (
+      <StatusBadge category="konsultasi" status={row.original.status} />
+    ),
+  }),
+])
+
+const toFilterPatch = (values: FilterValues) => {
+  const str = (v: FilterValues[string]) => (typeof v === "string" ? v : "")
+  return { status: str(values.status) }
 }
 
-function DaftarKonsultasi() {
-  const [params, setParams] = useSearchParams()
-  const tab =
-    CONSULTATION_TABS.find((t) => t.value === params.get("tab"))?.value ??
-    "baru"
-  const list = useQuery(consultationsQuery())
-  const items = (list.data ?? []).filter((c) => c.status === tab)
-  const countOf = (status: ConsultationStatus) =>
-    (list.data ?? []).filter((c) => c.status === status).length
-
-  return (
-    <Tabs
-      value={tab}
-      onValueChange={(value) =>
-        setParams(value === "baru" ? {} : { tab: value as string }, {
-          replace: true,
-        })
-      }
-      className="contents"
-    >
-      <DetailScreen
-        title="Konsultasi Calon Wali"
-        backLabel="Pendaftaran"
-        backTo="/pengelola/pendaftaran"
-        desktopHeader="page"
-        desktopWidth="wide"
-        desktopDescription="Permintaan dari formulir konsultasi di landing page"
-        subheader={
-          <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px wide:mb-0 wide:w-140">
-            {CONSULTATION_TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
-                {t.label}
-                {/* Penghitung hanya untuk yang perlu ditindaklanjuti */}
-                {(t.value === "baru" || t.value === "dihubungi") &&
-                  countOf(t.value) > 0 && (
-                    <TabsCount>{countOf(t.value)}</TabsCount>
-                  )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        }
-      >
-        {list.isPending ? (
-          <DataState state="loading" loadingLabel="Memuat konsultasi…" />
-        ) : list.isError ? (
-          <DataState
-            state="error"
-            title="Konsultasi gagal dimuat"
-            description={getErrorMessage(list.error)}
-            action={{ label: "Coba lagi", onClick: () => list.refetch() }}
-          />
-        ) : items.length > 0 ? (
-          <div className="gap-ns-m flex flex-col">
-            <p className="text-caption text-grayscale-text-caption leading-normal">
-              Diurutkan dari yang terbaru
-            </p>
-            <ExpandableList
-              key={tab}
-              items={items}
-              renderItem={(c) => (
-                <ConsultationItem key={c.id} consultation={c} />
-              )}
-            />
-          </div>
-        ) : (
-          <DataState
-            state="empty"
-            icon={<MessageCircleIcon />}
-            {...EMPTY[tab]}
-          />
-        )}
-      </DetailScreen>
-    </Tabs>
+/* Pencarian mencakup nama wali, WhatsApp, email, dan kecamatan */
+function matches(c: Consultation, query: string) {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  return [c.parentName, c.whatsapp, c.email, c.district].some((field) =>
+    field.toLowerCase().includes(q)
   )
 }
 
-function ConsultationItem({ consultation: c }: { consultation: Consultation }) {
-  const needs = needsSummary(c)
+function DaftarKonsultasi() {
+  const { filter, update, reset, filtered } = useKonsultasiFilter()
+  const list = useQuery(consultationsQuery())
+
+  const all = list.data ?? []
+  const rows = all
+    .filter((c) => !filter.status || c.status === filter.status)
+    .filter((c) => matches(c, filter.query))
+
+  const countOf = (status: ConsultationStatus) =>
+    all.filter((c) => c.status === status).length
+
+  const filterValues: FilterValues = { status: filter.status ?? "" }
+
   return (
-    <ListItem
-      icon={<MessageCircleIcon />}
-      title={c.parentName}
-      description={[
-        needs || "Kebutuhan belum diisi",
-        formatDaysAgo(c.createdAt),
-      ].join(" · ")}
-      chevron
-      render={<Link to={`/pengelola/konsultasi/${c.id}`} />}
-    />
+    <DetailScreen
+      title="Konsultasi"
+      backLabel={null}
+      desktopHeader="page"
+      desktopWidth="wide"
+      subheader={<PendaftaranSubnav />}
+      desktopSubheader="hidden"
+    >
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(c) => c.id}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={8}
+        pageSizeOptions={[8, 16, 24, 48]}
+        itemLabel="konsultasi"
+        searchValue={filter.query}
+        onSearchChange={(q) => update({ q })}
+        searchPlaceholder="Cari nama, WhatsApp, email, atau kecamatan"
+        filters={[
+          {
+            id: "status",
+            label: "Status",
+            options: STATUS_OPTIONS.map((s) => ({
+              value: s.value,
+              label: countOf(s.value) > 0 ? `${s.label} (${countOf(s.value)})` : s.label,
+            })),
+          },
+        ]}
+        filterValues={filterValues}
+        onFilterChange={(values) => update(toFilterPatch(values))}
+        filterTitle="Filter konsultasi"
+        isLoading={list.isPending}
+        isError={list.isError}
+        onRetry={() => list.refetch()}
+        emptyState={
+          <DataState
+            state="empty"
+            icon={filtered ? <SearchIcon /> : <MessageCircleIcon />}
+            title={
+              filtered
+                ? "Konsultasi tidak ditemukan"
+                : "Belum ada konsultasi"
+            }
+            description={
+              filtered
+                ? "Tidak ada konsultasi yang cocok dengan pencarian atau filter."
+                : "Permintaan dari formulir konsultasi di landing page akan muncul di sini."
+            }
+            action={
+              filtered
+                ? { label: "Hapus pencarian & filter", onClick: reset }
+                : undefined
+            }
+          />
+        }
+        renderListItem={(c) => (
+          <ListItem
+            key={c.id}
+            icon={<MessageCircleIcon />}
+            title={c.parentName}
+            description={[
+              needsSummary(c) || "Kebutuhan belum diisi",
+              formatDaysAgo(c.createdAt),
+            ].join(" · ")}
+            badge={<StatusBadge category="konsultasi" status={c.status} />}
+            chevron
+            render={<Link to={`/pengelola/konsultasi/${c.id}`} />}
+          />
+        )}
+      />
+    </DetailScreen>
   )
 }
 

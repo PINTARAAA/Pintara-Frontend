@@ -16,8 +16,13 @@ import {
   DetailScreen,
   Button,
   DataState,
-  FilterBar,
   ListItem,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   TopAppBarButton,
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
@@ -28,7 +33,10 @@ import {
 } from "@/features/keuangan/api"
 import type { FinanceSummary } from "@/types/keuangan"
 
-import { UnduhLaporanSheet } from "@/features/keuangan/components"
+import {
+  PeriodSelect,
+  UnduhLaporanSheet,
+} from "@/features/keuangan/components"
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
@@ -68,22 +76,11 @@ function LaporanKeuangan() {
   }
 
   const periodPill = data && (
-    <FilterBar
-      showClearAll={false}
-      sheetTitle="Periode"
-      filters={[
-        {
-          id: "value",
-          label: "Periode",
-          value: monthKey(data.month),
-          defaultValue: monthKey(data.months[0] ?? data.month),
-          options: data.months.map((m) => ({
-            value: monthKey(m),
-            label: monthLabel(m),
-          })),
-        },
-      ]}
-      onChange={({ value }) => setMonth(value as string)}
+    <PeriodSelect
+      month={data.month}
+      months={data.months}
+      onChange={setMonth}
+      showLabel
     />
   )
 
@@ -110,7 +107,9 @@ function LaporanKeuangan() {
       }
       footer={
         hasData && (
-          <Button onClick={() => setSheetOpen(true)}>Unduh Laporan</Button>
+          <Button size="sm" onClick={() => setSheetOpen(true)}>
+            Unduh Laporan
+          </Button>
         )
       }
     >
@@ -240,48 +239,95 @@ function Summary({
       </div>
 
       <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
-      <section className="gap-ns-m flex flex-col">
-        <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
-          Telusuri rincian
-        </h2>
-        <DashboardList>
-          <ListItem
-            icon={<ReceiptIcon />}
-            title="Tagihan siswa"
-            description={`${data.bills.count} tagihan · ${data.bills.lunas} lunas · ${data.bills.sebagian} sebagian · ${data.bills.belum} belum`}
-            trailingText={formatRupiahCompact(data.bills.total)}
-            chevron
-            render={<Link to={`/pengelola/laporan-keuangan/tagihan${query}`} />}
-          />
-          <ListItem
-            icon={<CreditCardIcon />}
-            title="Pembayaran siswa"
-            description={`Diterima · ${data.payments.transactions} transaksi · ${data.payments.failed} gagal`}
-            trailingText={formatRupiahCompact(data.payments.received)}
-            chevron
-            render={<Link to={`/pengelola/laporan-keuangan/tagihan${query}`} />}
-          />
-          <ListItem
-            icon={<UsersIcon />}
-            title="Honor tutor"
-            description={`${data.honor.sessions} sesi terverifikasi · ${data.honor.tutors} tutor`}
-            trailingText={formatRupiahCompact(data.honor.total)}
-            chevron
-            render={<Link to={`/pengelola/keuangan${query}`} />}
-          />
-          <ListItem
-            icon={<WalletIcon />}
-            title="Pembayaran honor"
-            description={`Dibayar · ${data.honorPaid.tutors} dari ${data.honor.tutors} tutor`}
-            trailingText={formatRupiahCompact(data.honorPaid.amount)}
-            chevron
-            render={<Link to={`/pengelola/keuangan${query}`} />}
-          />
-        </DashboardList>
-      </section>
-      <TariffSection />
+        <RincianTable
+          rows={[
+            {
+              icon: <ReceiptIcon />,
+              title: "Tagihan siswa",
+              description: `${data.bills.count} tagihan · ${data.bills.lunas} lunas · ${data.bills.sebagian} sebagian · ${data.bills.belum} belum`,
+              value: formatRupiahCompact(data.bills.total),
+              to: `/pengelola/laporan-keuangan/tagihan${query}`,
+            },
+            {
+              icon: <CreditCardIcon />,
+              title: "Pembayaran siswa",
+              description: `Diterima · ${data.payments.transactions} transaksi · ${data.payments.failed} gagal`,
+              value: formatRupiahCompact(data.payments.received),
+              to: `/pengelola/laporan-keuangan/tagihan${query}`,
+            },
+            {
+              icon: <UsersIcon />,
+              title: "Honor tutor",
+              description: `${data.honor.sessions} sesi terverifikasi · ${data.honor.tutors} tutor`,
+              value: formatRupiahCompact(data.honor.total),
+              to: `/pengelola/keuangan${query}`,
+            },
+            {
+              icon: <WalletIcon />,
+              title: "Pembayaran honor",
+              description: `Dibayar · ${data.honorPaid.tutors} dari ${data.honor.tutors} tutor`,
+              value: formatRupiahCompact(data.honorPaid.amount),
+              to: `/pengelola/keuangan${query}`,
+            },
+          ]}
+        />
+        <TariffSection />
       </div>
     </div>
+  )
+}
+
+type RincianRow = {
+  icon: React.ReactNode
+  title: string
+  description: string
+  value: string
+  to: string
+}
+
+/* "Telusuri rincian" sebagai tabel: tiap baris membuka rincian terkait */
+function RincianTable({ rows }: { rows: RincianRow[] }) {
+  return (
+    <section className="gap-ns-m flex flex-col">
+      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+        Telusuri rincian
+      </h2>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Rincian</TableHead>
+            <TableHead>Keterangan</TableHead>
+            <TableHead className="text-right">Nilai</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.title}>
+              <TableCell>
+                <Link
+                  to={row.to}
+                  className="gap-ns-s inline-flex items-center font-bold text-primary-text-primary hover:underline"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="[&>svg]:size-5"
+                  >
+                    {row.icon}
+                  </span>
+                  {row.title}
+                </Link>
+              </TableCell>
+              <TableCell className="text-grayscale-text-caption">
+                {row.description}
+              </TableCell>
+              <TableCell className="text-right font-bold text-grayscale-text-title">
+                {row.value}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </section>
   )
 }
 

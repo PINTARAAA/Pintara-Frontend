@@ -74,7 +74,8 @@ import { isNotFoundError } from "@/features/verifikasi/api"
  * Batal (khusus desktop) · Simpan Jadwal rata kanan di bawah garis pemisah.
  * Tersimpan: Page header "Atur Jadwal Les", hasil di tengah.
  */
-const LES_JADWAL = "/pengelola/les?tab=jadwal"
+const JADWAL_AKTIF = "/pengelola/les/jadwal"
+const PERLU_DIJADWALKAN = "/pengelola/les/jadwal/perlu-dijadwalkan"
 const longDate = (date: Date) =>
   format(date, "EEEE, d MMM yyyy", { locale: localeId })
 
@@ -101,8 +102,8 @@ function AturJadwal() {
   return (
     <DetailScreen
       title="Atur Jadwal Les"
-      backLabel="Les"
-      backTo={LES_JADWAL}
+      backLabel={pairId ? "Jadwal Aktif" : "Perlu Dijadwalkan"}
+      backTo={pairId ? JADWAL_AKTIF : PERLU_DIJADWALKAN}
       desktopHeader="page"
     >
       {query.isPending ? (
@@ -116,7 +117,7 @@ function AturJadwal() {
           description="Jadwal hanya bisa diatur untuk penawaran yang sudah diterima tutor."
           action={{
             label: "Kembali ke Jadwal",
-            onClick: () => navigate(LES_JADWAL, { replace: true }),
+            onClick: () => navigate(JADWAL_AKTIF, { replace: true }),
           }}
         />
       ) : (
@@ -212,8 +213,8 @@ function ScheduleForm({
   return (
     <DetailScreen
       title="Atur Jadwal Les"
-      backLabel="Les"
-      backTo={LES_JADWAL}
+      backLabel={draft.pairId ? "Jadwal Aktif" : "Perlu Dijadwalkan"}
+      backTo={draft.pairId ? JADWAL_AKTIF : PERLU_DIJADWALKAN}
       desktopHeader="page"
       desktopWidth="wide"
       surface="default"
@@ -455,7 +456,7 @@ function ScheduleSaved({ pair }: { pair: Pair }) {
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate(LES_JADWAL, { replace: true })}
+            onClick={() => navigate(JADWAL_AKTIF, { replace: true })}
           >
             Lihat jadwal aktif
           </Button>

@@ -92,8 +92,8 @@ function DetailPenawaran() {
   return (
     <DetailScreen
       title="Detail Penawaran"
-      backLabel="Les"
-      backTo="/pengelola/les?tab=penawaran"
+      backLabel="Penawaran"
+      backTo="/pengelola/les/penawaran"
       desktopHeader="page"
       desktopActions="header"
       desktopWidth="wide"
@@ -118,7 +118,7 @@ function DetailPenawaran() {
             action={{
               label: "Kembali ke Penawaran",
               onClick: () =>
-                navigate(`${LES}?tab=penawaran`, { replace: true }),
+                navigate("/pengelola/les/penawaran", { replace: true }),
             }}
           />
         ) : (
@@ -320,7 +320,7 @@ function AcceptedResult({ offer }: { offer: Offer }) {
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate(`${LES}?tab=penawaran`, { replace: true })}
+            onClick={() => navigate("/pengelola/les/penawaran", { replace: true })}
           >
             Nanti saja
           </Button>

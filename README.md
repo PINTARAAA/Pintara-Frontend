@@ -122,7 +122,7 @@ Menu tiap peran didefinisikan di `src/app/navigation.ts` dan dipakai bersama ole
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wali Murid    | Beranda, Jadwal, Absensi, Tagihan, Riwayat les, Notifikasi, Akun                                                                                              |
 | Tutor         | Beranda, Jadwal, Presensi, Riwayat les, Notifikasi, Akun                                                                                                      |
-| Pengelola LBB | Beranda, Pendaftaran, Les, Presensi, Keuangan, Data tutor, Data siswa, Manajemen akun, Rekap & riwayat les, Laporan keuangan, Riwayat & pengaturan notifikasi |
+| Pengelola LBB | Beranda, Pendaftaran, Pencocokan, Penawaran, Jadwal (aktif · pengajuan perubahan · perlu dijadwalkan), Presensi, Keuangan, Data tutor, Data siswa, Manajemen akun, Rekap & riwayat les, Laporan keuangan, Riwayat & pengaturan notifikasi |
 
 Route tiap peran berada di bawah `/wali`, `/tutor`, dan `/pengelola`; halaman `/` menampilkan beranda sesuai peran pengguna yang masuk.
 

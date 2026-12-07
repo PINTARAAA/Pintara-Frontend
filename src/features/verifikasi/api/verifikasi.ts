@@ -48,8 +48,15 @@ export const isAlreadyProcessedError = (error: unknown) =>
 
 /* ---------- Daftar ---------- */
 
+/*
+ * `status` kosong = semua status dalam satu daftar (tabel Pendaftaran).
+ * Butuh dukungan BE: tanpa `status`, `GET /pengelola/pendaftaran`
+ * mengembalikan semua pendaftaran (lihat .docs/backend-pendaftaran-semua-status.md).
+ * Bila BE belum diperbarui, `status` wajib diisi dan `undefined` akan
+ * dikembalikan sebagai "menunggu_verifikasi" oleh BE.
+ */
 export async function getRegistrations(filter: {
-  status: RegistrationStatus
+  status?: RegistrationStatus
   query?: string
   level?: Level
 }): Promise<RegistrationList> {
@@ -58,7 +65,7 @@ export async function getRegistrations(filter: {
     "/pengelola/pendaftaran",
     {
       params: {
-        status: filter.status,
+        ...(filter.status && { status: filter.status }),
         ...(q && { q }),
         ...(filter.level && { level: filter.level }),
       },
@@ -68,7 +75,7 @@ export async function getRegistrations(filter: {
 }
 
 export const registrationsQuery = (filter: {
-  status: RegistrationStatus
+  status?: RegistrationStatus
   query?: string
   level?: Level
 }) =>
@@ -76,7 +83,7 @@ export const registrationsQuery = (filter: {
     queryKey: [
       "verifikasi",
       "daftar",
-      filter.status,
+      filter.status ?? "semua",
       filter.query ?? "",
       filter.level ?? "semua",
     ],

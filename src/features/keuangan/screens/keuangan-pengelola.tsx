@@ -12,7 +12,6 @@ import { DownloadIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
-  Link as TextLink,
   TabScreen,
   AlertBanner,
   Button,
@@ -21,17 +20,19 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-  FilterBar,
+  DataTable,
   ListItem,
   StackedProgressBar,
+  StatusBadge,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  createDataTableColumnHelper,
   toast,
   TopAppBarButton,
+  type FilterValues,
 } from "@/components"
-import { DashboardList } from "@/features/dashboard/components"
 import {
   calculateHonor,
   honorRecapQuery,
@@ -42,6 +43,7 @@ import {
 import type { HonorRecap, TutorHonor } from "@/types/keuangan"
 
 import {
+  PeriodSelect,
   StudentBillsPanel,
   StudentBillsPeriodPill,
   UnduhLaporanSheet,
@@ -51,7 +53,6 @@ import {
   parseMonth,
   formatRupiah,
   formatRupiahCompact,
-  formatDayMonth,
 } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
@@ -62,19 +63,70 @@ import { cn } from "@/lib/styles"
  * P7 · Rekap & Pembayaran Honor · Figma "Honor / Belum dihitung" dan
  * "Honor / Rekap": pil periode → [belum dihitung: info presensi final,
  * peringatan tarif, cara perhitungan, Hitung Rekap Honor] atau [ringkasan
- * total + bar dibayar/belum → Belum dibayar → Sudah dibayar].
+ * total + bar dibayar/belum di atas → data table honor tutor: cari nama,
+ * filter status, paginasi; baris membuka rincian].
  * Tab, bulan disimpan di ?tab=tagihan&bulan=YYYY-MM. Tab Tagihan Siswa dan
  * tombol unduh laporan memakai komponen P8 · Laporan Keuangan.
  *
- * Desktop (Figma "Honor / … (Desktop)"): Page header "Keuangan" dengan pil
- * periode + tombol di kanan (Hitung Rekap Honor saat belum dihitung, Unduh
- * setelah dihitung); tab selebar 420px. Kolom kiri: banner / daftar honor;
- * kolom kanan 420px: Cara perhitungan / ringkasan total (jarak 40).
+ * Desktop: Page header "Keuangan" dengan pil periode + tombol di kanan
+ * (Hitung Rekap Honor saat belum dihitung, Unduh setelah dihitung); tab
+ * selebar 420px. Rekap honor tampil penuh (ringkasan di atas, tabel di
+ * bawah); "belum dihitung" tetap dua kolom (banner kiri, cara perhitungan
+ * kanan 420px).
  */
-const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
 const stamp = (d: Date) => format(d, "d MMM, HH.mm", { locale: localeId })
-const PREVIEW = 3
+
+const honorPaid = (h: TutorHonor) => h.paidAmount ?? h.payment?.amount ?? 0
+
+const honorStatus = (h: TutorHonor): "lunas" | "sebagian" | "belum_bayar" => {
+  const paid = honorPaid(h)
+  if (paid >= h.total) return "lunas"
+  return paid > 0 ? "sebagian" : "belum_bayar"
+}
+
+const honorColumn = createDataTableColumnHelper<TutorHonor>()
+
+const buildHonorColumns = (monthParam: string) =>
+  honorColumn.columns([
+    honorColumn.accessor("name", {
+      header: "Tutor",
+      cell: ({ row }) => (
+        <Link
+          to={`/pengelola/keuangan/honor/${monthParam}/${row.original.tutorId}`}
+          className="font-bold text-primary-text-primary hover:underline"
+        >
+          {row.original.name}
+        </Link>
+      ),
+    }),
+    honorColumn.accessor("sessions", {
+      header: "Sesi",
+      cell: ({ row }) => `${row.original.sessions} sesi`,
+    }),
+    honorColumn.accessor("total", {
+      header: "Total",
+      cell: ({ row }) => formatRupiah(row.original.total),
+    }),
+    honorColumn.display({
+      id: "paid",
+      header: "Dibayar",
+      cell: ({ row }) => formatRupiah(honorPaid(row.original)),
+    }),
+    honorColumn.display({
+      id: "remaining",
+      header: "Sisa",
+      cell: ({ row }) =>
+        formatRupiah(Math.max(row.original.total - honorPaid(row.original), 0)),
+    }),
+    honorColumn.display({
+      id: "status",
+      header: "Status",
+      cell: ({ row }) => (
+        <StatusBadge category="pembayaran" status={honorStatus(row.original)} />
+      ),
+    }),
+  ])
 
 function KeuanganPengelola() {
   const [params, setParams] = useSearchParams()
@@ -99,7 +151,7 @@ function KeuanganPengelola() {
     setParam("bulan", isCurrent ? null : key)
 
   const download = (
-    <Button variant="secondary" onClick={() => setSheetOpen(true)}>
+    <Button variant="secondary" size="sm" onClick={() => setSheetOpen(true)}>
       Unduh
     </Button>
   )
@@ -117,9 +169,20 @@ function KeuanganPengelola() {
       </>
     ) : honorData ? (
       <>
-        <HonorPeriodPill data={honorData} onMonthChange={onHonorMonthChange} />
+        <PeriodSelect
+          month={honorData.month}
+          months={honorData.months}
+          onChange={(key) =>
+            onHonorMonthChange(
+              key,
+              key === monthKey(honorData.months[0] ?? honorData.month)
+            )
+          }
+          showLabel
+        />
         {honorData.state === "belum_dihitung" ? (
           <Button
+            size="sm"
             onClick={() => calculate.mutate(honorData.month)}
             disabled={calculate.isPending || honorData.final === 0}
           >
@@ -202,36 +265,6 @@ function useCalculateHonor() {
   })
 }
 
-function HonorPeriodPill({
-  data,
-  onMonthChange,
-}: {
-  data: HonorRecap
-  onMonthChange: (key: string, isCurrent: boolean) => void
-}) {
-  return (
-    <FilterBar
-      showClearAll={false}
-      sheetTitle="Periode"
-      filters={[
-        {
-          id: "value",
-          label: "Periode",
-          value: monthKey(data.month),
-          defaultValue: monthKey(data.months[0] ?? data.month),
-          options: data.months.map((m) => ({
-            value: monthKey(m),
-            label: monthLabel(m),
-          })),
-        },
-      ]}
-      onChange={({ value }) =>
-        onMonthChange(value as string, value === monthKey(data.months[0]))
-      }
-    />
-  )
-}
-
 function HonorPanel({
   query,
   calculate,
@@ -261,13 +294,21 @@ function HonorPanel({
     <div
       aria-busy={query.isPlaceholderData}
       className={cn(
-        "gap-ns-2xl lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
+        "gap-ns-2xl flex flex-col transition-opacity",
+        data.state === "belum_dihitung" &&
+          "lg:gap-x-ns-4xl lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
         query.isPlaceholderData && "opacity-60"
       )}
     >
       {/* Desktop: pil periode pindah ke Page header */}
       <div className="lg:hidden">
-        <HonorPeriodPill data={data} onMonthChange={onMonthChange} />
+        <PeriodSelect
+          month={data.month}
+          months={data.months}
+          onChange={(key) =>
+            onMonthChange(key, key === monthKey(data.months[0] ?? data.month))
+          }
+        />
       </div>
 
       {data.state === "belum_dihitung" ? (
@@ -352,16 +393,31 @@ function NotCalculated({
 
 /* "Honor / Rekap" */
 function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
-  const [showAllUnpaid, setShowAllUnpaid] = React.useState(false)
-  const [showAllPaid, setShowAllPaid] = React.useState(false)
   const tutors = data.unpaidHonors.length + data.paidHonors.length
   const monthParam = monthKey(data.month)
+  const [search, setSearch] = React.useState("")
+  const [filterValues, setFilterValues] = React.useState<FilterValues>({})
+
+  const columns = React.useMemo(
+    () => buildHonorColumns(monthParam),
+    [monthParam]
+  )
+
+  const all = [...data.unpaidHonors, ...data.paidHonors]
+  const needle = search.trim().toLowerCase()
+  const statusFilter =
+    typeof filterValues.status === "string" ? filterValues.status : ""
+  const rows = all.filter(
+    (h) =>
+      (!needle || h.name.toLowerCase().includes(needle)) &&
+      (!statusFilter || honorStatus(h) === statusFilter)
+  )
 
   return (
-    <>
+    <div className="gap-ns-2xl flex flex-col">
       <section
         aria-label="Ringkasan honor"
-        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal wide:col-start-2 wide:row-start-1"
+        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"
       >
         <div className="gap-ns-2xs flex flex-col">
           <p className="text-caption text-grayscale-text-caption">
@@ -401,102 +457,62 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
         </ul>
       </section>
 
-      {/* Desktop: banner + daftar honor di kolom kiri */}
-      <div className="contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
-        {data.skipped.length > 0 && (
-          <AlertBanner
-            status="warning"
-            title={`${data.skipped.length} tutor belum dihitung`}
-            description={`Tarif ${data.skipped.join(", ")} belum diatur. Hitung ulang setelah tarif diatur.`}
-          />
-        )}
+      {data.skipped.length > 0 && (
+        <AlertBanner
+          status="warning"
+          title={`${data.skipped.length} tutor belum dihitung`}
+          description={`Tarif ${data.skipped.join(", ")} belum diatur. Hitung ulang setelah tarif diatur.`}
+        />
+      )}
 
-        {data.unpaidHonors.length > 0 && (
-          <HonorSection
-            title={`Belum dibayar · ${data.unpaidHonors.length}`}
-            showAll={showAllUnpaid}
-            onToggle={() => setShowAllUnpaid((v) => !v)}
-            items={data.unpaidHonors}
-            render={(h) => (
-              <ListItem
-                key={h.tutorId}
-                icon={<UserIcon />}
-                title={h.name}
-                description={`${h.sessions} sesi · ${h.payment ? "dibayar sebagian" : METHOD_LABEL[h.method]}`}
-                trailingText={formatRupiah(h.total - (h.payment?.amount ?? 0))}
-                chevron
-                render={
-                  <Link
-                    to={`/pengelola/keuangan/honor/${monthParam}/${h.tutorId}`}
-                  />
-                }
-              />
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(h) => h.tutorId}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={8}
+        pageSizeOptions={[8, 16, 24, 48]}
+        itemLabel="tutor"
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Cari nama tutor"
+        filters={[
+          {
+            id: "status",
+            label: "Status",
+            options: [
+              { value: "lunas", label: "Lunas" },
+              { value: "sebagian", label: "Sebagian" },
+              { value: "belum_bayar", label: "Belum Bayar" },
+            ],
+          },
+        ]}
+        filterValues={filterValues}
+        onFilterChange={setFilterValues}
+        filterTitle="Filter honor"
+        emptyTitle="Honor tidak ditemukan"
+        emptyDescription="Tidak ada tutor yang cocok dengan pencarian atau filter."
+        renderListItem={(h) => (
+          <ListItem
+            key={h.tutorId}
+            icon={<UserIcon />}
+            title={h.name}
+            description={`${h.sessions} sesi · ${METHOD_LABEL[h.method]}`}
+            badge={
+              <StatusBadge category="pembayaran" status={honorStatus(h)} />
+            }
+            trailingText={formatRupiah(
+              Math.max(h.total - honorPaid(h), 0)
             )}
+            chevron
+            render={
+              <Link to={`/pengelola/keuangan/honor/${monthParam}/${h.tutorId}`} />
+            }
           />
         )}
-
-        {data.paidHonors.length > 0 && (
-          <HonorSection
-            title={`Sudah dibayar · ${data.paidHonors.length}`}
-            showAll={showAllPaid}
-            onToggle={() => setShowAllPaid((v) => !v)}
-            items={data.paidHonors}
-            render={(h) => (
-              <ListItem
-                key={h.tutorId}
-                icon={<UserIcon />}
-                title={h.name}
-                description={`${h.sessions} sesi · ${h.payment ? METHOD_LABEL[h.payment.method] : ""} · ${h.payment ? formatDayMonth(h.payment.paidAt) : ""}`}
-                trailingText={formatRupiah(h.total)}
-                render={
-                  <Link
-                    to={`/pengelola/keuangan/honor/${monthParam}/${h.tutorId}`}
-                  />
-                }
-              />
-            )}
-          />
-        )}
-      </div>
-    </>
-  )
-}
-
-function HonorSection({
-  title,
-  items,
-  showAll,
-  onToggle,
-  render,
-}: {
-  title: string
-  items: TutorHonor[]
-  showAll: boolean
-  onToggle: () => void
-  render: (h: TutorHonor) => React.ReactNode
-}) {
-  const visible = showAll ? items : items.slice(0, PREVIEW)
-  return (
-    <section className="gap-ns-m flex flex-col">
-      <div className="gap-ns-s flex items-center justify-between">
-        <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
-          {title}
-        </h2>
-        {items.length > PREVIEW && (
-          <TextLink
-            size="sm"
-            chevron={!showAll}
-            className="-my-ns-s -mr-ns-2xs"
-            render={<button type="button" />}
-            onClick={onToggle}
-            aria-expanded={showAll}
-          >
-            {showAll ? "Ringkas" : "Lihat semua"}
-          </TextLink>
-        )}
-      </div>
-      <DashboardList>{visible.map(render)}</DashboardList>
-    </section>
+      />
+    </div>
   )
 }
 

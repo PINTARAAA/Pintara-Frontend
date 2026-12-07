@@ -1,16 +1,41 @@
 import * as React from "react"
-import { useQueryClient } from "@tanstack/react-query"
-import { InfoIcon, KeyRoundIcon, LogOutIcon, PhoneIcon } from "lucide-react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  ChevronsUpDownIcon,
+  InfoIcon,
+  KeyRoundIcon,
+  LogOutIcon,
+  PhoneIcon,
+  SettingsIcon,
+} from "lucide-react"
 import { Link, useNavigate } from "react-router"
 
-import { ConfirmDialog, ListItem } from "@/components"
-import { SidebarNavItem } from "@/components/ui/sidebar"
+import {
+  ConfirmDialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  ListItem,
+} from "@/components"
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar"
 import { logout } from "@/features/akun/api"
+import { sessionQuery } from "@/features/auth/api"
 import {
   DashboardList,
   DashboardSection,
+  InitialsAvatar,
 } from "@/features/dashboard/components"
 import type { LbbContact } from "@/types/akun"
+import type { Role } from "@/types/auth"
 
 import { ThemeSetting } from "./theme-setting"
 
@@ -143,20 +168,115 @@ function LogoutItem({ description }: { description: string }) {
 }
 
 /* Item "Keluar" di sidebar desktop (Figma → Sidebar / Pengelola) */
-function SidebarLogoutItem({ description }: { description: string }) {
-  const { openDialog, dialog } = useLogoutDialog(description)
+const AKUN_PATH: Record<Role, string> = {
+  wali: "/wali/akun",
+  tutor: "/tutor/akun",
+  pengelola: "/pengelola/lainnya",
+}
+
+const ROLE_LABEL: Record<Role, string> = {
+  wali: "Wali Murid",
+  tutor: "Tutor",
+  pengelola: "Pengelola LBB",
+}
+
+function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("")
+}
+
+/*
+ * Menu pengguna di footer sidebar desktop: baris profil (avatar + nama +
+ * peran) membuka Pengaturan (halaman Akun per peran) dan Keluar. Profil
+ * sengaja tidak dipakai lagi sebagai item menu terpisah.
+ */
+function SidebarUserMenu({ logoutDescription }: { logoutDescription: string }) {
+  const { data: user } = useQuery(sessionQuery())
+  const { openDialog, dialog } = useLogoutDialog(logoutDescription)
+  const { state } = useSidebar()
+  const collapsed = state === "collapsed"
+
+  if (!user) return null
 
   return (
-    <>
-      <SidebarNavItem
-        icon={<LogOutIcon />}
-        label="Keluar"
-        className="text-left"
-        render={<button type="button" onClick={openDialog} />}
-      />
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                tooltip={user.name}
+                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+              />
+            }
+          >
+            <InitialsAvatar
+              initials={initialsOf(user.name)}
+              src={user.avatarUrl}
+              className="size-8"
+            />
+            {!collapsed && (
+              <span className="grid min-w-0 flex-1 text-left leading-tight">
+                <span className="truncate text-subtitle font-bold">
+                  {user.name}
+                </span>
+                <span className="truncate text-caption text-sidebar-foreground/70">
+                  {ROLE_LABEL[user.role]}
+                </span>
+              </span>
+            )}
+            {!collapsed && (
+              <ChevronsUpDownIcon className="ml-auto size-4 shrink-0" />
+            )}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side="right"
+            align="end"
+            sideOffset={8}
+            className="w-60"
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="flex items-center gap-ns-s">
+                <InitialsAvatar
+                  initials={initialsOf(user.name)}
+                  src={user.avatarUrl}
+                  size="sm"
+                />
+                <span className="flex min-w-0 flex-col leading-normal">
+                  <span className="truncate font-bold text-grayscale-text-title">
+                    {user.name}
+                  </span>
+                  <span className="truncate text-caption text-grayscale-text-caption">
+                    {ROLE_LABEL[user.role]}
+                  </span>
+                </span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link to={AKUN_PATH[user.role]} />}>
+              <SettingsIcon />
+              Pengaturan
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={openDialog}>
+              <LogOutIcon />
+              Keluar
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
       {dialog}
-    </>
+    </SidebarMenu>
   )
 }
 
-export { AccountHelp, LogoutItem, SecuritySection, SidebarLogoutItem }
+export {
+  AccountHelp,
+  LogoutItem,
+  SecuritySection,
+  SidebarUserMenu,
+}

@@ -33,8 +33,10 @@ const WIDTHS = {
   default: "lg:[--content-max:48rem]",
   /* Formulir desktop (Figma: 720px) */
   form: "lg:[--content-max:45rem]",
-  /* Detail multi-kolom, selebar TabScreen */
-  wide: "lg:[--content-max:90rem]",
+  /* Detail multi-kolom, selebar TabScreen — kini penuh sampai gutter */
+  wide: "lg:[--content-max:100%]",
+  /* Penuh: mengisi seluruh lebar tersedia (tabel/daftar padat) */
+  full: "lg:[--content-max:100%]",
 }
 
 function DetailScreen({
