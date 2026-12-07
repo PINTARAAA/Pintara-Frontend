@@ -23,7 +23,9 @@
   --color-neutral-200: #f9fafd;
   --color-neutral-300: #f3f6fb;
   --color-neutral-400: #eaeff7;
+  --color-neutral-450: #e2e5ea;
   --color-neutral-500: #dde5f1;
+  --color-neutral-550: #b0b9c8;
   --color-neutral-600: #adc2e6;
   --color-neutral-700: #6690c8;
   --color-neutral-800: #415d83;
@@ -49,9 +51,16 @@
   --color-grayscale-surface-subtitle: var(--color-neutral-300);
   --color-grayscale-surface-disabled: var(--color-neutral-400);
 
-  --color-grayscale-border-default: var(--color-neutral-600);
-  --color-grayscale-border-darker: var(--color-neutral-700);
-  --color-grayscale-border-disabled: var(--color-neutral-500);
+  /*
+   * Garis struktural (kartu, tabel, tepi sidebar, top bar, divider): satu warna
+   * netral-biru yang tenang (≈1,26:1 di atas putih, setara shadcn) agar semua
+   * permukaan konsisten dan tidak mencolok. `darker` hanya untuk hover kontrol
+   * (≈2:1). `disabled` sengaja sama dengan `default` — keadaan nonaktif
+   * ditandai oleh permukaan/teks, bukan oleh warna garis.
+   */
+  --color-grayscale-border-default: var(--color-neutral-450);
+  --color-grayscale-border-darker: var(--color-neutral-550);
+  --color-grayscale-border-disabled: var(--color-neutral-450);
 
   --color-primary-surface-subtitle: var(--color-primary-100);
   --color-primary-surface-lighter: var(--color-primary-300);
@@ -169,6 +178,7 @@
 
   /* Khusus mode gelap (tidak ada padanan di Figma) */
   --surface-raised: #20242c;
+  /* Kontrol formulir sedikit lebih tegas dari garis kartu (seperti shadcn dark) */
   --control-border: #4a515c;
 
   --color-grayscale-text-title: #e8eaed;
@@ -182,9 +192,13 @@
   --color-grayscale-surface-subtitle: #111318;
   --color-grayscale-surface-disabled: #22262d;
 
-  --color-grayscale-border-default: #2a2f37;
-  --color-grayscale-border-darker: #5a616d;
-  --color-grayscale-border-disabled: #22262d;
+  /*
+   * Mode gelap: satu warna garis netral-biru (≈1,21:1 di atas kartu), hover
+   * kontrol lebih terang (≈2:1). `disabled` sama dengan `default`.
+   */
+  --color-grayscale-border-default: #262b33;
+  --color-grayscale-border-darker: #4a515c;
+  --color-grayscale-border-disabled: #262b33;
 
   --color-primary-surface-subtitle: #1e2433;
   --color-primary-surface-lighter: #2a3a6e;

@@ -40,11 +40,10 @@ function TaskActionList({
   className?: string
 }) {
   const wali = appearance === "wali"
-  /* Wali & tutor: baris 16px, garis Border/default, tombol selebar label */
+  /* Wali & tutor: baris 16px, tombol selebar label. Semua baris memakai satu
+   * warna garis struktural (Border/default) yang kini seragam. */
   const roomy = appearance !== "pengelola"
-  const divider = roomy
-    ? "border-grayscale-border-default"
-    : "border-grayscale-surface-disabled"
+  const divider = "border-grayscale-border-default"
 
   if (tasks.length === 0) {
     return (

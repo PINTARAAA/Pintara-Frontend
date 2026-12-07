@@ -148,7 +148,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
                 key={stat.label}
                 className={cn(
                   "flex flex-col-reverse gap-ns-2xs",
-                  index > 0 && "border-l border-grayscale-surface-disabled pl-ns-2xl"
+                  index > 0 && "border-l border-grayscale-border-default pl-ns-2xl"
                 )}
               >
                 <dt className="text-subtitle text-grayscale-text-subtitle">{stat.label}</dt>
@@ -184,7 +184,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
         </DashboardSection>
       </div>
 
-      <aside className="wide:border-l wide:border-grayscale-surface-disabled wide:pl-ns-4xl">
+      <aside className="wide:border-l wide:border-grayscale-border-default wide:pl-ns-4xl">
         <DashboardSection
           title={`Tagihan ${data.billing.month}`}
           headingClassName="text-headline"
