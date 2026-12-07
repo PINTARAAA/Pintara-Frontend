@@ -20,6 +20,7 @@ import {
   EmptyNote,
   DashboardList,
   DashboardSection,
+  ExpandableList,
   HeroCard,
   HeroCardRow,
   InitialsAvatar,
@@ -31,12 +32,17 @@ import {
   NoStudentState,
 } from "@/features/dashboard/components"
 import type { WaliDashboardData } from "@/types/dashboard"
-import { ongoingRegistrationsQuery } from "@/features/pendaftaran/api"
+import {
+  ongoingRegistrationsQuery,
+  rejectedRegistrationsQuery,
+} from "@/features/pendaftaran/api"
 import type { Registration } from "@/types/pendaftaran"
 
 import { useUnreadNotifications } from "@/features/notifikasi/api"
+import { useExpandable } from "@/hooks"
 
 import {
+  formatDate,
   formatGreeting,
   formatRelativeDay,
   formatSessionTime,
@@ -115,9 +121,9 @@ function WaliDashboard() {
       {query.isPending ? (
         <DashboardSkeleton />
       ) : isNoStudentError(query.error, studentId) ? (
-        /* BUG-18: wali belum punya anak; pendaftaran berjalan tetap tampil */
+        /* BUG-18: wali belum punya anak; pendaftaran berjalan/ditolak tetap tampil */
         <div className="flex flex-col gap-ns-2xl">
-          <OngoingRegistrations variant="list" />
+          <Registrations variant="list" />
           <NoStudentState description="Daftarkan anak Anda untuk mulai les. Jadwal, presensi, dan tagihan akan tampil di Beranda setelah pendaftarannya diverifikasi Pengelola LBB." />
         </div>
       ) : query.isError ? (
@@ -196,7 +202,7 @@ function MobileDashboard({
         <TaskList tasks={data.tasks} />
       </DashboardSection>
 
-      <OngoingRegistrations variant="list" />
+      <Registrations variant="list" />
 
       <DashboardSection
         title="Jadwal minggu ini"
@@ -285,7 +291,7 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
       </div>
 
       <aside className="flex flex-col gap-12 wide:border-l wide:border-grayscale-border-default wide:pl-ns-4xl">
-        <OngoingRegistrations variant="rows" />
+        <Registrations variant="rows" />
         <DashboardSection
           title="Riwayat sesi"
           headingClassName="text-headline"
@@ -345,68 +351,112 @@ const ONGOING_STAGE: Record<
   },
 }
 
+type RegistrationRow = {
+  registration: Registration
+  description: string
+  badge: "menunggu_verifikasi" | "terverifikasi" | "ditolak"
+}
+
+const REGISTRATION_PREVIEW = 3
+
 /*
- * Pendaftaran berjalan · daftar pendaftaran yang belum selesai, tiap baris
- * ke Status Pendaftaran (W3). Tidak dirender bila kosong/gagal dimuat agar
- * Beranda wali yang tidak sedang mendaftar tetap sesuai Figma.
+ * Pendaftaran · yang masih berjalan, lalu yang ditolak (Catatan.md: riwayat
+ * pendaftaran tetap tampil sebagai "Ditolak"). Tiap baris ke Status
+ * Pendaftaran (W3), yang menampilkan alasan penolakan. Judul tetap
+ * "Pendaftaran berjalan" (Figma) bila tidak ada yang ditolak. Tidak
+ * dirender bila kosong/gagal dimuat agar Beranda wali yang tidak sedang
+ * mendaftar tetap sesuai Figma. Daftar diringkas ke 3 baris pertama.
  *   variant="list" : mobile, kotak daftar seperti bagian lain
  *   variant="rows" : desktop kolom samping, baris bergaris seperti Riwayat sesi
  */
-function OngoingRegistrations({ variant }: { variant: "list" | "rows" }) {
-  const query = useQuery(ongoingRegistrationsQuery())
-  const items = query.data ?? []
-  if (items.length === 0) return null
+function Registrations({ variant }: { variant: "list" | "rows" }) {
+  const ongoing = useQuery(ongoingRegistrationsQuery())
+  const rejected = useQuery(rejectedRegistrationsQuery())
+  const rows: RegistrationRow[] = [
+    ...(ongoing.data ?? []).map((registration) => {
+      const stage =
+        ONGOING_STAGE[registration.stage as keyof typeof ONGOING_STAGE] ??
+        ONGOING_STAGE.menunggu_verifikasi
+      return { registration, ...stage }
+    }),
+    ...(rejected.data ?? []).map((registration) => ({
+      registration,
+      description: registration.rejection
+        ? `Ditolak ${formatDate(registration.rejection.rejectedAt)}`
+        : "Ditolak Pengelola LBB",
+      badge: "ditolak" as const,
+    })),
+  ]
+  const list = useExpandable(rows, REGISTRATION_PREVIEW)
+  if (rows.length === 0) return null
 
   const to = (r: Registration) =>
     `/wali/pendaftaran/status?id=${encodeURIComponent(r.id)}`
-  const stage = (r: Registration) =>
-    ONGOING_STAGE[r.stage as keyof typeof ONGOING_STAGE]
+  const title =
+    rejected.data && rejected.data.length > 0
+      ? "Pendaftaran"
+      : "Pendaftaran berjalan"
 
   return (
     <DashboardSection
-      title="Pendaftaran berjalan"
+      title={title}
       headingClassName={variant === "rows" ? "text-headline" : undefined}
       className={variant === "rows" ? "gap-ns-l" : undefined}
     >
       {variant === "list" ? (
-        <DashboardList>
-          {items.map((r) => (
+        <ExpandableList
+          items={rows}
+          preview={REGISTRATION_PREVIEW}
+          renderItem={(row) => (
             <ListItem
-              key={r.id}
+              key={row.registration.id}
               icon={<UserPlusIcon />}
-              title={r.studentName}
-              description={stage(r).description}
-              badge={
-                <StatusBadge category="pendaftaran" status={stage(r).badge} />
-              }
-              render={<Link to={to(r)} />}
+              title={row.registration.studentName}
+              description={row.description}
+              badge={<StatusBadge category="pendaftaran" status={row.badge} />}
+              render={<Link to={to(row.registration)} />}
             />
-          ))}
-        </DashboardList>
+          )}
+        />
       ) : (
-        <ul>
-          {items.map((r) => (
-            <li
-              key={r.id}
-              className="border-b border-grayscale-border-default last:border-b-0"
-            >
-              <Link
-                to={to(r)}
-                className="group flex flex-col items-start gap-ns-s py-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+        <>
+          <ul>
+            {list.visible.map((row) => (
+              <li
+                key={row.registration.id}
+                className="border-b border-grayscale-border-default last:border-b-0"
               >
-                <span className="flex flex-col gap-ns-2xs">
-                  <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
-                    {r.studentName}
+                <Link
+                  to={to(row.registration)}
+                  className="group flex flex-col items-start gap-ns-s py-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+                >
+                  <span className="flex flex-col gap-ns-2xs">
+                    <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
+                      {row.registration.studentName}
+                    </span>
+                    <span className="text-subtitle text-grayscale-text-subtitle">
+                      {row.description}
+                    </span>
                   </span>
-                  <span className="text-subtitle text-grayscale-text-subtitle">
-                    {stage(r).description}
-                  </span>
-                </span>
-                <StatusBadge category="pendaftaran" status={stage(r).badge} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <StatusBadge category="pendaftaran" status={row.badge} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {list.hidden > 0 && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              className="w-fit"
+              aria-expanded={list.expanded}
+              onClick={list.toggle}
+            >
+              {list.expanded
+                ? "Ringkas"
+                : `Lihat selengkapnya (${list.hidden} lainnya)`}
+            </Button>
+          )}
+        </>
       )}
     </DashboardSection>
   )
