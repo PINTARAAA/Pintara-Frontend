@@ -1,5 +1,5 @@
 import * as React from "react"
-import { endOfDay, format } from "date-fns"
+import { format } from "date-fns"
 import { CalendarIcon, CircleCheckIcon, ClockIcon } from "lucide-react"
 import { Link } from "react-router"
 
@@ -187,9 +187,15 @@ function NoScheduleCard({
   )
 }
 
-/* Sesi terdekat setelah minggu yang ditampilkan, dari jadwal rutin */
+type NextSession = { subject: string; start: Date }
+
+/*
+ * Perkiraan sesi terdekat setelah minggu yang ditampilkan, dari jadwal rutin.
+ * `weekEnd` dari BE eksklusif (00.00 hari ke-8), jadi hari itu masih dihitung.
+ * Hanya cadangan: sesi yang dipindah "sekali" tidak terlihat di jadwal rutin.
+ */
 function nextSessionAfter(routines: Routine[], weekEnd: Date) {
-  const after = endOfDay(weekEnd)
+  const after = new Date(weekEnd.getTime() - 1)
   return routines
     .map((routine) => ({
       subject: routine.subject,
@@ -205,11 +211,20 @@ function nextSessionAfter(routines: Routine[], weekEnd: Date) {
 function NoSessionThisWeek({
   routines,
   weekEnd,
+  nextSession,
 }: {
   routines: Routine[]
   weekEnd: Date
+  /*
+   * Sesi nyata berikutnya dari BE. `undefined` = masih dimuat (baris
+   * disembunyikan); `null` = tidak tersedia, pakai perkiraan dari rutin.
+   */
+  nextSession?: NextSession | null
 }) {
-  const next = nextSessionAfter(routines, weekEnd)
+  const next =
+    nextSession === undefined
+      ? undefined
+      : (nextSession ?? nextSessionAfter(routines, weekEnd))
   return (
     <div className="flex items-center gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l">
       <span

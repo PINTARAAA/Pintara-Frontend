@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { isToday, isTomorrow } from "date-fns"
+import { isToday, isTomorrow, subDays } from "date-fns"
 import {
   CalendarIcon,
   CalendarOffIcon,
@@ -18,6 +18,7 @@ import {
   NoStudentState,
 } from "@/features/dashboard/components"
 
+import { waliDashboardQuery } from "@/features/dashboard/api"
 import { useUnreadNotifications } from "@/features/notifikasi/api"
 
 import {
@@ -96,6 +97,22 @@ function JadwalLes() {
    * jadi bila gagal dimuat cukup tidak ditampilkan.
    */
   const stops = useQuery(stopRequestsQuery(data?.activeStudentId ?? ""))
+  /*
+   * "Les berikutnya" saat minggu ini kosong. `GET /wali/jadwal` hanya memuat
+   * 7 hari, jadi sesi nyata diambil dari `nextSession` Beranda. Perkiraan dari
+   * jadwal rutin melewatkan sesi yang dipindah "sekali" ke minggu berikutnya.
+   */
+  const weekEmpty =
+    data != null &&
+    data.routines.length > 0 &&
+    data.week.sessions.length === 0
+  const nextQuery = useQuery({
+    ...waliDashboardQuery(data?.activeStudentId),
+    enabled: weekEmpty,
+  })
+  const nextSession = nextQuery.isPending
+    ? undefined
+    : (nextQuery.data?.nextSession ?? null)
   const recentStops = (stops.data ?? []).filter((r) => isRecentStopRequest(r))
   const activeStudent = data?.students.find(
     (student) => student.id === data.activeStudentId,
@@ -203,7 +220,11 @@ function JadwalLes() {
 
                 <DashboardSection
                   title="Minggu ini"
-                  description={formatDateRange(data.week.from, data.week.to)}
+                  /* `week.to` eksklusif (00.00 hari ke-8): tampilkan hari terakhirnya */
+                  description={formatDateRange(
+                    data.week.from,
+                    subDays(data.week.to, 1),
+                  )}
                 >
                   {data.week.sessions.length > 0 ? (
                     <DashboardList>
@@ -227,6 +248,7 @@ function JadwalLes() {
                     <NoSessionThisWeek
                       routines={data.routines}
                       weekEnd={data.week.to}
+                      nextSession={nextSession}
                     />
                   )}
                 </DashboardSection>
