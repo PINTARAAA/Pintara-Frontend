@@ -107,15 +107,29 @@ export type HonorPaymentInput = {
 }
 
 export type BillPaymentMethod =
-  "QRIS" | "VA BCA" | "GoPay" | "Tunai di LBB" | "Transfer bank"
+  | "QRIS"
+  | "VA BCA"
+  | "GoPay"
+  | "Tunai di LBB"
+  | "Transfer bank"
+  /* Transaksi payment gateway yang kanalnya belum dipilih wali */
+  | "Midtrans"
 
 export type BillPayment = {
   id: string
   amount: number
   method: BillPaymentMethod
-  status: "berhasil" | "kedaluwarsa" | "gagal"
+  /* "menunggu": transaksi Midtrans dibuat, wali belum membayar */
+  status: "menunggu" | "berhasil" | "kedaluwarsa" | "gagal"
   createdAt: Date
   manual?: { proof?: { name: string; size: number; url?: string } }
+  /* Field gateway (opsional; tidak ada pada transaksi lama/manual) */
+  source?: "aplikasi" | "pengelola"
+  provider?: "mock" | "midtrans"
+  /* Kanal Midtrans, mis. qris, bca_va, gopay */
+  channel?: string
+  /* Batas waktu transaksi menunggu */
+  expiresAt?: Date
 }
 
 export type StudentBill = {

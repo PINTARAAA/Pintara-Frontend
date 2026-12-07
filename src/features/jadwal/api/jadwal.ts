@@ -5,6 +5,7 @@ import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
 import { OPEN_STATUSES } from "@/lib/data/jadwal"
 import { httpClient, isApiError } from "@/lib/api"
 import type {
+  ChangeConfirmationInput,
   ChangeRequest,
   RoutineDetail,
   WaliSchedule,
@@ -73,6 +74,27 @@ export const changeRequestQuery = (id: string) =>
     queryKey: ["jadwal", "pengajuan", id],
     queryFn: () => getChangeRequest(id),
   })
+
+/*
+ * Konfirmasi wali atas pengajuan yang diajukan tutor (status konfirmasi_wali).
+ * Setuju → jadwal baru diterapkan (disetujui); tolak → ditolak. 409
+ * already_processed bila status sudah berubah, 409 schedule_conflict bila
+ * jadwal baru bentrok.
+ */
+export async function confirmChangeRequest(
+  id: string,
+  input: ChangeConfirmationInput,
+): Promise<ChangeRequest> {
+  const { data } = await httpClient.post<ChangeRequest>(
+    `/wali/pengajuan-jadwal/${encodeURIComponent(id)}/konfirmasi`,
+    { approved: input.approved, ...(input.note?.trim() && { note: input.note.trim() }) },
+  )
+  return data
+}
+
+/* 409 schedule_conflict saat menyetujui/mengonfirmasi perubahan */
+export const isChangeConflictError = (error: unknown) =>
+  isApiError(error) && error.serverCode === "schedule_conflict"
 
 /* Pengajuan masuk ke Pengelola (status ditinjau_pengelola) */
 export async function submitScheduleChange(

@@ -117,9 +117,6 @@ function CorrectionForm({
   const [held, setHeld] = React.useState<"ya" | "tidak">(record.held ? "ya" : "tidak")
   const [start, setStart] = React.useState(record.actualStart ?? "")
   const [end, setEnd] = React.useState(record.actualEnd ?? "")
-  const [present, setPresent] = React.useState<"hadir" | "tidak">(
-    record.studentPresent === false ? "tidak" : "hadir"
-  )
   const [topic, setTopic] = React.useState(record.topic ?? "")
   const [notes, setNotes] = React.useState(record.notes ?? "")
   const [cancelReason, setCancelReason] = React.useState(record.cancelReason ?? "")
@@ -134,8 +131,10 @@ function CorrectionForm({
     if (isHeld) {
       if (start !== (record.actualStart ?? "")) next.actualStart = start
       if (end !== (record.actualEnd ?? "")) next.actualEnd = end
-      const isPresent = present === "hadir"
-      if (isPresent !== record.studentPresent) next.studentPresent = isPresent
+      /* Kehadiran siswa tidak ditanyakan: sesi terlaksana berarti siswa
+       * hadir, jadi koreksi tidak terlaksana → terlaksana ikut menandai
+       * siswa hadir. */
+      if (!record.held) next.studentPresent = true
       if (topic.trim() !== (record.topic ?? "")) next.topic = topic.trim()
       if (notes.trim() !== (record.notes ?? "")) next.notes = notes.trim()
     } else if (cancelReason.trim() !== (record.cancelReason ?? "")) {
@@ -302,21 +301,6 @@ function CorrectionForm({
                 </Field>
               </div>
               {errors.time && <FieldError>{errors.time}</FieldError>}
-            </FormGroup>
-
-            <FormGroup title="Kehadiran siswa *" className={GROUP}>
-              <RadioGroup
-                aria-label="Kehadiran siswa"
-                value={present}
-                onValueChange={(v) => {
-                  setPresent(v as typeof present)
-                  clear("changes")
-                }}
-                className="gap-ns-m lg:grid-cols-2"
-              >
-                <RadioGroupItem value="hadir" label="Hadir" />
-                <RadioGroupItem value="tidak" label="Tidak hadir" />
-              </RadioGroup>
             </FormGroup>
 
             <Field>

@@ -21,6 +21,8 @@ export type AttendanceSession = {
   topic: string
   notes: string
   attachments: string[]
+  /* Dokumentasi tutor beserta url-nya; dikirim BE setelah TL-24 */
+  attachment?: { name: string; size: number; url?: string }
   status: SessionStatus
   cancelReason?: string
   validatedAt?: Date

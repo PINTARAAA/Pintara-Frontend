@@ -5,6 +5,7 @@ import { DownloadIcon } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
+  AlertBanner,
   Link as TextLink,
   DetailScreen,
   StatusBadge,
@@ -19,16 +20,20 @@ import {
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
-  getPaymentReceipt,
   isNotFoundError,
   paymentResultQuery,
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
-import { PAYMENT_STATUS, formatPeriod } from "@/features/tagihan/lib"
+import {
+  PAYMENT_STATUS,
+  downloadReceipt,
+  formatPeriod,
+  isFundsCapturedFailure,
+} from "@/features/tagihan/lib"
 import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import type { Bill, Payment, ReceiptFile } from "@/types/tagihan"
+import type { Bill, Payment } from "@/types/tagihan"
 
 /*
  * W6 · Detail Pembayaran · dibuka dari baris tab "Riwayat Pembayaran".
@@ -38,7 +43,8 @@ import type { Bill, Payment, ReceiptFile } from "@/types/tagihan"
  * Transaksi" (nomor, waktu, metode, [dicatat oleh], [bukti]) → "Tagihan"
  * (periode, invoice · siswa, total, [sisa setelah transaksi], status
  * tagihan sekarang). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
- * transaksi berhasil; GET /wali/pembayaran/:trxId/kuitansi).
+ * transaksi berhasil). Kuitansi PDF dibuat di FE (lib/receipt-pdf.ts) dari
+ * data layar ini, bukan dari GET /wali/pembayaran/:trxId/kuitansi.
  *
  * Field bertanda [ ] tampil bila dikirim BE (temuan #54).
  *
@@ -50,24 +56,13 @@ const RIWAYAT = "/wali/tagihan?tab=riwayat"
 const formatDateTime = (date: Date) =>
   format(date, "d MMMM yyyy, HH.mm", { locale: localeId })
 
-/* PDF dibuka lewat tautan unduh agar tetap jalan di peramban seluler */
-function openReceipt(file: ReceiptFile) {
-  const link = document.createElement("a")
-  link.href = file.url
-  link.download = file.name
-  link.target = "_blank"
-  link.rel = "noopener"
-  link.click()
-}
-
 function DetailPembayaran() {
   const { trxId = "" } = useParams()
   const navigate = useNavigate()
   const query = useQuery(paymentResultQuery(trxId))
   const result = query.data
   const receipt = useMutation({
-    mutationFn: () => getPaymentReceipt(trxId),
-    onSuccess: openReceipt,
+    mutationFn: () => downloadReceipt(result!),
     onError: () =>
       toast.error("Kuitansi gagal dibuat", {
         description: "Periksa koneksi Anda, lalu coba lagi.",
@@ -94,6 +89,19 @@ function DetailPembayaran() {
             >
               Lihat Tagihan
             </Button>
+            {result.payment.status === "menunggu" &&
+              remainingOf(result.bill) > 0 && (
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    to={`/wali/tagihan/${result.bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`}
+                  />
+                }
+              >
+                Lanjutkan Pembayaran
+              </Button>
+            )}
             {result.payment.status === "berhasil" && (
               <Button
                 disabled={receipt.isPending}
@@ -130,6 +138,13 @@ function DetailPembayaran() {
         )
       ) : result ? (
         <>
+          {isFundsCapturedFailure(result.payment) && (
+            <AlertBanner
+              status="warning"
+              title="Dana diterima, tagihan sudah dibayar lebih dulu"
+              description={`Pembayaran ${formatRupiah(result.payment.amount)} ini tidak diterapkan ke tagihan karena tagihan sudah dibayar sebelumnya. Hubungi pengelola LBB dan sebutkan ID transaksi ${result.payment.number ?? result.payment.id} untuk pengembalian dana.`}
+            />
+          )}
           <SummaryCard payment={result.payment} />
           <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
             <TransactionCard payment={result.payment} />

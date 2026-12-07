@@ -37,7 +37,13 @@ const CHANGE_LABEL: Record<keyof CorrectionChanges, string> = {
   cancelReason: "Alasan tidak terlaksana",
 }
 
-const CHANGE_ORDER = Object.keys(CHANGE_LABEL) as (keyof CorrectionChanges)[]
+/*
+ * `studentPresent` tidak ditampilkan: kehadiran siswa tidak lagi diisi tutor,
+ * dan koreksi tidak terlaksana → terlaksana mengirimnya otomatis (`true`).
+ */
+const CHANGE_ORDER = (
+  Object.keys(CHANGE_LABEL) as (keyof CorrectionChanges)[]
+).filter((key) => key !== "studentPresent")
 
 function changeValue(key: keyof CorrectionChanges, value: unknown): string {
   if (key === "held") return value ? "Terlaksana" : "Tidak terlaksana"

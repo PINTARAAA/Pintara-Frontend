@@ -11,7 +11,8 @@ import { cn } from "@/lib/styles"
  * Baris daftar ringkas: leading ikon (lingkaran 40px, ikon 20px), judul
  * Subtitle/Bold, deskripsi Caption, lalu elemen kanan (teks/nominal tebal,
  * badge, chevron). Padding 16 / 12, gap 12. Garis pemisah mulai dari x=72
- * dan otomatis hilang pada baris terakhir.
+ * dan otomatis hilang pada baris terakhir. Di bawah breakpoint sm, badge
+ * pindah ke bawah deskripsi (Figma: List item "Show badge below").
  *
  * <List>
  *   <ListItem icon={<ClipboardCheckIcon />} title="Validasi 2 sesi les"
@@ -78,6 +79,13 @@ function ListItem({
                   {description}
                 </span>
               )}
+              {/*
+               * Layar sempit (< sm): badge di bawah deskripsi agar judul tidak
+               * terhimpit badge panjang (mis. "Menunggu Verifikasi").
+               */}
+              {badge != null && (
+                <span className="mt-ns-2xs flex sm:hidden">{badge}</span>
+              )}
             </span>
             {(trailingText != null || badge != null || chevron) && (
               <span className="flex shrink-0 items-center gap-ns-s">
@@ -86,7 +94,9 @@ function ListItem({
                     {trailingText}
                   </span>
                 )}
-                {badge}
+                {badge != null && (
+                  <span className="hidden sm:flex">{badge}</span>
+                )}
                 {chevron && (
                   <ChevronRightIcon
                     aria-hidden="true"

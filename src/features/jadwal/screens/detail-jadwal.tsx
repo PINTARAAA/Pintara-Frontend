@@ -19,7 +19,11 @@ import {
   stopRequestsQuery,
 } from "@/features/jadwal/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { formatChangeTitle, formatStopPeriod } from "@/features/jadwal/lib"
+import {
+  awaitsConfirmationFrom,
+  formatChangeTitle,
+  formatStopPeriod,
+} from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatDate } from "@/lib/format"
@@ -75,7 +79,9 @@ function DetailJadwal() {
               />
             }
           >
-            Lihat Pengajuan
+            {awaitsConfirmationFrom(routine.pendingRequest, "wali")
+              ? "Konfirmasi Perubahan"
+              : "Lihat Pengajuan"}
           </Button>
         ) : (
           <Button
@@ -147,13 +153,17 @@ function DetailJadwal() {
           {routine.pendingRequest ? (
             <AlertBanner
               status="info"
-              title="Pengajuan perubahan sedang diproses"
+              title={
+                awaitsConfirmationFrom(routine.pendingRequest, "wali")
+                  ? "Tutor mengajukan perubahan, perlu konfirmasi Anda"
+                  : "Pengajuan perubahan sedang diproses"
+              }
               description={`${formatChangeTitle(routine.pendingRequest)}. Jadwal lama tetap berjalan sampai disetujui.`}
             />
           ) : (
             <p className="text-caption leading-normal text-grayscale-text-caption">
-              Perlu ganti hari atau jam? Ajukan perubahan, lalu Pengelola LBB
-              akan mengonfirmasinya dengan tutor.
+              Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola
+              LBB meninjau, tutor mengonfirmasinya di aplikasi.
             </p>
           )}
 

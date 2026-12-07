@@ -100,4 +100,5 @@ export const routines: Routine[] = [
 export const OPEN_STATUSES: ChangeRequest["status"][] = [
   "ditinjau_pengelola",
   "konfirmasi_tutor",
+  "konfirmasi_wali",
 ]

@@ -379,6 +379,13 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
     /* T5 · Jadwal */
     {
+      /* Detail & konfirmasi pengajuan perubahan jadwal */
+      path: "jadwal/pengajuan/:requestId",
+      handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
+      lazy: () =>
+        import("@/pages/jadwal/detail-pengajuan-tutor").then(toRoute),
+    },
+    {
       path: "jadwal/:sessionId",
       handle: { title: "Detail Jadwal", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal/detail-jadwal-tutor").then(toRoute),
@@ -452,6 +459,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       path: "tagihan/pembayaran/:trxId",
       handle: { title: "Detail Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/detail-pembayaran").then(toRoute),
+    },
+    /* Tujuan PAYMENT_FINISH_URL BE setelah halaman Snap Midtrans */
+    {
+      path: "pembayaran/selesai",
+      handle: { title: "Pembayaran", hideBottomNav: true },
+      lazy: () => import("@/pages/tagihan/pembayaran-selesai").then(toRoute),
     },
     /* W5 · Validasi Absensi & Ulasan */
     {

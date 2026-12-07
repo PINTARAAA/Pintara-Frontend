@@ -1,5 +1,6 @@
 export * from "./alert-banner"
 export * from "./alert-dialog"
+export * from "./attachment-preview"
 export * from "./avatar"
 export * from "./badge"
 export * from "./bottom-navigation"

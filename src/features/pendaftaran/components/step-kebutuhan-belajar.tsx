@@ -1,4 +1,4 @@
-import { Controller, useFormContext } from "react-hook-form"
+import { Controller, useFormContext, useWatch } from "react-hook-form"
 
 import {
   Checkbox,
@@ -13,20 +13,39 @@ import {
 import { FormGroup } from "@/features/pendaftaran/components/form-group"
 import {
   FREQUENCY_OPTIONS,
+  MAX_SUBJECTS,
   SUBJECT_OPTIONS,
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
-/* Langkah 2 · Kebutuhan Belajar */
+/*
+ * Langkah 2 · Kebutuhan Belajar
+ *
+ * Satu pertemuan untuk satu mata pelajaran: frekuensi di bawah jumlah mapel
+ * dinonaktifkan dan ikut naik bila wali menambah mapel; mapel dibatasi
+ * MAX_SUBJECTS (frekuensi terbanyak).
+ */
 function StepKebutuhanBelajar() {
-  const { register, control, formState } = useFormContext<PendaftaranInput>()
+  const { register, control, formState, getValues, setValue } =
+    useFormContext<PendaftaranInput>()
   const { errors } = formState
+  const subjects = useWatch({ control, name: "subjects" })
+  const minFrequency = Math.max(subjects.length, 1)
+  const atLimit = subjects.length >= MAX_SUBJECTS
+
+  /* Frekuensi terpilih yang tidak lagi cukup ikut dinaikkan */
+  const raiseFrequency = (count: number) => {
+    const frequency = getValues("frequency")
+    if (frequency && Number(frequency) < count) {
+      setValue("frequency", String(count), { shouldValidate: true })
+    }
+  }
 
   return (
     <>
       <FormGroup
         title="Mata pelajaran *"
-        description="Pilih satu atau lebih mata pelajaran."
+        description={`Pilih satu atau lebih mata pelajaran, maksimal ${MAX_SUBJECTS}.`}
         aria-describedby={errors.subjects ? "subjects-error" : undefined}
       >
         <Controller
@@ -41,16 +60,17 @@ function StepKebutuhanBelajar() {
                   label={subject}
                   ref={i === 0 ? field.ref : undefined}
                   checked={field.value.includes(subject)}
+                  disabled={atLimit && !field.value.includes(subject)}
                   aria-invalid={errors.subjects ? true : undefined}
                   onCheckedChange={(checked) => {
-                    field.onChange(
-                      checked
-                        ? SUBJECT_OPTIONS.filter(
-                            (s) => s === subject || field.value.includes(s)
-                          )
-                        : field.value.filter((s) => s !== subject)
-                    )
+                    const next = checked
+                      ? SUBJECT_OPTIONS.filter(
+                          (s) => s === subject || field.value.includes(s)
+                        )
+                      : field.value.filter((s) => s !== subject)
+                    field.onChange(next)
                     field.onBlur()
+                    raiseFrequency(next.length)
                   }}
                 />
               ))}
@@ -64,7 +84,11 @@ function StepKebutuhanBelajar() {
 
       <FormGroup
         title="Frekuensi les *"
-        description="Jumlah pertemuan per minggu."
+        description={
+          subjects.length > 1
+            ? `Jumlah pertemuan per minggu. Satu pertemuan untuk satu mata pelajaran, jadi ${subjects.length} mapel butuh minimal ${subjects.length}× per minggu.`
+            : "Jumlah pertemuan per minggu. Satu pertemuan untuk satu mata pelajaran."
+        }
       >
         <Controller
           control={control}
@@ -87,6 +111,7 @@ function StepKebutuhanBelajar() {
                   key={option.value}
                   value={option.value}
                   label={option.label}
+                  disabled={Number(option.value) < minFrequency}
                   ref={i === 0 ? field.ref : undefined}
                   aria-invalid={errors.frequency ? true : undefined}
                 />

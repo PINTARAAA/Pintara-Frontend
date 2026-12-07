@@ -171,7 +171,8 @@ export async function submitAttendance(
         held: true,
         actualStart: input.actualStart,
         actualEnd: input.actualEnd,
-        studentPresent: input.studentPresent,
+        /* Sesi terlaksana berarti siswa hadir; form tidak menanyakannya */
+        studentPresent: true,
         topic: input.topic.trim(),
         notes: input.notes.trim(),
         ...(input.attachment && { attachment: input.attachment }),

@@ -6,6 +6,7 @@ import { httpClient, isApiError } from "@/lib/api"
 import type { BillStatus } from "@/types/tagihan"
 import type {
   FinanceSummary,
+  ManualMethod,
   ManualPaymentInput,
   ReportFile,
   ReportInput,
@@ -29,7 +30,12 @@ import type {
  * Tambahkan ?unduh=gagal pada layar laporan untuk menguji "Gagal dibuat".
  */
 
-export const MANUAL_METHODS = ["Tunai di LBB", "Transfer bank"] as const
+/*
+ * Pembayaran tagihan manual selalu tunai di LBB (kesepakatan tim: wali
+ * membayar langsung ke pengelola). "Transfer bank" tetap ada di tipe
+ * ManualMethod untuk riwayat lama.
+ */
+export const MANUAL_METHOD = "Tunai di LBB" satisfies ManualMethod
 
 /* ---------- Turunan ---------- */
 
@@ -46,6 +52,23 @@ export const billRemaining = (bill: Pick<StudentBill, "items" | "payments">) =>
 
 export const billSessions = (bill: Pick<StudentBill, "items">) =>
   bill.items.reduce((sum, i) => sum + i.sessions, 0)
+
+/*
+ * Transaksi Midtrans wali yang masih berlangsung (status "menunggu" dan
+ * belum lewat batas waktu). Selama ada, pembayaran manual tidak boleh
+ * dicatat: BE belum membatalkan transaksi itu, sehingga bila wali tetap
+ * menyelesaikannya dana tertarik dua kali (BE-1, .docs/api-docs.md).
+ */
+export function pendingGatewayPayment(bill: Pick<StudentBill, "payments">) {
+  const now = Date.now()
+  return (
+    bill.payments.find(
+      (p) =>
+        p.status === "menunggu" &&
+        (!p.expiresAt || p.expiresAt.getTime() > now)
+    ) ?? null
+  )
+}
 
 export function billStatus(
   bill: Pick<StudentBill, "items" | "payments">
@@ -119,6 +142,15 @@ export const studentBillQuery = (id: string) =>
   queryOptions({
     queryKey: ["laporan-keuangan", "tagihan-detail", id],
     queryFn: () => getStudentBill(id),
+    /*
+     * Data harus segar karena wali bisa memulai pembayaran Midtrans kapan
+     * saja: cek ulang tiap 10 detik selama ada transaksi menunggu, tiap 30
+     * detik di luar itu.
+     */
+    refetchInterval: (query) =>
+      query.state.data && pendingGatewayPayment(query.state.data)
+        ? 10_000
+        : 30_000,
   })
 
 /* Unggahan bukti (maks. 5 MB) butuh waktu lebih lama dari batas umum 15 detik */
