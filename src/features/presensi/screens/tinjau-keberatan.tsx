@@ -5,6 +5,7 @@ import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
 import {
+  AttachmentPreview,
   DetailScreen,
   StatusBadge,
   Button,
@@ -32,15 +33,15 @@ import {
 import type { TutorSession } from "@/types/presensi"
 
 import { formatLongDate } from "@/features/presensi/lib"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, resolveFileUrl } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 /*
  * P6 · Tinjau Keberatan · Figma "Verifikasi Presensi / Tinjau keberatan"
  *
  * Ringkasan sesi (badge Keberatan) → Keberatan wali (pengaju · waktu +
- * kutipan) → Data dari tutor (waktu · kehadiran · materi · klarifikasi
- * tutor, temuan #47) → Koreksi waktu
+ * kutipan) → Data dari tutor (waktu · materi · catatan · dokumentasi ·
+ * klarifikasi tutor, temuan #47) → Koreksi waktu
  * pelaksanaan (Mulai · Selesai) → Catatan koreksi (wajib, maks. 500).
  * Bilah aksi: Sesuai Tutor (data tutor dipertahankan) · Simpan Koreksi.
  * Keduanya mengembalikan presensi ke "Siap diverifikasi".
@@ -242,6 +243,26 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   {record.topic}
                 </SummaryRow>
               )}
+              {record.notes && (
+                <SummaryRow label="Catatan" labelClassName="w-[104px]">
+                  {record.notes}
+                </SummaryRow>
+              )}
+              {/* Bukti dari tutor untuk dibandingkan dengan keberatan wali */}
+              <SummaryRow label="Dokumentasi" labelClassName="w-[104px]">
+                {record.attachment ? (
+                  <AttachmentPreview
+                    name={record.attachment.name}
+                    src={
+                      record.attachment.url
+                        ? resolveFileUrl(record.attachment.url)
+                        : null
+                    }
+                  />
+                ) : (
+                  "Tidak ada"
+                )}
+              </SummaryRow>
             </dl>
             {/* Temuan #47: klarifikasi tutor atas keberatan */}
             <div className="mt-ns-l gap-ns-2xs border-grayscale-border-default pt-ns-l flex flex-col border-t leading-normal">

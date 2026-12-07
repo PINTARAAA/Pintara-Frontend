@@ -14,13 +14,14 @@ import { resolveFileUrl } from "@/lib/api"
 import { formatDateTime } from "@/lib/format"
 
 /*
- * Kartu bersama Detail Sesi (W5) dan Riwayat Les / Detail sesi (W7):
+ * Kartu bersama Detail Sesi (W5), Riwayat Les / Detail sesi (W7), dan
+ * Ajukan Keberatan:
  * catatan tutor + lampiran, dan ulasan wali (bintang 20px + komentar).
  *
  * Lampiran: bila BE mengirim `attachment.url` (TL-24), dokumentasi tutor
- * tampil sebagai gambar (atau PDF dengan tombol Lihat) lewat
- * AttachmentPreview, sama seperti Detail Presensi tutor. Tanpa url
- * (respons BE saat ini) hanya nama berkas yang ditampilkan.
+ * tampil sebagai gambar (atau PDF dengan tombol Buka ke tab baru) lewat
+ * AttachmentPreview, sama seperti Detail Presensi tutor. Tanpa url hanya
+ * nama berkas yang ditampilkan. Dipakai juga di Ajukan Keberatan.
  */
 type Attachment = { name: string; url?: string }
 

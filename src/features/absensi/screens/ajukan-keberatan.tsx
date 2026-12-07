@@ -21,6 +21,7 @@ import {
   sessionQuery,
   submitObjection,
 } from "@/features/absensi/api"
+import { NotesCard } from "@/features/absensi/components"
 import type { AttendanceSession } from "@/types/absensi"
 import { formatSessionTitle } from "@/features/absensi/lib"
 import { useGoBack } from "@/hooks"
@@ -170,6 +171,9 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
             · Kehadiran tutor: {session.tutorAttendance}
           </p>
         </div>
+
+        {/* Catatan & dokumentasi tutor sebagai rujukan saat menulis alasan */}
+        <NotesCard session={session} title="Catatan & dokumentasi tutor" />
 
         <p className="text-subtitle leading-normal text-grayscale-text-body">
           Jelaskan bagian data kehadiran yang tidak sesuai. Pengelola LBB akan
