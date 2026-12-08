@@ -6,7 +6,6 @@
     "types": ["bun"],
     "skipLibCheck": true,
 
-    /* Skrip dev dijalankan langsung oleh bun */
     "module": "esnext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
@@ -14,7 +13,6 @@
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Linting */
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
