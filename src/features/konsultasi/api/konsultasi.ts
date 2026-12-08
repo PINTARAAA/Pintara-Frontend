@@ -8,16 +8,6 @@ import type {
   ConsultationUpdate,
 } from "@/types/konsultasi"
 
-/*
- * Konsultasi calon wali (temuan #44) · endpoint pengelola:
- *   getConsultations()            → GET   /pengelola/konsultasi
- *   updateConsultation(id, input) → PATCH /pengelola/konsultasi/:id
- *   createConsultationAccount(id) → POST  /pengelola/konsultasi/:id/akun
- *
- * BE belum punya GET detail, jadi layar detail memilih dari daftar (semua
- * status sekaligus, terbaru dulu). Daftarnya kecil dan tab menghitung
- * jumlah per status dari hasil yang sama.
- */
 export async function getConsultations(): Promise<Consultation[]> {
   const { data } = await httpClient.get<Consultation[]>("/pengelola/konsultasi")
   return data
@@ -43,13 +33,6 @@ export async function updateConsultation(
   return data
 }
 
-/*
- * Buat akun wali dari konsultasi; password sementara dikirim lewat
- * `credentialDelivery` (temuan #36). Error:
- *   422 VALIDATION_ERROR field "email" → konsultasi belum punya email
- *   409 duplicate_field                → email sudah dipakai akun lain
- *   409 already_processed              → akun sudah dibuat (details.accountId)
- */
 export async function createConsultationAccount(
   id: string,
 ): Promise<ConsultationAccountResult> {
@@ -62,7 +45,6 @@ export async function createConsultationAccount(
 export const isDuplicateEmailError = (error: unknown) =>
   isApiError(error) && error.serverCode === "duplicate_field"
 
-/* ID akun yang sudah dibuat dari 409 already_processed; null untuk error lain */
 export function existingAccountOf(error: unknown): string | null {
   if (!isApiError(error) || error.serverCode !== "already_processed")
     return null
@@ -73,7 +55,6 @@ export function existingAccountOf(error: unknown): string | null {
 export const isMissingEmailError = (error: unknown) =>
   isApiError(error) && error.code === "validation"
 
-/* Urutan tab dan label singkatnya */
 export const CONSULTATION_TABS: {
   value: ConsultationStatus
   label: string
@@ -84,7 +65,6 @@ export const CONSULTATION_TABS: {
   { value: "ditutup", label: "Ditutup" },
 ]
 
-/* "SMP · Matematika, IPA · Bangkalan" — bagian kosong dilewati */
 export const needsSummary = (c: Consultation) =>
   [c.studentLevel, c.subjects.join(", "), c.district]
     .filter(Boolean)
