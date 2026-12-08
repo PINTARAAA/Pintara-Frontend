@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from "react-router"
 
 import {
   AlertBanner,
-  Link as TextLink,
+  AttachmentPreview,
   DetailScreen,
   StatusBadge,
   Button,
@@ -37,9 +37,9 @@ import type { Bill, Payment } from "@/types/tagihan"
  * Data dari GET /wali/pembayaran/:trxId ({ payment, bill }).
  *
  * Kartu ringkas (nominal, status transaksi, waktu bayar) → "Rincian
- * Transaksi" (nomor, waktu, metode, [dicatat oleh], [bukti]) → "Tagihan"
- * (periode, invoice · siswa, total, [sisa setelah transaksi], status
- * tagihan sekarang). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
+ * Transaksi" (nomor, metode, [dicatat oleh], [thumbnail bukti]) →
+ * "Tagihan" (periode + badge status, invoice · siswa, total, [sisa setelah
+ * transaksi], sisa saat ini). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
  * transaksi berhasil). Kuitansi PDF dibuat di FE (lib/receipt-pdf.ts) dari
  * data layar ini, bukan dari GET /wali/pembayaran/:trxId/kuitansi.
  *
@@ -197,24 +197,19 @@ function TransactionSection({ payment }: { payment: Payment }) {
               : "Pembayaran di aplikasi"}
           </SummaryRow>
         )}
-        {payment.proof && (
-          <SummaryRow label="Bukti" align="between">
-            <TextLink
-              size="sm"
-              className="break-all"
-              render={
-                <a
-                  href={payment.proof.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              {payment.proof.name || "Lihat bukti"}
-            </TextLink>
-          </SummaryRow>
-        )}
       </dl>
+      {payment.proof && (
+        <div className="flex flex-col gap-ns-s pt-ns-2xs">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
+            Bukti pembayaran
+          </p>
+          <AttachmentPreview
+            variant="thumbnail"
+            name={payment.proof.name || "Bukti pembayaran"}
+            src={payment.proof.url}
+          />
+        </div>
+      )}
     </CardSection>
   )
 }
