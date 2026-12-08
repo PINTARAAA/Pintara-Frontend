@@ -3,14 +3,6 @@ import { Link } from "react-router"
 
 import { cn } from "@/lib/styles"
 
-/*
- * HeroCard · kartu utama beranda (Figma: "Next session" Wali, "Les
- * berikutnya" Tutor, "Hari ini" Pengelola).
- * Primary/Surface/default, padding 20, radius 12, gap 16, teks putih:
- *   eyebrow (Caption/Bold) + pil (Primary/Surface/darker) ·
- *   judul (H4/Bold) + subjudul · garis Primary/Surface/lighter · footer.
- * Jika `to` diisi, seluruh kartu menjadi tautan.
- */
 function HeroCard({
   eyebrow,
   badge,
@@ -27,7 +19,6 @@ function HeroCard({
   subtitle?: React.ReactNode
   footer?: React.ReactNode
   to?: string
-  /* Nama aksesibel bila kartu berupa tautan */
   label?: string
   className?: string
 }) {
@@ -74,7 +65,6 @@ function HeroCard({
   )
 }
 
-/* Baris di bawah garis HeroCard: avatar/ikon + judul + keterangan */
 function HeroCardRow({
   leading,
   title,

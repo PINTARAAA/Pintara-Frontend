@@ -29,16 +29,6 @@ import {
 import { cn } from "@/lib/styles"
 import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
 
-/*
- * Beranda Pengelola LBB · Figma PINTARA → UI Screen → Pengelola → P1 · Beranda
- *
- * Mobile (< lg, frame "Pengelola / Beranda"): kartu "Hari ini", Perlu
- *   tindakan, Tagihan bulan ini — ditumpuk satu kolom.
- * Desktop (≥ lg, frame "Pengelola / Beranda (Desktop)"): halaman putih,
- *   kolom utama berisi Perlu tindakan (tombol aksi langsung) dan Hari ini
- *   (tiga angka + pengingat); kolom samping bergaris kiri berisi ringkasan
- *   tagihan. Kedua versi dirender terpisah agar tampilan mobile tidak berubah.
- */
 function PengelolaDashboard() {
   const query = useQuery(pengelolaDashboardQuery())
   const unread = usePengelolaUnreadNotifications()
@@ -48,7 +38,6 @@ function PengelolaDashboard() {
     <TabScreen
       subtitle={formatGreeting()}
       title={data?.admin.name ?? <Skeleton className="h-6 w-48" />}
-      /* Tema diatur di Lainnya → Tampilan (mobile) dan sidebar (desktop) */
       action={<NotificationButton to="/pengelola/notifikasi" unread={unread} />}
       className={data ? "lg:bg-grayscale-surface-default" : undefined}
     >

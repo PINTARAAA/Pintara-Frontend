@@ -2,18 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * EmptyNote · isi kosong untuk satu bagian Beranda (mis. "Jadwal
- * berikutnya", "Riwayat sesi").
- *
- * Polanya sama dengan "Semua beres" di Perlu tindakan (TaskList /
- * TaskActionList) dan memakai bahasa visual Data state kosong: ikon Primary
- * di lingkaran Primary/Surface/subtitle, judul tebal, deskripsi.
- *   variant="card"  (mobile) : kotak bergaris radius md, padding 16/12,
- *     ikon 40, judul Subtitle/Bold, deskripsi Caption (= TaskList).
- *   variant="plain" (desktop): garis atas Border/default, padding 16, ikon
- *     40, judul Body/Bold, deskripsi Subtitle (= TaskActionList).
- */
 function EmptyNote({
   icon,
   title,

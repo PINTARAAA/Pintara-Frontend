@@ -11,7 +11,6 @@ import {
 
 import type { TaskIcon } from "@/types/dashboard"
 
-/* Ikon tiap jenis tugas "Perlu tindakan" */
 export const TASK_ICONS: Record<TaskIcon, LucideIcon> = {
   clipboard: ClipboardCheckIcon,
   alert: TriangleAlertIcon,

@@ -7,25 +7,6 @@ import type { DashboardTask } from "@/types/dashboard"
 import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * TaskActionList · "Perlu tindakan" versi desktop.
- *
- * Tiap baris: ikon dalam lingkaran, judul + deskripsi, jumlah/nominal tebal
- * di kanan, lalu tombol aksi. Tanpa kotak bergaris — pemisah antar baris
- * berupa garis tipis.
- *
- * appearance="pengelola" (Figma P1 · Beranda (Desktop)): ikon Primary,
- *   jumlah H4, tombol secondary berlebar tetap agar kolom angka sejajar.
- *   Tugas bertipe "alert" memakai warna peringatan.
- * appearance="wali" (Figma W1 · Beranda (Desktop)): ikon di latar
- *   Grayscale/Surface/subtitle, nominal Body/Bold, garis Border/default,
- *   baris 16px, tombol selebar label. Tugas `urgent` (mis. tagihan lewat
- *   jatuh tempo) tampil paling atas: ikon Semantic/Error, tombol primary.
- * appearance="tutor" (Figma T1 · Beranda (Desktop)): baris seperti wali,
- *   ikon Primary/Surface/subtitle (alert: peringatan), tanpa pengurutan.
- * `highlight` tampil tebal Semantic/Error setelah deskripsi. Tombol primary
- * untuk tugas `urgent` atau `primary`, selain itu secondary.
- */
 function TaskActionList({
   tasks,
   appearance = "pengelola",
@@ -40,7 +21,6 @@ function TaskActionList({
   className?: string
 }) {
   const wali = appearance === "wali"
-  /* Wali & tutor: baris 16px, garis Border/default, tombol selebar label */
   const roomy = appearance !== "pengelola"
   const divider = roomy
     ? "border-grayscale-border-default"
@@ -60,7 +40,6 @@ function TaskActionList({
     )
   }
 
-  /* Wali: tugas mendesak didahulukan (urutan lain tetap) */
   const sorted = wali
     ? [...tasks].sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent))
     : tasks
@@ -97,7 +76,6 @@ function TaskActionList({
             <div
               className={cn(
                 "flex min-w-0 flex-1 flex-col leading-normal",
-                /* Wali & tutor: Figma 2px, dilonggarkan ke 4px agar judul tidak menempel */
                 roomy ? "gap-ns-2xs" : "gap-ns-s"
               )}
             >

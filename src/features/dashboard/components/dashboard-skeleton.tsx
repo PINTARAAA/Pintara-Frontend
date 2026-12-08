@@ -1,9 +1,5 @@
 import { Skeleton } from "@/components"
 
-/*
- * Kerangka saat beranda dimuat. Bentuknya mengikuti tata letak asli
- * (kartu utama + dua bagian daftar) agar tidak ada lompatan layout.
- */
 function SkeletonListCard({ rows = 2 }: { rows?: number }) {
   return (
     <div className="flex flex-col gap-ns-m">
