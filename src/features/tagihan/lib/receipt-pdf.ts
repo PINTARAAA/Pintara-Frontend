@@ -6,29 +6,14 @@ import type { PaymentResult } from "@/types/tagihan"
 
 import { formatPeriod } from "./format"
 
-/*
- * Kuitansi PDF dibuat di FE (A5 tegak) dari data GET /wali/pembayaran/:trxId,
- * menggantikan PDF polos dari GET /wali/pembayaran/:trxId/kuitansi.
- *
- * Susunan: kop biru (PINTARA · nomor kuitansi) → status + tanggal bayar →
- * "Rincian transaksi" (label kiri, nilai kanan) → "Rincian biaya" (tabel
- * mapel · sesi · tarif · subtotal, lalu total, dibayar sebelumnya, dibayar
- * transaksi ini, sisa) → kotak "Jumlah dibayar" + terbilang → catatan kaki.
- *
- * jsPDF dimuat dinamis supaya hanya diunduh saat wali menekan Unduh
- * Kuitansi. Font standar Helvetica (WinAnsi): hindari karakter di luar
- * Latin-1 selain "·" dan "–".
- */
-
 type Rgb = [number, number, number]
 
-/* Warna dari src/styles/tokens.css (tema terang) */
-const PRIMARY: Rgb = [37, 87, 214] // primary-500
-const PRIMARY_SOFT: Rgb = [238, 241, 254] // antara primary-100 dan putih
+const PRIMARY: Rgb = [37, 87, 214]
+const PRIMARY_SOFT: Rgb = [238, 241, 254]
 const TITLE: Rgb = [17, 17, 17]
-const CAPTION: Rgb = [65, 93, 131] // neutral-800
-const BORDER: Rgb = [221, 229, 241] // neutral-500
-const SURFACE: Rgb = [243, 246, 251] // neutral-300
+const CAPTION: Rgb = [65, 93, 131]
+const BORDER: Rgb = [221, 229, 241]
+const SURFACE: Rgb = [243, 246, 251]
 const SUCCESS: Rgb = [22, 163, 74]
 const SUCCESS_SOFT: Rgb = [232, 246, 237]
 const WHITE: Rgb = [255, 255, 255]
@@ -42,8 +27,6 @@ const FOOTER_SPACE = 22
 
 const dateTime = (date: Date) =>
   format(date, "d MMMM yyyy, HH.mm", { locale: localeId })
-
-/* ---------- Terbilang ---------- */
 
 const UNITS = [
   "",
@@ -82,14 +65,11 @@ function spell(n: number): string {
   )
 }
 
-/* 300000 → "Tiga ratus ribu rupiah" */
 export function terbilang(amount: number) {
   const n = Math.max(0, Math.round(amount))
   const words = n === 0 ? "nol" : spell(n)
   return `${words.charAt(0).toUpperCase()}${words.slice(1)} rupiah`
 }
-
-/* ---------- PDF ---------- */
 
 export function receiptFileName(result: PaymentResult) {
   return `Kuitansi_${result.payment.number ?? result.payment.id}.pdf`
@@ -115,14 +95,12 @@ export async function buildReceiptPdf(result: PaymentResult) {
   }
 
   let y = 0
-  /* Halaman baru bila blok setinggi `height` tidak muat */
   const ensure = (height: number) => {
     if (y + height <= PAGE_H - FOOTER_SPACE) return
     doc.addPage()
     y = MARGIN
   }
 
-  /* Kop */
   doc.setFillColor(...PRIMARY).rect(0, 0, PAGE_W, 26, "F")
   color(WHITE)
   font(17, "bold").text("PINTARA", MARGIN, 12.5)
@@ -131,7 +109,6 @@ export async function buildReceiptPdf(result: PaymentResult) {
   font(8).text(number, RIGHT, 18.5, { align: "right" })
   y = 35
 
-  /* Status transaksi + tanggal bayar */
   const status = "PEMBAYARAN BERHASIL"
   font(7.5, "bold")
   const chipW = doc.getTextWidth(status) + 8
@@ -153,7 +130,6 @@ export async function buildReceiptPdf(result: PaymentResult) {
     y += 1
   }
 
-  /* Rincian transaksi */
   sectionTitle("Rincian transaksi")
   const details: [string, string][] = [
     ["Nomor transaksi", number],
@@ -177,7 +153,6 @@ export async function buildReceiptPdf(result: PaymentResult) {
   }
   y += 7
 
-  /* Rincian biaya */
   sectionTitle("Rincian biaya")
   const col = {
     subject: MARGIN + 2,
@@ -244,7 +219,6 @@ export async function buildReceiptPdf(result: PaymentResult) {
   })
   y += 6
 
-  /* Jumlah dibayar + terbilang */
   font(8, "italic")
   const words: string[] = doc.splitTextToSize(
     `Terbilang: ${terbilang(payment.amount)}`,
@@ -262,7 +236,6 @@ export async function buildReceiptPdf(result: PaymentResult) {
   font(8, "italic").text(words, MARGIN + 5, y + 19.5)
   y += boxH
 
-  /* Catatan kaki di setiap halaman */
   const pages = doc.getNumberOfPages()
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page)
@@ -286,7 +259,6 @@ export async function buildReceiptPdf(result: PaymentResult) {
   return doc
 }
 
-/* Buat lalu unduh kuitansi */
 export async function downloadReceipt(result: PaymentResult) {
   const doc = await buildReceiptPdf(result)
   doc.save(receiptFileName(result))

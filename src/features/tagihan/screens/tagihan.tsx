@@ -54,21 +54,6 @@ import { useExpandable } from "@/hooks"
 import { cn } from "@/lib/styles"
 import type { Bill, BillsOverview, Payment } from "@/types/tagihan"
 
-/*
- * W6 · Tagihan (tab) · Figma "Tagihan / Daftar", "Tagihan / Kosong" dan
- * "Tagihan / Riwayat pembayaran".
- *
- * Tab "Tagihan": kartu "Segera dibayar" (tagihan paling mendesak: sisa,
- * peringatan jatuh tempo, tombol bayar) · "Tagihan lain" · catatan.
- * Tab "Riwayat Pembayaran": transaksi dikelompokkan per bulan.
- * Tab aktif disimpan di ?tab=riwayat.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header
- * "Tagihan" (lonceng di sidebar), Tabs 400px dengan jumlah tagihan aktif.
- * Tab Tagihan: "Segera dibayar" di kolom utama, "Tagihan lain" + catatan di
- * kolom samping 400px (jarak 40). Riwayat: satu kolom maks. 760px.
- * Kosong: kartu Data state 480px di tengah halaman.
- */
 type TabValue = "tagihan" | "riwayat"
 
 function Tagihan() {
@@ -103,7 +88,6 @@ function Tagihan() {
           <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-100">
             <TabsTrigger value="tagihan">
               Tagihan
-              {/* Jumlah tagihan aktif: hanya desktop (Figma "Daftar (Desktop)") */}
               {activeBills > 0 && (
                 <TabsCount className="max-lg:hidden">{activeBills}</TabsCount>
               )}
@@ -122,8 +106,6 @@ function Tagihan() {
     </Tabs>
   )
 }
-
-/* ---------- Tab Tagihan ---------- */
 
 function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
   if (query.isPending) {
@@ -154,20 +136,11 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
     )
   }
 
-  /*
-   * Tagihan dari lebih dari satu anak: nama depan anak ikut tampil agar dua
-   * "Tagihan Desember" bisa dibedakan tanpa dibuka (sama seperti Absensi).
-   */
   const multipleStudents =
     new Set([priority, ...others].map((bill) => bill.studentName)).size > 1
   const studentOf = (bill: Bill) =>
     multipleStudents ? firstName(bill.studentName) : undefined
 
-  /*
-   * Mobile: satu kolom (Segera dibayar · Tagihan lain · catatan). Desktop:
-   * Segera dibayar di kolom kiri membentang dua baris; Tagihan lain dan
-   * catatan mengisi kolom kanan 400px.
-   */
   return (
     <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
       <DashboardSection title="Segera dibayar" className="wide:row-span-2">
@@ -201,16 +174,6 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
   )
 }
 
-/*
- * Kartu "Priority bill": padding 20, gap 16. Header (periode + badge, no.
- * invoice · siswa) · sisa tagihan H3 · rincian biaya (item per mapel, total,
- * sudah dibayar) · "Sesi sudah berjalan" (akordion daftar sesi) · pil jatuh tempo (Secondary/Surface/subtitle bila lewat) ·
- * Bayar (Primary, langsung memulai pembayaran penuh).
- *
- * Masukan meeting: rincian dari halaman Detail Tagihan digabung ke kartu ini
- * agar wali tidak perlu membuka halaman lain, dan tautan "Lihat rincian"
- * dihapus. Halaman detail tetap ada untuk "Tagihan lain" dan notifikasi.
- */
 function PriorityBill({ bill }: { bill: Bill }) {
   const remaining = remainingOf(bill)
   const overdue = daysUntilDue(bill) < 0
@@ -261,8 +224,6 @@ function PriorityBill({ bill }: { bill: Bill }) {
   )
 }
 
-/* ---------- Tab Riwayat Pembayaran ---------- */
-
 function PaymentsPanel() {
   const query = useQuery(paymentsQuery())
 
@@ -294,7 +255,6 @@ function PaymentsPanel() {
     )
   }
 
-  /* Kelompokkan per bulan transaksi: "November 2026" */
   const groups = new Map<string, Payment[]>()
   for (const payment of query.data) {
     const key = formatPeriod(payment.createdAt)
@@ -304,13 +264,8 @@ function PaymentsPanel() {
   return <PaymentGroups groups={[...groups]} />
 }
 
-/* Bulan yang tampil sebelum "Tampilkan bulan sebelumnya" */
 const MONTHS_PREVIEW = 3
 
-/*
- * Riwayat ringkas: 3 bulan terbaru, tiap bulan 5 transaksi pertama +
- * "Lihat selengkapnya"; bulan lebih lama dibuka lewat tombol di bawah.
- */
 function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
   const months = useExpandable(groups, MONTHS_PREVIEW)
   return (
