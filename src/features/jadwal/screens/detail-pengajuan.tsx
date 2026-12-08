@@ -44,28 +44,12 @@ import type {
   ChangeRole,
 } from "@/types/jadwal"
 
-/*
- * Detail pengajuan perubahan jadwal untuk wali (W4) dan tutor (T5).
- * Belum ada frame khusus di Figma, jadi layar ini menyusun kartu dari frame
- * "Pengajuan terkirim": Ringkasan · Alasan · Progres.
- *
- * Konfirmasi dua arah (BE feat/schedule-confirmation-bruno): setelah
- * Pengelola LBB setuju, pihak lawan pengaju (tutor untuk pengajuan wali,
- * wali untuk pengajuan tutor) menyetujui atau menolak di sini, dengan
- * catatan untuk pengaju (wajib bila menolak). Jadwal baru berlaku saat ia
- * setuju.
- *
- * Desktop (≥ lg): mengikuti pola W3 Status Pendaftaran (desktop) — Page
- * header (kembali, judul, keterangan mapel · status · tanggal), kartu
- * Progres di kolom utama dan Ringkasan + Alasan 380px di kanan.
- */
 const NOTE_MAX = 300
 
 type ScreenConfig = {
   viewer: ChangeRole
   backTo: string
   backLabel: string
-  /* changeRequestQuery dan tutorChangeRequestQuery berbentuk sama */
   query: typeof changeRequestQuery
   confirm: (id: string, input: ChangeConfirmationInput) => Promise<ChangeRequest>
 }
@@ -130,10 +114,6 @@ function ChangeRequestScreen({ config }: { config: ScreenConfig }) {
         )
       ) : request ? (
         <>
-          {/*
-           * Mobile: urutan DOM (konfirmasi · ringkasan · alasan · progres).
-           * Desktop: progres di kolom kiri membentang; ringkasan + alasan kanan.
-           */}
           {needsConfirmation && (
             <ConfirmationPanel request={request} config={config} />
           )}
@@ -166,11 +146,6 @@ function ChangeRequestScreen({ config }: { config: ScreenConfig }) {
   )
 }
 
-/*
- * Kartu konfirmasi: info dampak, catatan untuk pengaju, Tolak · Setujui.
- * Setelah berhasil, data pengajuan diperbarui di tempat (progres menunjukkan
- * hasilnya) dan jadwal/notifikasi dimuat ulang.
- */
 function ConfirmationPanel({
   request,
   config,
@@ -222,10 +197,6 @@ function ConfirmationPanel({
     },
   })
 
-  /*
-   * BE menerima `note` opsional, tetapi pengaju perlu tahu alasan penolakan
-   * (mis. usulan jam lain), jadi FE mewajibkannya saat menolak.
-   */
   const reject = () => {
     if (!note.trim()) {
       setNoteMissing(true)

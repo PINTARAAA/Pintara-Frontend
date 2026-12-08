@@ -10,11 +10,6 @@ import { cn } from "@/lib/styles"
 import type { Routine } from "@/types/jadwal"
 import type { Registration } from "@/types/pendaftaran"
 
-/*
- * Empty state Jadwal Les (wali) · Figma PINTARA → UI Screen → Wali Murid →
- * W4 · "Jadwal Les / Kosong" dan "Jadwal Les / Kosong - Minggu ini".
- */
-
 type StepState = "done" | "current" | "upcoming"
 type Step = {
   title: string
@@ -23,7 +18,6 @@ type Step = {
   icon: React.ReactNode
 }
 
-/* Tiga langkah menuju jadwal les, dari status pendaftaran terbaru */
 function registrationSteps(registration: Registration): Step[] {
   const verified = registration.stage !== "menunggu_verifikasi"
   const matched = registration.match != null
@@ -109,19 +103,11 @@ function ProgressStep({ step }: { step: Step }) {
   )
 }
 
-/*
- * "Jadwal Les / Kosong": anak belum punya jadwal rutin. Satu kartu berisi
- * ikon Calendar di lingkaran 64px, judul + deskripsi, progres 3 langkah dari
- * status pendaftaran (bila ada), dan tombol Secondary ke status pendaftaran.
- * Desktop: kartu selebar kolom konten, isi di tengah maks 440px, tombol
- * tidak selebar penuh.
- */
 function NoScheduleCard({
   studentName,
   registration,
 }: {
   studentName: string
-  /* Pendaftaran milik anak ini (berjalan, atau ditolak); null bila tidak ada */
   registration: Registration | null
 }) {
   const steps =
@@ -167,7 +153,6 @@ function NoScheduleCard({
           </ol>
         )}
 
-        {/* Tanpa `id` halaman status membuka pendaftaran terbaru wali, yang bisa milik anak lain */}
         {registration && (
           <Button
             variant="secondary"
@@ -189,11 +174,6 @@ function NoScheduleCard({
 
 type NextSession = { subject: string; start: Date }
 
-/*
- * Perkiraan sesi terdekat setelah minggu yang ditampilkan, dari jadwal rutin.
- * `weekEnd` dari BE eksklusif (00.00 hari ke-8), jadi hari itu masih dihitung.
- * Hanya cadangan: sesi yang dipindah "sekali" tidak terlihat di jadwal rutin.
- */
 function nextSessionAfter(routines: Routine[], weekEnd: Date) {
   const after = new Date(weekEnd.getTime() - 1)
   return routines
@@ -204,10 +184,6 @@ function nextSessionAfter(routines: Routine[], weekEnd: Date) {
     .sort((a, b) => a.start.getTime() - b.start.getTime())[0]
 }
 
-/*
- * "Jadwal Les / Kosong - Minggu ini": ada jadwal rutin tapi tidak ada sesi
- * minggu ini. Kartu ringkas: ikon 22px di lingkaran 44px + "Les berikutnya".
- */
 function NoSessionThisWeek({
   routines,
   weekEnd,
@@ -215,10 +191,6 @@ function NoSessionThisWeek({
 }: {
   routines: Routine[]
   weekEnd: Date
-  /*
-   * Sesi nyata berikutnya dari BE. `undefined` = masih dimuat (baris
-   * disembunyikan); `null` = tidak tersedia, pakai perkiraan dari rutin.
-   */
   nextSession?: NextSession | null
 }) {
   const next =

@@ -28,23 +28,11 @@ import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 
-/*
- * W4 · Jadwal Les / Detail · kartu judul (mapel · hari, jam · sejak),
- * kartu "Informasi les" (Tutor · Lokasi · Sesi berikutnya, label 104px),
- * catatan, dan bilah aksi "Ajukan Perubahan Jadwal" (Secondary).
- * Bila sudah ada pengajuan yang diproses, tampil banner info dan tombol
- * mengarah ke pengajuan tersebut (satu pengajuan aktif per jadwal).
- *
- * Desktop (≥ lg, frame "Detail (Desktop)"): Page header — kembali "Jadwal
- * Les", judul "Mapel · setiap Hari" (H3), keterangan jam · sejak, tombol
- * aksi di kanan; kartu judul disembunyikan. Isi selebar 720px, gap 16.
- */
 function DetailJadwal() {
   const { routineId = "" } = useParams()
   const navigate = useNavigate()
   const query = useQuery(routineQuery(routineId))
   const routine = query.data
-  /* Lanjutan #49: pengajuan berhenti/cuti yang menunggu untuk jadwal ini */
   const stops = useQuery(stopRequestsQuery(routine?.studentId ?? ""))
   const pendingStop = stops.data?.find(
     (r) =>
@@ -167,7 +155,6 @@ function DetailJadwal() {
             </p>
           )}
 
-          {/* Temuan #49 · Figma "Detail - Ada pengajuan cuti" */}
           {pendingStop ? (
             <AlertBanner
               status="info"

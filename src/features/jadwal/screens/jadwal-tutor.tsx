@@ -18,16 +18,6 @@ import { formatWeekRange, joinDays } from "@/features/jadwal/lib";
 import { formatTimeRange, formatWeekdayDate } from "@/lib/format";
 import { cn } from "@/lib/styles";
 
-/*
- * T5 · Jadwal (tab tutor) · Figma "Jadwal / Tutor".
- *
- * Pil minggu ("24–30 Nov 2026", 7 hari mulai hari ini; pilih hingga 3
- * minggu ke depan) → satu seksi per hari yang ada les ("Hari ini · Selasa,
- * 24 Nov") berisi List item mapel · siswa, jam · alamat (ketuk → detail)
- * → catatan hari tanpa les. Minggu terpilih disimpan di ?minggu=0..3.
- * Desktop (Figma "Jadwal / Tutor (Desktop)"): Page header "Jadwal" dengan
- * pil minggu di kanan; seksi hari satu kolom selebar 760px.
- */
 const dayTitle = (date: Date) =>
   isToday(date)
     ? `Hari ini · ${formatWeekdayDate(date)}`
@@ -92,7 +82,6 @@ function JadwalTutor() {
             query.isPlaceholderData && "opacity-60",
           )}
         >
-          {/* Desktop: pil minggu pindah ke kanan Page header */}
           <div className="lg:hidden">{weekPill()}</div>
 
           {data.days.length > 0 ? (

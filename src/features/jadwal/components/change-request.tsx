@@ -13,7 +13,6 @@ import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/* Kartu "Ringkasan pengajuan": Dari · Menjadi · Berlaku (label 104px) */
 function ChangeSummaryCard({
   request,
   className,
@@ -46,12 +45,6 @@ function ChangeSummaryCard({
   )
 }
 
-/*
- * Kartu "Progres pengajuan": Pengajuan dikirim → Ditinjau Pengelola LBB →
- * Konfirmasi pihak lawan (tutor bila diajukan wali, wali bila diajukan
- * tutor) → Jadwal baru berlaku. Ditolak menampilkan siapa yang menolak dan
- * catatannya. `viewer` mengganti nama pihak dengan "Anda".
- */
 const ROLE_NAME: Record<ChangeRole, string> = { wali: "wali", tutor: "tutor" }
 
 function ChangeProgressCard({
@@ -75,7 +68,6 @@ function ChangeProgressCard({
   }[status]
   const stateOf = (index: number) =>
     index < step ? "done" : index === step ? "current" : "upcoming"
-  /* Ditolak pihak lawan bila konfirmasinya tercatat; selain itu oleh pengelola */
   const rejectedByCounterpart =
     status === "ditolak" && request.confirmations[counterpart] !== null
   const confirmedAt = request.confirmations[counterpart]
