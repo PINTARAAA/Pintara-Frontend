@@ -4,18 +4,6 @@ import { CircleCheckIcon, ChevronDownIcon } from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Komponen landing page · Figma PINTARA → Components → 07 · Landing
- *
- * FeatureCard : ikon dalam tile 48 (Primary/Surface/subtitle), judul
- *               Headline/Bold, deskripsi Body subtitle. Desktop grid 3
- *               kolom, mobile 1 kolom lebar penuh.
- * Step        : nomor dalam lingkaran 48 (Primary), judul, deskripsi.
- * CheckItem   : ikon CheckCircle 20 (Primary) + label Body.
- * FaqList     : accordion; item terbuka = border Primary + jawaban.
- * SectionHeader: eyebrow (huruf kapital, Primary) + judul + deskripsi.
- */
-
 function FeatureCard({
   icon,
   title,
@@ -78,7 +66,6 @@ function FaqList({
   defaultOpen,
 }: {
   items: { question: string; answer: string }[]
-  /* Indeks item yang terbuka di awal (Figma: item pertama) */
   defaultOpen?: number
 }) {
   return (
@@ -112,10 +99,6 @@ function FaqList({
   )
 }
 
-/*
- * Header seksi. Mobile: rata kiri, eyebrow 11, judul H4 25/30, deskripsi 15.
- * Desktop: rata tengah 880px, eyebrow 13, judul H2 39/46,8, deskripsi 18.
- */
 function SectionHeader({
   eyebrow,
   title,

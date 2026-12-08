@@ -4,11 +4,6 @@ import { isValidPhone } from "@/lib/format"
 
 export const MESSAGE_MAX = 500
 
-/*
- * Formulir konsultasi. Hanya nama dan WhatsApp yang wajib (sesuai BE);
- * email dianjurkan karena akun wali hanya bisa dibuat langsung dari
- * konsultasi yang punya email.
- */
 export const consultationSchema = z.object({
   parentName: z.string().trim().min(1, "Nama wajib diisi."),
   whatsapp: z
