@@ -41,21 +41,6 @@ import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatRupiah, formatDate } from "@/lib/format"
 
-/*
- * P7 · Catat Pembayaran Honor · Figma "Honor / Catat pembayaran" dan
- * "Honor / Tersimpan".
- *
- * Ringkasan (tutor · bulan, total honor) → Metode pengambilan (Radio) →
- * Tanggal pembayaran (maks. hari ini) → Nominal dibayar (maks. total; kurang
- * dari total = Sebagian) → Bukti pembayaran (JPG/PNG/PDF, maks. 5 MB) →
- * banner "Hanya pencatatan". Setelah tersimpan tampil layar hasil.
- *
- * Desktop (Figma "Honor / … (Desktop)"): Page header "← Rincian Honor";
- * dua kolom sama lebar (jarak 40): metode (radio berdampingan) · tanggal ·
- * nominal di kiri, bukti pembayaran + banner di kanan; Batal (khusus
- * desktop) · Simpan Pembayaran rata kanan di bawah garis pemisah.
- * Tersimpan: Page header "Catat Pembayaran", hasil di tengah.
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 
@@ -136,7 +121,6 @@ function PaymentForm({
   const clear = (key: keyof Errors) =>
     setErrors((e) => ({ ...e, [key]: undefined }))
 
-  /* File divalidasi di sini dan diunggah bersama data pembayaran saat simpan */
   const selectFile = (file: File) => {
     const invalid = validateDocumentation(file)
     if (invalid) {
@@ -165,7 +149,6 @@ function PaymentForm({
 
   const save = useMutation({
     mutationFn: (proof: File) => {
-      /* Progres unggah bukti tampil di kotak file selama menyimpan */
       setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
       return recordHonorPayment(
         month,
@@ -188,7 +171,6 @@ function PaymentForm({
     onError: (error) => {
       setDoc((d) => ({ ...d, status: "success", progress: 100 }))
       toast.error("Pembayaran gagal dicatat", {
-        /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
       })
     },
@@ -204,7 +186,6 @@ function PaymentForm({
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Figma: Batal hanya ada di desktop */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -247,7 +228,6 @@ function PaymentForm({
             <RadioGroup
               value={method}
               onValueChange={(v) => setMethod(v as HonorPaymentMethod)}
-              /* Mobile: tiap baris 48px; desktop: dua pilihan berdampingan */
               className="gap-0 *:min-h-12 lg:grid-cols-2 lg:gap-x-ns-2xl lg:*:min-h-8"
             >
               <RadioGroupItem
@@ -330,7 +310,6 @@ function PaymentForm({
   )
 }
 
-/* "Honor / Tersimpan" */
 function PaymentSaved({ honor }: { honor: HonorDetail }) {
   const navigate = useNavigate()
   const payment = honor.payment!

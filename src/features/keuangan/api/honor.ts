@@ -10,21 +10,6 @@ import type {
   HonorPaymentMethod,
 } from "@/types/keuangan"
 
-/*
- * Rekap & Pembayaran Honor · Figma PINTARA → UI Screen → Pengelola LBB →
- * P7 · Rekap & Pembayaran Honor
- *
- * Sudah memakai BE:
- *   getHonorRecap(bulan)              → GET /pengelola/honor
- *   calculateHonor(bulan)             → POST /pengelola/honor/hitung
- *   getHonorDetail(bulan, tutorId)    → GET /pengelola/honor/:bulan/:tutorId
- *   recordHonorPayment(bulan, id, …)  → POST /pengelola/honor/:bulan/:tutorId/bayar
- *
- * Honor = Σ (presensi terverifikasi final × tarif per sesi). Presensi final
- * diambil dari P6; tutor tanpa tarif ditandai dan tidak ikut dihitung.
- * PINTARA hanya mencatat pembayaran — dana dibayar di luar aplikasi.
- */
-
 export const METHOD_LABEL: Record<HonorPaymentMethod, string> = {
   tunai: "Tunai di LBB",
   transfer: "Transfer",
@@ -32,13 +17,6 @@ export const METHOD_LABEL: Record<HonorPaymentMethod, string> = {
 
 const monthKey = (d: Date) => format(startOfMonth(d), "yyyy-MM")
 
-/* ---------- Rekap per bulan (tab Honor Tutor) ---------- */
-
-/*
- * Rekap honor bulan tsb (default bulan berjalan). belum_dihitung: progres
- * presensi final + tutor tanpa tarif; dihitung: honor per tutor (belum
- * lunas urut terbesar, lunas urut tanggal bayar terbaru).
- */
 export async function getHonorRecap(month?: Date): Promise<HonorRecap> {
   const { data } = await httpClient.get<HonorRecap>("/pengelola/honor", {
     params: month ? { bulan: monthKey(month) } : undefined,
@@ -52,11 +30,6 @@ export const honorRecapQuery = (month?: Date) =>
     queryFn: () => getHonorRecap(month),
   })
 
-/*
- * Hitung (ulang) rekap dari presensi final bulan tsb; tutor tanpa tarif
- * dilewati, pembayaran yang sudah tercatat dipertahankan. Tutor mendapat
- * notifikasi dari BE.
- */
 export async function calculateHonor(
   month: Date
 ): Promise<{ tutors: number; total: number }> {
@@ -67,17 +40,9 @@ export async function calculateHonor(
   return data
 }
 
-/* ---------- Rincian honor satu tutor ---------- */
-
-/* 404 dari BE (rekap belum dihitung / tutor tidak ada di rekap) */
 export const isHonorNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
-/* monthParam = "2026-11"; sessionList = presensi final tutor bulan tsb */
-/*
- * URL bukti dari BE relatif (/uploads/…) → absolut ke host BE; bulan
- * "YYYY-MM" → Date awal bulan (waktu lokal).
- */
 export const withProofUrls = (detail: HonorDetail): HonorDetail => ({
   ...detail,
   month:
@@ -111,14 +76,8 @@ export const honorDetailQuery = (monthParam: string, tutorId: string) =>
     queryFn: () => getHonorDetail(monthParam, tutorId),
   })
 
-/* Unggahan bukti (maks. 5 MB) butuh waktu lebih lama dari batas umum 15 detik */
 const UPLOAD_TIMEOUT_MS = 120_000
 
-/*
- * Catat pembayaran honor (multipart: method, paidAt, amount, file `proof`).
- * `amount` = total kumulatif yang sudah dibayar; BE menyimpan selisihnya
- * sebagai cicilan baru di `payments`. Kembalikan rincian honor terbaru.
- */
 export async function recordHonorPayment(
   monthParam: string,
   tutorId: string,

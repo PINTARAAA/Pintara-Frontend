@@ -12,20 +12,6 @@ import {
 import { getErrorMessage } from "@/lib/api"
 import type { IssueBillsResult } from "@/types/keuangan"
 
-/*
- * #42 · Terbitkan tagihan satu bulan (POST /pengelola/tagihan/terbitkan).
- * Belum ada frame Figma. Dibuka dari panel Tagihan Siswa: tombol utama saat
- * periode masih kosong, tautan "Tagihkan siswa yang belum" setelah terbit
- * (penerbitan idempoten per siswa, jadi aman diulang untuk siswa baru).
- *
- * Hasil:
- *   - ada tagihan dibuat  → sukses + rincian siswa yang dilewati
- *   - tidak ada yang dibuat → peringatan + alasannya (tautan Atur tarif
- *     bila ada siswa tanpa tarif)
- *   - 409 already_generated → tidak ada tagihan baru. Sisa BUG-09: BE juga
- *     membalas 409 bila sebagian siswa lain tidak punya sesi/tarif, tanpa
- *     alasannya, jadi pesannya tidak mengklaim semua siswa sudah tertagih
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 function skippedSummary(result: IssueBillsResult) {

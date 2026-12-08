@@ -52,23 +52,6 @@ import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
-/*
- * Keuangan (tab pengelola) · tab Honor Tutor · Tagihan Siswa.
- *
- * P7 · Rekap & Pembayaran Honor · Figma "Honor / Belum dihitung" dan
- * "Honor / Rekap": pil periode → [belum dihitung: info presensi final,
- * peringatan tarif, cara perhitungan, Hitung Rekap Honor] atau [ringkasan
- * total + bar dibayar/belum di atas → data table honor tutor: cari nama,
- * filter status, paginasi; baris membuka rincian].
- * Tab, bulan disimpan di ?tab=tagihan&bulan=YYYY-MM. Tab Tagihan Siswa dan
- * tombol unduh laporan memakai komponen P8 · Laporan Keuangan.
- *
- * Desktop: Page header "Keuangan" dengan pil periode + tombol di kanan
- * (Hitung Rekap Honor saat belum dihitung, Unduh setelah dihitung); tab
- * selebar 420px. Rekap honor tampil penuh (ringkasan di atas, tabel di
- * bawah); "belum dihitung" tetap dua kolom (banner kiri, cara perhitungan
- * kanan 420px).
- */
 const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
 const stamp = (d: Date) => format(d, "d MMM, HH.mm", { locale: localeId })
 
@@ -135,7 +118,6 @@ function KeuanganPengelola() {
     setParams(next, { replace: true })
   }
 
-  /* Dipakai panel Honor dan aksi Page header desktop (cache yang sama) */
   const honor = useQuery({
     ...honorRecapQuery(month),
     placeholderData: keepPreviousData,
@@ -145,11 +127,6 @@ function KeuanganPengelola() {
     setParam("bulan", isCurrent ? null : key)
 
   const honorData = honor.data
-  /*
-   * Unduh langsung laporan lengkap (.xlsx) periode yang tampil: tab Honor
-   * memakai bulan rekap (default bulan terbaru dari BE), tab Tagihan memakai
-   * ?bulan atau bulan ini.
-   */
   const report = useReportDownload()
   const reportMonth =
     (tab === "honor" ? honorData?.month : undefined) ?? month ?? new Date()
@@ -249,7 +226,6 @@ function KeuanganPengelola() {
   )
 }
 
-/* Hitung rekap honor bulan tertentu (tombol di panel mobile & header desktop) */
 function useCalculateHonor() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -303,7 +279,6 @@ function HonorPanel({
         query.isPlaceholderData && "opacity-60"
       )}
     >
-      {/* Desktop: pil periode pindah ke Page header */}
       <div className="lg:hidden">
         <PeriodSelect
           month={data.month}
@@ -327,7 +302,6 @@ function HonorPanel({
   )
 }
 
-/* "Honor / Belum dihitung" */
 function NotCalculated({
   data,
   calculating,
@@ -340,7 +314,6 @@ function NotCalculated({
   const navigate = useNavigate()
   return (
     <>
-      {/* Desktop: banner di kolom kiri */}
       <div className="contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
         <AlertBanner
           status="info"
@@ -364,7 +337,6 @@ function NotCalculated({
             description="Tutor ini ditandai dan tidak ikut dihitung sampai tarifnya diatur."
             action={{
               label: "Atur tarif",
-              /* SEMENTARA: layar Data Tutor (P9) */
               onClick: () => navigate("/pengelola/tutor"),
             }}
           />
@@ -382,7 +354,6 @@ function NotCalculated({
         </CardContent>
       </Card>
 
-      {/* Desktop: tombol pindah ke Page header */}
       <Button
         className="lg:hidden"
         onClick={onCalculate}
@@ -394,7 +365,6 @@ function NotCalculated({
   )
 }
 
-/* "Honor / Rekap" */
 function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
   const tutors = data.unpaidHonors.length + data.paidHonors.length
   const monthParam = monthKey(data.month)

@@ -10,13 +10,6 @@ import { tutorHonorsQuery } from "@/features/keuangan/api"
 import { formatRupiah, parseMonth } from "@/lib/format"
 import type { TutorHonorSummary } from "@/types/keuangan"
 
-/*
- * T9 · Honor (tutor, temuan #50) · `/tutor/honor`, dibuka dari Akun tutor.
- *
- * Daftar honor per bulan yang sudah dihitung pengelola (terbaru dulu):
- * bulan, jumlah sesi, total, status pembayaran, dan penanda bila tutor
- * belum mengonfirmasi honor yang sudah dibayar. Ketuk → Rincian Honor.
- */
 const monthLabel = (value: string) => {
   const date = parseMonth(value)
   return date ? format(date, "MMMM yyyy", { locale: localeId }) : value

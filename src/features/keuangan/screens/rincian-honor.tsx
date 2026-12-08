@@ -41,23 +41,6 @@ import {
   formatDate,
 } from "@/lib/format"
 
-/*
- * P7 · Rincian Honor · Figma "Honor / Rincian tutor"
- *
- * Kartu judul (tutor · bulan, badge status pembayaran, total) → Perhitungan
- * (per mapel: sesi × tarif, total; "Lihat N sesi" bila rincian sesi
- * tersedia) → Pengambilan honor (metode biasa, catatan) → [Pembayaran].
- * Bilah aksi: Catat Pembayaran (selama belum lunas).
- *
- * Desktop (Figma "Honor / Rincian tutor (Desktop)"): Page header "←
- * Keuangan" dengan Catat Pembayaran di kanan; kartu judul selebar konten,
- * lalu Perhitungan di kiri dan Pengambilan/Pembayaran 420px di kanan.
- *
- * Temuan #50: dipakai juga oleh tutor (`/tutor/honor/:month`,
- * perspective="tutor") tanpa Catat Pembayaran. Kartu "Konfirmasi tutor":
- * tutor menandai honor diterima atau melaporkan selisih (setelah ada
- * pembayaran); pengelola melihat status konfirmasinya.
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 type Perspective = "pengelola" | "tutor"
@@ -136,7 +119,6 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
             </p>
           </section>
 
-          {/* Desktop: Perhitungan di kiri, Pengambilan/Pembayaran 420px kanan */}
           <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
             <Card size="compact">
               <CardHeader className="gap-ns-2xs">
@@ -268,10 +250,6 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
   )
 }
 
-/*
- * Pembayaran · total dibayar (+ sisa bila belum lunas), lalu tiap cicilan:
- * tanggal · metode, nominal, dan bukti (tautan bila berkas tersimpan).
- */
 function PaymentHistory({ honor }: { honor: HonorDetail }) {
   const payments = honor.payments ?? []
   const paid =
@@ -341,12 +319,6 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
 const NOTE_MAX = 500
 const stamp = (d: Date) => format(d, "d MMM yyyy, HH.mm", { locale: localeId })
 
-/*
- * Konfirmasi tutor (temuan #50). Tutor: belum dibayar → info; sudah ada
- * pembayaran → "Sudah diterima" (konfirmasi) atau "Ada selisih" (catatan
- * wajib). Konfirmasi bisa diperbarui; yang terakhir berlaku. Pengelola:
- * status saja.
- */
 function HonorConfirmationCard({
   honor,
   monthParam,

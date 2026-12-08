@@ -8,12 +8,6 @@ import {
 } from "@/features/keuangan/components"
 import { parseMonth } from "@/lib/format"
 
-/*
- * P8 · Tagihan Siswa · Figma "Laporan Keuangan / Tagihan siswa".
- * Bulan disimpan di ?bulan=YYYY-MM.
- *
- * Desktop: Page header "← Laporan Keuangan" dengan pil periode di kanan.
- */
 function TagihanSiswa() {
   const [params, setParams] = useSearchParams()
   const month = parseMonth(params.get("bulan"))

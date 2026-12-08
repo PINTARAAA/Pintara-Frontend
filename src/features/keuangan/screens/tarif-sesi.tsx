@@ -27,19 +27,6 @@ import { formatRupiah } from "@/lib/format"
 import type { Level } from "@/types/data-master"
 import type { Tariff } from "@/types/keuangan"
 
-/*
- * P8 · Tarif per Sesi (temuan #42) · `/pengelola/laporan-keuangan/tarif`.
- * Belum ada frame Figma; pola mengikuti Ubah Pengaturan Notifikasi.
- *
- * Harga satu sesi yang ditagihkan ke wali (bukan honor tutor). Tarif
- * jenjang (SD · SMP · SMA) berlaku untuk semua mapel; Tarif khusus mapel
- * menimpanya untuk satu mapel di satu jenjang. Dipakai saat tagihan
- * diterbitkan; tagihan yang sudah terbit tidak berubah.
- *
- * BE belum bisa menghapus tarif (PUT hanya menambah/memperbarui), jadi baris
- * yang sudah tersimpan tidak bisa dikosongkan atau dihapus. Baris khusus
- * yang baru ditambahkan masih bisa dibuang sebelum disimpan.
- */
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 
 type Override = {

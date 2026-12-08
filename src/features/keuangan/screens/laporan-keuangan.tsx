@@ -37,19 +37,6 @@ import { PeriodSelect, useReportDownload } from "@/features/keuangan/components"
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * P8 · Laporan Keuangan · Figma "Laporan Keuangan / Ringkasan" dan "Kosong".
- *
- * Pil periode → kartu Bagian lembaga (estimasi) → Perhitungan (tagihan −
- * honor) → Telusuri rincian (Tagihan siswa, Pembayaran siswa, Honor tutor,
- * Pembayaran honor). Bilah aksi & ikon kanan atas langsung mengunduh
- * laporan lengkap (.xlsx) periode yang sedang dilihat (useReportDownload). Periode tanpa data → kartu "Belum ada data keuangan".
- * Bulan disimpan di ?bulan=YYYY-MM.
- *
- * Desktop (Figma "… (Desktop)"): Page header tanpa tautan kembali, pil
- * periode + Unduh Laporan di kanan (Kosong: pil saja). Kolom kiri: Bagian
- * lembaga + Perhitungan; kolom kanan 420px: Telusuri rincian (jarak 40).
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 function LaporanKeuangan() {
@@ -90,7 +77,6 @@ function LaporanKeuangan() {
       desktopHeaderActions={periodPill}
       action={
         hasData && (
-          /* Ikon unduh khusus mobile; desktop memakai tombol Unduh Laporan */
           <span className="lg:hidden">
             <TopAppBarButton
               label="Unduh laporan keuangan"
@@ -131,7 +117,6 @@ function LaporanKeuangan() {
             query.isPlaceholderData && "opacity-60"
           )}
         >
-          {/* Desktop: pil periode pindah ke Page header */}
           <div className="lg:hidden">{periodPill}</div>
 
           {data.state === "kosong" ? (
@@ -167,7 +152,6 @@ function Summary({
   const query = bulan === monthKey(new Date()) ? "" : `?bulan=${bulan}`
 
   return (
-    /* Desktop: Bagian lembaga + Perhitungan di kiri, Telusuri 420px kanan */
     <div className="lg:gap-x-ns-4xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
         <section
@@ -277,7 +261,6 @@ type RincianRow = {
   to: string
 }
 
-/* "Telusuri rincian" sebagai tabel: tiap baris membuka rincian terkait */
 function RincianTable({ rows }: { rows: RincianRow[] }) {
   return (
     <section className="gap-ns-m flex flex-col">
@@ -320,10 +303,6 @@ function RincianTable({ rows }: { rows: RincianRow[] }) {
   )
 }
 
-/*
- * #42 · Tarif per sesi ke wali. Belum ada frame Figma; dipakai saat tagihan
- * diterbitkan, jadi ditaruh di layar ini bersama rincian keuangan.
- */
 function TariffSection() {
   const { data } = useQuery(tariffsQuery())
   const levelRates = (data ?? []).filter((r) => !r.subject)
