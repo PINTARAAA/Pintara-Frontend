@@ -14,12 +14,6 @@ import type { Offer, OfferSummary } from "@/types/penawaran"
 import { formatKm } from "@/features/penawaran/lib"
 import { formatRupiah } from "@/lib/format"
 
-/*
- * Kartu "Ringkasan penawaran" (P4 · Buat penawaran & Detail), label 104px.
- * perspective="tutor" (T8 · Penawaran Mengajar): tanpa baris Tutor, "Tarif
- * tutor" menjadi "Honor". Kedua perspektif menampilkan baris "Dijawab oleh"
- * bila sudah dijawab (tutor di aplikasi atau dicatat pengelola, temuan #41).
- */
 function OfferSummaryCard({
   offer,
   perspective = "pengelola",
@@ -48,7 +42,6 @@ function OfferSummaryCard({
           )}
           {offer.answeredAt && (
             <SummaryRow label="Dijawab oleh" labelClassName={row}>
-              {/* Tanpa answeredBy = dicatat pengelola sebelum temuan #41 */}
               {offer.answeredBy === "tutor"
                 ? tutorView
                   ? "Anda"
@@ -81,11 +74,6 @@ function OfferSummaryCard({
   )
 }
 
-/*
- * Kartu "Penawaran" pada layar hasil (Diterima · Ditolak).
- * perspective="tutor": baris Siswa (dengan kelas) menggantikan Tutor, dan
- * Mata pelajaran menggantikan Tutor pada hasil diterima.
- */
 function ResultOfferCard({
   offer,
   perspective = "pengelola",

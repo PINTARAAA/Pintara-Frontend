@@ -34,21 +34,6 @@ import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
-/*
- * P4 · Detail Penawaran · Figma "Penawaran / Detail - Menunggu" dan
- * "Penawaran / Diterima".
- *
- * Kartu judul (siswa × tutor, waktu kirim, badge) → Progres penugasan
- * (Timeline) → Ringkasan penawaran → [Pesan untuk tutor]. Bilah aksi:
- *   menunggu : Catat Ditolak (→ form) · Catat Diterima (→ layar hasil)
- *   diterima : Atur Jadwal Les (P5 · form jadwal untuk penawaran ini)
- *   ditolak  : Cari Tutor Lain (P3)
- *
- * Desktop (Figma "Penawaran / Detail - Menunggu (Desktop)" dan "/ Diterima
- * (Desktop)"): Page header "← Les" dengan tombol aksi di kanan; kartu judul
- * selebar konten, lalu Ringkasan (+ Pesan) di kiri dan Progres penugasan
- * 420px di kanan. Layar hasil diterima: Page header "Penawaran".
- */
 const LES = "/pengelola/les"
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
 const stampLong = (date: Date) =>
@@ -144,10 +129,6 @@ function DetailPenawaran() {
             <StatusBadge category="penawaran_tutor" status={offer.status} />
           </section>
 
-          {/*
-           * Mobile: Progres → Ringkasan → Pesan (ditumpuk).
-           * Desktop: Ringkasan + Pesan di kolom kiri, Progres 420px di kanan.
-           */}
           <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
             <Card
               size="compact"
@@ -300,7 +281,6 @@ function Actions({
   )
 }
 
-/* "Penawaran / Diterima" */
 function AcceptedResult({ offer }: { offer: Offer }) {
   const navigate = useNavigate()
   return (

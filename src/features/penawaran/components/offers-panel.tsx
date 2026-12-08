@@ -17,23 +17,10 @@ import {
 import { formatDayMonth } from "@/lib/format"
 import type { Offer, OfferList } from "@/types/penawaran"
 
-/*
- * P4 · Penawaran · Figma "Penawaran / Daftar"
- *
- * Belum dikirim (tutor sudah dipilih di P3) → Menunggu konfirmasi tutor
- * (ketuk → detail, catat jawaban) → Riwayat (badge Diterima/Ditolak +
- * alasan) dalam satu tabel berkolom Status. Ketuk baris → layar sesuai
- * tahap (buat penawaran / detail penawaran).
- *
- * Sumber GET /pengelola/penawaran mengembalikan tiga kelompok; pencarian,
- * filter status, sorting, dan paginasi dikerjakan di klien.
- */
 const LES = "/pengelola/les"
 
-/* Singkatan mapel di riwayat yang padat: "Bahasa Inggris" → "B. Inggris" */
 const shortSubject = (s: string) => s.replace(/^Bahasa /, "B. ")
 
-/* "2 jam lalu" · "kemarin" */
 const ago = (date: Date) =>
   `${formatDistanceToNowStrict(date, { locale: localeId })} lalu`
 
@@ -52,7 +39,6 @@ type Row = {
   tutor: string
   subjects: string
   phase: Phase
-  /* teks waktu ringkas */
   when: string
   href: string
 }

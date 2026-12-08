@@ -34,19 +34,6 @@ import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
-/*
- * P4 · Catat Penolakan · Figma "Penawaran / Catat ditolak" dan
- * "Penawaran / Ditolak".
- *
- * Ringkasan (siswa × tutor, mapel · jadwal) → Alasan tutor menolak (Radio,
- * wajib) → Catatan (opsional; wajib bila "Lainnya") → banner info siswa
- * kembali ke pencocokan. Bilah aksi: Batal · Simpan Penolakan
- * (Destructive). Setelah tersimpan tampil layar hasil "Penolakan tercatat".
- *
- * Desktop (Figma "… (Desktop)"): Page header "← Detail Penawaran", formulir
- * selebar 720px, alasan dalam dua kolom, tombol rata kanan di bawah garis
- * pemisah. Layar hasil: Page header "Penawaran".
- */
 const LES = "/pengelola/les"
 const NOTE_MAX = 500
 const REASON_VALUES = DECLINE_REASONS.map((r) => r.value) as [
@@ -216,7 +203,6 @@ function DeclineFormScreen({
                 value={field.value ?? null}
                 onValueChange={(v) => field.onChange(v)}
                 onBlur={field.onBlur}
-                /* Mobile: tiap baris 48px; desktop: dua kolom, baris 32px */
                 className="gap-0 *:min-h-12 lg:grid-cols-2 lg:gap-x-ns-2xl lg:*:min-h-8"
               >
                 {DECLINE_REASONS.map((r) => (
@@ -272,7 +258,6 @@ function DeclineFormScreen({
   )
 }
 
-/* "Penawaran / Ditolak" */
 function DeclinedResult({ offer }: { offer: Offer }) {
   const navigate = useNavigate()
   return (

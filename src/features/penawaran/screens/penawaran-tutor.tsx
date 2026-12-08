@@ -14,18 +14,6 @@ import type { Offer } from "@/types/penawaran"
 import { getErrorMessage } from "@/lib/api"
 import { formatDayMonth } from "@/lib/format"
 
-/*
- * T8 · Penawaran Mengajar · Figma "Penawaran / Tutor - Daftar" dan
- * "Penawaran / Tutor - Kosong".
- *
- * Dibuka dari tugas "Perlu tindakan" di Beranda, baris "Penawaran mengajar"
- * di Akun (state `from: "akun"` → tautan kembali ke Akun), atau notifikasi.
- * Menunggu jawaban Anda (ketuk → detail, terima/tolak) → Riwayat penawaran
- * (badge Diterima/Ditolak + alasan).
- *
- * Desktop: Page header "← Beranda"; dua kolom, kiri Menunggu jawaban
- * mengisi sisa lebar, kanan Riwayat 420px (sama dengan P4 · Daftar).
- */
 export const PENAWARAN_TUTOR = "/tutor/penawaran"
 
 const shortSubject = (s: string) => s.replace(/^Bahasa /, "B. ")
