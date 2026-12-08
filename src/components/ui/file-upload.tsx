@@ -18,26 +18,6 @@ import {
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/styles"
 
-/*
- * File upload · Figma PINTARA → Components → 02 · Form Controls → File upload
- *
- * Satu ukuran (Medium). State:
- *   default   : dropzone garis putus Grayscale/Border/default, min. 168px,
- *               ikon unggah, "Seret file ke sini" + tombol "Pilih file"
- *   dragover  : latar Primary/Surface/subtitle, garis 2px Primary
- *   disabled  : latar & garis Grayscale disabled, "Unggah dinonaktifkan"
- *   uploading : kartu file + "Mengunggah · n%" + progress 4px
- *   success   : kartu file + centang "File berhasil diunggah."
- *   error     : kartu file ber-border Semantic/Error + "Coba lagi",
- *               pesan error menggantikan helper
- * Komponen ini hanya tampilan + pemilih file; proses unggah diatur
- * pemanggil lewat `status` dan `progress`.
- *
- * Pratinjau: bila `file` berupa File gambar (JPG/PNG/…) atau PDF, kartu file
- * menampilkan thumbnail (gambar) dan tombol "Lihat" yang membuka dialog
- * pratinjau beserta "Buka di tab baru". URL blob dibuat lewat ref callback
- * React 19 dan dicabut saat elemen dilepas.
- */
 type UploadStatus = "idle" | "uploading" | "success" | "error"
 
 function formatFileSize(bytes: number) {
@@ -56,7 +36,6 @@ function previewKindOf(file: unknown): PreviewKind | null {
   return null
 }
 
-/* Ref callback yang memasang URL blob `file` ke src elemen, lalu mencabutnya */
 function useBlobSrc<T extends HTMLImageElement | HTMLIFrameElement>(
   file: File
 ) {
@@ -74,7 +53,6 @@ function useBlobSrc<T extends HTMLImageElement | HTMLIFrameElement>(
 function openInNewTab(file: File) {
   const url = URL.createObjectURL(file)
   window.open(url, "_blank", "noopener")
-  /* Beri waktu tab baru memuat sebelum URL dicabut */
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
@@ -155,15 +133,11 @@ function FileUpload({
   id?: string
   label?: React.ReactNode
   required?: boolean
-  /* Format & batas ukuran, mis. "JPG, PNG, atau PDF · maks. 5 MB" */
   helper?: React.ReactNode
-  /* Atribut accept pada input file, mis. "image/jpeg,image/png,application/pdf" */
   accept?: string
   file?: { name: string; size: number } | null
   status?: UploadStatus
-  /* 0–100, dipakai saat status "uploading" */
   progress?: number
-  /* Pesan error; ditampilkan menggantikan helper */
   error?: React.ReactNode
   disabled?: boolean
   instruction?: string
@@ -212,7 +186,6 @@ function FileUpload({
         aria-describedby={error ? errorId : helper ? helperId : undefined}
         onChange={(e) => {
           handleFiles(e.target.files)
-          /* Izinkan memilih file yang sama lagi setelah dihapus */
           e.target.value = ""
         }}
       />

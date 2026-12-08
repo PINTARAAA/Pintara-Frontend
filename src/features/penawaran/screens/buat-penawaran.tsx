@@ -28,19 +28,6 @@ import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
-/*
- * P4 · Buat Penawaran · Figma "Penawaran / Buat penawaran" dan
- * "/ Error - Tutor tidak tersedia".
- *
- * Ringkasan penawaran (siswa, tutor, mapel, jadwal, lokasi · jarak, tarif)
- * → Pesan untuk tutor (opsional, maks. 500) → Kirim Penawaran. Bila slot
- * tutor ternyata sudah terisi: banner error + "Pilih Tutor Lain" (pilihan
- * tutor dilepas, kembali ke kandidat P3).
- *
- * Desktop (Figma "… (Desktop)"): Page header "← Les"; ringkasan di kiri dan
- * pesan untuk tutor di kanan (dua kolom sama lebar, jarak 32); tombol rata
- * kanan di bawah garis pemisah, dengan tombol Batal khusus desktop.
- */
 const LES = "/pengelola/les"
 const PENAWARAN = "/pengelola/les/penawaran"
 const MESSAGE_MAX = 500
@@ -100,7 +87,6 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
   const goBack = useGoBack()
   const queryClient = useQueryClient()
   const [message, setMessage] = React.useState("")
-  /* Diisi setelah server menolak karena slot tutor sudah terisi */
   const [unavailable, setUnavailable] = React.useState<string | null>(null)
 
   const send = useMutation({
@@ -137,14 +123,12 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
       navigate(`${LES}/pencocokan/${draft.registrationId}`, { replace: true })
     },
     onError: (error) => {
-      /* Penawaran sudah terkirim (mis. dari tab lain) → catat jawaban tutor */
       const sentOfferId = alreadySentOfferId(error)
       if (sentOfferId) {
         void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
         navigate(`${LES}/penawaran/${sentOfferId}`, { replace: true })
         return
       }
-      /* Tutor sudah dilepas sebelumnya → langsung ke kandidat */
       if (offerErrorCode(error) === "no_match") {
         void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
         navigate(`${LES}/pencocokan/${draft.registrationId}`, {
@@ -175,7 +159,6 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
           </Button>
         ) : (
           <>
-            {/* Figma: Batal hanya ada di desktop */}
             <Button
               variant="secondary"
               className="hidden lg:inline-flex"
@@ -202,7 +185,6 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
         />
       )}
 
-      {/* Mobile: ditumpuk; desktop: dua kolom sama lebar, jarak 32 */}
       <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-3xl">
         <OfferSummaryCard offer={draft} />
 

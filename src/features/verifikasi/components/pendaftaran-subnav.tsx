@@ -2,14 +2,6 @@ import { useLocation, useNavigate } from "react-router"
 
 import { Tabs, TabsList, TabsTrigger } from "@/components"
 
-/*
- * Sub-nav Pendaftaran · Pendaftaran | Konsultasi untuk mobile, karena
- * sidebar bertingkat hanya tampil di desktop. Di desktop sub-nav ini
- * disembunyikan (lg:hidden) — navigasi lewat submenu sidebar.
- *
- * <PendaftaranSubnav /> diletakkan di `subheader` DetailScreen kedua layar
- * dengan `desktopSubheader="hidden"`.
- */
 const ITEMS = [
   { value: "/pengelola/pendaftaran", label: "Pendaftaran" },
   { value: "/pengelola/konsultasi", label: "Konsultasi" },

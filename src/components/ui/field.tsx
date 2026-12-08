@@ -3,19 +3,6 @@ import { cn, type FieldSize } from "@/lib/styles"
 
 import { Label } from "@/components/ui/label"
 
-/*
- * Field · pembungkus Label + kontrol + Helper row, sesuai struktur Input &
- * Textarea di Figma PINTARA. Jarak antar-baris mengikuti Token Komponen
- * "Spacing" (sm 4 · md 8 · lg 12).
- *
- * <Field size="default">
- *   <FieldLabel htmlFor="email" required>Email</FieldLabel>
- *   <Input id="email" aria-invalid={!!error} />
- *   {error
- *     ? <FieldError>{error}</FieldError>
- *     : <FieldDescription>Gunakan email aktif Anda.</FieldDescription>}
- * </Field>
- */
 function Field({
   className,
   size = "default",
@@ -41,7 +28,6 @@ function FieldLabel(props: React.ComponentProps<typeof Label>) {
   return <Label data-slot="field-label" {...props} />
 }
 
-/* Helper text (Caption/Regular, Grayscale/Text/caption) + counter opsional */
 function FieldDescription({
   className,
   counter,
@@ -65,7 +51,6 @@ function FieldDescription({
   )
 }
 
-/* Pesan error (Caption/Regular, Semantic/Error) + counter opsional */
 function FieldError({
   className,
   counter,

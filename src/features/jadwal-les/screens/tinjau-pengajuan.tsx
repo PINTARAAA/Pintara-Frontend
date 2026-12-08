@@ -34,24 +34,6 @@ import {
 import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 
-/*
- * P5 · Tinjau Pengajuan Perubahan · Figma "Atur Jadwal / Tinjau
- * pengajuan perubahan".
- *
- * Ringkasan (pasangan, pengaju · waktu) → kartu Perubahan (Dari · Menjadi ·
- * Berlaku + alasan pengaju) → hasil cek bentrok (success/error) → Langkah
- * berikutnya. Bilah aksi: Tolak (konfirmasi) · Setujui Perubahan.
- *
- * Konfirmasi dua arah (BE feat/schedule-confirmation-bruno): pengaju bisa
- * wali atau tutor. Setuju tidak langsung memindah jadwal, tetapi meneruskan
- * ke pihak lawan (konfirmasi_tutor / konfirmasi_wali) yang mengonfirmasi di
- * aplikasinya; centang persetujuan manual tidak lagi diperlukan.
- *
- * Desktop (Figma "… / Tinjau pengajuan perubahan (Desktop)"): Page header
- * "← Les" dengan Tolak · Setujui Perubahan di kanan; ringkasan selebar
- * konten, lalu Perubahan + hasil cek bentrok di kiri dan Langkah berikutnya
- * 420px di kanan (jarak 40).
- */
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
 const dayMonthYear = (date: Date) =>
@@ -110,7 +92,6 @@ function TinjauPengajuan() {
 const isAwaitingConfirmation = (status: ChangeReview["request"]["status"]) =>
   status === "konfirmasi_tutor" || status === "konfirmasi_wali"
 
-/* Nama + peran pihak dalam pengajuan: "Sari Wulandari (wali)" */
 function partyOf(request: ChangeReview["request"], role: ChangeRole) {
   return role === "wali"
     ? `${request.parentName} (wali)`
@@ -229,10 +210,6 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         </p>
       </div>
 
-      {/*
-       * Mobile: ditumpuk. Desktop: Perubahan + cek bentrok di kolom kiri,
-       * Persetujuan pihak terkait 420px di kanan.
-       */}
       <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
         <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader>

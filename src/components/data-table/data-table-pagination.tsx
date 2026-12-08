@@ -4,13 +4,6 @@ import { PaginationBar } from "@/components/ui/pagination"
 import { cn } from "@/lib/styles"
 import type { DataTableFeatures } from "./data-table-features"
 
-/*
- * Paginasi data table · <PaginationBar> terhubung ke state tabel.
- *
- * Tabel memakai manual pagination (server-side): `pageCount`/`rowCount`
- * berasal dari respons API, dan setiap perubahan halaman/ukuran memicu
- * `onPaginationChange` milik pemanggil.
- */
 function DataTablePagination<TData extends RowData>({
   table,
   itemLabel = "data",

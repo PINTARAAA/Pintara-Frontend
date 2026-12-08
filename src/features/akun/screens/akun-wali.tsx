@@ -24,19 +24,6 @@ import {
 } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 
-/*
- * W8 · Akun (wali) · Figma "Akun / Wali" dan "Akun / Wali - Konfirmasi keluar"
- *
- * Profil (avatar 56px, nama, peran · email) → Siswa tertaut (+ tautan
- * "Daftarkan anak lain" ke W2, tambahan di luar Figma) → Data akun
- * (Kontak & login; WhatsApp dan email bisa diubah lewat "Ubah kontak",
- * temuan #48) → Bantuan (Hubungi Pengelola LBB, Tentang
- * PINTARA) → Keluar (Confirmation modal, lalu ke /masuk?alasan=keluar).
- *
- * Desktop (≥ lg, frame "Akun / Wali (Desktop)"): halaman putih, Page header
- * "Akun"; Profil · Siswa tertaut · Data akun di kolom utama, Bantuan + Keluar
- * 380px di kanan (jarak 32, gap tiap kolom 24).
- */
 function AkunWali() {
   const query = useQuery(waliAccountQuery())
   const account = query.data
@@ -75,7 +62,6 @@ function AkunWali() {
               title="Siswa tertaut"
               action={{ label: "Daftarkan anak lain", to: "/wali/pendaftaran" }}
             >
-              {/* Banyak anak: 5 pertama + "Lihat selengkapnya" */}
               <ExpandableList
                 items={account.students}
                 renderItem={(student) => (

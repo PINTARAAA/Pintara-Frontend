@@ -12,7 +12,6 @@ export type HonorPayment = {
   recordedAt: Date
 }
 
-/* Satu cicilan honor (riwayat dari BE); `proof.url` bila berkas tersimpan */
 export type HonorPaymentRecord = {
   id: string
   amount: number
@@ -38,9 +37,7 @@ export type TutorHonor = {
   total: number
   method: HonorPaymentMethod
   methodNote?: string
-  /* Ringkasan kumulatif: amount = total dibayar, sisanya dari cicilan terakhir */
   payment?: HonorPayment
-  /* Riwayat cicilan, terlama dulu */
   payments?: HonorPaymentRecord[]
   paidAmount?: number
 }
@@ -70,7 +67,6 @@ export type HonorRecap =
 
 export type HonorStatus = "lunas" | "sebagian" | "belum_bayar"
 
-/* Konfirmasi tutor atas honor yang dibayarkan (temuan #50) */
 export type HonorConfirmation = {
   received: boolean
   note?: string
@@ -78,15 +74,12 @@ export type HonorConfirmation = {
 }
 
 export type HonorDetail = TutorHonor & {
-  /* BE mengirim "YYYY-MM"; API FE mengubahnya ke Date awal bulan */
   month: Date
   status: HonorStatus
   sessionList?: TutorSession[]
-  /* null = tutor belum mengonfirmasi */
   confirmation?: HonorConfirmation | null
 }
 
-/* Satu baris di daftar honor tutor (GET /tutor/honor) */
 export type TutorHonorSummary = {
   month: string
   total: number
@@ -102,7 +95,6 @@ export type HonorPaymentInput = {
   method: HonorPaymentMethod
   paidAt: Date
   amount: number
-  /* Dikirim sebagai file multipart `proof` */
   proof: File
 }
 
@@ -112,25 +104,19 @@ export type BillPaymentMethod =
   | "GoPay"
   | "Tunai di LBB"
   | "Transfer bank"
-  /* Transaksi payment gateway yang kanalnya belum dipilih wali */
   | "Midtrans"
 
 export type BillPayment = {
   id: string
   amount: number
   method: BillPaymentMethod
-  /* "menunggu": transaksi Midtrans dibuat, wali belum membayar */
   status: "menunggu" | "berhasil" | "kedaluwarsa" | "gagal"
   createdAt: Date
   manual?: { proof?: { name: string; size: number; url?: string } }
-  /* Bukti pembayaran manual yang tersimpan (url bisa relatif ke BE) */
   proof?: { name: string; url: string }
-  /* Field gateway (opsional; tidak ada pada transaksi lama/manual) */
   source?: "aplikasi" | "pengelola"
   provider?: "mock" | "midtrans"
-  /* Kanal Midtrans, mis. qris, bca_va, gopay */
   channel?: string
-  /* Batas waktu transaksi menunggu */
   expiresAt?: Date
 }
 
@@ -184,7 +170,6 @@ export type StudentBillRow = {
 export type StudentBillList = {
   months: Date[]
   month: Date
-  /* Kapan tagihan periode ini terakhir diterbitkan; null bila belum (#42) */
   generatedAt: Date | null
   total: number
   paid: number
@@ -198,7 +183,6 @@ export type ManualPaymentInput = {
   amount: number
   paidAt: Date
   method: ManualMethod
-  /* Berkas bukti (opsional), dikirim sebagai multipart `proof` */
   proof?: File
 }
 
@@ -217,20 +201,14 @@ export type ReportFile = {
   url: string
 }
 
-/*
- * Tarif per sesi ke wali (temuan #42). `subject` null = berlaku untuk semua
- * mapel jenjang itu; baris dengan mapel menimpa tarif jenjang.
- */
 export type Tariff = {
   level: Level
   subject: string | null
   pricePerSession: number
 }
 
-/* Alasan siswa dilewati saat tagihan diterbitkan */
 export type IssueSkipReason = "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi"
 
-/* POST /pengelola/tagihan/terbitkan */
 export type IssueBillsResult = {
   month: string
   created: number

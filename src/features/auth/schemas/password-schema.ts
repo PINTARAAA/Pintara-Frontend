@@ -1,16 +1,11 @@
 import { z } from "zod"
 
-/* Lupa password: cukup email atau username */
 export const forgotPasswordSchema = z.object({
   identifier: z.string().trim().min(1, "Email atau username wajib diisi."),
 })
 
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
 
-/*
- * Ganti password. Aturan BE: minimal 8 karakter dan berbeda dari password
- * saat ini; konfirmasi hanya dicek di FE.
- */
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Password saat ini wajib diisi."),

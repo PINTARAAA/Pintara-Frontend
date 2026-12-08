@@ -38,7 +38,6 @@ export type PengelolaRegistration = {
   rejection?: { reason: RejectReason; message: string; at: Date }
   match?: { tutorId: string; tutorName: string; at: Date }
   declinedTutorIds?: string[]
-  /* Temuan #45 */
   scheduleProposal?: ScheduleProposal
 }
 

@@ -3,10 +3,6 @@ import { id as localeId } from "date-fns/locale"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Kotak tanggal agenda 64×72 (Beranda desktop W1 · T1): hari singkat
- * kapital ("RAB") di atas tanggal H4. Latar diatur lewat `className`.
- */
 function AgendaDate({ date, className }: { date: Date; className?: string }) {
   return (
     <span

@@ -39,22 +39,6 @@ import { getErrorMessage } from "@/lib/api"
 import { formatDateTime, formatPhone, toWhatsAppUrl } from "@/lib/format"
 import type { Consultation, ConsultationStatus } from "@/types/konsultasi"
 
-/*
- * P2b · Detail Konsultasi (temuan #44) · `/pengelola/konsultasi/:id` (juga
- * tujuan notifikasi "Konsultasi baru dari landing page"). Belum ada frame
- * Figma; pola mengikuti Manajemen Akun / Detail.
- *
- * Ringkasan (nama, waktu masuk, status) → Kontak → Kebutuhan les (+ pesan)
- * → Catatan pengelola. Kolom kanan (desktop) / bawah (mobile): Tindakan
- *   - Hubungi lewat WhatsApp (pesan pembuka terisi)
- *   - Tandai sudah dihubungi (baru → dihubungi)
- *   - Buat akun wali (POST …/akun; password sementara mengikuti #36)
- *   - Tutup konsultasi / Buka kembali
- *   - Lihat akun wali (setelah akun dibuat)
- * BE belum punya GET detail, jadi data dipilih dari daftar. Email hanya bisa
- * diisi lewat formulir landing page (PATCH hanya status + catatan); bila
- * kosong, akun dibuat lewat Tambah Akun dengan nama & WhatsApp terisi.
- */
 const BACK = "/pengelola/konsultasi"
 const NOTE_MAX = 500
 
@@ -162,7 +146,6 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
     c.whatsapp,
     `Halo ${c.parentName}, kami dari LBB Jelajah Ilmu menindaklanjuti permintaan konsultasi les Anda.`,
   )
-  /* Tanpa email, BE tidak bisa membuat akun dari konsultasi (422) */
   const manualAccountUrl = `/pengelola/akun/tambah?${new URLSearchParams({
     peran: "wali",
     nama: c.parentName,
@@ -363,7 +346,6 @@ const STATUS_TOAST: Record<ConsultationStatus, string> = {
   ditutup: "Konsultasi ditutup",
 }
 
-/* Catatan internal pengelola (PATCH note); kosongkan untuk menghapus */
 function NoteForm({ consultation: c }: { consultation: Consultation }) {
   const queryClient = useQueryClient()
   const saved = c.note ?? ""

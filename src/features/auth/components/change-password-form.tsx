@@ -25,19 +25,6 @@ import {
 } from "@/features/auth/schemas"
 import { getErrorMessage } from "@/lib/api"
 
-/*
- * Ganti password (temuan #36) · `/ganti-password`. Belum ada frame Figma;
- * pola mengikuti form Masuk (AuthLayout).
- *
- * Dua keadaan:
- *   - wajib (`mustChangePassword`): setelah masuk dengan password sementara.
- *     Semua layar lain dialihkan ke sini; satu-satunya jalan keluar selain
- *     menyimpan adalah Keluar.
- *   - sukarela: dari layar Akun / Lainnya; ada tombol Batal.
- *
- * Password saat ini → password baru (min. 8, beda dari yang lama) →
- * ulangi. 400 invalid_password / 422 newPassword ditampilkan di kolomnya.
- */
 function ChangePasswordForm({ required }: { required: boolean }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -63,11 +50,6 @@ function ChangePasswordForm({ required }: { required: boolean }) {
         form.setError(
           "currentPassword",
           {
-            /*
-             * BUG-28 (selesai di BE 8c69f85): password sementara yang dipakai
-             * masuk menjadi password saat ini, jadi mode wajib cukup
-             * mengingatkan untuk memasukkannya.
-             */
             message: required
               ? "Password tidak cocok. Masukkan password sementara yang Anda pakai untuk masuk (dari email atau WhatsApp)."
               : "Password saat ini salah.",

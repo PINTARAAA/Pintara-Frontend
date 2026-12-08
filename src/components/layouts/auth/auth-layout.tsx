@@ -10,23 +10,6 @@ import {
 import pintaraLogo from "@/assets/pintara-logo.png"
 import { cn } from "@/lib/styles"
 
-/*
- * AuthLayout · Figma PINTARA → UI Screen → Umum → 00 · Autentikasi
- *
- * Mobile (< lg, frame "Login / …"): latar Primary/Surface/default. Hero
- *   (px 24, py 40, gap 12): logo 80px radius 16, "PINTARA" (H3/Bold) dan
- *   tagline putih. Di bawahnya lembaran putih bersudut atas 24px (pt 32,
- *   px 24, pb 24, gap 24) berisi judul, deskripsi, konten, dan footer.
- *
- * Desktop (≥ lg, frame "Login / … (Desktop)", 1440 × 900): layar terbelah.
- *   Kiri  — panel merek biru (4/9 lebar layar = 640px pada 1440, px 64, py 56): logo + nama,
- *           headline, deskripsi, tiga poin unggulan, dan hak cipta di bawah.
- *   Kanan — kartu form selebar 400px di tengah panel putih: judul H3,
- *           deskripsi Body, konten, lalu `note` (hanya tampil di desktop).
- *   Hero mobile dan footer di lembaran disembunyikan; panel merek hanya
- *   dirender di desktop sehingga tampilan mobile tidak berubah.
- */
-
 const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
   {
     icon: CalendarDaysIcon,
@@ -48,7 +31,6 @@ const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
 function AuthBrandPanel({ footer }: { footer?: React.ReactNode }) {
   return (
     <aside className="relative hidden w-4/9 shrink-0 flex-col justify-between overflow-hidden px-ns-4xl py-ns-4xl text-primary-text-label lg:flex xl:px-16 xl:py-14">
-      {/* Dekorasi lingkaran (Primary/Surface/darker) */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-45 -right-45 size-130 rounded-full bg-primary-surface-darker"
@@ -130,7 +112,6 @@ function AuthLayout({
 }) {
   return (
     <div className="flex flex-1 flex-col bg-primary-surface-default lg:flex-row">
-      {/* Hero mobile */}
       <header className="flex flex-col items-center gap-ns-m px-ns-2xl py-ns-4xl text-center text-primary-text-label lg:hidden">
         <img
           src={pintaraLogo}

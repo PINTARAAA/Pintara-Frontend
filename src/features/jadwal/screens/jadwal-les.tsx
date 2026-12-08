@@ -49,25 +49,6 @@ import {
 import { cn } from "@/lib/styles"
 import type { Registration } from "@/types/pendaftaran"
 
-/*
- * W4 · Jadwal Les (tab) · Figma "Jadwal Les / Daftar" dan
- * "Jadwal Les / Daftar - Ada pengajuan".
- *
- * Student switcher → [Pengajuan: perubahan + berhenti/cuti] → Minggu ini (sesi 7 hari ke
- * depan, "Hari ini"/"Besok" di kanan) → Jadwal rutin (ketuk → detail).
- * Anak yang dipilih disimpan di ?siswa=… agar tetap sama saat kembali.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header "Jadwal
- * Les" dengan Student switcher di kanan (lonceng ada di sidebar). Kolom
- * utama: [Pengajuan perubahan] + Minggu ini (jarak 32); kolom samping 400px:
- * Jadwal rutin; jarak antar kolom 40.
- *
- * Kosong (Figma "Jadwal Les / Kosong"): anak belum punya jadwal rutin →
- * satu kartu kosong + progres dari status pendaftaran terbaru (hanya bila
- * pendaftaran itu milik anak yang dipilih). "Kosong - Minggu ini": ada
- * jadwal rutin tapi tidak ada sesi minggu ini → kartu ringkas "Les
- * berikutnya".
- */
 function JadwalLes() {
   const unreadNotifications = useUnreadNotifications()
   const [params, setParams] = useSearchParams()
@@ -78,11 +59,6 @@ function JadwalLes() {
   })
   const data = query.data
   const noRoutine = data?.routines.length === 0
-  /*
-   * Pendaftaran milik anak aktif: yang masih berjalan lebih dulu, lalu yang
-   * ditolak. `/wali/pendaftaran/terbaru` tidak dipakai karena bisa milik anak
-   * lain. Respons BE belum membawa `studentId`, jadi dicocokkan lewat nama.
-   */
   const ongoingQuery = useQuery({
     ...ongoingRegistrationsQuery(),
     enabled: noRoutine,
@@ -91,17 +67,7 @@ function JadwalLes() {
     ...rejectedRegistrationsQuery(),
     enabled: noRoutine,
   })
-  /*
-   * Lanjutan #49 (Figma "Daftar - Ada pengajuan cuti"): pengajuan
-   * berhenti/cuti yang menunggu atau baru diputuskan. Bagian ini pelengkap,
-   * jadi bila gagal dimuat cukup tidak ditampilkan.
-   */
   const stops = useQuery(stopRequestsQuery(data?.activeStudentId ?? ""))
-  /*
-   * "Les berikutnya" saat minggu ini kosong. `GET /wali/jadwal` hanya memuat
-   * 7 hari, jadi sesi nyata diambil dari `nextSession` Beranda. Perkiraan dari
-   * jadwal rutin melewatkan sesi yang dipindah "sekali" ke minggu berikutnya.
-   */
   const weekEmpty =
     data != null &&
     data.routines.length > 0 &&
@@ -150,7 +116,6 @@ function JadwalLes() {
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat jadwal…" />
       ) : isNoStudentError(query.error, studentId) ? (
-        /* BUG-18: wali belum punya anak */
         <NoStudentState description="Jadwal les akan tampil di sini setelah anak Anda terdaftar dan jadwalnya diatur Pengelola LBB." />
       ) : query.isError ? (
         <DataState
@@ -220,7 +185,6 @@ function JadwalLes() {
 
                 <DashboardSection
                   title="Minggu ini"
-                  /* `week.to` eksklusif (00.00 hari ke-8): tampilkan hari terakhirnya */
                   description={formatDateRange(
                     data.week.from,
                     subDays(data.week.to, 1),

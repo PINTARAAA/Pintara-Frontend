@@ -6,16 +6,6 @@ import { useTheme, type Theme } from "@/app/theme-context"
 import { DashboardSection } from "@/features/dashboard/components"
 import { cn } from "@/lib/styles"
 
-/*
- * Pilihan tema · Figma PINTARA → Components → 08 · Tema
- * Terang · Gelap · Ikuti sistem, disimpan di localStorage ("pintara-theme"),
- * lihat src/app/theme.tsx.
- *
- * ThemeSetting : seksi "Tampilan" (Theme option, 3 kartu radiogroup) di layar
- *                Akun (W8 · T6) dan Lainnya pengelola (mobile).
- * Kontrol tema di sidebar desktop sudah dihapus (keputusan terbaru); tema
- * tetap mengikuti nilai tersimpan/default.
- */
 const OPTIONS = [
   { value: "light", label: "Terang", fullLabel: "Terang", icon: SunIcon },
   { value: "dark", label: "Gelap", fullLabel: "Gelap", icon: MoonIcon },
@@ -28,12 +18,6 @@ function useThemeOption() {
   return { active, setTheme }
 }
 
-/* ---------- Theme option (kartu pratinjau) ---------- */
-
-/*
- * Pratinjau mini 64px: latar, top bar 12, kartu 36 dengan 2 garis + aksen.
- * Warna tetap (ilustrasi tema), tidak mengikuti mode aktif.
- */
 function ThemePreview({ variant }: { variant: "light" | "dark" }) {
   const dark = variant === "dark"
   return (
@@ -59,7 +43,6 @@ function ThemeOptionCard({ option }: { option: (typeof OPTIONS)[number] }) {
       className={cn(
         "group/theme flex min-w-24 flex-1 flex-col items-center gap-2.5 rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-s outline-none transition-colors",
         "hover:border-grayscale-border-darker focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-offset-2 focus-visible:ring-offset-grayscale-surface-default",
-        /* Selected: border Primary 2px (border 1 + ring 1 agar ukuran tetap) */
         "data-checked:border-primary-surface-default data-checked:shadow-[0_0_0_1px_var(--color-primary-surface-default)]"
       )}
     >
@@ -107,7 +90,6 @@ function ThemeOptionGroup({ className }: { className?: string }) {
   )
 }
 
-/* Seksi "Tampilan": judul Body/Bold, 3 kartu, keterangan Subtitle */
 function ThemeSetting({ className }: { className?: string }) {
   return (
     <DashboardSection title="Tampilan" className={className}>

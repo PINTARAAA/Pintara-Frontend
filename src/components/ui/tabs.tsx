@@ -3,16 +3,6 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Tabs · Figma PINTARA → Components → 04 · Navigation → Tabs + ".Tab item"
- *
- * Satu ukuran, tinggi 48px, 2–4 tab. State item:
- *   default  : Grayscale/Surface/default, teks Grayscale/Text/body
- *   hover    : Grayscale/Surface/subtitle
- *   active   : teks tebal Primary/Text/primary + garis bawah 2px Primary/Border/default
- *   disabled : Grayscale/Surface/disabled (teks tetap terbaca)
- * Counter opsional: <TabsCount>24</TabsCount> di dalam <TabsTrigger>.
- */
 function Tabs({
   className,
   orientation = "horizontal",
@@ -49,11 +39,6 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        /*
-         * bg-clip-padding: latar tab tidak menutupi area border bawah yang
-         * transparan, sehingga garis bawah TabsList (border-b, tab -mb-px)
-         * tetap menyambung di bawah tab tidak aktif
-         */
         "group/tabs-trigger relative inline-flex h-12 items-center justify-center gap-ns-s rounded-t-md border-b-2 border-transparent bg-grayscale-surface-default bg-clip-padding px-ns-l text-subtitle leading-none font-normal whitespace-nowrap text-grayscale-text-body transition-colors outline-none",
         "hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset",
         "data-active:border-primary-border-default data-active:font-bold data-active:text-primary-text-primary data-active:hover:bg-grayscale-surface-default",
@@ -67,7 +52,6 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   )
 }
 
-/* Counter 20px: abu-abu saat default, Primary/Surface/subtitle saat aktif */
 function TabsCount({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

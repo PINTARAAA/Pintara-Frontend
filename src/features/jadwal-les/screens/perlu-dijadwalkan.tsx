@@ -5,10 +5,6 @@ import { JadwalSubnav, LesSubnav } from "@/features/les/components"
 import { scheduleBoardQuery } from "@/features/jadwal-les/api"
 import { PerluDijadwalkanPanel } from "@/features/jadwal-les/components"
 
-/*
- * Perlu Dijadwalkan · submenu Jadwal. Penawaran yang diterima tutor tetapi
- * belum punya jadwal.
- */
 function PerluDijadwalkan() {
   const query = useQuery(scheduleBoardQuery())
 

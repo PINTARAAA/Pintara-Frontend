@@ -5,32 +5,13 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/styles"
 
-/*
- * Data state · Figma PINTARA → Components → 05 · Data Display → Data state
- *
- * Tampilan loading / empty / error untuk area data. Tinggi minimum 320px
- * agar layout tidak bergeser saat state berganti. Loading memakai 4 baris
- * skeleton statis; empty & error berisi ikon, judul (Body/Bold), deskripsi
- * dan tombol primary medium opsional.
- *
- * Ikon 28px di lingkaran 64px: empty memakai ikon kontekstual berwarna
- * Primary di atas Primary/Surface/subtitle (Figma: properti "Empty icon",
- * default File Text; ganti lewat prop `icon`), error memakai Alert Triangle
- * merah di atas Error-Subtle.
- *
- * <DataState state="empty" title="Belum ada data"
- *   description="Data akan ditampilkan di sini setelah ditambahkan."
- *   action={{ label: "Tambah data", onClick: … }} />
- */
 type DataStateProps = Omit<React.ComponentProps<"div">, "title"> & {
   state: "loading" | "empty" | "error"
   title?: React.ReactNode
   description?: React.ReactNode
-  /* Teks di bawah skeleton; null untuk menyembunyikan */
   loadingLabel?: React.ReactNode
   icon?: React.ReactNode | null
   action?: { label: string; onClick: () => void }
-  /* Tanpa border/latar, untuk dipakai di dalam Card atau Table */
   bare?: boolean
   rows?: number
 }
@@ -48,7 +29,6 @@ const defaults = {
   },
 }
 
-/* .Skeleton row: identitas (2 garis) · nilai · status */
 function SkeletonRow() {
   return (
     <div className="flex h-10 items-center gap-ns-l">
@@ -78,10 +58,6 @@ function DataState({
     "flex min-h-80 w-full flex-col",
     !bare &&
       "rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default",
-    /*
-     * Desktop (Figma "… Kosong (Desktop)"): kartu kosong/error 480px di
-     * tengah, bukan selebar konten. Loading tetap selebar daftar.
-     */
     !bare && state !== "loading" && "lg:mx-auto lg:max-w-120",
     className
   )

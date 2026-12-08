@@ -5,21 +5,6 @@ import { ChevronRightIcon } from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * List item · Figma PINTARA → Components → 05 · Data Display → List item
- *
- * Baris daftar ringkas: leading ikon (lingkaran 40px, ikon 20px), judul
- * Subtitle/Bold, deskripsi Caption, lalu elemen kanan (teks/nominal tebal,
- * badge, chevron). Padding 16 / 12, gap 12. Garis pemisah mulai dari x=72
- * dan otomatis hilang pada baris terakhir. Di bawah breakpoint sm, badge
- * pindah ke bawah deskripsi (Figma: List item "Show badge below").
- *
- * <List>
- *   <ListItem icon={<ClipboardCheckIcon />} title="Validasi 2 sesi les"
- *     description="Sesi 19 & 21 Nov belum Anda periksa" chevron
- *     render={<Link to="/presensi" />} />
- * </List>
- */
 function List({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -44,7 +29,6 @@ function ListItem({
   icon?: React.ReactNode
   title: React.ReactNode
   description?: React.ReactNode
-  /* Teks/nominal di kanan, mis. "Rp450.000" */
   trailingText?: React.ReactNode
   badge?: React.ReactNode
   chevron?: boolean
@@ -79,10 +63,6 @@ function ListItem({
                   {description}
                 </span>
               )}
-              {/*
-               * Layar sempit (< sm): badge di bawah deskripsi agar judul tidak
-               * terhimpit badge panjang (mis. "Menunggu Verifikasi").
-               */}
               {badge != null && (
                 <span className="mt-ns-2xs flex sm:hidden">{badge}</span>
               )}

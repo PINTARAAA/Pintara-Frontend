@@ -36,26 +36,6 @@ import {
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
-/*
- * W2 · Pendaftaran Siswa · Figma PINTARA → UI Screen → Wali Murid
- *
- * Alur 4 langkah dalam satu form (data tetap tersimpan saat berpindah
- * langkah): Data Wali & Siswa → Kebutuhan Belajar → Jadwal Belajar →
- * Ringkasan → layar Berhasil.
- *
- * State error sesuai frame Figma:
- *   Field wajib kosong   → banner "Lengkapi n data wajib" + field merah
- *   Siswa sudah terdaftar → banner + aksi "Lihat status pendaftaran";
- *                           bilah aksi menjadi Kembali / Batalkan Pendaftaran
- *   Validasi BE (422)     → error per field, pindah ke langkah field tsb.
- *   Gagal mengirim        → toast error, data tetap di formulir
- *
- * Desktop (≥ lg, frame "… (Desktop)"): Page header (kembali "Beranda" +
- *   judul H3), Progress stepper diganti judul langkah "Langkah n dari 4" +
- *   nama langkah (Headline) di kolom formulir; tombol rata kanan di bawah
- *   garis pemisah pada akhir kolom formulir. Kolom samping 300px bergaris
- *   kiri berisi timeline "Langkah pendaftaran".
- */
 const STEP_NAMES = [
   "Data Wali & Siswa",
   "Kebutuhan Belajar",
@@ -63,7 +43,6 @@ const STEP_NAMES = [
   "Ringkasan",
 ] as const
 
-/* Keterangan tiap langkah di timeline "Langkah pendaftaran" (desktop) */
 const STEP_DESCRIPTIONS = [
   "Identitas wali dan siswa",
   "Mata pelajaran dan frekuensi les",
@@ -79,9 +58,7 @@ function PendaftaranSiswa() {
   const navigate = useNavigate()
   const goBack = useGoBack()
   const [step, setStep] = React.useState(0)
-  /* Langkah yang sudah dicoba dilanjutkan, untuk menampilkan banner error */
   const [attempted, setAttempted] = React.useState<Set<number>>(new Set())
-  /* Diisi ID pendaftaran aktif yang sudah ada (error "Siswa sudah terdaftar") */
   const [existingId, setExistingId] = React.useState<string | null>(null)
   const alreadyRegistered = existingId != null
   const [result, setResult] = React.useState<PendaftaranResult | null>(null)
@@ -93,7 +70,6 @@ function PendaftaranSiswa() {
     resolver: zodResolver(pendaftaranSchema),
     mode: "onTouched",
     defaultValues: EMPTY_PENDAFTARAN,
-    /* Isi data wali dari akun tanpa menimpa yang sudah diketik pengguna */
     values: defaults.data
       ? { ...EMPTY_PENDAFTARAN, ...defaults.data }
       : undefined,
@@ -108,7 +84,6 @@ function PendaftaranSiswa() {
 
   const submit = useMutation({
     mutationFn: submitPendaftaran,
-    /* Saat offline langsung gagal (toast) alih-alih menunggu koneksi diam-diam */
     networkMode: "always",
     onSuccess: (data) => {
       void queryClient.invalidateQueries({
@@ -174,7 +149,6 @@ function PendaftaranSiswa() {
   const missingCount = STEP_FIELDS[step].filter((name) => errors[name]).length
   const showMissingBanner = attempted.has(step) && missingCount > 0
 
-  /* `key` agar fokus/hover tombol tidak terbawa ke tombol lain saat berganti langkah */
   const footer = (
     <>
       {step > 0 && (

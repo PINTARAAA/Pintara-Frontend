@@ -3,10 +3,6 @@ import { Link, useLocation, useMatches } from "react-router"
 
 import { TabScreen, Button, DataState } from "@/components"
 
-/*
- * SEMENTARA · pengganti layar tab yang belum dibangun. Judul diambil dari
- * `handle.title` pada route. Hapus route-nya setelah layar asli dibuat.
- */
 type Handle = { title?: string }
 
 export default function PlaceholderRoute() {

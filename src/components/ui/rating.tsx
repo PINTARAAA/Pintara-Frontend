@@ -3,14 +3,6 @@ import { StarIcon } from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Rating · Figma PINTARA → Wali Murid → W5 "Rating & ulasan"
- *
- * 5 bintang 36px (Icon / Star, stroke 2px), jarak 8. Terisi = Semantic/
- * Warning; kosong = garis Grayscale/Text/body. Dibangun dari radio asli
- * agar bisa dipilih dengan keyboard (panah kiri/kanan) dan dibaca screen
- * reader. Label nilai (mis. "Baik") ditampilkan oleh pemanggil.
- */
 function Rating({
   value,
   onValueChange,
@@ -24,7 +16,6 @@ function Rating({
   value: number
   onValueChange: (value: number) => void
   max?: number
-  /* Nama tiap nilai untuk pembaca layar, mis. ["Sangat kurang", …] */
   labels?: string[]
   name?: string
   invalid?: boolean

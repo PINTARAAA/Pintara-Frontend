@@ -9,11 +9,6 @@ import {
   type FieldSize,
 } from "@/lib/styles"
 
-/*
- * Switch · Figma PINTARA → Components → 02 · Form Controls → Toggle
- * Track Medium 44×24 dengan thumb 20px (jarak 2px); Small 36×20, Large 60×32.
- * Off: Grayscale/Border/default · On: Primary/Surface/default.
- */
 const trackSize: Record<FieldSize, string> = {
   sm: "h-5 w-9",
   default: "h-6 w-11",

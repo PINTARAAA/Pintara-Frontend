@@ -25,20 +25,6 @@ import type { LessonRecap, RecapSession } from "@/types/rekap-les"
 import { useExpandable } from "@/hooks"
 import { cn } from "@/lib/styles"
 
-/*
- * P11 · Rekap & Riwayat Les · Figma "Riwayat Les / Pengelola - Per tutor",
- * "- Riwayat" dan "- Tidak ditemukan".
- *
- * Pil Periode · Tutor · Siswa (filter aktif tampil sebagai chip dengan ×)
- * → tab Per tutor · Per siswa · Riwayat. Per tutor/siswa: ringkasan + daftar
- * urut sesi terbanyak (ketuk → filter + tab Riwayat). Riwayat: ringkasan
- * filter + daftar sesi dengan status presensi.
- * Disimpan di ?tab=…&bulan=YYYY-MM&tutor=…&siswa=….
- *
- * Desktop (Figma "… (Desktop)"): Page header tanpa tautan kembali dengan
- * pil/chip filter di kanan; tab selebar 420px di bawah judul. Isi tiap tab
- * dua kolom: daftar di kiri, kartu ringkasan 380px di kanan (jarak 40).
- */
 type Tab = "tutor" | "siswa" | "riwayat"
 const TABS: { value: Tab; label: string }[] = [
   { value: "tutor", label: "Per tutor" },
@@ -97,7 +83,6 @@ function RekapLes() {
         }
         subheader={
           <div className="gap-ns-s flex flex-col">
-            {/* Desktop: filter pindah ke Page header */}
             <div className="lg:hidden">
               {data ? (
                 <Filters data={data} filter={filter} onChange={update} />
@@ -175,7 +160,6 @@ function Filters({
 }) {
   const current = monthKey(data.months[0])
 
-  /* Periode · Tutor · Siswa; filter aktif dengan × dan "Hapus semua" */
   return (
     <FilterBar
       sheetTitle="Filter riwayat"
@@ -229,10 +213,6 @@ function Filters({
   )
 }
 
-/*
- * Kartu ringkasan. Desktop: kolom kanan baris pertama. Jarak judul →
- * keterangan 8px (sama dengan kartu ringkasan lain).
- */
 function SummaryCard({ title, caption }: { title: string; caption: string }) {
   return (
     <section
@@ -245,7 +225,6 @@ function SummaryCard({ title, caption }: { title: string; caption: string }) {
   )
 }
 
-/* Desktop: isi tab (keterangan, daftar, tombol lihat) di kolom kiri */
 function LeftColumn({ children }: { children: React.ReactNode }) {
   return (
     <div className="lg:gap-ns-l contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
@@ -350,10 +329,6 @@ function PerStudent({
   )
 }
 
-/*
- * Rincian jumlah sesi, mis. "Aisyah 5 · Rizky 6 · 1 tidak terlaksana";
- * lebih dari 3 → "… · +N siswa lain"
- */
 function breakdown(
   items: { name: string; sessions: number }[],
   missed: number,

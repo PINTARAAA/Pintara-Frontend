@@ -33,15 +33,6 @@ import { getErrorMessage, isApiError } from "@/lib/api"
 import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
 import type { ScheduleConflict, TutorAvailability } from "@/types/akun"
 
-/*
- * Ubah ketersediaan mengajar (temuan #48) · `/tutor/akun/ketersediaan`.
- *
- * Hari, jam, mata pelajaran, dan jenjang dipakai pengelola untuk
- * pencocokan tutor. BE menolak perubahan yang membuat jadwal les aktif
- * tidak bisa diajar lagi (409 active_schedule): daftar jadwal yang bentrok
- * ditampilkan di atas formulir agar tutor tahu apa yang harus dipindahkan
- * lebih dulu bersama Pengelola LBB.
- */
 const minutes = (t: string) => {
   const [h, m] = t.split(".").map(Number)
   return h * 60 + m
@@ -303,7 +294,6 @@ function Section({
   )
 }
 
-/* Grup checkbox 2 kolom (hari, mapel, jenjang), urutan mengikuti opsi */
 function CheckboxGroup({
   control,
   name,

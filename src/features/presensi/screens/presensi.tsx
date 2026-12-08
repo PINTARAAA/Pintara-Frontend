@@ -21,22 +21,6 @@ import { getErrorMessage } from "@/lib/api"
 import { formatToFill, sessionTitle } from "@/features/presensi/lib"
 import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 
-/*
- * T2 · Presensi (tab tutor) · Figma "Presensi / Daftar" dan "Presensi / Kosong"
- *
- * Perlu diisi (sesi sudah dimulai, belum dipresensi; ketuk → form) ·
- * Nanti hari ini (belum bisa diisi) · Sudah diisi (badge status validasi
- * wali; tautan "Status presensi" ke T3).
- *
- * Desktop (≥ lg, frame "Presensi / Daftar (Desktop)" dan "- Kosong
- * (Desktop)"): halaman putih, Page header "Presensi" (lonceng di sidebar);
- * Perlu diisi + Nanti hari ini di kolom utama (jarak 32), Sudah diisi 420px
- * di kanan (jarak 40). Kosong: kartu Data state di tengah halaman.
- *
- * Tiap bagian hanya menampilkan PREVIEW baris pertama; sisanya dibuka lewat
- * "Lihat selengkapnya" · "Ringkas" agar halaman tidak perlu digulir panjang
- * (tambahan di luar Figma).
- */
 const PREVIEW = 3
 function Presensi() {
   const query = useQuery(tutorSessionsQuery())

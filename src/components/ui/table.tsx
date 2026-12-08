@@ -5,19 +5,6 @@ import { ChevronDownIcon, ChevronUpIcon, ChevronsUpDownIcon } from "lucide-react
 
 import { cn } from "@/lib/styles"
 
-/*
- * Table · Figma PINTARA → Components → 05 · Data Display → Data table
- *
- * Wadah ber-border Grayscale/Border/default, radius 8. Header: latar
- * Grayscale/Surface/subtitle, tinggi 48, Caption/Bold Grayscale/Text/caption.
- * Baris: tinggi 64, garis bawah Grayscale/Border/default, hover
- * Grayscale/Surface/subtitle. Sel: padding horizontal 16, teks 13.
- *
- * Kolom yang bisa diurutkan: <TableHead sortDirection="desc" onSort={…}>.
- * Untuk tampilan lengkap seperti Figma (judul, filter, paginasi), gabungkan
- * dengan <Input>/<Select>/<DateRangePicker>, <PaginationBar>, dan <DataState>
- * untuk keadaan loading/kosong/error.
- */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
@@ -92,7 +79,6 @@ function TableHead({
   children,
   ...props
 }: React.ComponentProps<"th"> & {
-  /* Isi untuk kolom yang bisa diurutkan; false = belum diurutkan */
   sortDirection?: "asc" | "desc" | false
   onSort?: () => void
 }) {
@@ -151,7 +137,6 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   )
 }
 
-/* Sel identitas: baris utama tebal + baris kedua Caption (mis. nama + ID) */
 function TableCellStack({
   primary,
   secondary,

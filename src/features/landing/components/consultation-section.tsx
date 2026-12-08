@@ -39,16 +39,6 @@ import {
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * #konsultasi · Formulir konsultasi calon wali (temuan #44). Belum ada frame
- * Figma; gaya mengikuti seksi landing page lainnya.
- *
- * Kiri: judul, apa yang terjadi setelah mengirim, dan WhatsApp sebagai
- * pilihan kedua. Kanan: kartu formulir (nama, WhatsApp, email opsional,
- * jenjang, mapel, kecamatan, pesan) → POST /publik/konsultasi → kartu
- * "Permintaan terkirim". Pengelola menindaklanjutinya di
- * /pengelola/konsultasi.
- */
 const NEXT_STEPS = [
   "Pengelola LBB menghubungi Anda lewat WhatsApp untuk membahas kebutuhan belajar anak.",
   "Bila cocok, Pengelola membuatkan akun PINTARA dan mengirim informasi masuknya ke email Anda.",
@@ -161,7 +151,6 @@ function ConsultationForm({
       onSent({ name: values.parentName.trim(), whatsapp: values.whatsapp })
       form.reset(EMPTY)
     } catch (error) {
-      /* 422 per kolom (mis. email) → tampil di kolomnya */
       const fieldErrors = isApiError(error) ? error.fieldErrors : {}
       const known = (["parentName", "whatsapp", "email"] as const).filter(
         (key) => fieldErrors[key]
@@ -350,8 +339,6 @@ function SentCard({
   sent: { name: string; whatsapp: string }
   onReset: () => void
 }) {
-  /* Kartu ini jauh lebih pendek dari formulir: tanpa fokus + scroll, kartu
-     berada di atas viewport setelah kirim dan pengguna tidak melihatnya. */
   const ref = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     ref.current?.focus({ preventScroll: true })

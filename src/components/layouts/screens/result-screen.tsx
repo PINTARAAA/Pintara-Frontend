@@ -9,20 +9,6 @@ import {
 import { PageHeader } from "@/components/ui/page-header"
 import { cn } from "@/lib/styles"
 
-/*
- * ResultScreen · layar hasil (berhasil / gagal / peringatan) tanpa navigasi.
- *
- * Mobile: ikon status, judul, deskripsi dan isi di tengah (maks. 480px);
- *   tombol `footer` ditumpuk di bawah (plain) atau di bilah aksi (bar).
- * Desktop (≥ lg) dengan `pageTitle` (Figma "… (Desktop)"): Page header
- *   berisi `pageTitle` di kiri atas; hasil (maks. 560px) dan tombol plain
- *   berada di tengah halaman, tombol berdampingan dengan lebar sesuai label
- *   (urutan dibalik: tombol utama di kanan). Tanpa `pageTitle` tampilan
- *   desktop sama seperti sebelumnya. footerVariant="bar" dengan `pageTitle`:
- *   di desktop bilah tidak menempel, tombol di tengah di bawah hasil.
- *   `pageWidth="wide"` = 760px, mis. dua kartu berdampingan (W4 Terkirim).
- */
-
 function ResultScreen({
   title,
   highlight,
@@ -37,21 +23,13 @@ function ResultScreen({
   children,
 }: {
   title: React.ReactNode
-  /* Nilai besar di bawah judul (H3/Bold), mis. nominal "Rp450.000" */
   highlight?: React.ReactNode
   description?: React.ReactNode
-  /*
-   * success = ikon centang hijau; error = ikon silang merah (mis. Pembayaran
-   * gagal); warning = segitiga peringatan kuning (mis. Penolakan tercatat);
-   * pending = ikon jam kuning (mis. Menunggu pembayaran)
-   */
   status?: "success" | "error" | "warning" | "pending"
   align?: "center" | "top"
   footer?: React.ReactNode
   footerVariant?: "plain" | "bar"
-  /* Judul Page header desktop, mis. "Cocokkan Tutor" */
   pageTitle?: React.ReactNode
-  /* Tautan kembali di atas `pageTitle`, mis. { label: "Beranda", onClick } */
   pageBack?: { label: string; onClick: () => void }
   pageWidth?: "default" | "wide"
   children?: React.ReactNode
@@ -170,10 +148,6 @@ function ResultScreen({
   )
 }
 
-/*
- * Tombol utama layar hasil memakai size="lg" (64px) di mobile; di desktop
- * Figma memakai ukuran medium (48px). Tambahkan ke className tombol itu.
- */
 const RESULT_BUTTON_DESKTOP =
   "lg:min-h-12 lg:rounded-(--comp-radius-md) lg:px-(--comp-px-md) lg:py-(--comp-py-md) lg:text-subtitle"
 

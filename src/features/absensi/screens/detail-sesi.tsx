@@ -21,21 +21,6 @@ import { formatSessionTitle } from "@/features/absensi/lib"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
-/*
- * W5 · Validasi Absensi / Detail sesi
- *
- * Satu kartu "Ringkasan sesi": judul + badge, strip Waktu · Tutor ·
- * Kehadiran tutor · Materi, lalu "Catatan & Dokumentasi" dengan thumbnail
- * lampiran. Ulasan (bila ada) di kartu terpisah.
- * Bilah aksi sesuai status:
- *   belum_divalidasi → Ajukan Keberatan (Secondary) · Setujui Kehadiran
- *   sudah_divalidasi tanpa ulasan → Beri Ulasan (Secondary)
- *   keberatan → tanpa aksi, banner "Keberatan sedang ditinjau"
- *
- * Desktop (≥ lg, frame "Detail sesi (Desktop)"): Page header (kembali
- * "Validasi Absensi", judul "Detail Sesi") dengan tombol aksi di kanan;
- * kartu ringkasan selebar konten, "Ulasan Anda" 380px di kanan bila ada.
- */
 function DetailSesi() {
   const { sessionId = "" } = useParams()
   const navigate = useNavigate()
@@ -47,7 +32,6 @@ function DetailSesi() {
     mutationFn: () => approveSession(sessionId),
     networkMode: "always",
     onSuccess: (updated) => {
-      /* Isi cache langsung agar layar ulasan tidak menampilkan status lama */
       queryClient.setQueryData(sessionQuery(sessionId).queryKey, updated)
       void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] })

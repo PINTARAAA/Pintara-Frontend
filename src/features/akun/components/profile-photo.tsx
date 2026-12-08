@@ -22,14 +22,6 @@ import { InitialsAvatar } from "@/features/dashboard/components"
 import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
-/*
- * Avatar yang bisa diketuk untuk "Ganti foto" / "Hapus foto" (temuan #52).
- * Dipakai di kartu Akun ketiga peran dan Profil Tutor (pengelola).
- *
- * Saat mengunggah, foto pilihan langsung tampil sebagai pratinjau dengan
- * progres persen di atasnya; bila gagal, avatar kembali ke foto lama.
- * Pemanggil memuat ulang data (onChanged) setelah unggah/hapus berhasil.
- */
 function ProfilePhotoButton({
   name,
   initials,
@@ -46,7 +38,6 @@ function ProfilePhotoButton({
     file: File,
     onProgress: (percent: number) => void
   ) => Promise<AvatarUploadResult>
-  /* Tidak diisi = menu "Hapus foto" disembunyikan */
   remove?: () => Promise<void>
   onChanged: () => void
   className?: string
@@ -190,10 +181,6 @@ function ProfilePhotoButton({
   )
 }
 
-/*
- * Foto profil milik pengguna yang login (PUT/DELETE /auth/me/foto). Setelah
- * berubah, data akun, sesi, dan Beranda dimuat ulang agar foto baru tampil.
- */
 function OwnProfilePhoto({
   name,
   initials,

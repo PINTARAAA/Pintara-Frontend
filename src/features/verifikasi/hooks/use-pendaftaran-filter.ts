@@ -2,13 +2,6 @@ import { useSearchParams } from "react-router"
 
 import type { Level, RegistrationStatus } from "@/types/verifikasi"
 
-/*
- * Filter daftar Pendaftaran (tabel, bukan tab status):
- * ?q=…&jenjang=SD|SMP|SMA&status=menunggu_verifikasi|terverifikasi|ditolak
- *
- * Semua status ditampilkan dalam satu tabel; `status` di sini hanya filter
- * (diterapkan di URL, disaring dari daftar yang sudah berisi semua status).
- */
 export const ALL = "semua"
 
 export type PendaftaranFilterKey = "q" | "jenjang" | "status"
@@ -31,7 +24,6 @@ export function usePendaftaranFilter() {
     status: STATUSES.find((s) => s === statusParam),
   }
 
-  /* Satu atau beberapa kunci sekaligus, mis. dari Filter sheet */
   const update = (
     patch: Partial<Record<PendaftaranFilterKey, string | undefined>>
   ) => {

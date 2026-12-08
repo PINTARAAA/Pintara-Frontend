@@ -19,23 +19,6 @@ import { useMasterFilter } from "@/features/data-master/hooks"
 import type { StudentRow } from "@/types/data-master"
 import { cn } from "@/lib/styles"
 
-/*
- * P9 · Data Siswa · Figma "Data Siswa / Daftar".
- *
- * Toolbar Data Table: cari nama siswa/wali + filter (mata pelajaran · status)
- * dalam sheet → tabel (desktop) / daftar kartu (mobile) dengan paginasi.
- *
- * Tanpa tombol Tambah Siswa: data siswa hanya dibuat lewat pendaftaran wali
- * yang diverifikasi pengelola (P2), sehingga siswa selalu tertaut ke akun
- * walinya.
- *
- * Filter & pencarian diproses server (query BE). Paginasi & sorting masih di
- * klien karena `GET /pengelola/siswa` mengembalikan array penuh; saat BE
- * menambah page/limit/sort, cukup hapus `manualPagination`/`manualSorting`.
- *
- * Desktop (Figma "Data Siswa / Daftar (Desktop)"): Page header tanpa
- * tautan kembali.
- */
 const shortTutor = (name: string) => name.split(" ").slice(0, 2).join(" ")
 
 const studentColumn = createDataTableColumnHelper<StudentRow>()
@@ -96,7 +79,6 @@ const toFilterPatch = (values: FilterValues) => {
   }
 }
 
-/* Ringkasan satu baris untuk kartu mobile */
 function describe(s: StudentRow) {
   const grade = `Kelas ${s.grade}`
   if (s.status === "nonaktif") {

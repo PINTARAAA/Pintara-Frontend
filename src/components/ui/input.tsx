@@ -7,11 +7,6 @@ import {
   type FieldSize,
 } from "@/lib/styles"
 
-/*
- * Input · Figma PINTARA → Components → 02 · Form Controls → Input
- * Size: sm · default (Medium) · lg. Untuk label, helper text, dan pesan
- * error, bungkus dengan <Field> (lihat field.tsx).
- */
 function Input({
   className,
   type,

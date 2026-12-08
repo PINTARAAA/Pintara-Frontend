@@ -1,9 +1,5 @@
 import { z } from "zod"
 
-/*
- * Validasi "Jadwal Les / Ajukan perubahan" · pesan error mengikuti frame
- * "Jadwal Les / Error - Belum lengkap".
- */
 export const REASON_MAX = 500
 
 export const CHANGE_DAY_OPTIONS = [
@@ -28,7 +24,6 @@ export const scheduleChangeSchema = z.object({
 
 export type ScheduleChangeInput = z.infer<typeof scheduleChangeSchema>
 
-/* Jadwal baru harus berbeda dari jadwal saat ini */
 export function withCurrentSchedule(current: { day: string; startTime: string }) {
   return scheduleChangeSchema.superRefine((value, ctx) => {
     if (value.day === current.day && value.startTime === current.startTime) {

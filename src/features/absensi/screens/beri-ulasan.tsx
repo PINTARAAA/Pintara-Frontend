@@ -28,16 +28,6 @@ import { formatSessionTitle, RATING_LABELS } from "@/features/absensi/lib"
 import { InitialsAvatar } from "@/features/dashboard/components"
 import { getErrorMessage } from "@/lib/api"
 
-/*
- * W5 · Validasi Absensi / Rating & ulasan ("Beri Ulasan")
- *
- * Dibuka setelah "Setujui Kehadiran" (atau dari Detail Sesi). Banner sukses
- * · avatar tutor 64px · pertanyaan · Rating 5 bintang + label · Textarea
- * "Ulasan" opsional. Bilah aksi: Lewati (Tertiary) · Kirim Ulasan.
- *
- * Desktop (≥ lg, frame "Rating & ulasan (Desktop)"): Page header (kembali
- * "Detail Sesi"), kolom 720px gap 24; tombol rata kanan di bawah garis.
- */
 const COMMENT_MAX = 500
 
 function BeriUlasan() {
@@ -106,7 +96,6 @@ function ReviewForm({ session }: { session: AttendanceSession }) {
       navigate("/wali/absensi", { replace: true })
     },
     onError: (error) => {
-      /* Ulasan sudah dikirim, atau presensi belum disetujui */
       if (isAlreadyProcessedError(error)) {
         toast.error("Ulasan tidak bisa dikirim", {
           description: `${getErrorMessage(error).replace(/\.?$/, ".")} Status terbaru ditampilkan.`,

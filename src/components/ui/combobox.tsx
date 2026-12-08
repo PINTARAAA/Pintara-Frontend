@@ -17,31 +17,16 @@ import {
 } from "@/components/ui/dropdown-utils"
 import { cn, type FieldSize } from "@/lib/styles"
 
-/*
- * Select · Dropdown Type=Searchable / Empty · Figma PINTARA → Components →
- * 02 · Form Controls → Dropdown
- *
- * Untuk >15 opsi atau data dinamis (desktop). Trigger bergaya Select; panel
- * berisi kolom cari (auto-fokus), "n hasil dari N {noun}", huruf cocok
- * ditebalkan, dan .Dropdown empty bila tidak ada hasil. Keyboard ↑/↓, Enter,
- * Esc dari Base UI Combobox. Dukung single & multiple (multiple: panel tetap
- * terbuka saat memilih).
- *
- * Di mobile list panjang memakai Select sheet → pakai <OptionSelect>.
- */
-
 type BaseProps = {
   options: DropdownOption[]
   placeholder?: string
   searchPlaceholder?: string
-  /* Kata benda jumlah hasil, mis. "siswa" → "3 hasil dari 32 siswa" */
   countNoun?: string
   size?: FieldSize
   disabled?: boolean
   id?: string
   className?: string
   onBlur?: () => void
-  /* Ref ke trigger (mis. field.ref react-hook-form untuk fokus saat error) */
   triggerRef?: React.Ref<HTMLButtonElement>
   "aria-describedby"?: string
   "aria-invalid"?: boolean
@@ -113,12 +98,10 @@ export function SearchableSelect({
       filter={null}
       inputValue={query}
       onInputValueChange={(next, details) => {
-        /* Multi-select: kata kunci tetap saat memilih (Figma: "ai" + 2 terpilih) */
         if (details.reason === "input-clear" && details.isItemPress) return
         setQuery(next)
       }}
       itemToStringLabel={labelOf}
-      /* Desktop: kolom cari langsung fokus saat panel dibuka */
       onOpenChangeComplete={(open) => {
         if (open) popupRef.current?.querySelector("input")?.focus()
       }}
@@ -180,7 +163,6 @@ export function SearchableSelect({
                     noun={countNoun}
                   />
                 )}
-                {/* ±6,5 item Medium (48 + 2) lalu scroll */}
                 <ComboboxPrimitive.List className="flex max-h-81 flex-col gap-0.5 overflow-y-auto">
                   {(value: string) => {
                     const option = options.find((o) => o.value === value)

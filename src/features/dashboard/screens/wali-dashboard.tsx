@@ -53,23 +53,6 @@ import {
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * Beranda Wali Murid · Figma PINTARA → UI Screen → Wali Murid → W1 · Beranda
- *
- * Mobile (< lg, frame "Wali / Beranda"): Student switcher, kartu Les
- *   berikutnya, Perlu tindakan, Jadwal minggu ini, Riwayat sesi — satu kolom.
- * Desktop (≥ lg, frame "Wali / Beranda (Desktop)"): halaman putih, Page
- *   header berisi sapaan + nama (H3) dengan Student switcher dan lonceng di
- *   kanan. Kolom utama: Perlu tindakan (tombol aksi langsung, tugas mendesak
- *   di atas) dan Agenda minggu ini (les berikutnya disorot). Kolom samping
- *   340px bergaris kiri: Riwayat sesi. Kedua versi dirender terpisah agar
- *   tampilan mobile tidak berubah.
- *
- * Tambahan di luar Figma (jalan masuk W2/W3 untuk wali yang sudah punya
- * akun): item "Daftarkan anak" di Student switcher, dan bagian "Pendaftaran
- * berjalan" (hanya bila ada) yang menautkan ke Status Pendaftaran — mobile
- * setelah Perlu tindakan, desktop di atas Riwayat sesi.
- */
 function WaliDashboard() {
   const unreadNotifications = useUnreadNotifications()
   const [studentId, setStudentId] = React.useState<string>()
@@ -78,7 +61,6 @@ function WaliDashboard() {
     placeholderData: keepPreviousData,
   })
   const data = query.data
-  /* Nama cadangan dari sesi bila dashboard gagal dimuat (mis. BUG-18) */
   const session = useQuery(sessionQuery()).data
 
   return (
@@ -90,7 +72,6 @@ function WaliDashboard() {
           <Skeleton className="h-6 w-48" />
         ))
       }
-      /* Tema diatur di Akun → Tampilan (mobile) dan sidebar (desktop) */
       action={
         <NotificationButton
           to="/wali/notifikasi"
@@ -121,7 +102,6 @@ function WaliDashboard() {
       {query.isPending ? (
         <DashboardSkeleton />
       ) : isNoStudentError(query.error, studentId) ? (
-        /* BUG-18: wali belum punya anak; pendaftaran berjalan/ditolak tetap tampil */
         <div className="flex flex-col gap-ns-2xl">
           <Registrations variant="list" />
           <NoStudentState description="Daftarkan anak Anda untuk mulai les. Jadwal, presensi, dan tagihan akan tampil di Beranda setelah pendaftarannya diverifikasi Pengelola LBB." />
@@ -336,7 +316,6 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
   )
 }
 
-/* Label tahap pendaftaran yang masih berjalan */
 const ONGOING_STAGE: Record<
   "menunggu_verifikasi" | "pencocokan_tutor",
   { description: string; badge: "menunggu_verifikasi" | "terverifikasi" }
@@ -359,16 +338,6 @@ type RegistrationRow = {
 
 const REGISTRATION_PREVIEW = 3
 
-/*
- * Pendaftaran · yang masih berjalan, lalu yang ditolak (Catatan.md: riwayat
- * pendaftaran tetap tampil sebagai "Ditolak"). Tiap baris ke Status
- * Pendaftaran (W3), yang menampilkan alasan penolakan. Judul tetap
- * "Pendaftaran berjalan" (Figma) bila tidak ada yang ditolak. Tidak
- * dirender bila kosong/gagal dimuat agar Beranda wali yang tidak sedang
- * mendaftar tetap sesuai Figma. Daftar diringkas ke 3 baris pertama.
- *   variant="list" : mobile, kotak daftar seperti bagian lain
- *   variant="rows" : desktop kolom samping, baris bergaris seperti Riwayat sesi
- */
 function Registrations({ variant }: { variant: "list" | "rows" }) {
   const ongoing = useQuery(ongoingRegistrationsQuery())
   const rejected = useQuery(rejectedRegistrationsQuery())
@@ -462,11 +431,6 @@ function Registrations({ variant }: { variant: "list" | "rows" }) {
   )
 }
 
-/*
- * Agenda minggu ini (desktop): les berikutnya disorot dalam kartu
- * Primary/Surface/subtitle (radius 16, padding 20) berisi tutor dan tombol
- * "Ajukan perubahan"; les lain minggu ini tampil sebagai baris ringkas.
- */
 function AgendaList({ data }: { data: WaliDashboardData }) {
   const next = data.nextSession
 
@@ -556,7 +520,6 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
   )
 }
 
-/* Tanpa routineId (sesi tidak berasal dari jadwal rutin) → halaman Jadwal */
 function routineLink(routineId: string | undefined, suffix = "") {
   return routineId ? `/wali/jadwal/${routineId}${suffix}` : "/wali/jadwal"
 }

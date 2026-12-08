@@ -15,16 +15,6 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/styles";
 
-/*
- * Pagination · Figma PINTARA → Components → 04 · Navigation → Pagination
- *
- * Tombol memakai Button size sm: halaman aktif = primary, halaman lain =
- * tertiary, "Sebelumnya"/"Berikutnya" = secondary. "Sebelumnya" tidak tampil
- * di halaman pertama (dan "Berikutnya" tidak tampil di halaman terakhir).
- *
- * Pakai <PaginationBar> untuk versi lengkap (baris per halaman + ringkasan +
- * navigasi), atau susun sendiri dari primitive di bawah.
- */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
@@ -58,7 +48,6 @@ type PaginationLinkProps = {
   isActive?: boolean;
 } & React.ComponentProps<"a">;
 
-/* Nomor halaman sebagai tautan (untuk paginasi berbasis URL) */
 function PaginationLink({
   className,
   isActive,
@@ -150,7 +139,6 @@ function PaginationEllipsis({
   );
 }
 
-/* Nomor halaman yang ditampilkan: selalu 1 & terakhir, plus tetangga halaman aktif */
 function getPageItems(page: number, pageCount: number, siblings = 1) {
   const pages = new Set<number>([1, pageCount]);
   for (let p = page - siblings; p <= page + siblings; p++) {
@@ -165,10 +153,6 @@ function getPageItems(page: number, pageCount: number, siblings = 1) {
   return items;
 }
 
-/*
- * PaginationBar · versi lengkap sesuai Figma:
- * [Baris per halaman ⌄]  Menampilkan 1–8 dari 24 …        [1] 2 3 [Berikutnya]
- */
 function PaginationBar({
   page,
   pageCount,
@@ -181,18 +165,14 @@ function PaginationBar({
   summary,
   className,
 }: {
-  /* Halaman aktif, dimulai dari 1 */
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
   pageSize?: number;
   pageSizeOptions?: number[];
-  /* Jika diisi, kontrol "Baris per halaman" ditampilkan */
   onPageSizeChange?: (size: number) => void;
   totalItems?: number;
-  /* Kata benda pada ringkasan, mis. "pendaftaran" */
   itemLabel?: string;
-  /* Ganti teks ringkasan bawaan */
   summary?: React.ReactNode;
   className?: string;
 }) {

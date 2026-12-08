@@ -3,7 +3,6 @@ import { useNavigate } from "react-router"
 
 import { DataState } from "@/components"
 
-/* Keadaan kosong wali tanpa anak; lihat isNoStudentError (BUG-18) */
 function NoStudentState({ description }: { description: string }) {
   const navigate = useNavigate()
   return (

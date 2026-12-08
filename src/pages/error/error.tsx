@@ -3,18 +3,6 @@ import { isRouteErrorResponse, useRouteError } from "react-router"
 
 import { Button } from "@/components/ui/button"
 
-/*
- * Error boundary tingkat route: tampil bila halaman gagal dimuat atau
- * terjadi error saat render, agar aplikasi tidak berakhir di layar putih.
- *
- * Figma PINTARA → UI Screen → Umum → 00 · Gagal Dimuat
- * - Default: error render/JS, menyarankan cek koneksi lalu muat ulang.
- * - Kode error: respons route (isRouteErrorResponse), label "Kode error {status}"
- *   di atas judul.
- * Latar polos tanpa kartu (sama seperti layar Memuat), ikon peringatan di
- * lingkaran merah berhalo, tombol Muat ulang + Kembali ke beranda (mobile
- * bertumpuk selebar 280px, desktop berdampingan), hak cipta di bawah.
- */
 export default function RouteError() {
   const error = useRouteError()
   const status = isRouteErrorResponse(error) ? error.status : null
@@ -54,7 +42,6 @@ export default function RouteError() {
             <RefreshCwIcon />
             Muat ulang
           </Button>
-          {/* Muat penuh: state router yang error ikut dibersihkan */}
           <Button
             variant="secondary"
             onClick={() => window.location.assign("/")}

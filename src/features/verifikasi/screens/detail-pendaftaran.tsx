@@ -39,22 +39,6 @@ import {
   formatSubmitted,
 } from "@/features/verifikasi/lib"
 
-/*
- * P2 · Detail Pendaftaran · Figma "Verifikasi Pendaftaran / Detail",
- * "/ Konfirmasi verifikasi" dan "/ Terverifikasi".
- *
- * Kartu judul (nama, nomor · waktu kirim, badge status) → Data Siswa →
- * Data Wali → Kebutuhan Belajar (label 104px). Menu ⋯: hubungi wali,
- * perbaiki data. Bilah aksi sesuai status:
- *   menunggu      : Tolak (→ form tolak) · Verifikasi (Confirmation modal)
- *   terverifikasi : Ke Daftar · Cocokkan Tutor (P3, selama belum ada tutor)
- *   ditolak       : Ke Daftar (+ kartu alasan penolakan)
- *
- * Desktop (Figma "… / Detail (Desktop)", "/ Konfirmasi verifikasi
- * (Desktop)", "/ Terverifikasi (Desktop)"): Page header "← Pendaftaran" +
- * judul, tombol aksi di kanan header; kartu ringkasan selebar konten, lalu
- * Data Siswa · Data Wali · Kebutuhan Belajar berjajar tiga kolom.
- */
 const LIST = "/pengelola/pendaftaran"
 
 const stamp = (date: Date) =>
@@ -289,7 +273,6 @@ function RegistrationDetails({
         </Card>
       )}
 
-      {/* Mobile: ditumpuk; desktop: tiga kolom sama tinggi, gap 24 */}
       <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3">
         <Card size="compact">
           <CardHeader>

@@ -4,19 +4,6 @@ import { useRender } from "@base-ui/react/use-render"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Bottom navigation · Figma PINTARA → Components → 04 · Navigation
- *
- * Navigasi utama mobile, menempel di bawah layar (biasanya 5 item per peran:
- * Wali Murid, Tutor, Pengelola). Item 72px: indikator pil (px 16, py 4) berisi
- * ikon 24px + label Caption. Item aktif = indikator Primary/Surface/subtitle,
- * label tebal Primary/Text/primary.
- *
- * <BottomNavigation>
- *   <BottomNavigationItem icon={<HouseIcon />} label="Beranda" active render={<Link to="/" />} />
- *   …
- * </BottomNavigation>
- */
 function BottomNavigation({
   className,
   ...props

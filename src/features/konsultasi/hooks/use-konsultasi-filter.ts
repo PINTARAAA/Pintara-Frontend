@@ -2,13 +2,6 @@ import { useSearchParams } from "react-router"
 
 import type { ConsultationStatus } from "@/types/konsultasi"
 
-/*
- * Filter daftar Konsultasi calon wali (tabel, bukan tab status):
- * ?q=…&status=baru|dihubungi|jadi_akun|ditutup
- *
- * BE mengembalikan semua konsultasi dalam satu daftar (`GET
- * /pengelola/konsultasi`), jadi pencarian & status cukup disaring di klien.
- */
 export const ALL = "semua"
 
 export type KonsultasiFilterKey = "q" | "status"

@@ -11,23 +11,15 @@ export type DashboardTask = {
   amount?: number
   count?: number
   to: string
-  /* Label tombol aksi di daftar "Perlu tindakan" versi desktop, mis. "Verifikasi" */
   actionLabel?: string
-  /*
-   * Bagian deskripsi yang perlu disorot, mis. "1 lewat jatuh tempo" —
-   * desktop: tebal Semantic/Error setelah deskripsi; mobile: digabung "·"
-   */
   highlight?: string
-  /* Mendesak (mis. tagihan lewat jatuh tempo): ikon merah, tombol primary, tampil paling atas di desktop */
   urgent?: boolean
-  /* Aksi utama tanpa status mendesak (mis. "Isi Presensi" tutor): tombol primary di desktop */
   primary?: boolean
 }
 
 export type Person = {
   name: string
   initials: string
-  /* Foto profil (temuan #52); null bila tidak ada foto (TL-9) */
   avatarUrl?: string | null
 }
 
@@ -89,10 +81,6 @@ export type WaliDashboardData = {
   activeStudentId: string
   nextSession: {
     id: string
-    /*
-     * Jadwal rutin asal sesi, untuk "Ajukan perubahan" (/wali/jadwal/:routineId/ubah).
-     * Opsional: kosong bila sesi tidak berasal dari jadwal rutin.
-     */
     routineId?: string
     subject: string
     start: Date

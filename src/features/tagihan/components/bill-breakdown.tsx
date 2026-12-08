@@ -7,11 +7,6 @@ const row = "flex items-start justify-between gap-ns-m leading-normal"
 const label = "min-w-0 flex-1 text-caption text-grayscale-text-caption"
 const value = "shrink-0 font-bold whitespace-nowrap text-grayscale-text-title"
 
-/*
- * Rincian biaya tagihan: item per mapel (sesi × tarif), garis pemisah, total
- * dan jumlah yang sudah dibayar. Baris "Sisa tagihan" opsional: kartu
- * "Segera dibayar" sudah menampilkan sisa sebagai angka utama.
- */
 function BillBreakdown({
   bill,
   showRemaining = false,

@@ -34,30 +34,6 @@ import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatRupiah } from "@/lib/format"
 
-/*
- * P8 · Catat Pembayaran Manual · Figma "Laporan Keuangan / Catat pembayaran
- * manual".
- *
- * Ringkasan (siswa · tagihan bulan, sisa tagihan) → Nominal diterima (tetap
- * sebesar sisa tagihan) → Tanggal pembayaran (maks. hari ini) → Metode
- * (tetap "Tunai di LBB") → Bukti pembayaran (opsional; JPG/PNG/PDF maks.
- * 5 MB). Setelah tersimpan kembali ke Rincian Tagihan dengan toast.
- *
- * Nominal tidak bisa diubah: pembayaran tunai dicatat penuh sebesar sisa
- * tagihan, sama seperti pembayaran wali di aplikasi (tanpa bayar sebagian).
- *
- * Selama wali masih punya transaksi Midtrans "menunggu", penyimpanan
- * ditahan: satu pembayaran harus selesai (berhasil/gagal/kedaluwarsa)
- * sebelum pembayaran lain dicatat, agar dana tidak tertarik dua kali (BE
- * belum membatalkan transaksi itu, BE-1). Data diperiksa ulang berkala
- * (studentBillQuery) sehingga form terbuka otomatis, dan sekali lagi tepat
- * sebelum menyimpan: wali bisa memulai pembayaran Midtrans setelah halaman
- * ini dibuka (race condition TRX-20261206-0010/0011).
- *
- * Kesepakatan tim: wali membayar tunai langsung ke pengelola LBB, jadi opsi
- * "Transfer bank" dihapus dan metode tidak bisa dipilih. Riwayat lama yang
- * tercatat "Transfer bank" tetap tampil apa adanya.
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 type DocState = {
@@ -73,11 +49,6 @@ const EMPTY_DOC: DocState = {
   error: null,
 }
 
-/*
- * Wali bisa memulai pembayaran Midtrans kapan saja; BE belum mengirim event
- * realtime untuk itu (TL-23), jadi halaman ini memeriksa ulang tiap 5 detik
- * agar tombol Simpan cepat dinonaktifkan.
- */
 const FORM_POLL_INTERVAL = 5_000
 
 function CatatPembayaranTagihan() {
@@ -131,10 +102,8 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const goBack = useGoBack()
   const queryClient = useQueryClient()
   const remaining = billRemaining(bill)
-  /* Transaksi Midtrans yang belum selesai (lihat BE-1 di .docs/api-docs.md) */
   const pending = pendingGatewayPayment(bill)
 
-  /* Nominal tetap: seluruh sisa tagihan */
   const amount = remaining
   const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
@@ -144,7 +113,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const clear = (key: keyof Errors) =>
     setErrors((e) => ({ ...e, [key]: undefined }))
 
-  /* File divalidasi di sini; diunggah bersama pembayaran saat disimpan */
   const selectFile = (file: File) => {
     const invalid = validateDocumentation(file)
     if (invalid) {
@@ -160,7 +128,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     if (!paidAt) next.date = "Pilih tanggal pembayaran."
     else if (isAfter(startOfDay(paidAt), startOfDay(new Date())))
       next.date = "Tanggal pembayaran tidak boleh di masa depan."
-    /* Bukti opsional, tetapi unggahan yang berjalan/gagal harus dibereskan */
     if (doc.status === "uploading")
       next.file = "Tunggu hingga file selesai diunggah."
     else if (doc.status === "error") next.file = doc.error ?? "Unggahan gagal."
@@ -168,11 +135,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     return Object.keys(next).length === 0
   }
 
-  /*
-   * Ambil data tagihan terbaru tepat sebelum menyimpan. Bila wali baru saja
-   * memulai pembayaran Midtrans, atau sisa tagihan berubah, batalkan; cache
-   * diperbarui sehingga banner blokir/nominal baru langsung tampil.
-   */
   const submit = async () => {
     if (!validate()) return
     setChecking(true)
@@ -207,7 +169,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
   const save = useMutation({
     mutationFn: () => {
       const proof = doc.file && doc.status === "success" ? doc.file : undefined
-      /* Progres unggah bukti tampil di kotak file selama menyimpan */
       if (proof) setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
       return recordManualPayment(
         bill.id,
@@ -227,17 +188,14 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       toast.success("Pembayaran tercatat", {
         description: `Tagihan ${bill.studentName} sekarang ${status === "lunas" ? "Lunas" : `Dibayar Sebagian, sisa ${formatRupiah(billRemaining(updated))}`}.`,
       })
-      /* Kembali ke Rincian Tagihan (layar sebelumnya) */
       goBack()
     },
     onError: (error) => {
       if (doc.file) setDoc((d) => ({ ...d, status: "success", progress: 100 }))
-      /* Sisa tagihan mungkin sudah berubah (mis. 400 nominal tidak valid) */
       void queryClient.invalidateQueries({
         queryKey: studentBillQuery(bill.id).queryKey,
       })
       toast.error("Pembayaran gagal dicatat", {
-        /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
       })
     },
@@ -253,7 +211,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Figma: Batal hanya ada di desktop */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -295,7 +252,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         noValidate
         aria-label="Formulir pembayaran tagihan"
         onSubmit={(e) => e.preventDefault()}
-        /* Desktop: nominal · tanggal · metode di kiri, bukti di kanan */
         className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
       >
         <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">

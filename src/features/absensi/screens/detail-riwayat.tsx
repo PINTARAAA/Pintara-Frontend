@@ -9,19 +9,6 @@ import type { Attendance, AttendanceSession } from "@/types/absensi"
 import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
 import { formatTimeRange } from "@/lib/format"
 
-/*
- * W7 · Riwayat Les / Wali - Detail sesi (hanya baca)
- *
- * Satu kartu "Ringkasan sesi" (judul + badge, strip Waktu · Tutor ·
- * Kehadiran · Materi, Catatan tutor + thumbnail lampiran) · "Ulasan Anda"
- * bila ada. Sesi yang belum divalidasi menampilkan banner dengan tautan ke
- * layar validasi (W5). Sesi tidak terlaksana: tanpa badge dan catatan,
- * alasan tampil di bawah strip.
- *
- * Desktop (≥ lg, frame "Riwayat Les / Wali - Detail sesi (Desktop)"):
- * halaman putih, Page header (kembali "Riwayat Les", judul "Detail Sesi");
- * kartu ringkasan di kolom utama, "Ulasan Anda" 380px di kanan (jarak 32).
- */
 const attendanceText = (who: string, value: Attendance) =>
   `${who} ${value === "Tidak hadir" ? "tidak hadir" : value.toLowerCase()}`
 

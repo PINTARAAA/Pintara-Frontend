@@ -16,21 +16,6 @@ import { useControllableState } from "@/hooks/state/use-controllable-state"
 import { fieldControlVariants, fieldHeight, cn } from "@/lib/styles"
 import { formatDate, formatDateLong, formatDateRange } from "@/lib/format"
 
-/*
- * Date picker & Date range · Figma PINTARA → Components → 03 · Date & Time
- *
- * Satu ukuran (Medium, field 48px). State: default · filled · error
- * (aria-invalid) · disabled · open. Panel: kalender + ringkasan pilihan +
- * aksi "Hari ini" (tertiary) dan "Terapkan" (primary). Pilihan baru disimpan
- * setelah "Terapkan" ditekan.
- *
- * <Field>
- *   <FieldLabel htmlFor="tgl">Tanggal</FieldLabel>
- *   <DatePicker id="tgl" value={date} onValueChange={setDate} />
- *   <FieldDescription>Gunakan format tanggal yang sesuai.</FieldDescription>
- * </Field>
- */
-
 type PickerTriggerProps = Omit<
   React.ComponentProps<typeof PopoverTrigger>,
   "children"
@@ -39,7 +24,6 @@ type PickerTriggerProps = Omit<
   children: React.ReactNode
 }
 
-/* Field 48px bergaya Input + ikon kalender 24px */
 function PickerTrigger({
   className,
   invalid,
@@ -67,7 +51,6 @@ function PickerTrigger({
   )
 }
 
-/* Ringkasan + tombol aksi di bawah kalender */
 function PickerFooter({
   summary,
   onToday,

@@ -14,19 +14,6 @@ import { cn } from "@/lib/styles"
 import type { AttendanceSession } from "@/types/absensi"
 import type { Bill } from "@/types/tagihan"
 
-/*
- * Akordion "Sesi sudah berjalan" di kartu tagihan. Pemicu: jumlah sesi yang
- * sudah terlaksana (presensi tercatat hadir) dibanding sesi yang ditagih.
- * Panel: daftar sesi bulan tagihan, urut tanggal. Sesi yang sudah lewat
- * membuka Detail Sesi (/wali/riwayat/:id); sesi mendatang hanya ditandai
- * "Terjadwal" karena BE membalas 404 untuk sesi yang presensinya belum diisi.
- *
- * Data dari GET /wali/riwayat-les?siswa=…&bulan=YYYY-MM. Respons tagihan
- * belum membawa `studentId` (TL-17), jadi anak dicocokkan lewat nama dari
- * daftar `students`. Panggilan pertama tanpa `siswa` memakai anak pertama;
- * bila tagihan milik anak lain, ambil ulang dengan id anak tsb. Akordion
- * disembunyikan bila anak tidak ditemukan atau data gagal dimuat.
- */
 function BillSessions({ bill, className }: { bill: Bill; className?: string }) {
   const base = useQuery(lessonHistoryQuery(undefined, bill.period))
   const studentId = base.data?.students.find(
@@ -105,10 +92,6 @@ function BillSessions({ bill, className }: { bill: Bill; className?: string }) {
   )
 }
 
-/*
- * Satu sesi: "Matematika · Jum, 5 Des", jam/topik, badge presensi. `now` =
- * waktu data dimuat (dataUpdatedAt), pembanding sesi mendatang.
- */
 function SessionRow({
   session,
   now,

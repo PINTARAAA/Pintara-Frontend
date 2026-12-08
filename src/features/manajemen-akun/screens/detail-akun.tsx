@@ -41,20 +41,6 @@ import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
 import { formatRelativeDay } from "@/lib/format"
 
-/*
- * P10 · Detail Akun · Figma "Manajemen Akun / Detail" dan "Konfirmasi reset
- * password".
- *
- * Identitas (peran · tanggal dibuat, status) → Data akun (email, username,
- * WhatsApp, login terakhir) → [wali] Siswa tertaut + Tautkan siswa →
- * Tindakan: Ubah data akun · Reset password (konfirmasi, password sementara
- * dikirim ke email) · Nonaktifkan / Aktifkan kembali akun.
- *
- * Desktop (Figma "Manajemen Akun / Detail (Desktop)"): Page header "←
- * Manajemen Akun"; identitas selebar konten, lalu Data akun + Siswa
- * tertaut di kiri dan Tindakan 420px di kanan (jarak 32). Sheet Tautkan
- * siswa tampil sebagai dialog di tengah layar.
- */
 const lastLogin = (d: Date | null) =>
   d ? `${formatRelativeDay(d)}, ${format(d, "HH.mm")}` : "Belum pernah login"
 
@@ -154,7 +140,6 @@ function AccountBody({ account }: { account: AccountDetail }) {
         status={account.status}
       />
 
-      {/* Desktop: Data akun + Siswa tertaut kiri, Tindakan 420px kanan */}
       <div className="lg:gap-x-ns-3xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
         <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
           <InfoCard
@@ -294,7 +279,6 @@ function AccountBody({ account }: { account: AccountDetail }) {
   )
 }
 
-/* Sheet "Tautkan siswa": centang siswa yang bisa dilihat akun wali ini */
 function LinkStudentsSheet({
   open,
   onOpenChange,
@@ -329,7 +313,6 @@ function LinkStudentsSheet({
       }),
   })
 
-  /* Siswa yang sudah tertaut tampil paling atas */
   const options = (students.data ?? [])
     .slice()
     .sort(
@@ -345,7 +328,6 @@ function LinkStudentsSheet({
         showCloseButton={false}
         className={cn(
           "gap-ns-l px-ns-l pt-ns-m sm:max-w-md max-h-[85dvh] rounded-t-2xl pb-[max(var(--spacing-ns-2xl),env(safe-area-inset-bottom))] sm:mx-auto",
-          /* Desktop: dialog 480px di tengah layar (sama seperti Unduh laporan) */
           "lg:p-ns-2xl lg:mx-0 lg:w-120 lg:max-w-[calc(100%-2rem)] lg:rounded-2xl lg:border",
           "lg:data-[side=bottom]:top-1/2 lg:data-[side=bottom]:right-auto lg:data-[side=bottom]:bottom-auto lg:data-[side=bottom]:left-1/2 lg:data-[side=bottom]:-translate-x-1/2 lg:data-[side=bottom]:-translate-y-1/2"
         )}
@@ -365,10 +347,6 @@ function LinkStudentsSheet({
             action={{ label: "Coba lagi", onClick: () => students.refetch() }}
           />
         ) : (
-          /*
-           * Area scroll di <div>, bukan di <fieldset>: Chrome tidak memotong
-           * isi fieldset yang overflow sehingga daftar menutupi tombol.
-           */
           <div className="-mx-ns-l px-ns-l min-h-0 flex-1 overflow-y-auto">
             <fieldset className="flex flex-col">
               <legend className="sr-only">Pilih siswa</legend>

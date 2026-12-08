@@ -1,18 +1,3 @@
-/*
- * Midtrans Snap (mode PAYMENT_PROVIDER=midtrans di BE).
- *
- * snap.js dimuat sekali saat dibutuhkan dengan client key dari
- * VITE_MIDTRANS_CLIENT_KEY (kunci publik, aman di FE). Sandbox/produksi
- * mengikuti VITE_MIDTRANS_IS_PRODUCTION. Tanpa client key, atau bila skrip
- * gagal dimuat, pembayaran dibuka lewat `paymentUrl` (halaman Snap hosted)
- * di tab yang sama, sehingga redirect PAYMENT_FINISH_URL dari Midtrans
- * kembali ke PINTARA (/wali/pembayaran/selesai) di tab itu juga.
- *
- * Hasil popup hanya petunjuk untuk UI: status transaksi tetap dibaca dari
- * BE (GET /wali/pembayaran/:trxId), yang diperbarui webhook Midtrans atau
- * job rekonsiliasi BE tiap 5 menit.
- */
-
 type SnapResult = "success" | "pending" | "error" | "close"
 
 type SnapCallbacks = {
@@ -60,24 +45,17 @@ function loadSnap() {
   return loading
 }
 
-/* Tutup popup Snap yang sedang terbuka (mis. tagihan sudah lunas) */
 export function closeMidtransPopup() {
   try {
     window.snap?.hide?.()
   } catch {
-    /* Popup tidak terbuka */
   }
 }
 
-/* Halaman Snap hosted sebagai cadangan (tab yang sama) */
 function openHosted(paymentUrl: string) {
   window.location.assign(paymentUrl)
 }
 
-/*
- * Buka pembayaran Midtrans: popup Snap bila bisa, selain itu halaman hosted.
- * Resolve saat popup ditutup/selesai ("hosted" bila pindah ke halaman Snap).
- */
 export async function openMidtransPayment({
   token,
   paymentUrl,
@@ -97,7 +75,6 @@ export async function openMidtransPayment({
         })
       )
     } catch {
-      /* Lanjut ke halaman hosted */
     }
   }
   if (paymentUrl) {

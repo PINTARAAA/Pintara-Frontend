@@ -13,12 +13,6 @@ import type { PendaftaranResult } from "@/types/pendaftaran"
 import { SummaryRow } from "@/features/pendaftaran/components/form-group"
 import { formatDate } from "@/lib/format"
 
-/*
- * Pendaftaran / Berhasil · kartu Ringkasan, aksi Primary Large "Pantau
- * Status Pendaftaran" + Tertiary "Kembali ke Beranda".
- * Desktop: Page header "Daftar Siswa Baru" (kembali ke Beranda); hasil di
- * tengah, tombol berdampingan (Tertiary kiri, Primary Large kanan).
- */
 function PendaftaranBerhasil({ result }: { result: PendaftaranResult }) {
   const navigate = useNavigate()
   return (

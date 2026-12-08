@@ -10,20 +10,6 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/she
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks"
 import { cn, fieldControlVariants, fieldHeight } from "@/lib/styles"
 
-/*
- * Time picker · Figma PINTARA → Components → 03 · Date & Time → Time picker
- *
- * Kolom bisa DIKETIK (inputmode numeric): 4 angka → "HH.MM" (0905 → 09.05),
- * titik disisipkan otomatis, ↑/↓ mengubah segmen jam/menit di posisi kursor.
- * Validasi 00.00–23.59. Ikon jam membuka .Time panel:
- *   - Desktop: popover di bawah field. Pilih jam lalu menit → nilai terisi
- *     dan panel menutup.
- *   - Mobile : Time sheet (bottom sheet, judul = label field) + tombol
- *     "Simpan HH.MM".
- * Grid Jam mengikuti prop start/end (default 07–21), grid Menit step 5.
- * Nilai berformat "HH.MM" (mis. "09.30"), sesuai penulisan waktu Indonesia.
- */
-
 const pad = (n: number) => String(n).padStart(2, "0")
 
 function parseTime(value: string | null | undefined) {
@@ -34,7 +20,6 @@ function parseTime(value: string | null | undefined) {
   return h <= 23 && m <= 59 ? { h, m } : null
 }
 
-/* Masker ketik: ambil maks. 4 angka, sisipkan titik setelah 2 angka */
 function maskTime(raw: string) {
   const digits = raw.replace(/\D/g, "").slice(0, 4)
   return digits.length <= 2 ? digits : `${digits.slice(0, 2)}.${digits.slice(2)}`
@@ -60,15 +45,11 @@ function TimePicker({
   value?: string | null
   defaultValue?: string | null
   onValueChange?: (value: string | null) => void
-  /* Rentang grid Jam (jam dari `start` s.d. `end`) */
   start?: string
   end?: string
-  /* Langkah grid Menit, default 5 */
   step?: number
-  /* Judul Time sheet (mobile); default teks <label for={id}> */
   label?: string
   placeholder?: string
-  /* Teks bantuan di bawah field; null untuk menyembunyikan */
   helper?: React.ReactNode
   disabled?: boolean
   invalid?: boolean
@@ -86,7 +67,6 @@ function TimePicker({
   const inputRef = React.useRef<HTMLInputElement>(null)
   const helperId = React.useId()
 
-  /* Sinkronkan teks bila nilai berubah dari luar */
   const [lastValue, setLastValue] = React.useState(value)
   if (value !== lastValue) {
     setLastValue(value)
@@ -268,8 +248,6 @@ function TimePicker({
 const clockButtonClass =
   "flex size-8 shrink-0 items-center justify-center rounded-(--comp-radius-sm) text-grayscale-text-body outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter disabled:text-grayscale-text-disabled [&_svg]:size-(--comp-icon-md)"
 
-/* ---------- .Time panel ---------- */
-
 function hourRange(start: string, end: string) {
   const from = parseTime(start)?.h ?? 7
   const to = parseTime(end)?.h ?? 21
@@ -290,9 +268,7 @@ function TimePanel({
   start: string
   end: string
   step: number
-  /* Desktop: dipanggil saat jam & menit lengkap */
   onPick?: (value: string) => void
-  /* Mobile: pilihan sementara sebelum "Simpan" */
   draft?: { h: number | null; m: number | null }
   onDraftChange?: (draft: { h: number | null; m: number | null }) => void
   showHeader?: boolean
@@ -371,7 +347,6 @@ function ChipGroup({
   )
 }
 
-/* .Time chip · tinggi 40, radius 8, teks Body 16 */
 function TimeChip({
   selected,
   ...props
@@ -385,8 +360,6 @@ function TimeChip({
     />
   )
 }
-
-/* ---------- Time sheet (mobile) ---------- */
 
 function TimeSheet({
   open,

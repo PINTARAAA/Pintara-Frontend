@@ -4,15 +4,6 @@ import { presentTasks } from "@/features/dashboard/api/tasks"
 import { httpClient } from "@/lib/api"
 import type { TutorDashboardData } from "@/types/dashboard"
 
-/*
- * Beranda Tutor · Figma PINTARA → UI Screen → Tutor → T1 · Beranda
- *
- * Sudah memakai BE:
- *   getTutorDashboard() → GET /tutor/dashboard
- *
- * `upcoming` dari BE tidak memuat les berikutnya (sudah di nextSession).
- */
-
 export async function getTutorDashboard(): Promise<TutorDashboardData> {
   const { data } = await httpClient.get<TutorDashboardData>("/tutor/dashboard")
   return { ...data, tasks: presentTasks(data.tasks) }

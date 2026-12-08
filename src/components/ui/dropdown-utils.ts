@@ -1,23 +1,18 @@
 import { cn, fieldControlVariants, fieldHeight, type FieldSize } from "@/lib/styles"
 
-/* Utilitas bersama Dropdown, SearchableSelect, Select sheet, OptionSelect */
-
 export type DropdownOption = {
   value: string
   label: string
-  /* Nama grup (mis. "SD"), untuk Type=Grouped */
   group?: string
   disabled?: boolean
 }
 
-/* Saring opsi: substring label, tidak peka huruf besar/kecil */
 export function filterOptions(options: DropdownOption[], query: string) {
   const q = query.trim().toLowerCase()
   if (!q) return options
   return options.filter((o) => o.label.toLowerCase().includes(q))
 }
 
-/* Kelompokkan opsi menurut `group`, urutan grup mengikuti kemunculan */
 export function groupOptions(options: DropdownOption[]) {
   const groups = new Map<string, DropdownOption[]>()
   for (const o of options) {
@@ -27,12 +22,10 @@ export function groupOptions(options: DropdownOption[]) {
   return [...groups].map(([label, items]) => ({ label, items }))
 }
 
-/* Ringkas nilai multi-select: "A, B" atau "A +2" */
 export function summarizeLabels(labels: string[]) {
   return labels.length <= 2 ? labels.join(", ") : `${labels[0]} +${labels.length - 1}`
 }
 
-/* Kelas trigger bersama Select (gaya Input) */
 export function selectTriggerClass(size: FieldSize = "default") {
   return cn(
     fieldControlVariants({ size }),

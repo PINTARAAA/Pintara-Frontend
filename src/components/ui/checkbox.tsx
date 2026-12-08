@@ -10,12 +10,6 @@ import {
   type FieldSize,
 } from "@/lib/styles"
 
-/*
- * Checkbox · Figma PINTARA → Components → 02 · Form Controls → Checkbox
- * Size: sm (20px) · default/Medium (24px) · lg (32px), radius 4.
- * Value: unchecked · checked · indeterminate. Isi `label` untuk menampilkan
- * label di sampingnya (Show label).
- */
 const boxSize: Record<FieldSize, string> = {
   sm: "size-5 [&_svg]:size-3.5",
   default: "size-6 [&_svg]:size-4",

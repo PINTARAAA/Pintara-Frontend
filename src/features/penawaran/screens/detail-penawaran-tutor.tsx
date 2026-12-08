@@ -37,19 +37,6 @@ import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import type { Offer } from "@/types/penawaran"
 
-/*
- * T8 · Detail Penawaran (tutor) · Figma "Penawaran / Tutor - Detail
- * menunggu", "… - Detail riwayat" dan "… - Diterima".
- *
- * Kartu judul (siswa · kelas, "Dari Pengelola LBB · waktu kirim", badge) →
- * Progres penawaran (Timeline) → Ringkasan (tanpa baris Tutor, honor,
- * [Dijawab oleh]) → [Pesan dari pengelola]. Bilah aksi hanya saat menunggu:
- * Tolak (→ form) · Terima Penawaran (→ layar hasil).
- *
- * Desktop: Page header "← Penawaran" dengan tombol di kanan; kartu judul
- * selebar konten, lalu Ringkasan (+ Pesan) di kiri dan Progres 420px di
- * kanan (sama dengan P4 · Detail).
- */
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
 const stampLong = (date: Date) =>
   format(date, "d MMM yyyy, HH.mm", { locale: localeId })
@@ -158,10 +145,6 @@ function DetailPenawaranTutor() {
             )}
           </section>
 
-          {/*
-           * Mobile: Progres → Ringkasan → Pesan (ditumpuk).
-           * Desktop: Ringkasan + Pesan di kolom kiri, Progres 420px di kanan.
-           */}
           <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
             <Card
               size="compact"
@@ -198,7 +181,6 @@ function DetailPenawaranTutor() {
 
 function OfferTimeline({ offer }: { offer: Offer }) {
   const student = firstName(offer.student.name)
-  /* Tanpa answeredBy = dijawab sebelum #41, saat hanya pengelola yang bisa mencatat */
   const byManager = offer.answeredBy !== "tutor"
   const answeredAt = offer.answeredAt && stamp(offer.answeredAt)
   const received = (
@@ -276,7 +258,6 @@ function OfferTimeline({ offer }: { offer: Offer }) {
   )
 }
 
-/* "Penawaran / Tutor - Diterima" */
 function AcceptedResult({ offer }: { offer: Offer }) {
   const navigate = useNavigate()
   return (

@@ -27,15 +27,6 @@ import { getErrorMessage, isApiError } from "@/lib/api"
 import { DAYS } from "@/lib/data/data-master"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
-/*
- * P3 · Usulkan Jadwal Lain (temuan #45) ·
- * `/pengelola/les/pencocokan/:registrationId/usulan-jadwal`.
- *
- * Dibuka dari Cocokkan Tutor saat tidak ada tutor yang memenuhi semua
- * kriteria. Pengelola memilih hari & jam mulai baru (+ catatan); wali
- * menjawab di Status Pendaftaran. Bila diterima, pendaftaran kembali ke
- * antrean pencocokan dengan jadwal baru.
- */
 const NOTE_MAX = 300
 
 function UsulkanJadwal() {

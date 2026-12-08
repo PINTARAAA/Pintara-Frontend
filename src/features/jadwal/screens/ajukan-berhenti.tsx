@@ -33,14 +33,6 @@ import { formatDateLong } from "@/lib/format"
 import type { RoutineDetail } from "@/types/jadwal"
 import type { StopRequestType } from "@/types/jadwal-les"
 
-/*
- * W4 · Berhenti / Cuti Les (temuan #49) · `/wali/jadwal/:routineId/berhenti`.
- *
- * Dibuka dari Detail Jadwal. Wali memilih berhenti (les selesai mulai
- * tanggal berlaku) atau cuti (les libur sementara, wajib tanggal selesai),
- * lalu menulis alasan. Pengajuan masuk ke Pengelola LBB; jadwal tetap
- * berjalan sampai disetujui. Satu pengajuan menunggu per pasangan les.
- */
 const REASON_MAX = 500
 
 const TYPE_OPTIONS: { value: StopRequestType; label: string; hint: string }[] =
@@ -110,7 +102,6 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
   const [until, setUntil] = React.useState<Date | null>(null)
   const [reason, setReason] = React.useState("")
   const [errors, setErrors] = React.useState<Errors>({})
-  /* 409 request_pending: banner (+ tautan ke pengajuan itu) dan kunci tombol kirim */
   const [pending, setPending] = React.useState<{ requestId?: string } | null>(
     null,
   )

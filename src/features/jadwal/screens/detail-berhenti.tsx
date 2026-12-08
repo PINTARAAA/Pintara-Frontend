@@ -20,19 +20,6 @@ import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import { formatDate, formatDateLong, formatDateTime } from "@/lib/format"
 import type { WaliStopRequest } from "@/types/jadwal"
 
-/*
- * W4 · Detail pengajuan berhenti/cuti (lanjutan temuan #49) ·
- * `/wali/jadwal/berhenti/:requestId`. Figma: "Jadwal Les / Pengajuan cuti -
- * Menunggu · Disetujui · Ditolak" (+ Desktop), Changelog grup 16.
- *
- * Header (jenis · mapel, waktu diajukan) → [banner keputusan + catatan
- * Pengelola] → Ringkasan (Jenis · Tanggal · Jadwal) → Alasan → Progres
- * (Dikirim · Ditinjau Pengelola LBB · Keputusan).
- *
- * Desktop: Page header (judul "Pengajuan Cuti/Berhenti", keterangan mapel ·
- * status · tanggal), banner selebar konten, Progres di kiri dan Ringkasan +
- * Alasan 380px di kanan (jarak 32 / 16).
- */
 const BACK = "/wali/jadwal"
 
 const STATUS_SHORT = {
@@ -102,7 +89,6 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
 
   return (
     <>
-      {/* Header mobile; di desktop judul & keterangan ada di Page header */}
       <div className="gap-ns-s flex flex-col leading-normal lg:hidden">
         <p className="text-body text-grayscale-text-title font-bold">
           {STOP_TYPE_LABEL[r.type]} · {subjectsOf(r)}

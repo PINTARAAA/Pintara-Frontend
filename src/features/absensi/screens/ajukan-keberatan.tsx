@@ -28,16 +28,6 @@ import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
-/*
- * W5 · Validasi Absensi / Ajukan keberatan (+ frame "- Error")
- *
- * Ringkasan sesi (latar Grayscale/Surface/subtitle) · penjelasan ·
- * Textarea "Alasan keberatan" (wajib, maks. 500). Bilah aksi: Batal ·
- * Kirim Keberatan. Setelah terkirim kembali ke Detail Sesi + toast.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): Page header (kembali "Detail Sesi"),
- * kolom 720px gap 24; tombol rata kanan di bawah garis pada akhir kolom.
- */
 const REASON_MAX = 500
 
 const schema = z.object({
@@ -117,7 +107,6 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
       navigate(`/wali/absensi/${session.id}`, { replace: true })
     },
     onError: (error) => {
-      /* Presensi sudah disetujui/ditinjau → kembali ke detail sesi */
       if (isAlreadyProcessedError(error)) {
         toast.error("Presensi sudah diproses", {
           description: "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
@@ -128,7 +117,6 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
         return
       }
       toast.error("Keberatan gagal dikirim", {
-        /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Data Anda tetap tersimpan di formulir.`,
       })
     },
@@ -172,7 +160,6 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
           </p>
         </div>
 
-        {/* Catatan & dokumentasi tutor sebagai rujukan saat menulis alasan */}
         <NotesCard session={session} title="Catatan & dokumentasi tutor" />
 
         <p className="text-subtitle leading-normal text-grayscale-text-body">

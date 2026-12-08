@@ -9,12 +9,6 @@ import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 
-/*
- * TaskList · daftar "Perlu tindakan". Tiap baris adalah tautan ke halaman
- * terkait; nominal (amount) atau jumlah (count) tampil tebal di kanan.
- * Bila tidak ada tugas, tampil pesan "Semua beres" agar pengguna yakin
- * tidak ada yang terlewat.
- */
 function TaskList({
   tasks,
   columns = 1,
@@ -22,7 +16,6 @@ function TaskList({
   emptyDescription = "Tidak ada yang perlu ditindaklanjuti saat ini.",
 }: {
   tasks: DashboardTask[]
-  /* 2 = dua kolom di desktop (≥ lg) */
   columns?: 1 | 2
   emptyTitle?: string
   emptyDescription?: string

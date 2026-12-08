@@ -3,21 +3,6 @@ import * as React from "react"
 import type { StatusTone } from "@/lib/constants"
 import { cn } from "@/lib/styles"
 
-/*
- * Stacked progress bar · Figma PINTARA → Components → 05 · Data Display
- *
- * Satu bar utuh (tinggi 8px, bulat penuh, track Grayscale/Surface/disabled)
- * yang menunjukkan komposisi dari satu total, tanpa jeda antarsegmen.
- * Lebar segmen sebanding nilainya; segmen bernilai > 0 minimal 4px; sisa yang
- * belum terisi tampil sebagai warna track. Sertakan legenda (label + jumlah)
- * agar informasi tidak bergantung pada warna saja.
- *
- * <StackedProgressBar total={30} segments={[
- *   { label: "Hadir", value: 18, tone: "success" },
- *   { label: "Izin", value: 5, tone: "warning" },
- *   { label: "Alpa", value: 3, tone: "error" },
- * ]} showLegend />
- */
 type Segment = {
   label: string
   value: number
@@ -42,10 +27,8 @@ function StackedProgressBar({
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   segments: Segment[]
-  /* Total nilai; default = jumlah semua segmen (bar terisi penuh) */
   total?: number
   showLegend?: boolean
-  /* Label legenda untuk sisa yang belum terisi, mis. "Belum bayar" */
   remainderLabel?: string
 }) {
   const sum = segments.reduce((acc, s) => acc + Math.max(s.value, 0), 0)

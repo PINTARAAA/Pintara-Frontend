@@ -22,7 +22,6 @@ export type Offer = OfferSummary & {
   sentAt: Date
   status: OfferStatus
   answeredAt?: Date
-  /* Siapa yang menjawab (temuan #41): tutor di aplikasi, atau dicatat pengelola */
   answeredBy?: "tutor" | "pengelola"
   decline?: { reason: DeclineReason; note?: string }
 }
@@ -33,7 +32,6 @@ export type OfferList = {
   history: Offer[]
 }
 
-/* GET /tutor/penawaran (temuan #41): hanya penawaran milik tutor yang login */
 export type TutorOfferList = {
   waiting: Offer[]
   history: Offer[]

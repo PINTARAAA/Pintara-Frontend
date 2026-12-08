@@ -12,11 +12,6 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
-/*
- * Popover · panel mengambang sesuai panel Date picker Figma PINTARA:
- * Grayscale/Surface/default, border Grayscale/Border/default, radius 12,
- * padding & gap 12px.
- */
 function PopoverContent({
   className,
   align = "center",
@@ -33,7 +28,6 @@ function PopoverContent({
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
-        /* Elemen acuan posisi bila bukan Trigger, mis. sekelompok pil filter */
         anchor={anchor}
         align={align}
         alignOffset={alignOffset}

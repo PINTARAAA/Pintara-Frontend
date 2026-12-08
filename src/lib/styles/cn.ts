@@ -1,10 +1,5 @@
 import { createCn } from "cn/config"
 
-/*
- * cn() yang mengenal token PINTARA (src/styles/tokens.css).
- * Tanpa ini, `text-subtitle` dianggap warna teks dan akan menimpa
- * `text-primary-text-label` (atau sebaliknya) saat class digabung.
- */
 export const cn = createCn({
   extend: {
     theme: {

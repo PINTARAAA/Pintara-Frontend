@@ -2,9 +2,6 @@ import { z } from "zod"
 
 import { isValidPhone } from "@/lib/format"
 
-/*
- * Validasi formulir Tambah / Ubah Tutor · Figma "Data Tutor / Tambah tutor".
- */
 const required = (message: string) => z.string().trim().min(1, message)
 const minutes = (t: string) => {
   const [h, m] = t.split(".").map(Number)

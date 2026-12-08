@@ -19,27 +19,6 @@ import type {
 } from "@/types/data-master"
 import type { CredentialDelivery } from "@/types/manajemen-akun"
 
-/*
- * Data Tutor & Siswa · Figma PINTARA → UI Screen → Pengelola LBB →
- * P9 · Data Tutor & Siswa
- *
- * Sudah memakai BE:
- *   getTutors(filter)            → GET /pengelola/tutor
- *   saveTutor(input, id?)        → POST /pengelola/tutor · PUT /pengelola/tutor/:id
- *   getTutor(id)                 → GET /pengelola/tutor/:id
- *   uploadTutorPhoto(id, file)   → PUT /pengelola/tutor/:id/foto (temuan #52)
- *   setTutorStatus(id, status)   → PATCH /pengelola/tutor/:id/status
- *   getStudents(filter)          → GET /pengelola/siswa
- *   getStudent(id)               → GET /pengelola/siswa/:id
- *   setStudentStatus(id, status) → PATCH /pengelola/siswa/:id/status
- *
- * Tutor/siswa tidak dihapus, hanya dinonaktifkan agar riwayat les, presensi,
- * dan keuangan tetap utuh. Penonaktifan ditolak selama masih ada jadwal aktif.
- */
-
-/* ---------- Format ---------- */
-
-/* Gabungkan urutan yang bersambung jadi rentang: [Senin…Sabtu] → "Senin–Sabtu" */
 function joinOrdered(values: readonly string[], order: readonly string[]) {
   const sorted = [...values].sort((a, b) => order.indexOf(a) - order.indexOf(b))
   const idx = sorted.map((v) => order.indexOf(v))
@@ -56,7 +35,6 @@ function joinOrdered(values: readonly string[], order: readonly string[]) {
 export const formatDays = (days: readonly string[]) => joinOrdered(days, DAYS)
 export const formatLevels = (levels: readonly Level[]) =>
   joinOrdered(levels, LEVELS)
-/* "SMP (kelas 7–9)" · "SMP–SMA" */
 export const formatLevelsLong = (levels: readonly Level[]) =>
   levels.length === 1
     ? `${levels[0]} (${LEVEL_GRADES[levels[0]]})`
@@ -70,9 +48,6 @@ export const initialsOf = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("")
 
-/* ---------- Tutor ---------- */
-
-/* Parameter filter BE: query, subject, district, status (kosong = semua) */
 const filterParams = (filter: MasterFilter) => {
   const query = filter.query?.trim()
   return {
@@ -83,7 +58,6 @@ const filterParams = (filter: MasterFilter) => {
   }
 }
 
-/* Tutor aktif dulu (urutan dari BE) */
 export async function getTutors(filter: MasterFilter = {}): Promise<TutorRow[]> {
   const { data } = await httpClient.get<TutorRow[]>("/pengelola/tutor", {
     params: filterParams(filter),
@@ -97,11 +71,9 @@ export const tutorsQuery = (filter: MasterFilter) =>
     queryFn: () => getTutors(filter),
   })
 
-/* 404 dari BE (tutor/siswa tidak ada) */
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
-/* Profil lengkap + jumlah siswa & jadwal aktif */
 export async function getTutor(id: string): Promise<Tutor> {
   const { data } = await httpClient.get<Tutor>(
     `/pengelola/tutor/${encodeURIComponent(id)}`
@@ -115,10 +87,6 @@ export const tutorQuery = (id: string) =>
     queryFn: () => getTutor(id),
   })
 
-/*
- * Foto tutor dari Data Master (temuan #52). Validasi dan unggahan sama
- * dengan foto sendiri; BE belum menyediakan hapus foto untuk pengelola.
- */
 export function uploadTutorPhoto(
   id: string,
   file: File,
@@ -131,13 +99,11 @@ export function uploadTutorPhoto(
   )
 }
 
-/* 409 duplicate_field (email) dari BE */
 export const isDuplicateEmailError = (error: unknown) =>
   isApiError(error) &&
   error.serverCode === "duplicate_field" &&
   (error.details as { field?: unknown } | undefined)?.field === "email"
 
-/* Body TutorInputDto; BE menambah "Kak " dan menurunkan kecamatan dari alamat */
 const tutorBody = (input: TutorInput) => ({
   ...input,
   name: input.name.trim(),
@@ -146,12 +112,6 @@ const tutorBody = (input: TutorInput) => ({
   address: input.address.trim(),
 })
 
-/*
- * Tambah (POST) atau ubah (PUT). Tambah: BE membuat akun login tutor dan
- * mengirim password sementara (`credentialDelivery`). Ubah tidak menyentuh
- * password (BUG-02, BE fd374df). 409 duplicate_field bila email sudah
- * dipakai akun lain.
- */
 export async function saveTutor(
   input: TutorInput,
   id?: string
@@ -166,10 +126,6 @@ export async function saveTutor(
   return data
 }
 
-/*
- * Jumlah jadwal aktif dari 409 active_schedule (BE: details.schedules);
- * null untuk error lain.
- */
 export function activeSchedulesOf(error: unknown): number | null {
   if (!isApiError(error) || error.serverCode !== "active_schedule") return null
   const schedules = (error.details as { schedules?: unknown } | undefined)
@@ -177,7 +133,6 @@ export function activeSchedulesOf(error: unknown): number | null {
   return typeof schedules === "number" ? schedules : 0
 }
 
-/* Menonaktifkan tutor juga menonaktifkan akun loginnya (BE) */
 export async function setTutorStatus(
   id: string,
   status: AccountStatus
@@ -189,9 +144,6 @@ export async function setTutorStatus(
   return data
 }
 
-/* ---------- Siswa ---------- */
-
-/* Pencarian `query` mencakup nama siswa dan nama wali; aktif dulu (BE) */
 export async function getStudents(
   filter: MasterFilter = {}
 ): Promise<StudentRow[]> {
@@ -207,7 +159,6 @@ export const studentsQuery = (filter: MasterFilter) =>
     queryFn: () => getStudents(filter),
   })
 
-/* Profil siswa + wali + jadwal les (semua pasangan tutor) */
 export async function getStudent(id: string): Promise<Student> {
   const { data } = await httpClient.get<Student>(
     `/pengelola/siswa/${encodeURIComponent(id)}`
@@ -221,7 +172,6 @@ export const studentQuery = (id: string) =>
     queryFn: () => getStudent(id),
   })
 
-/* 409 active_schedule bila siswa masih punya jadwal les aktif */
 export async function setStudentStatus(
   id: string,
   status: AccountStatus

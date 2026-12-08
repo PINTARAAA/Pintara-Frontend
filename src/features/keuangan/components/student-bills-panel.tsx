@@ -28,26 +28,10 @@ import {
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * P8 · Tagihan siswa · Figma "Laporan Keuangan / Tagihan siswa".
- *
- * Pil periode → ringkasan full-width (terbayar dari total, sisa, bar
- * Lunas/Sebagian/Belum bayar) → data table tagihan (cari siswa, filter
- * status, paginasi; baris membuka rincian). Dipakai layar Tagihan Siswa (P8)
- * dan tab Tagihan Siswa di Keuangan.
- *
- * #42 (belum ada frame Figma): periode kosong → tombol Terbitkan Tagihan;
- * setelah terbit, ringkasan menyebut kapan diterbitkan dan tautan
- * "Tagihkan siswa yang belum" untuk siswa yang baru punya jadwal.
- *
- * Data dari GET /pengelola/tagihan berupa array penuh, jadi pencarian,
- * filter, sorting, dan paginasi dikerjakan di klien.
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 const billColumn = createDataTableColumnHelper<StudentBillRow>()
 
-/* Pil periode tagihan untuk Page header desktop (cache query yang sama) */
 function StudentBillsPeriodPill({
   month,
   onMonthChange,
@@ -78,7 +62,6 @@ function StudentBillsPanel({
 }: {
   month?: Date
   onMonthChange: (key: string) => void
-  /* header = pil periode tampil di Page header desktop, bukan di panel */
   desktopPill?: "inline" | "header"
   className?: string
 }) {

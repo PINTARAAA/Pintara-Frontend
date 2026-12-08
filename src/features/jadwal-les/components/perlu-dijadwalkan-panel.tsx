@@ -13,13 +13,6 @@ import { formatDaysAgo } from "@/lib/format"
 import type { ScheduleBoard } from "@/types/jadwal-les"
 import type { Offer } from "@/types/penawaran"
 
-/*
- * P5 · Perlu Dijadwalkan (submenu Jadwal)
- *
- * Penawaran yang sudah diterima tutor (P4) tetapi belum punya jadwal.
- * Ketuk baris → atur jadwal. Tabel (desktop) / kartu (mobile) dengan
- * pencarian nama siswa/tutor.
- */
 const BASE = "/pengelola/les/jadwal"
 const needColumn = createDataTableColumnHelper<Offer>()
 

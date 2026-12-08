@@ -40,15 +40,6 @@ import type {
   Timing,
 } from "@/types/pengaturan-notifikasi"
 
-/*
- * P12 · Ubah Pengaturan Notifikasi · Figma "Pengaturan Notifikasi / Ubah
- * pengingat presensi" dan "Error - Template tidak valid".
- *
- * Kartu "Pengingat aktif" (Switch) → Waktu pengiriman (pengingat saja) →
- * Kanal → Template pesan (counter 500, chip variabel menyisipkan di posisi
- * kursor) → Pratinjau dengan contoh data. Variabel tak dikenal → banner
- * error di atas + pesan di bawah kolom. Tersimpan → kembali ke daftar + toast.
- */
 const CHANNELS = Object.keys(CHANNEL_LABEL) as Channel[]
 const HOURS_BEFORE = [1, 2, 3, 24]
 const DAYS_AFTER = [1, 2]
@@ -123,7 +114,6 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
     setTemplateError(`Variabel ${variables.map((v) => `{${v}}`).join(", ")} tidak dikenal.`)
   }
 
-  /* Banner muncul di atas: gulir ke sana agar pesan error terlihat */
   React.useEffect(() => {
     if (unknown.length > 0) window.scrollTo({ top: 0, behavior: "smooth" })
   }, [unknown])
@@ -155,7 +145,6 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
     },
   })
 
-  /* Sisipkan {variabel} di posisi kursor, lalu kembalikan fokus ke kolom */
   const insertVariable = (name: string) => {
     const el = textareaRef.current
     const token = `{${name}}`
@@ -192,7 +181,6 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Figma: Batal hanya ada di desktop */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -217,11 +205,6 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
         />
       )}
 
-      {/*
-       * Desktop (Figma "… / Ubah pengingat presensi (Desktop)"): dua kolom
-       * (jarak 48) — status + waktu pengiriman di kiri, template + pratinjau
-       * di kanan. Banner error tetap selebar konten di atasnya.
-       */}
       <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12">
       <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
       <label className="gap-ns-m bg-grayscale-surface-subtitle px-ns-l py-ns-m flex cursor-pointer items-center rounded-(--comp-radius-md) leading-normal">

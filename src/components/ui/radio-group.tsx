@@ -8,11 +8,6 @@ import {
   type FieldSize,
 } from "@/lib/styles"
 
-/*
- * Radio · Figma PINTARA → Components → 02 · Form Controls → Radio
- * Size: sm (20px) · default/Medium (24px) · lg (32px), bulat penuh.
- * Selected: border 2px Primary + titik tengah 10 · 12 · 16px.
- */
 function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   return (
     <RadioGroupPrimitive

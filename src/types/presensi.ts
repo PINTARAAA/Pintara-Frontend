@@ -12,7 +12,6 @@ export type AttendanceRecord = {
   studentPresent?: boolean
   topic?: string
   notes?: string
-  /* `url` ada bila berkas dokumentasi tertaut ke presensi */
   attachment?: { name: string; size: number; url?: string }
   cancelReason?: string
   submittedAt: Date
@@ -21,13 +20,10 @@ export type AttendanceRecord = {
   validatedAt?: Date
   review?: { corrected: boolean; note: string; at: Date }
   finalAt?: Date
-  /* Pengajuan koreksi terakhir dari tutor (temuan #46) */
   correction?: CorrectionSummary
-  /* Klarifikasi tutor atas keberatan wali (temuan #47) */
   clarification?: { message: string; submittedAt: Date }
 }
 
-/* Field presensi yang boleh dikoreksi; hanya yang berubah yang dikirim */
 export type CorrectionChanges = Partial<{
   held: boolean
   actualStart: string
@@ -50,7 +46,6 @@ export type CorrectionSummary = {
   note?: string
 }
 
-/* Pengajuan koreksi di sisi pengelola (GET /pengelola/koreksi-presensi) */
 export type AttendanceCorrection = CorrectionSummary & {
   sessionId: string
   tutorId: string
@@ -58,7 +53,6 @@ export type AttendanceCorrection = CorrectionSummary & {
   studentName: string
   subject: string
   start: Date | null
-  /* Data presensi saat ini (sebelum koreksi diterapkan) */
   current: {
     held: boolean
     actualStart: string | null
@@ -87,7 +81,6 @@ export type TutorSession = {
   start: Date
   end: Date
   record: AttendanceRecord | null
-  /* Dikirim BE di endpoint pengelola (presensi semua tutor) */
   tutor?: { name: string }
 }
 
@@ -134,7 +127,6 @@ export type AttendanceInput =
       actualEnd: string
       topic: string
       notes: string
-      /* `url` hasil POST /tutor/dokumentasi agar BE menautkan berkasnya */
       attachment?: { name: string; size: number; url?: string }
     }
   | { held: false; cancelReason: string }

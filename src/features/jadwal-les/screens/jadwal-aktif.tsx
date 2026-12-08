@@ -5,10 +5,6 @@ import { JadwalSubnav, LesSubnav } from "@/features/les/components"
 import { scheduleBoardQuery } from "@/features/jadwal-les/api"
 import { JadwalAktifPanel } from "@/features/jadwal-les/components"
 
-/*
- * Jadwal Aktif · submenu Jadwal. Sidebar desktop membuka langsung layar ini;
- * mobile memakai sub-nav Les + Jadwal.
- */
 function JadwalAktif() {
   const query = useQuery(scheduleBoardQuery())
 

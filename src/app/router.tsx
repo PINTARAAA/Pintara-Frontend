@@ -13,19 +13,6 @@ import {
 import RouteError from "@/pages/error/error"
 import { AppFrame } from "@/components"
 
-/*
- * Daftar route aplikasi.
- *
- *   /masuk                      → AuthLayout
- *   /                           → AppShell + beranda sesuai peran yang login
- *   /:peran/…  (wali, tutor, pengelola) → AppShell; /:peran saja → /
- *     ├─ layar tab              → bottom nav (mobile) / sidebar (desktop)
- *     └─ layar detail/formulir  → handle.hideBottomNav: tanpa bottom nav di
- *                                 mobile, sidebar tetap tampil di desktop
- *
- * Tiap halaman di-lazy-load agar hanya diunduh saat dibuka. File route
- * meng-export default komponennya; `toRoute` mengubahnya ke { Component }.
- */
 const toRoute = (module: { default: React.ComponentType }) => ({
   Component: module.default,
 })
@@ -39,7 +26,6 @@ const beranda: Record<Role, () => Promise<{ Component: React.ComponentType }>> =
 const placeholderDetail = () =>
   import("@/app/routes/placeholder-detail").then(toRoute)
 
-/* Layar tab yang sudah dibangun (sisanya memakai placeholder), kunci = path tab */
 const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType }>> = {
   "/wali/jadwal": () => import("@/pages/jadwal/jadwal-les").then(toRoute),
   "/wali/absensi": () =>
@@ -59,11 +45,8 @@ const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType
     import("@/pages/akun/lainnya-pengelola").then(toRoute),
 }
 
-/* Layar turunan per peran (di luar tab navigasi) */
 const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
   pengelola: [
-    /* P2b · Konsultasi calon wali dari landing page (temuan #44) —
-       submenu Pendaftaran (sidebar desktop, sub-nav di layar) */
     {
       path: "konsultasi",
       handle: { title: "Konsultasi" },
@@ -74,7 +57,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Detail Konsultasi", hideBottomNav: true },
       lazy: () => import("@/pages/konsultasi/detail-konsultasi").then(toRoute),
     },
-    /* P2 · Verifikasi Pendaftaran */
     {
       path: "pendaftaran/:registrationId",
       handle: { title: "Detail Pendaftaran", hideBottomNav: true },
@@ -90,7 +72,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Perbaiki Data", hideBottomNav: true },
       lazy: () => import("@/pages/verifikasi/perbaiki-pendaftaran").then(toRoute),
     },
-    /* P3–P5 · Daftar Les: menu sendiri di sidebar, sub-nav di mobile */
     {
       path: "les/pencocokan",
       handle: { title: "Pencocokan" },
@@ -120,19 +101,16 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () =>
         import("@/pages/jadwal-les/perlu-dijadwalkan").then(toRoute),
     },
-    /* P3 · Pencocokan Tutor (?sebagian=1 → kecocokan sebagian) */
     {
       path: "les/pencocokan/:registrationId",
       handle: { title: "Cocokkan Tutor", hideBottomNav: true },
       lazy: () => import("@/pages/pencocokan/cocokkan-tutor").then(toRoute),
     },
     {
-      /* Temuan #45 · Usulkan jadwal lain bila tidak ada tutor cocok */
       path: "les/pencocokan/:registrationId/usulan-jadwal",
       handle: { title: "Usulkan Jadwal Lain", hideBottomNav: true },
       lazy: () => import("@/pages/pencocokan/usulkan-jadwal").then(toRoute),
     },
-    /* P4 · Penawaran Tutor */
     {
       path: "les/penawaran/:registrationId/buat",
       handle: { title: "Buat Penawaran", hideBottomNav: true },
@@ -148,7 +126,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Catat Penolakan", hideBottomNav: true },
       lazy: () => import("@/pages/penawaran/catat-penolakan").then(toRoute),
     },
-    /* P5 · Atur Jadwal Les */
     {
       path: "les/jadwal/atur/:offerId",
       handle: { title: "Atur Jadwal Les", hideBottomNav: true },
@@ -164,13 +141,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal-les/tinjau-pengajuan").then(toRoute),
     },
-    /* Temuan #49 · path sama dengan tujuan notifikasi BE */
     {
       path: "pengajuan-berhenti/:requestId",
       handle: { title: "Pengajuan Berhenti / Cuti", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal-les/tinjau-berhenti").then(toRoute),
     },
-    /* P6 · Verifikasi Final Presensi (?bulan=YYYY-MM) */
     {
       path: "presensi",
       handle: { title: "Verifikasi Presensi", hideBottomNav: true },
@@ -182,12 +157,10 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () => import("@/pages/presensi/tinjau-keberatan").then(toRoute),
     },
     {
-      /* Temuan #46 · Tinjau koreksi presensi dari tutor */
       path: "koreksi-presensi/:correctionId",
       handle: { title: "Tinjau Koreksi", hideBottomNav: true },
       lazy: () => import("@/pages/presensi/tinjau-koreksi").then(toRoute),
     },
-    /* P7 · Rekap & Pembayaran Honor (:month = YYYY-MM) */
     {
       path: "keuangan/honor/:month/:tutorId",
       handle: { title: "Rincian Honor", hideBottomNav: true },
@@ -198,13 +171,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Catat Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
     },
-    /* P8 · Laporan Keuangan (?bulan=YYYY-MM) */
     {
       path: "laporan-keuangan",
       handle: { title: "Laporan Keuangan", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/laporan-keuangan").then(toRoute),
     },
-    /* #42 · Tarif per sesi ke wali */
     {
       path: "laporan-keuangan/tarif",
       handle: { title: "Tarif per Sesi", hideBottomNav: true },
@@ -226,7 +197,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () =>
         import("@/pages/tagihan/catat-pembayaran-tagihan").then(toRoute),
     },
-    /* P9 · Data Tutor & Siswa (?q=…&mapel=…&lokasi=…&status=…) */
     {
       path: "tutor",
       handle: { title: "Data Tutor", hideBottomNav: true },
@@ -257,7 +227,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Profil Siswa", hideBottomNav: true },
       lazy: () => import("@/pages/data-master/profil-siswa").then(toRoute),
     },
-    /* P10 · Manajemen Akun (?peran=wali|tutor|pengelola&q=…) */
     {
       path: "akun",
       handle: { title: "Manajemen Akun", hideBottomNav: true },
@@ -278,13 +247,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Ubah Data Akun", hideBottomNav: true },
       lazy: () => import("@/pages/manajemen-akun/form-akun").then(toRoute),
     },
-    /* P11 · Rekap & Riwayat Les (?tab=…&bulan=YYYY-MM&tutor=…&siswa=…) */
     {
       path: "riwayat",
       handle: { title: "Rekap & Riwayat Les", hideBottomNav: true },
       lazy: () => import("@/pages/rekap-les/rekap-les").then(toRoute),
     },
-    /* P12 · Pengaturan Notifikasi */
     {
       path: "pengaturan-notifikasi",
       handle: { title: "Pengaturan Notifikasi", hideBottomNav: true },
@@ -299,7 +266,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () =>
         import("@/pages/pengaturan-notifikasi/ubah-notifikasi").then(toRoute),
     },
-    /* P13 · Riwayat Notifikasi (?status=…&jenis=…&periode=…) */
     {
       path: "riwayat-notifikasi",
       handle: { title: "Riwayat Notifikasi", hideBottomNav: true },
@@ -312,16 +278,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () =>
         import("@/pages/riwayat-notifikasi/detail-notifikasi").then(toRoute),
     },
-    /* P14 · Notifikasi */
     {
       path: "notifikasi",
       handle: { title: "Notifikasi", hideBottomNav: true },
       lazy: () => import("@/pages/notifikasi/notifikasi-pengelola").then(toRoute),
     },
-    /*
-     * SEMENTARA: layar yang belum dibuat memakai placeholder —
-     * ubah profil siswa (belum ada di Figma P9)
-     */
     ...[
       ["siswa/:studentId/ubah", "Ubah Profil Siswa"],
     ].map(([path, title]) => ({
@@ -331,7 +292,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     })),
   ],
   tutor: [
-    /* T9 · Honor (temuan #50) */
     {
       path: "honor",
       handle: { title: "Honor", hideBottomNav: true },
@@ -342,7 +302,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Rincian Honor", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/rincian-honor-tutor").then(toRoute),
     },
-    /* T6 · Ubah kontak & ketersediaan sendiri (temuan #48) */
     {
       path: "akun/ubah",
       handle: { title: "Ubah Kontak", hideBottomNav: true },
@@ -353,7 +312,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Ubah Ketersediaan", hideBottomNav: true },
       lazy: () => import("@/pages/akun/ubah-ketersediaan").then(toRoute),
     },
-    /* T8 · Penawaran Mengajar (temuan #41) */
     {
       path: "penawaran",
       handle: { title: "Penawaran Mengajar", hideBottomNav: true },
@@ -371,15 +329,12 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () =>
         import("@/pages/penawaran/tolak-penawaran-tutor").then(toRoute),
     },
-    /* T7 · Notifikasi */
     {
       path: "notifikasi",
       handle: { title: "Notifikasi", hideBottomNav: true },
       lazy: () => import("@/pages/notifikasi/notifikasi-tutor").then(toRoute),
     },
-    /* T5 · Jadwal */
     {
-      /* Detail & konfirmasi pengajuan perubahan jadwal */
       path: "jadwal/pengajuan/:requestId",
       handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
       lazy: () =>
@@ -396,8 +351,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () =>
         import("@/pages/jadwal/ajukan-perubahan-tutor").then(toRoute),
     },
-    /* T2 · Presensi & Dokumentasi */
-    /* T3 · Status Presensi (?bulan=YYYY-MM) */
     {
       path: "presensi/status",
       handle: { title: "Status Presensi", hideBottomNav: true },
@@ -409,7 +362,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       lazy: () => import("@/pages/presensi/detail-presensi").then(toRoute),
     },
     {
-      /* Temuan #46 · Ajukan koreksi presensi */
       path: "presensi/status/:sessionId/koreksi",
       handle: { title: "Ajukan Koreksi", hideBottomNav: true },
       lazy: () => import("@/pages/presensi/ajukan-koreksi").then(toRoute),
@@ -421,19 +373,16 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   wali: [
-    /* W8 · Ubah kontak sendiri (temuan #48) */
     {
       path: "akun/ubah",
       handle: { title: "Ubah Kontak", hideBottomNav: true },
       lazy: () => import("@/pages/akun/ubah-kontak-wali").then(toRoute),
     },
-    /* W9 · Notifikasi */
     {
       path: "notifikasi",
       handle: { title: "Notifikasi", hideBottomNav: true },
       lazy: () => import("@/pages/notifikasi/notifikasi-wali").then(toRoute),
     },
-    /* W7 · Riwayat Les */
     {
       path: "riwayat",
       handle: { title: "Riwayat Les", hideBottomNav: true },
@@ -444,7 +393,6 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Detail Sesi", hideBottomNav: true },
       lazy: () => import("@/pages/absensi/detail-riwayat").then(toRoute),
     },
-    /* W6 · Tagihan & Pembayaran */
     {
       path: "tagihan/:billId",
       handle: { title: "Detail Tagihan", hideBottomNav: true },
@@ -460,13 +408,11 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Detail Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/detail-pembayaran").then(toRoute),
     },
-    /* Tujuan PAYMENT_FINISH_URL BE setelah halaman Snap Midtrans */
     {
       path: "pembayaran/selesai",
       handle: { title: "Pembayaran", hideBottomNav: true },
       lazy: () => import("@/pages/tagihan/pembayaran-selesai").then(toRoute),
     },
-    /* W5 · Validasi Absensi & Ulasan */
     {
       path: "absensi/:sessionId",
       handle: { title: "Detail Sesi", hideBottomNav: true },
@@ -482,9 +428,7 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Beri Ulasan", hideBottomNav: true },
       lazy: () => import("@/pages/absensi/beri-ulasan").then(toRoute),
     },
-    /* W4 · Jadwal Les & Perubahan Jadwal */
     {
-      /* Lanjutan #49 · status pengajuan berhenti/cuti */
       path: "jadwal/berhenti/:requestId",
       handle: { title: "Pengajuan Berhenti / Cuti", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal/detail-berhenti").then(toRoute),
@@ -504,21 +448,18 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
       handle: { title: "Ajukan Perubahan", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal/ajukan-perubahan").then(toRoute),
     },
-    /* Temuan #49 · Berhenti / cuti les */
     {
       path: "jadwal/:routineId/berhenti",
       handle: { title: "Berhenti / Cuti Les", hideBottomNav: true },
       lazy: () => import("@/pages/jadwal/ajukan-berhenti").then(toRoute),
     },
     {
-      /* W2 · Pendaftaran Siswa */
       path: "pendaftaran",
       handle: { title: "Daftar Siswa Baru", hideBottomNav: true },
       lazy: () =>
         import("@/pages/pendaftaran/pendaftaran-siswa").then(toRoute),
     },
     {
-      /* W3 · Status Pendaftaran (?id=… untuk pendaftaran tertentu) */
       path: "pendaftaran/status",
       handle: { title: "Status Pendaftaran", hideBottomNav: true },
       lazy: () =>
@@ -540,7 +481,6 @@ const PLACEHOLDER_DETAILS: RouteObject[] = [
   },
 ]
 
-/* Route satu peran: semua layarnya di dalam AppShell; berandanya ada di "/" */
 function roleRoutes(role: Role): RouteObject {
   const { main, utility } = ROLE_NAV[role]
   const [, ...tabs] = [...main, ...utility]
@@ -557,7 +497,6 @@ function roleRoutes(role: Role): RouteObject {
         lazy: TAB_SCREENS[tab.to] ?? placeholder,
       })),
       ...extras,
-      /* SEMENTARA: layar detail yang belum dibangun (dilewati bila sudah ada) */
       ...PLACEHOLDER_DETAILS.filter(
         (p) => !extras.some((route) => route.path === p.path)
       ),
@@ -567,7 +506,6 @@ function roleRoutes(role: Role): RouteObject {
 
 const homeRoute: RouteObject = {
   id: "home",
-  /* Tamu → Landing page; sudah masuk → Beranda sesuai peran */
   loader: async (): Promise<HomeData> => {
     const role = await getSessionRole()
     if (!role) {
@@ -598,13 +536,11 @@ export const router = createBrowserRouter([
         loader: redirectIfAuthenticated,
         lazy: () => import("@/pages/auth/login").then(toRoute),
       },
-      /* Temuan #36 · Ganti password (semua peran; wajib bila mustChangePassword) */
       {
         path: "ganti-password",
         loader: requirePasswordChangeAccess,
         lazy: () => import("@/pages/auth/ganti-password").then(toRoute),
       },
-      /* Temuan #36 · Lupa password (tanpa token) */
       {
         path: "lupa-password",
         loader: redirectIfAuthenticated,

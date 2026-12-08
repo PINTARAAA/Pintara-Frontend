@@ -57,12 +57,9 @@ export type ChangeReview = {
   conflict: Conflict | null
 }
 
-/* ---------- Berhenti / cuti les (temuan #49) ---------- */
-
 export type StopRequestType = "berhenti" | "cuti"
 export type StopRequestStatus = "menunggu" | "disetujui" | "ditolak"
 
-/* Bentuk dari GET /pengelola/pengajuan-berhenti; wali menerima subset-nya */
 export type StopRequest = {
   id: string
   studentId?: string
@@ -79,7 +76,6 @@ export type StopRequest = {
   note?: string | null
 }
 
-/* Jadwal rutin pasangan les yang terkena pengajuan; weekday 0 = Minggu */
 export type StopRoutine = {
   id: string
   subject: string
@@ -88,7 +84,6 @@ export type StopRoutine = {
   durationMinutes: number
 }
 
-/* GET /pengelola/pengajuan-berhenti/:id (TL-3): item daftar + jadwal rutin */
 export type StopRequestDetail = StopRequest & { routines: StopRoutine[] }
 
 export type StopRequestInput = {

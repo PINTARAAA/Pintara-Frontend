@@ -18,13 +18,6 @@ import {
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
-/*
- * Langkah 2 · Kebutuhan Belajar
- *
- * Satu pertemuan untuk satu mata pelajaran: frekuensi di bawah jumlah mapel
- * dinonaktifkan dan ikut naik bila wali menambah mapel; mapel dibatasi
- * MAX_SUBJECTS (frekuensi terbanyak).
- */
 function StepKebutuhanBelajar() {
   const { register, control, formState, getValues, setValue } =
     useFormContext<PendaftaranInput>()
@@ -33,7 +26,6 @@ function StepKebutuhanBelajar() {
   const minFrequency = Math.max(subjects.length, 1)
   const atLimit = subjects.length >= MAX_SUBJECTS
 
-  /* Frekuensi terpilih yang tidak lagi cukup ikut dinaikkan */
   const raiseFrequency = (count: number) => {
     const frequency = getValues("frequency")
     if (frequency && Number(frequency) < count) {
@@ -52,7 +44,6 @@ function StepKebutuhanBelajar() {
           control={control}
           name="subjects"
           render={({ field }) => (
-            /* Desktop: tiga kolom (Figma "Row" × 2) */
             <div className="contents lg:grid lg:grid-cols-3 lg:gap-x-ns-2xl lg:gap-y-ns-l">
               {SUBJECT_OPTIONS.map((subject, i) => (
                 <Checkbox

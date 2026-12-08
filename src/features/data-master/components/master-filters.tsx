@@ -8,15 +8,6 @@ import { ALL } from "@/features/data-master/hooks"
 
 type FilterKey = "mapel" | "lokasi" | "status"
 
-/*
- * P9 · "Search & filters" pada Data Tutor / Data Siswa: kolom cari lalu
- * baris pil Mata pelajaran · Lokasi · Status (bisa digeser horizontal).
- * Nilai disimpan di ?q=…&mapel=…&lokasi=…&status=….
- *
- * Desktop (Figma "… / Daftar (Desktop)"): kolom cari 360px dan Filter
- * button dalam satu baris + "Hapus semua". Mobile: baris bisa digeser,
- * Filter toggle + Filter sheet.
- */
 function MasterFilters({
   searchLabel,
   subjects,
@@ -26,7 +17,6 @@ function MasterFilters({
   searchLabel: string
   subjects: readonly string[]
   filter: MasterFilter
-  /* Satu atau beberapa kunci sekaligus (Filter sheet menerapkan semua) */
   onChange: (patch: Partial<Record<"q" | FilterKey, string>>) => void
 }) {
   return (
@@ -36,7 +26,6 @@ function MasterFilters({
         value={filter.query ?? ""}
         onCommit={(q) => onChange({ q })}
       />
-      {/* Mata pelajaran · Lokasi · Status → Filter button (+ Filter toggle mobile) */}
       <FilterBar
         className="lg:min-w-0"
         sheetTitle="Filter"
@@ -80,7 +69,6 @@ function MasterFilters({
   )
 }
 
-/* Kolom cari: kata kunci diterapkan 300 ms setelah berhenti mengetik */
 function SearchField({
   label,
   value,
@@ -93,7 +81,6 @@ function SearchField({
   const [draft, setDraft] = React.useState(value)
   const commit = React.useEffectEvent((next: string) => onCommit(next))
 
-  /* Ikuti perubahan dari luar (mis. tombol "Hapus pencarian") */
   const [synced, setSynced] = React.useState(value)
   if (value !== synced) {
     setSynced(value)

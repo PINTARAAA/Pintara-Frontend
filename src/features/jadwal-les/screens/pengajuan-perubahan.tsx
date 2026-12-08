@@ -5,10 +5,6 @@ import { JadwalSubnav, LesSubnav } from "@/features/les/components"
 import { scheduleBoardQuery } from "@/features/jadwal-les/api"
 import { PengajuanPerubahanPanel } from "@/features/jadwal-les/components"
 
-/*
- * Pengajuan Perubahan · submenu Jadwal. Menggabungkan pengajuan perubahan
- * jadwal (W4) dan pengajuan berhenti / cuti (#49).
- */
 function PengajuanPerubahan() {
   const query = useQuery(scheduleBoardQuery())
 

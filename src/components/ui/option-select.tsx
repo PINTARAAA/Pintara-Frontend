@@ -17,21 +17,9 @@ import {
 import { SelectSheet } from "@/components/ui/select-sheet"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks"
 
-/*
- * Select dengan panel yang dipilih otomatis · Figma PINTARA → Components →
- * 02 · Form Controls → Select ("Pilih Type sesuai jumlah opsi").
- *
- * Desktop : ≤7 opsi → Dropdown Default · 8–15 berkategori (option.group) →
- *           Grouped · >15 opsi / data dinamis (searchable) → Searchable.
- * Mobile  : ≤7 opsi → popover Default · >7 opsi → Select sheet (ber-grup,
- *           search bila searchable).
- */
 export type OptionSelectProps = SearchableSelectProps & {
-  /* Judul Select sheet di mobile, mis. "Pilih kelas" */
   title: string
-  /* Paksa mode cari; default: >15 opsi */
   searchable?: boolean
-  /* Label tombol footer Select sheet (multi-select) */
   confirmLabel?: (count: number) => string
 }
 
@@ -68,7 +56,6 @@ export function OptionSelect(props: OptionSelectProps) {
   return <PopoverSelect {...props} />
 }
 
-/* Dropdown Default / Grouped di atas Base UI Select */
 function PopoverSelect({ triggerRef, ...props }: OptionSelectProps) {
   const { options, placeholder = "Pilih", size = "default" } = props
   const labelOf = (value: string) =>

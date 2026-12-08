@@ -29,19 +29,6 @@ import { resolveFileUrl } from "@/lib/api"
 import { formatRupiah, formatDayMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * P8 · Rincian Tagihan · Figma "Laporan Keuangan / Rincian tagihan".
- *
- * Kartu judul (siswa · bulan, badge status, no. invoice · wali) →
- * Perhitungan tagihan (per mapel: sesi × tarif, total) → Pembayaran (tiap
- * transaksi + thumbnail bukti bila ada, sisa tagihan). Bilah aksi: Catat
- * Pembayaran Manual (selama belum lunas).
- *
- * Versi padat: semuanya dalam satu kartu (judul + badge, lalu Perhitungan
- * dan Pembayaran dipisah garis), lebar konten desktop default 768px agar
- * nominal tidak terpisah jauh dari labelnya. Page header "← Tagihan Siswa"
- * dengan tombol di kanan.
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 const PAYMENT_STATUS: Record<BillPayment["status"], string> = {
@@ -51,12 +38,6 @@ const PAYMENT_STATUS: Record<BillPayment["status"], string> = {
   gagal: "Gagal",
 }
 
-/*
- * "6 Des · VA BCA · Berhasil". Kanal Midtrans (channel) lebih spesifik
- * daripada metode. Pembayaran yang dicatat pengelola diberi label manual;
- * status tetap ditampilkan bila tidak berhasil (mis. catatan manual yang
- * dibatalkan → "Dicatat manual · Gagal"), agar baris Rp0 tidak membingungkan.
- */
 function paymentLabel(p: BillPayment) {
   const method = p.channel ? channelLabel(p.channel) : p.method
   const status = PAYMENT_STATUS[p.status] ?? p.status
@@ -75,9 +56,7 @@ function Row({
 }: {
   label: React.ReactNode
   value: React.ReactNode
-  /* Transaksi yang tidak berhasil: nominal dicoret & diredupkan */
   muted?: boolean
-  /* Mis. thumbnail bukti pembayaran, di bawah label */
   attachment?: React.ReactNode
 }) {
   return (
@@ -100,7 +79,6 @@ function Row({
   )
 }
 
-/* Bukti dari BE: `proof` (berkas tersimpan) atau `manual.proof` (data lama) */
 function proofOf(p: BillPayment) {
   const proof = p.proof ?? p.manual?.proof
   return proof?.url ? { name: proof.name, url: proof.url } : null
@@ -128,7 +106,6 @@ function RincianTagihan() {
   const query = useQuery(studentBillQuery(billId))
   const bill = query.data
   const status = bill && billStatus(bill)
-  /* Wali sedang membayar lewat Midtrans: pencatatan manual ditahan */
   const pending = bill ? pendingGatewayPayment(bill) : null
 
   return (

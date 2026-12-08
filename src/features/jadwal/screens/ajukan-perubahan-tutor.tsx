@@ -15,16 +15,8 @@ import type { ChangeRequest, TutorScheduleDetail } from "@/types/jadwal"
 
 import { ChangeForm, type ChangeFormRoutine } from "./ajukan-perubahan"
 
-/*
- * T5 · Ajukan Perubahan Jadwal (tutor) · POST /tutor/pengajuan-jadwal.
- *
- * Dibuka dari Detail Jadwal tutor. Memakai formulir yang sama dengan wali
- * (W4): berlaku untuk · jadwal alternatif · alasan. Pengajuan masuk ke
- * Pengelola LBB, yang mengonfirmasinya dengan wali.
- */
 const JADWAL = "/tutor/jadwal"
 
-/* Sesi → jadwal rutin yang diubah (hari & jam dari sesi ini) */
 function toRoutine(
   session: TutorScheduleDetail & { routineId: string }
 ): ChangeFormRoutine {

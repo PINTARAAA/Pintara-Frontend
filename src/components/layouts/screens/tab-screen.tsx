@@ -4,25 +4,6 @@ import { PageHeader } from "@/components/ui/page-header"
 import { TopAppBar } from "@/components/ui/top-app-bar"
 import { cn } from "@/lib/styles"
 
-/*
- * TabScreen · kerangka layar tab (di dalam AppShell).
- *
- * Mobile (sesuai Figma): Top app bar "Main" menempel di atas, konten berlatar
- *   Grayscale/Surface/subtitle, padding 16 (bawah 24), jarak antar bagian 24.
- * Desktop (≥ lg, Figma "… (Desktop)"): konten rata kiri setelah sidebar
- *   dengan padding 40 (`--gutter`), mengisi seluruh lebar tersedia (penuh
- *   sampai gutter kanan 40). Top app bar memakai nilai sama.
- *   Susun bagian konten dalam grid (mis. `lg:grid-cols-2`) bila perlu.
- *   desktopHeader="page" : Top app bar diganti Page header (judul H3, tanpa
- *     aksi — notifikasi sudah ada di sidebar), halaman putih, header dan
- *     subheader tidak menempel; padding atas 32, subheader 24 di bawahnya.
- *     `subtitle` ikut tampil di atas judul (mis. sapaan Beranda Wali).
- *
- * <TabScreen subtitle="Selamat pagi," title="Ibu Sari Wulandari"
- *   action={<TopAppBarButton label="Notifikasi" dot><BellIcon /></TopAppBarButton>}>
- *   …
- * </TabScreen>
- */
 function TabScreen({
   title,
   subtitle,
@@ -35,21 +16,11 @@ function TabScreen({
   children,
 }: {
   title: React.ReactNode
-  /*
-   * Khusus desktopHeader="page": judul Page header bila berbeda dari judul
-   * Top app bar mobile, mis. "Riwayat Les" vs "Riwayat"
-   */
   desktopTitle?: React.ReactNode
   subtitle?: React.ReactNode
   action?: React.ReactNode
-  /* Area menempel di bawah top app bar, mis. Tabs ("Tabs wrap" di Figma) */
   subheader?: React.ReactNode
-  /* bar = Top app bar juga di desktop, page = Page header desktop */
   desktopHeader?: "bar" | "page"
-  /*
-   * Khusus desktopHeader="page": aksi di kanan Page header, hanya tampil
-   * di desktop, mis. pil periode + tombol halaman
-   */
   desktopHeaderActions?: React.ReactNode
   className?: string
   children: React.ReactNode

@@ -4,18 +4,6 @@ import { XIcon } from "lucide-react"
 import { StatusIcon, type FeedbackStatus } from "@/components/ui/status-icon"
 import { cn } from "@/lib/styles"
 
-/*
- * Alert banner · Figma PINTARA → Components → 06 · Feedback & Overlay
- *
- * Informasi kontekstual yang tetap terlihat di halaman. Latar Semantic/
- * Surface sesuai status, padding 16, gap 12, radius 8, lebar mengikuti
- * wadah. Isi: ikon status 20px · judul (Subtitle/Bold) · deskripsi ·
- * aksi (tautan Primary/Text/primary) · tombol tutup opsional.
- *
- * <AlertBanner status="info" title="Verifikasi akun Anda"
- *   description="Lengkapi informasi akun agar semua fitur dapat digunakan."
- *   action={{ label: "Lengkapi akun", onClick: … }} onDismiss={…} />
- */
 const bg: Record<FeedbackStatus, string> = {
   success: "bg-success-subtle",
   info: "bg-info-subtle",

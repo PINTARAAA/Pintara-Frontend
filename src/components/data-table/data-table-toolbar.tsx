@@ -14,7 +14,6 @@ import {
 } from "./data-table-filter"
 import { DataTableFilterSheet } from "./data-table-filter-sheet"
 
-/* Kolom cari: kata kunci diterapkan 300 ms setelah berhenti mengetik */
 function SearchField({
   label,
   value,
@@ -26,7 +25,6 @@ function SearchField({
 }) {
   const [draft, setDraft] = React.useState(value)
 
-  /* Ikuti perubahan dari luar (mis. tombol reset) */
   const [synced, setSynced] = React.useState(value)
   if (value !== synced) {
     setSynced(value)

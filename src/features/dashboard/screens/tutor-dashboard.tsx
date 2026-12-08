@@ -30,18 +30,6 @@ import {
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * Beranda Tutor · Figma PINTARA → UI Screen → Tutor → T1 · Beranda
- *
- * Mobile (< lg, frame "Tutor / Beranda"): kartu Les berikutnya, Perlu
- *   tindakan, Jadwal berikutnya, Rekap bulan ini — satu kolom.
- * Desktop (≥ lg, frame "Tutor / Beranda (Desktop)"): halaman putih, Page
- *   header berisi sapaan + nama (H3) dengan lonceng di kanan. Kolom utama
- *   (jarak 48): Perlu tindakan (tombol aksi langsung) dan Jadwal berikutnya
- *   (les berikutnya disorot). Kolom samping 340px bergaris kiri: Rekap bulan
- *   ini (angka H2 + rincian bertitik). Kedua versi dirender terpisah agar
- *   tampilan mobile tidak berubah.
- */
 function TutorDashboard() {
   const query = useQuery(tutorDashboardQuery())
   const data = query.data
@@ -51,7 +39,6 @@ function TutorDashboard() {
     <TabScreen
       subtitle={formatGreeting()}
       title={data?.tutor.name ?? <Skeleton className="h-6 w-48" />}
-      /* Tema diatur di Akun → Tampilan (mobile) dan sidebar (desktop) */
       action={<NotificationButton to="/tutor/notifikasi" unread={unread} />}
       desktopHeader="page"
       desktopHeaderActions={
@@ -241,11 +228,6 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
   )
 }
 
-/*
- * Jadwal berikutnya (desktop): les berikutnya disorot dalam kartu
- * Primary/Surface/subtitle (radius 16, padding 20) berisi siswa · kelas ·
- * alamat; les lain tampil sebagai baris ringkas dengan kotak tanggal.
- */
 function AgendaList({ data }: { data: TutorDashboardData }) {
   const next = data.nextSession
 

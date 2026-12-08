@@ -5,15 +5,6 @@ import { LesSubnav } from "@/features/les/components"
 import { offersQuery } from "@/features/penawaran/api"
 import { OffersPanel } from "@/features/penawaran/components"
 
-/*
- * P4 · Penawaran · Figma "Penawaran / Daftar".
- *
- * Menu sendiri di sidebar desktop (submenu Operasional); mobile membuka
- * layar ini dari bottom navigation "Les" lalu sub-nav Pencocokan/Penawaran/
- * Jadwal.
- *
- * Desktop: Page header "Penawaran" + daftar selebar konten.
- */
 function PenawaranPengelola() {
   const offers = useQuery(offersQuery())
 

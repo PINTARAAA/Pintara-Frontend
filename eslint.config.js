@@ -18,13 +18,10 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
   },
-  /*
-   * Batas lapisan (dependensi hanya boleh mengalir ke bawah):
-   *   app → features → components → hooks → lib
-   * lib   : TypeScript murni, tanpa React/JSX, tidak meng-import lapisan atas.
-   * hooks : hook React generik, tidak meng-import komponen atau fitur.
-   */
   {
     files: ['src/lib/**'],
     rules: {

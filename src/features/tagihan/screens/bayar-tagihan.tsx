@@ -44,59 +44,15 @@ import {
 import { formatRupiah, formatDate, formatDateTime } from "@/lib/format"
 import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
 
-/*
- * W6 · Pembayaran · frame "Memproses" → "Menunggu pembayaran" (Midtrans) →
- * "Berhasil - Lunas" / "Berhasil - Sebagian" / "Gagal".
- *
- * Masukan meeting: halaman konfirmasi nominal dihapus. Pembayaran penuh
- * dimulai dari tombol "Bayar Rp…" (PayButton) di kartu Segera dibayar dan
- * Detail Tagihan, lalu layar ini menampilkan hasilnya. "Coba Bayar Lagi"
- * langsung membayar ulang sisa tagihan dengan layar "Memproses" tanpa top
- * app bar.
- *
- * Mode Midtrans (BE PAYMENT_PROVIDER=midtrans): transaksi baru berstatus
- * "menunggu". Layar "Menunggu pembayaran" membuka popup Snap (otomatis saat
- * datang dari PayButton, atau lewat tombol "Lanjutkan Pembayaran") dan
- * mem-poll GET /wali/pembayaran/:trxId tiap 5 detik sampai statusnya
- * berubah. Di lokal tanpa webhook, status baru berubah lewat job
- * rekonsiliasi BE tiap 5 menit (lihat TL-19).
- *
- * Bila popup Snap melaporkan sukses, atau wali kembali dari Midtrans dengan
- * status settlement, layar berganti "Pembayaran sedang dikonfirmasi" yang memberi
- * tahu wali bahwa pembayarannya sudah diterima dan konfirmasi memerlukan
- * sekitar 5 menit. Nomor transaksi itu disimpan di sessionStorage agar pesan
- * tetap tampil saat dimuat ulang, dan popup Snap tidak lagi dibuka otomatis
- * untuknya. Tidak ada penanda manual dari wali (bisa disalahgunakan tanpa
- * membayar); bila callback Snap hilang, polling tetap mendeteksi lunas.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): Page header "Pembayaran" tanpa
- * tautan kembali, isi 560px di tengah, tombol hasil berukuran medium
- * berdampingan.
- *
- * Nomor transaksi disimpan di URL (?trx=…) agar hasil tetap tampil saat
- * halaman dimuat ulang. Tanpa ?trx= (mis. tautan lama ke halaman
- * konfirmasi) dan tagihan belum lunas → kembali ke Tagihan.
- */
 const POLL_INTERVAL = 5_000
-/* Perkiraan jeda konfirmasi: job rekonsiliasi BE berjalan tiap 5 menit */
 const CONFIRM_MINUTES = 5
 
-/*
- * Dipakai dua rute:
- *   /wali/tagihan/:billId/bayar?trx=…   layar proses (props kosong)
- *   /wali/pembayaran/selesai?order_id=… halaman akhir; PembayaranSelesai
- *     mengisi `billId` & `trx` dari transaksi.
- * Di layar proses, begitu pembayaran selesai (Snap sukses, atau polling
- * melihat status berubah dari menunggu ke final) wali diarahkan ke halaman
- * akhir /wali/pembayaran/selesai, tujuan PAYMENT_FINISH_URL BE.
- */
 function BayarTagihan({
   billId: billIdProp,
   trx: trxProp,
 }: { billId?: string; trx?: string } = {}) {
   const routeParams = useParams()
   const billId = billIdProp ?? routeParams.billId ?? ""
-  /* Ditampilkan sebagai halaman akhir /wali/pembayaran/selesai */
   const finishPage = trxProp != null
   const navigate = useNavigate()
   const location = useLocation()
@@ -105,13 +61,11 @@ function BayarTagihan({
   const [processing, setProcessing] = React.useState(false)
   const pay = usePayBill(billId)
 
-  /* Hasil transaksi dari URL; diabaikan bila bukan untuk tagihan ini */
   const trx = trxProp ?? params.get("trx")
   const result = useQuery({
     ...paymentResultQuery(trx ?? ""),
     enabled: !!trx && !processing,
     retry: false,
-    /* Transaksi Midtrans yang masih menunggu: cek ulang berkala */
     refetchInterval: (q) =>
       q.state.data?.payment.status === "menunggu" ? POLL_INTERVAL : false,
   })
@@ -123,7 +77,6 @@ function BayarTagihan({
     setConfirmedTrx(trxId)
   }, [])
 
-  /* Transaksi baru (bayar ulang): kembali ke layar proses */
   const setTrx = (value: string) => {
     if (finishPage) {
       navigate(
@@ -142,7 +95,6 @@ function BayarTagihan({
     )
   }
 
-  /* Halaman akhir pembayaran (tujuan PAYMENT_FINISH_URL) */
   const goToFinish = React.useCallback(
     (payment: Payment, gatewayStatus?: string) => {
       const query = new URLSearchParams({
@@ -154,11 +106,6 @@ function BayarTagihan({
     [navigate]
   )
 
-  /*
-   * Buka popup Snap / halaman hosted; status tetap dibaca dari BE.
-   * Snap sukses → halaman akhir, sama seperti redirect Midtrans pada halaman
-   * Snap penuh.
-   */
   const openGateway = React.useCallback(
     (payment: Payment) => {
       openMidtransPayment(payment)
@@ -170,7 +117,6 @@ function BayarTagihan({
               return
             }
           }
-          /* Juga saat ditutup: popup mungkin sempat menampilkan sukses */
           void refetch()
         })
         .catch(() =>
@@ -182,20 +128,12 @@ function BayarTagihan({
     [refetch, markConfirmed, finishPage, goToFinish]
   )
 
-  /*
-   * Tagihan lunas lewat cara lain (mis. pengelola mencatat tunai) selagi
-   * transaksi masih menunggu: tutup popup Snap agar wali tidak membayar.
-   */
   const billPaidElsewhere =
     current?.payment.status === "menunggu" && remainingOf(current.bill) === 0
   React.useEffect(() => {
     if (billPaidElsewhere) closeMidtransPopup()
   }, [billPaidElsewhere])
 
-  /*
-   * Polling melihat transaksi berubah dari menunggu ke final (mis. callback
-   * Snap hilang karena popup ditutup) → tetap arahkan ke halaman akhir.
-   */
   const sawPending = React.useRef(false)
   React.useEffect(() => {
     if (finishPage || !current) return
@@ -209,18 +147,12 @@ function BayarTagihan({
     }
   }, [finishPage, current, goToFinish])
 
-  /*
-   * Datang dari PayButton dengan transaksi menunggu → buka Snap sekali,
-   * kecuali transaksi itu sudah ditandai dibayar. State navigasi dibersihkan
-   * agar muat ulang tidak membuka popup lagi.
-   */
   const shouldOpen =
     (location.state as { openGateway?: boolean } | null)?.openGateway === true
   const opened = React.useRef(false)
   React.useEffect(() => {
     if (opened.current) return
     if (!shouldOpen || current?.payment.status !== "menunggu") return
-    /* Tagihan sudah lunas lewat cara lain: transaksi ini tak perlu dibayar */
     if (remainingOf(current.bill) === 0) return
     opened.current = true
     navigate(`${location.pathname}${location.search}`, {
@@ -238,7 +170,6 @@ function BayarTagihan({
     openGateway,
   ])
 
-  /* Bayar ulang sisa tagihan; gagal dimulai → hasil sebelumnya tampil lagi */
   const retry = (bill: Bill) => {
     setProcessing(true)
     window.scrollTo({ top: 0 })
@@ -276,10 +207,6 @@ function BayarTagihan({
     )
   }
 
-  /*
-   * Transaksi Midtrans masih menunggu, tetapi tagihan sudah lunas lewat cara
-   * lain (mis. dicatat tunai oleh pengelola): jangan minta wali membayar.
-   */
   if (
     current?.payment.status === "menunggu" &&
     remainingOf(current.bill) === 0
@@ -365,8 +292,6 @@ function BayarTagihan({
   )
 }
 
-/* ---------- Menunggu pembayaran (Midtrans) ---------- */
-
 function PendingPaymentScreen({
   result,
   confirming,
@@ -375,13 +300,6 @@ function PendingPaymentScreen({
   onCheck,
   onBack,
 }: {
-  /*
-   * confirming: Snap melaporkan sukses, atau wali kembali dari Midtrans
-   * dengan status settlement. Tidak ada lagi tombol "Saya Sudah Membayar":
-   * wali bisa menekannya tanpa membayar lalu terkunci dari Lanjutkan
-   * Pembayaran. Di layar konfirmasi, "Buka Halaman Pembayaran" tetap ada
-   * sehingga wali selalu bisa melanjutkan atau melihat status di Snap.
-   */
   result: PaymentResult
   confirming: boolean
   checking: boolean
@@ -471,8 +389,6 @@ function PendingPaymentScreen({
   )
 }
 
-/* ---------- Hasil pembayaran ---------- */
-
 function PaymentResultScreen({
   result,
   onRetry,
@@ -493,7 +409,6 @@ function PaymentResultScreen({
     </Button>
   )
 
-  /* Dana sudah diterima Midtrans tetapi tidak diterapkan ke tagihan */
   if (isFundsCapturedFailure(payment)) {
     return (
       <ResultScreen

@@ -11,16 +11,6 @@ import {
 } from "@/features/tagihan/api"
 import { getErrorMessage } from "@/lib/api"
 
-/*
- * Mulai pembayaran penuh satu tagihan (POST /wali/tagihan/:id/bayar).
- * Berhasil → cache tagihan & hasil transaksi diisi agar layar hasil tidak
- * memuat ulang; gagal dimulai → toast, tidak ada dana yang ditarik.
- *
- * 409 payment_pending (masih ada transaksi Midtrans menunggu dengan nominal
- * lain) → arahkan ke transaksi itu dan buka Snap-nya; 409 payment_conflict
- * (sedang diproses bersamaan) → minta wali mencoba lagi sesaat.
- * Hanya development: ?hasil=gagal mensimulasikan transaksi kedaluwarsa.
- */
 function usePayBill(billId: string) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -42,7 +32,6 @@ function usePayBill(billId: string) {
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
     },
     onError: (error) => {
-      /* Sisa tagihan mungkin sudah berubah (mis. 400 nominal tidak valid) */
       void queryClient.invalidateQueries({ queryKey: billQuery(billId).queryKey })
 
       const pending = pendingPaymentOf(error)
@@ -67,7 +56,6 @@ function usePayBill(billId: string) {
       }
 
       toast.error("Pembayaran gagal dimulai", {
-        /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Tidak ada dana yang ditarik.`,
       })
     },

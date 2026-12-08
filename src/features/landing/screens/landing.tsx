@@ -37,20 +37,6 @@ import { LBB_CONTACT } from "@/lib/constants"
 import { toWhatsAppUrl } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * Landing page publik "/" untuk tamu · Figma PINTARA → UI Screen → Umum →
- * 00 · Landing Page ("Landing / Default", "… (Desktop)", "Landing / Menu
- * terbuka").
- *
- * Navbar → Hero (CTA utama Konsultasi Gratis → #konsultasi, sekunder Masuk
- * ke Akun) → #fitur → #untuk-siapa → #cara-kerja → #faq → #konsultasi
- * (formulir, temuan #44; WhatsApp tetap ada sebagai pilihan kedua) → CTA →
- * Footer.
- * Mobile (< lg): 1 kolom, CTA lebar penuh, menu layar penuh dari tombol
- * hamburger. Desktop: navbar dengan anchor, hero 2 kolom, grid fitur 3
- * kolom, langkah 4 kolom.
- */
-
 const WHATSAPP_URL =
   toWhatsAppUrl(
     LBB_CONTACT.whatsapp,
@@ -104,7 +90,6 @@ const FEATURES = [
   },
 ]
 
-/* Label manfaat: [desktop, mobile] bila berbeda */
 const ROLES = [
   {
     title: "Wali Murid",
@@ -167,10 +152,6 @@ const STEPS = [
   },
 ]
 
-/*
- * Jawaban pertama dari Figma; jawaban lainnya disusun dari alur aplikasi
- * (Figma hanya menampilkan pertanyaannya dalam keadaan tertutup).
- */
 const FAQ = [
   {
     question: "Bagaimana cara mendaftarkan anak saya?",
@@ -199,7 +180,6 @@ const FAQ = [
   },
 ]
 
-/* Latar seksi bergantian (Figma Colors/Neutral/200); mode gelap ikut token */
 const altSection = "bg-neutral-200 dark:bg-grayscale-surface-subtitle"
 const sectionPad = "px-ns-xl py-14 lg:px-ns-4xl xl:px-30 lg:py-28"
 
@@ -223,7 +203,6 @@ function Logo({ size = "md", tone = "primary" }: { size?: "sm" | "md"; tone?: "p
   )
 }
 
-/* CTA ke formulir konsultasi (#konsultasi, temuan #44) */
 function ConsultationButton({
   variant = "primary",
   label = "Konsultasi Gratis",
@@ -267,8 +246,6 @@ function useActiveSection() {
   }, [])
   return active
 }
-
-/* ---------- Navbar & menu mobile ---------- */
 
 function Navbar({ activeId }: { activeId: string }) {
   const [menuOpen, setMenuOpen] = React.useState(false)
@@ -326,7 +303,6 @@ function Navbar({ activeId }: { activeId: string }) {
   )
 }
 
-/* Landing / Menu terbuka: layar penuh, tombol Close menggantikan ikon menu */
 function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => void }) {
   return (
     <DialogPrimitive.Portal>
@@ -397,9 +373,6 @@ function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => vo
   )
 }
 
-/* ---------- Hero ---------- */
-
-/* Pratinjau Beranda Wali Murid (ilustrasi, tidak interaktif) */
 function AppPreview({ className }: { className?: string }) {
   return (
     <div
@@ -460,7 +433,6 @@ function Hero() {
         "flex flex-col gap-ns-2xl px-ns-xl pt-ns-3xl pb-12 lg:flex-row lg:items-center lg:gap-16 lg:px-ns-4xl xl:px-30 lg:pt-24 lg:pb-26"
       )}
     >
-      {/* xl: kolom teks min. 616px (Figma) agar judul tetap 3 baris meski ada scrollbar */}
       <div className="flex min-w-0 flex-1 flex-col gap-ns-2xl lg:gap-ns-3xl xl:min-w-154">
         <p className="flex w-fit items-center gap-ns-s rounded-full bg-primary-surface-subtitle px-ns-m py-1.5 text-caption leading-normal font-bold text-primary-text-primary lg:px-3.5 lg:text-subtitle">
           <GraduationCapIcon aria-hidden="true" className="size-3.5 lg:size-4" strokeWidth={2} />
@@ -519,7 +491,6 @@ function Hero() {
         </ul>
       </div>
 
-      {/* Desktop lebar: visual 520×520 (lingkaran dekorasi, pratinjau, kartu mengambang) */}
       <div aria-hidden="true" className="relative hidden h-130 w-130 min-w-120 shrink xl:block">
         <span className="absolute top-10 left-15 size-110 rounded-full bg-primary-100 dark:bg-primary-surface-lighter" />
         <AppPreview className="absolute top-12 left-10 w-110" />
@@ -534,8 +505,6 @@ function Hero() {
     </section>
   )
 }
-
-/* ---------- Seksi ---------- */
 
 function Features() {
   return (

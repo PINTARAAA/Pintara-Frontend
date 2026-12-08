@@ -3,7 +3,6 @@ import { useNavigate } from "react-router"
 
 import { DataState } from "@/components"
 
-/* 404 · URL tidak cocok dengan route mana pun */
 export default function NotFoundRoute() {
   const navigate = useNavigate()
 

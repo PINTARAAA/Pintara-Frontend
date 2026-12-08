@@ -11,18 +11,6 @@ import type {
 } from "@/types/penawaran"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
-/*
- * Penawaran Tutor · Figma PINTARA → UI Screen → Pengelola LBB →
- * P4 · Penawaran Tutor
- *
- * Semua endpoint /pengelola/penawaran sudah memakai BE.
- *
- * Alur: P3 memilih tutor (registration.match) → pengelola mengirim penawaran
- * → tutor menjawab di luar aplikasi → pengelola mencatat jawabannya di sini.
- * Ditolak: tutor dilepas dan siswa kembali ke antrean pencocokan P3.
- */
-
-/* Kode error 409 dari BE untuk alur penawaran */
 export type OfferErrorCode =
   "tutor_unavailable" | "already_answered" | "no_match" | "already_sent"
 
@@ -39,7 +27,6 @@ export function offerErrorCode(error: unknown): OfferErrorCode | null {
   return code && OFFER_ERROR_CODES.includes(code) ? code : null
 }
 
-/* 409 already_sent → ID penawaran yang sudah ada (details.offerId) */
 export function alreadySentOfferId(error: unknown): string | null {
   if (offerErrorCode(error) !== "already_sent" || !isApiError(error)) {
     return null
@@ -48,9 +35,6 @@ export function alreadySentOfferId(error: unknown): string | null {
   return typeof id === "string" ? id : null
 }
 
-/* ---------- Daftar (tab Penawaran) ---------- */
-
-/* Belum dikirim · menunggu jawaban (paling lama dulu) · riwayat (terbaru dulu) */
 export async function getOffers(): Promise<OfferList> {
   const { data } = await httpClient.get<OfferList>("/pengelola/penawaran")
   return data
@@ -58,8 +42,6 @@ export async function getOffers(): Promise<OfferList> {
 
 export const offersQuery = () =>
   queryOptions({ queryKey: ["penawaran", "daftar"], queryFn: getOffers })
-
-/* ---------- Buat penawaran ---------- */
 
 export async function getOfferDraft(
   registrationId: string
@@ -74,11 +56,9 @@ export const offerDraftQuery = (registrationId: string) =>
   queryOptions({
     queryKey: ["penawaran", "draf", registrationId],
     queryFn: () => getOfferDraft(registrationId),
-    /* Ketersediaan tutor bisa berubah kapan saja */
     staleTime: 0,
   })
 
-/* 409 tutor_unavailable bila slot tutor sudah terisi jadwal lain */
 export async function sendOffer(
   registrationId: string,
   message: string
@@ -90,12 +70,6 @@ export async function sendOffer(
   return data
 }
 
-/*
- * Tutor tidak tersedia → lepas pilihan tutor dan kembali ke kandidat P3.
- * BE memasukkan tutor itu ke declinedTutorIds, jadi tidak muncul lagi sebagai
- * kandidat. 409 no_match bila belum ada tutor terpilih, 409 already_sent bila
- * penawaran sudah dikirim (jawaban tutor dicatat di detail penawaran).
- */
 export async function chooseAnotherTutor(
   registrationId: string
 ): Promise<PengelolaRegistration> {
@@ -104,8 +78,6 @@ export async function chooseAnotherTutor(
   )
   return data
 }
-
-/* ---------- Detail & jawaban tutor ---------- */
 
 export async function getOffer(id: string): Promise<Offer> {
   const { data } = await httpClient.get<Offer>(
@@ -120,7 +92,6 @@ export const offerQuery = (id: string) =>
     queryFn: () => getOffer(id),
   })
 
-/* 409 already_answered bila jawaban tutor sudah dicatat */
 export async function recordAccepted(id: string): Promise<Offer> {
   const { data } = await httpClient.post<Offer>(
     `/pengelola/penawaran/${encodeURIComponent(id)}/diterima`
@@ -128,7 +99,6 @@ export async function recordAccepted(id: string): Promise<Offer> {
   return data
 }
 
-/* BE melepas tutor; siswa kembali ke antrean pencocokan tanpa tutor ini */
 export async function recordDeclined(
   id: string,
   input: DeclineInput

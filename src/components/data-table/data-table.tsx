@@ -28,56 +28,27 @@ import { DataTablePagination } from "./data-table-pagination"
 import type { FilterFieldDef, FilterValues } from "./data-table-filter"
 import { DataTableToolbar } from "./data-table-toolbar"
 
-/*
- * Data table · Figma PINTARA → Components → 05 · Data Display → Data table
- *
- * Tabel generik berbasis TanStack Table v9 dengan pencarian, filter (sheet dari
- * kanan), sorting header, toggle kolom, row selection, dan paginasi
- * server-side. Data & state halaman disediakan pemanggil:
- *
- * <DataTable
- *   columns={columns}
- *   data={query.data?.items ?? []}
- *   searchValue={q} onSearchChange={setQ}
- *   filters={[{ id: "status", label: "Status", options: [...] }]}
- *   filterValues={fv} onFilterChange={setFv}
- *   sorting={sorting} onSortingChange={setSorting}
- *   pagination={pagination} rowCount={query.data?.total}
- *   onPaginationChange={setPagination}
- *   enableRowSelection
- *   isLoading={query.isPending} isError={query.isError} onRetry={query.refetch}
- * />
- *
- * `getRowId` disarankan agar selection stabil antar-halaman. Bila
- * `enableRowSelection`, kolom checkbox ditambahkan otomatis di depan.
- */
-
 type DataTableProps<TData extends RowData> = {
   columns: ColumnDef<DataTableFeatures, TData>[]
   data: TData[]
   getRowId?: (row: TData, index: number) => string
 
-  /* Pencarian (dikelola server oleh pemanggil) */
   searchValue?: string
   onSearchChange?: (value: string) => void
   searchPlaceholder?: string
 
-  /* Filter sheet (field mengikuti dukungan backend) */
   filters?: FilterFieldDef[]
   filterValues?: FilterValues
   onFilterChange?: (values: FilterValues) => void
   filterTitle?: string
 
-  /* Tombol tambah di toolbar (kanan, setelah Filter) */
   onAdd?: () => void
   addLabel?: string
 
-  /* Sorting; `manualSorting` = dikelola server */
   sorting?: SortingState
   onSortingChange?: (sorting: SortingState) => void
   manualSorting?: boolean
 
-  /* Paginasi; `manualPagination` = dikelola server (butuh `rowCount`) */
   pagination?: PaginationState
   rowCount?: number
   onPaginationChange?: (pagination: PaginationState) => void
@@ -86,18 +57,12 @@ type DataTableProps<TData extends RowData> = {
   pageSizeOptions?: number[]
   itemLabel?: string
 
-  /*
-   * Bila diisi, desktop tetap tabel dan mobile memakai daftar kartu hasil
-   * `renderListItem`. Item yang dirender mengikuti halaman aktif.
-   */
   renderListItem?: (item: TData) => React.ReactNode
 
-  /* Row selection */
   enableRowSelection?: boolean
   rowSelection?: RowSelectionState
   onRowSelectionChange?: (selection: RowSelectionState) => void
 
-  /* Tampilan */
   isLoading?: boolean
   isError?: boolean
   onRetry?: () => void
@@ -107,7 +72,6 @@ type DataTableProps<TData extends RowData> = {
   className?: string
 }
 
-/* Kolom checkbox: header select-all + sel per baris */
 function buildSelectionColumn<TData extends RowData>(): ColumnDef<
   DataTableFeatures,
   TData

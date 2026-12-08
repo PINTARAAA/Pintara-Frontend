@@ -24,7 +24,6 @@ export type Tutor = {
   activeStudents: number
   activeSchedules: number
   status: AccountStatus
-  /* Foto profil (temuan #52); null bila tidak ada foto. Juga ada di daftar (TL-9) */
   avatarUrl: string | null
 }
 

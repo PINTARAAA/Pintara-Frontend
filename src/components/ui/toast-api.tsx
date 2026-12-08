@@ -4,25 +4,10 @@ import { toast as sonner, type ExternalToast } from "sonner"
 import { Toast } from "@/components/ui/toast"
 import type { FeedbackStatus } from "@/components/ui/status-icon"
 
-/*
- * API untuk memunculkan toast PINTARA. Sonner mengurus antrean, posisi,
- * durasi dan swipe; tampilannya dirender oleh <Toast> (./toast.tsx) sesuai
- * Figma. Pasang <Toaster /> (./sonner.tsx) sekali di root app.
- *
- *   import { toast } from "@/components/ui/toast-api"
- *
- *   toast.success("Data berhasil disimpan", {
- *     description: "Perubahan sudah tersimpan.",
- *     action: { label: "Lihat data", onClick: () => navigate("/data") },
- *   })
- *   toast.error("Data gagal disimpan", { type: "snackbar",
- *     action: { label: "Coba lagi", onClick: retry } })
- */
 type ToastOptions = {
   description?: React.ReactNode
   type?: "toast" | "snackbar"
   action?: { label: string; onClick: () => void }
-  /* Tampilkan tombol tutup (default true) */
   dismissible?: boolean
 } & Pick<ExternalToast, "id" | "duration" | "onDismiss" | "onAutoClose">
 

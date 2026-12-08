@@ -4,10 +4,6 @@ import { AuthLayout } from "@/components"
 import { LoginForm } from "@/features/auth"
 import type { LoginNotice } from "@/types/auth"
 
-/*
- * /masuk · Figma PINTARA → UI Screen → Umum → 00 · Autentikasi
- * ?alasan=sesi-berakhir | keluar menampilkan banner informasi.
- */
 const NOTICES: LoginNotice[] = ["sesi-berakhir", "keluar"]
 
 export default function LoginRoute() {

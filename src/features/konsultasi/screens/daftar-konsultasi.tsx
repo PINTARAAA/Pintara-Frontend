@@ -21,16 +21,6 @@ import {
 import { formatDate, formatDaysAgo, formatPhone } from "@/lib/format"
 import type { Consultation, ConsultationStatus } from "@/types/konsultasi"
 
-/*
- * P2b · Konsultasi Calon Wali (temuan #44) · submenu Pendaftaran.
- * Belum ada frame Figma; pola mengikuti Data Tutor / Data Siswa.
- *
- * Permintaan dari formulir konsultasi landing page dalam satu tabel semua
- * status (kolom Status), bukan tab status. Toolbar Data Table: cari nama/
- * WhatsApp/email/kecamatan + filter Status. Ketuk baris → detail.
- * Submenu Pendaftaran · Konsultasi ada di sidebar desktop; mobile memakai
- * sub-nav di dalam layar.
- */
 const STATUS_OPTIONS: { value: ConsultationStatus; label: string }[] =
   CONSULTATION_TABS
 
@@ -100,7 +90,6 @@ const toFilterPatch = (values: FilterValues) => {
   return { status: str(values.status) }
 }
 
-/* Pencarian mencakup nama wali, WhatsApp, email, dan kecamatan */
 function matches(c: Consultation, query: string) {
   const q = query.trim().toLowerCase()
   if (!q) return true

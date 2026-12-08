@@ -50,20 +50,6 @@ import {
 } from "@/features/jadwal/schemas"
 import { FormGroup } from "@/features/pendaftaran/components"
 
-/*
- * W4 · Jadwal Les / Ajukan perubahan · frame "Ajukan perubahan",
- * "Error - Belum lengkap" dan "Pengajuan terkirim".
- *
- * Jadwal saat ini → Berlaku untuk (sesi terdekat saja / seterusnya mulai
- * minggu berikutnya) → Jadwal alternatif (hari + jam mulai, durasi tetap)
- * → Alasan perubahan (wajib, maks. 500) → banner "Belum langsung berlaku".
- *
- * Desktop (≥ lg, frame "… (Desktop)"): Page header (kembali "Detail
- * Jadwal"); kolom formulir (gap 24, pilihan "Berlaku untuk" berdampingan,
- * tombol Batal + Kirim Pengajuan rata kanan di bawah garis) dan kolom
- * samping 340px berisi banner info. Terkirim: hasil 760px di tengah, kartu
- * ringkasan dan progres berdampingan, tombol "Kembali ke Jadwal" di bawah.
- */
 function AjukanPerubahan() {
   const { routineId = "" } = useParams()
   const navigate = useNavigate()
@@ -157,16 +143,11 @@ function AjukanPerubahan() {
 
 const FORM_FIELDS = ["scope", "day", "startTime", "reason"] as const
 
-/* Jadwal yang diubah; wali dari RoutineDetail, tutor dari detail sesi */
 export type ChangeFormRoutine = Pick<
   RoutineDetail,
   "id" | "subject" | "weekday" | "startTime" | "durationMinutes" | "nextSession"
 >
 
-/*
- * Formulir pengajuan perubahan, dipakai wali (W4) dan tutor (T5).
- * `audience` mengatur siapa pihak lain yang ikut menyetujui (tutor/wali).
- */
 export function ChangeForm({
   routine,
   onSent,
@@ -220,7 +201,6 @@ export function ChangeForm({
     },
     onError: (error) => {
       if (isOpenChangeRequestError(error)) {
-        /* BE menyertakan id pengajuan yang masih berjalan */
         const details = isApiError(error) ? error.details : undefined
         const requestId =
           details && typeof details === "object" && "requestId" in details
@@ -253,10 +233,8 @@ export function ChangeForm({
     )()
   }
 
-  /* "Sesi Rabu, 25 Nov saja" · "Seterusnya, mulai 2 Des 2026" */
   const next = routine.nextSession
   const following = new Date(next.getTime() + 7 * 86_400_000)
-  /* Tutor: BE menghitung tanggal berlaku dari hari tujuan, jadi tanpa tanggal */
   const scopeOptions =
     audience === "tutor"
       ? [
@@ -280,7 +258,6 @@ export function ChangeForm({
       ? "Isi alasan perubahan agar Pengelola LBB bisa menindaklanjuti."
       : `Lengkapi ${missing.length} data wajib agar Pengelola LBB bisa menindaklanjuti.`
 
-  /* Tandai "touched" saat berubah agar error hilang tanpa menunggu blur */
   const touch = (name: keyof ScheduleChangeInput) => () => form.trigger(name)
 
   return (
@@ -475,7 +452,6 @@ export function ChangeForm({
           </div>
         </form>
 
-        {/* Mobile: setelah isian formulir; desktop: kolom samping */}
         <AlertBanner
           status="info"
           title="Belum langsung berlaku"

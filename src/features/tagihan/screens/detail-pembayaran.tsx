@@ -33,24 +33,6 @@ import { formatRupiah } from "@/lib/format"
 import type { StatusTone } from "@/lib/constants/status"
 import type { Bill, Payment } from "@/types/tagihan"
 
-/*
- * W6 · Detail Pembayaran · dibuka dari baris tab "Riwayat Pembayaran".
- * Data dari GET /wali/pembayaran/:trxId ({ payment, bill }).
- *
- * Kartu ringkas (nominal, status transaksi, waktu bayar) → "Rincian
- * Transaksi" (nomor, metode, [dicatat oleh], [thumbnail bukti]) →
- * "Tagihan" (periode + badge status, invoice · siswa, total, [sisa setelah
- * transaksi], sisa saat ini). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
- * transaksi berhasil). Kuitansi PDF dibuat di FE (lib/receipt-pdf.ts) dari
- * data layar ini, bukan dari GET /wali/pembayaran/:trxId/kuitansi.
- *
- * Field bertanda [ ] tampil bila dikirim BE (temuan #54).
- *
- * Versi padat: satu kartu (nominal + status + waktu, lalu bagian Rincian
- * transaksi dan Tagihan dipisah garis), lebar desktop default 768px. Waktu
- * hanya di kepala kartu; "Sisa setelah transaksi ini" hanya untuk transaksi
- * berhasil. Desktop: Page header (kembali "Tagihan") dengan tombol di kanan.
- */
 const RIWAYAT = "/wali/tagihan?tab=riwayat"
 
 const formatDateTime = (date: Date) =>
@@ -157,7 +139,6 @@ function DetailPembayaran() {
   )
 }
 
-/* Warna badge status transaksi (label dari PAYMENT_STATUS) */
 const PAYMENT_TONE: Record<Payment["status"], StatusTone> = {
   berhasil: "success",
   menunggu: "warning",
@@ -186,7 +167,6 @@ function PaymentHeader({ payment }: { payment: Payment }) {
 function TransactionSection({ payment }: { payment: Payment }) {
   return (
     <CardSection title="Rincian transaksi">
-      {/* Desktop: bukti di kolom kanan, sejajar baris rincian */}
       <div className="flex flex-col gap-ns-m lg:flex-row lg:items-start lg:gap-ns-2xl">
         <dl className="flex min-w-0 flex-col gap-ns-s lg:flex-1">
           <SummaryRow label="Nomor transaksi" align="between">

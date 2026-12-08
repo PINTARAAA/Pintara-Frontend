@@ -7,14 +7,6 @@ import type { Bill } from "@/types/tagihan"
 
 import { usePayBill } from "./use-pay-bill"
 
-/*
- * Tombol "Bayar Rp…" (sisa tagihan). Masukan meeting: tidak ada lagi
- * halaman konfirmasi nominal; tombol langsung memulai pembayaran penuh lalu
- * membuka layar hasil /wali/tagihan/:id/bayar?trx=….
- *
- * Mode Midtrans: transaksi kembali berstatus "menunggu"; state
- * `openGateway` meminta layar hasil langsung membuka popup Snap.
- */
 function PayButton({ bill, className }: { bill: Bill; className?: string }) {
   const navigate = useNavigate()
   const pay = usePayBill(bill.id)

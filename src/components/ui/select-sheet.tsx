@@ -25,20 +25,7 @@ import {
 } from "@/components/ui/sheet"
 import { cn, type FieldSize } from "@/lib/styles"
 
-/*
- * Select sheet · Figma PINTARA → Components → 02 · Form Controls → Select sheet
- *
- * Bottom sheet mobile untuk Select dengan list panjang (>7 opsi). Radius atas
- * 20, grabber 36×4, header (Headline 20 + tombol X 44), search opsional
- * (tidak auto-fokus agar keyboard tidak menutupi list), list ber-grup dengan
- * subjudul sticky, tinggi maks ±75% layar.
- * Single-select: tap item → terpilih & sheet menutup.
- * Multi-select: footer tombol Large "Pilih (n)"; pilihan baru diterapkan
- * saat tombol ditekan. Tutup dengan X atau tap scrim.
- */
-
 type BaseProps = {
-  /* Judul sheet, mis. "Pilih kelas" */
   title: string
   options: DropdownOption[]
   placeholder?: string
@@ -66,7 +53,6 @@ type MultipleProps = BaseProps & {
   value: string[]
   onValueChange: (value: string[]) => void
   renderValue?: (value: string[]) => React.ReactNode
-  /* Label tombol footer, default "Pilih (n)" */
   confirmLabel?: (count: number) => string
 }
 
@@ -161,7 +147,6 @@ export function SelectSheet({ triggerRef, ...props }: SelectSheetProps) {
         initialFocus={closeRef}
         className={cn(
           "max-h-[75dvh] gap-0 rounded-t-[20px] border-t-0 shadow-[0_-8px_32px_0_rgba(5,20,64,0.16)]",
-          /* Dengan search: tinggi tetap agar sheet tidak melompat saat difilter */
           searchable && "data-[side=bottom]:h-[75dvh]"
         )}
       >

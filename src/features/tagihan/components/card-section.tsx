@@ -3,12 +3,6 @@ import type * as React from "react"
 import { Separator } from "@/components"
 import { cn } from "@/lib/styles"
 
-/*
- * Bagian di dalam satu kartu detail yang padat (Rincian Tagihan pengelola,
- * Detail Tagihan & Detail Pembayaran wali): judul kecil (caption tebal),
- * isi opsional di kanan judul (mis. badge), deskripsi, lalu isi. Antarbagian
- * dipisah CardSectionDivider.
- */
 function CardSection({
   title,
   aside,

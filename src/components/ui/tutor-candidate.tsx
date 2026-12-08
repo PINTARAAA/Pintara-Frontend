@@ -4,21 +4,6 @@ import { CheckIcon, XIcon } from "lucide-react"
 import { RadioGroupItem } from "@/components/ui/radio-group"
 import { cn } from "@/lib/styles"
 
-/*
- * Tutor candidate · Figma PINTARA → Components → 05 · Data Display
- *
- * Kartu kandidat pada pencocokan siswa–tutor, dipilih seperti radio.
- * Padding 16, gap 12, radius 12. Default: border Grayscale/Border/default;
- * Selected: border 2px Primary/Border/default. Kriteria memakai ikon centang
- * (terpenuhi) atau silang (tidak terpenuhi).
- *
- * <RadioGroup value={tutorId} onValueChange={setTutorId}>
- *   <TutorCandidate value="t1" name="Kak Dimas Arya" initials="DA"
- *     education="S1 Pendidikan Fisika · Univ. Trunojoyo"
- *     criteria={[{ label: "Fisika & Matematika SMA", met: true }]}
- *     meta="Rating 4,8 · 4 siswa aktif" score="Cocok 92%" />
- * </RadioGroup>
- */
 function TutorCandidate({
   value,
   name,

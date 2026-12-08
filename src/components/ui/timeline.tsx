@@ -3,16 +3,6 @@ import { CheckIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Timeline · Figma PINTARA → Components → 05 · Data Display → Timeline item
- *
- * Langkah proses berurutan (mis. status pendaftaran). Marker 24px:
- *   done     : Primary/Surface/default + centang putih, garis biru
- *   current  : Primary/Surface/subtitle + titik Primary
- *   upcoming : Grayscale/Surface/disabled + titik abu, teks redup
- *   rejected : Semantic/Error-Subtle + silang merah
- * Garis penghubung 2px otomatis disembunyikan pada item terakhir.
- */
 function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol

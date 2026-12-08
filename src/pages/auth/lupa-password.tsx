@@ -1,7 +1,6 @@
 import { AuthLayout } from "@/components"
 import { ForgotPasswordForm } from "@/features/auth"
 
-/* /lupa-password · temuan #36 (belum ada frame Figma) */
 export default function ForgotPasswordRoute() {
   return (
     <AuthLayout

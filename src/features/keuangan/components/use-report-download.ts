@@ -5,15 +5,6 @@ import { toast } from "@/components"
 import { generateReport } from "@/features/keuangan/api"
 import type { ReportFile } from "@/types/keuangan"
 
-/*
- * Unduh laporan keuangan langsung (tanpa sheet pilihan): periode yang sedang
- * dilihat, jenis "lengkap" (semua rincian), format Excel (.xlsx). File
- * langsung diunduh begitu BE selesai menyusunnya; toast berhasil memberi
- * aksi "Unduh lagi", toast gagal memberi aksi "Coba lagi".
- * Tambahkan ?unduh=gagal pada URL untuk menguji toast gagal.
- */
-
-/* "1,2 MB" atau "84 KB" (laporan dari BE sering di bawah 1 MB) */
 const fileSize = (bytes: number) =>
   bytes >= 1024 * 1024
     ? `${(bytes / (1024 * 1024)).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`

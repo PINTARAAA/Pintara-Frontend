@@ -15,20 +15,16 @@ export type Registration = {
   match?: { tutorName: string; matchedAt: Date }
   firstSession?: { start: Date; confirmedAt: Date }
   rejection?: { reason: string; rejectedAt: Date }
-  /* Usulan hari/jam lain dari pengelola (temuan #45) */
   scheduleProposal?: ScheduleProposal
 }
 
-/* Usulan jadwal saat tidak ada tutor yang cocok (temuan #45) */
 export type ScheduleProposal = {
   days: string[]
-  /* "HH.MM" */
   startTime: string
   note?: string
   status: "menunggu" | "diterima" | "ditolak"
   proposedAt: Date
   decidedAt?: Date
-  /* Catatan wali saat menolak */
   decisionNote?: string
 }
 
@@ -52,7 +48,6 @@ export type RegistrationStatusResult = {
   contact: RegistrationLbbContact
 }
 
-/* GET /wali/pendaftaran?status=berjalan */
 export type RegistrationListResult = {
   registrations: Registration[]
   contact: RegistrationLbbContact

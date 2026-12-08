@@ -10,12 +10,8 @@ import type {
   WaliStopRequest,
 } from "@/types/jadwal"
 
-/* Format tampilan pengajuan perubahan jadwal (W4) */
-
-/* "2 Des" · "2 Des 2026" */
 const dayMonth = (date: Date) => format(date, "d MMM", { locale: localeId })
 
-/* Label "Berlaku": "Seterusnya, mulai 2 Des" · "Sesi Rabu, 25 Nov saja" */
 export function formatScope(
   request: Pick<ChangeRequest, "scope" | "effectiveDate" | "from">,
 ) {
@@ -24,7 +20,6 @@ export function formatScope(
     : `Sesi ${WEEKDAYS[request.from.weekday]}, ${dayMonth(request.effectiveDate)} saja`
 }
 
-/* Judul daftar: "Rabu → Kamis, 16.00" · "Rabu, 16.00 → 15.00" */
 export function formatChangeTitle(request: ChangeRequest) {
   const from = WEEKDAYS[request.from.weekday]
   const to = WEEKDAYS[request.to.weekday]
@@ -45,19 +40,16 @@ export const CHANGE_STATUS_LABEL: Record<ChangeRequestStatus, string> = {
   ditolak: "Ditolak",
 }
 
-/* Pihak lawan pengaju: dialah yang mengonfirmasi setelah pengelola setuju */
 export const counterpartOf = (
   request: Pick<ChangeRequest, "initiatedByRole">
 ): ChangeRole => (request.initiatedByRole === "wali" ? "tutor" : "wali")
 
-/* Pengajuan sedang menunggu konfirmasi `role` (pihak lawan pengaju) */
 export const awaitsConfirmationFrom = (
   request: Pick<ChangeRequest, "status" | "initiatedByRole">,
   role: ChangeRole
 ) =>
   counterpartOf(request) === role && request.status === `konfirmasi_${role}`
 
-/* Label status dari sudut pandang `viewer`: "Perlu konfirmasi Anda" */
 export function changeStatusLabelFor(
   request: Pick<ChangeRequest, "status" | "initiatedByRole">,
   viewer: ChangeRole
@@ -67,14 +59,6 @@ export function changeStatusLabelFor(
     : CHANGE_STATUS_LABEL[request.status]
 }
 
-/* ---------- Jadwal tutor (T5) ---------- */
-
-/*
- * Rentang minggu ringkas untuk pil:
- *   bulan sama → "24–30 Nov 2026"
- *   tahun sama → "29 Nov – 5 Des 2026"
- *   beda tahun → "28 Des 2026 – 3 Jan 2027"
- */
 export function formatWeekRange(from: Date, to: Date) {
   const opts = { locale: localeId }
   if (from.getFullYear() !== to.getFullYear()) {
@@ -86,13 +70,10 @@ export function formatWeekRange(from: Date, to: Date) {
   return `${from.getDate()}–${format(to, "d MMM yyyy", opts)}`
 }
 
-/* ["Kamis"] → "Kamis" · ["Kamis", "Minggu"] → "Kamis dan Minggu" · 3+ → "A, B, dan C" */
 export function joinDays(days: string[]) {
   if (days.length <= 2) return days.join(" dan ")
   return `${days.slice(0, -1).join(", ")}, dan ${days.at(-1)}`
 }
-
-/* ---------- Pengajuan berhenti / cuti (lanjutan #49) ---------- */
 
 export const STOP_TYPE_LABEL: Record<WaliStopRequest["type"], string> = {
   berhenti: "Berhenti les",
@@ -105,7 +86,6 @@ export const STOP_STATUS_LABEL: Record<WaliStopRequest["status"], string> = {
   ditolak: "Ditolak",
 }
 
-/* "4–20 Desember 2026" (cuti) · "Mulai 31 Desember 2026" (berhenti) */
 export function formatStopPeriod(
   r: Pick<WaliStopRequest, "type" | "effectiveFrom" | "until">,
 ) {
@@ -114,7 +94,6 @@ export function formatStopPeriod(
     : `Mulai ${formatDateLong(r.effectiveFrom)}`
 }
 
-/* Judul baris daftar: "Cuti · 4–20 Desember 2026" */
 export function formatStopTitle(r: WaliStopRequest) {
   return r.type === "cuti" && r.until
     ? `Cuti · ${formatDateRange(r.effectiveFrom, r.until)}`

@@ -35,19 +35,6 @@ import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import { firstName } from "@/lib/format"
 import type { DeclineReason, Offer } from "@/types/penawaran"
 
-/*
- * T8 · Tolak Penawaran (tutor) · Figma "Penawaran / Tutor - Tolak" dan
- * "Penawaran / Tutor - Ditolak".
- *
- * Ringkasan (siswa · kelas, mapel · jadwal) → Alasan menolak (Radio, wajib;
- * pilihan sama dengan form pengelola) → Catatan (opsional; wajib bila
- * "Lainnya") → banner "Jawaban tidak bisa diubah". Bilah aksi: Batal ·
- * Kirim Penolakan (Destructive). Setelah terkirim tampil layar hasil
- * "Penolakan terkirim".
- *
- * Desktop: Page header "← Detail Penawaran", formulir 720px, alasan dua
- * kolom, tombol rata kanan di bawah garis pemisah (sama dengan P4).
- */
 const NOTE_MAX = 500
 const REASON_VALUES = DECLINE_REASONS.map((r) => r.value) as [
   DeclineReason,
@@ -218,7 +205,6 @@ function DeclineFormScreen({
                 value={field.value ?? null}
                 onValueChange={(v) => field.onChange(v)}
                 onBlur={field.onBlur}
-                /* Mobile: tiap baris 48px; desktop: dua kolom, baris 32px */
                 className="gap-0 *:min-h-12 lg:grid-cols-2 lg:gap-x-ns-2xl lg:*:min-h-8"
               >
                 {DECLINE_REASONS.map((r) => (
@@ -274,7 +260,6 @@ function DeclineFormScreen({
   )
 }
 
-/* "Penawaran / Tutor - Ditolak" */
 function DeclinedResult({ offer }: { offer: Offer }) {
   const navigate = useNavigate()
   return (

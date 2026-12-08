@@ -10,7 +10,6 @@ export type LogNotificationKind =
   | "penawaran-tutor"
   | "keberatan-presensi"
   | "rekap-honor"
-  /* Kredensial akun baru / reset password (temuan #36, #39) */
   | "kredensial-akun"
 
 export type Recipient = {
@@ -27,10 +26,6 @@ export type NotificationLog = {
   recipients: Recipient[]
   sentAt: Date
   status: LogStatus
-  /*
-   * Temuan #39: true selama BE belum tersambung ke penyedia WhatsApp/email;
-   * pesan hanya dicatat, tidak benar-benar terkirim.
-   */
   simulated: boolean
   message: string
   attempts: number

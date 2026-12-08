@@ -9,16 +9,6 @@ import type {
   TutorScheduleDetail,
 } from "@/types/jadwal"
 
-/*
- * Jadwal tutor · Figma PINTARA → UI Screen → Tutor → T5 · Jadwal
- *
- * Sudah memakai BE: getTutorSchedule, getTutorScheduleSession,
- * submitTutorScheduleChange.
- */
-
-/* ---------- Daftar per minggu ---------- */
-
-/* 4 minggu ke depan (0 = minggu ini); hari kosong dikirim di freeDays */
 export async function getTutorSchedule(week = 0): Promise<TutorSchedule> {
   const { data } = await httpClient.get<TutorSchedule>("/tutor/jadwal", {
     params: { minggu: week },
@@ -32,12 +22,6 @@ export const tutorScheduleQuery = (week = 0) =>
     queryFn: () => getTutorSchedule(week),
   })
 
-/* ---------- Detail sesi ---------- */
-
-/*
- * 404 bila sesi tidak ada atau bukan milik tutor ini. BE sudah mengirim
- * routineId, kelas, dan alamat seperti item jadwal mingguan.
- */
 export async function getTutorScheduleSession(
   id: string
 ): Promise<TutorScheduleDetail> {
@@ -53,15 +37,6 @@ export const tutorScheduleSessionQuery = (id: string) =>
     queryFn: () => getTutorScheduleSession(id),
   })
 
-/* ---------- Ajukan perubahan (tutor) ---------- */
-
-/*
- * routineId = ID jadwal rutin (PairSession) sesi yang dipindah, dari item
- * atau detail jadwal tutor. BE menghitung tanggal berlaku dari sesi asal
- * berikutnya. Pengajuan masuk ke Pengelola (ditinjau_pengelola), sama seperti
- * dari wali; 409 already_processed bila sesi itu masih punya pengajuan terbuka.
- */
-/* 409 already_processed saat mengajukan → sudah ada pengajuan terbuka */
 export const isOpenChangeRequestError = (error: unknown) =>
   isApiError(error) && error.serverCode === "already_processed"
 
@@ -82,14 +57,6 @@ export async function submitTutorScheduleChange(
   return data
 }
 
-/* ---------- Detail & konfirmasi pengajuan (tutor) ---------- */
-
-/*
- * Detail pengajuan milik tutor (yang ia ajukan, atau yang diajukan wali
- * untuk sesinya). 404 bila bukan milik tutor ini. BE belum punya daftar
- * pengajuan tutor (TL-26), jadi id didapat dari respons POST atau dari
- * `details.requestId` pada 409 already_processed.
- */
 export async function getTutorChangeRequest(id: string): Promise<ChangeRequest> {
   const { data } = await httpClient.get<ChangeRequest>(
     `/tutor/pengajuan-jadwal/${encodeURIComponent(id)}`
@@ -103,7 +70,6 @@ export const tutorChangeRequestQuery = (id: string) =>
     queryFn: () => getTutorChangeRequest(id),
   })
 
-/* Konfirmasi tutor atas pengajuan wali (status konfirmasi_tutor) */
 export async function confirmTutorChangeRequest(
   id: string,
   input: ChangeConfirmationInput

@@ -27,19 +27,6 @@ import {
   toWhatsAppUrl,
 } from "@/lib/format";
 
-/*
- * T5 · Detail Jadwal (tutor) · Figma "Jadwal / Tutor - Detail sesi".
- *
- * Kartu judul (mapel · siswa, hari · jam) → "Siswa & lokasi" (Siswa ·
- * Alamat · Wali, label 104px) → "Pertemuan sebelumnya" (Tanggal · Materi ·
- * Catatan) → banner info presensi → bilah aksi "Hubungi Wali" (WhatsApp).
- * Desktop (Figma "Jadwal / Tutor - Detail sesi (Desktop)"): Page header
- * (kembali "Jadwal", judul mapel · siswa, keterangan hari · jam, tombol
- * "Hubungi Wali" di kanan) menggantikan kartu judul; dua kartu berdampingan,
- * banner presensi selebar konten.
- */
-
-/* "Hari ini, Selasa 24 Nov · 18.30–20.00" · "Rabu, 25 Nov · 16.00–17.30" */
 function formatWhen(start: Date, end: Date) {
   const day = isToday(start)
     ? `Hari ini, ${format(start, "EEEE d MMM", { locale: localeId })}`
@@ -127,7 +114,6 @@ function DetailJadwalTutor() {
             </CardHeader>
           </Card>
 
-          {/* Desktop: dua kartu berdampingan, tinggi disamakan */}
           <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
             <Card size="compact">
               <CardHeader>
@@ -205,7 +191,6 @@ function PreviousMeeting({
   );
 }
 
-/* Presensi baru bisa diisi setelah sesi dimulai (T2) */
 function PresensiBanner({
   session,
   onOpen,

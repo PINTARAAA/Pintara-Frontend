@@ -17,19 +17,6 @@ import type { WaliStudent } from "@/types/dashboard"
 import { InitialsAvatar } from "@/features/dashboard/components/initials-avatar"
 import { cn } from "@/lib/styles"
 
-/*
- * StudentSwitcher · Figma PINTARA → Components → 09 · Filter → Student
- * switcher: gaya Filter button (radius 8, tinggi 36, pl 6 pr 10, gap 6) +
- * avatar 24, label "Anak" (Grayscale/Text/subtitle) + "Nama · Kelas" tebal,
- * chevron 16. Wali dengan lebih dari satu anak dapat berganti anak; seluruh
- * isi beranda mengikuti. Static = satu anak (dan tanpa `addStudentTo`):
- * tanpa chevron, bukan tombol. `addStudentTo` menambah item "Daftarkan anak" di akhir
- * menu (ke W2 · Pendaftaran Siswa; tambahan di luar Figma).
- *
- * Banyak anak (mis. 10+): daftar anak di dalam menu bergulir sendiri
- * (maks. ±6 baris) sehingga label dan "Daftarkan anak" tetap terlihat.
- * Nama panjang di tombol dipotong dengan elipsis.
- */
 function StudentSwitcher({
   students,
   value,
@@ -40,7 +27,6 @@ function StudentSwitcher({
   students: WaliStudent[]
   value: string
   onValueChange: (id: string) => void
-  /* Perataan menu: "end" saat switcher di kanan Page header desktop */
   align?: "start" | "end"
   addStudentTo?: string
 }) {

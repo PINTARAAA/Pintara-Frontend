@@ -10,10 +10,6 @@ import {
   toast,
 } from "@/components"
 
-/*
- * SEMENTARA · contoh layar detail untuk mencoba DetailScreen (tanpa bottom
- * navigation, dengan bilah aksi bawah). Hapus setelah layar asli dibuat.
- */
 export default function PlaceholderDetailRoute() {
   const title =
     (useMatches().at(-1)?.handle as { title?: string } | undefined)?.title ??

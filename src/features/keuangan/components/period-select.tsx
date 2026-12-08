@@ -11,10 +11,6 @@ import {
 import { monthKey } from "@/features/keuangan/api"
 import { cn } from "@/lib/styles"
 
-/*
- * Pemilih periode memakai Select biasa (tanpa tombol hapus), dipakai di
- * Page header desktop dan baris periode mobile pada layar keuangan.
- */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 function PeriodSelect({
@@ -31,7 +27,6 @@ function PeriodSelect({
   onChange: (key: string) => void
   className?: string
   placeholder?: string
-  /* Label "Periode" hanya tampil di desktop (Page header) */
   showLabel?: boolean
   label?: string
 }) {

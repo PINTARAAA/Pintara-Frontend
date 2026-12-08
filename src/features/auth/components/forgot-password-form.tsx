@@ -18,15 +18,6 @@ import {
 } from "@/features/auth/schemas"
 import { getErrorMessage } from "@/lib/api"
 
-/*
- * Lupa password (temuan #36) · `/lupa-password`. Belum ada frame Figma;
- * pola mengikuti form Masuk (AuthLayout).
- *
- * Email/username → POST /auth/lupa-password (selalu 204, jadi pesan
- * berhasil tidak menyebut apakah akunnya ada) → kartu "Periksa email atau
- * WhatsApp Anda": password sementara berlaku 30 menit, password lama tetap
- * bisa dipakai, setelah masuk wajib membuat password baru.
- */
 function ForgotPasswordForm() {
   const [sentTo, setSentTo] = React.useState<string | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)

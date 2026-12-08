@@ -6,23 +6,6 @@ import type {
   PengelolaNotificationKind,
 } from "@/types/notifikasi"
 
-/*
- * Notifikasi Pengelola · Figma PINTARA → UI Screen → Pengelola LBB →
- * P14 · Notifikasi
- *
- * Sudah memakai BE:
- *   getPengelolaNotifications() → GET /pengelola/notifikasi
- *   markPengelolaRead(id)       → POST /pengelola/notifikasi/:id/dibaca
- *   markAllPengelolaRead()      → POST /pengelola/notifikasi/dibaca-semua
- *
- * BE mengirim notifikasi ke semua pengelola aktif saat ada pendaftaran baru,
- * pengajuan perubahan jadwal, dan keberatan presensi. Tautan `to` dari BE
- * membuka layar terkait (P2, P5, P6).
- */
-
-/* ---------- Query ---------- */
-
-/* Belum dibaca & sudah dibaca, masing-masing terbaru dulu (maks. 100) */
 export async function getPengelolaNotifications(): Promise<
   NotificationList<PengelolaNotificationKind>
 > {
@@ -39,7 +22,6 @@ export const pengelolaNotificationsQuery = () =>
     staleTime: 0,
   })
 
-/* Jumlah belum dibaca untuk titik merah lonceng di layar tab pengelola */
 export function usePengelolaUnreadNotifications() {
   return useQuery({
     ...pengelolaNotificationsQuery(),
@@ -47,9 +29,6 @@ export function usePengelolaUnreadNotifications() {
   }).data
 }
 
-/* ---------- Aksi ---------- */
-
-/* 404 bila ID tidak dikenal atau milik pengguna lain (temuan #38) */
 export async function markPengelolaRead(id: string) {
   await httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)
 }

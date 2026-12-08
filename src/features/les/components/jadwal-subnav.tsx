@@ -2,14 +2,6 @@ import { useLocation, useNavigate } from "react-router"
 
 import { Tabs, TabsList, TabsTrigger } from "@/components"
 
-/*
- * Sub-nav Jadwal · Jadwal Aktif | Pengajuan Perubahan | Perlu Dijadwalkan
- * untuk mobile. Di desktop sub-nav ini disembunyikan (lg:hidden) —
- * navigasi lewat submenu "Jadwal" di sidebar.
- *
- * Diletakkan di `subheader` layar daftar Jadwal, tepat di bawah LesSubnav.
- * "Jadwal Aktif" butuh kecocokan persis karena path-nya awalan dua lainnya.
- */
 const ITEMS = [
   { value: "/pengelola/les/jadwal", label: "Jadwal Aktif", exact: true },
   {

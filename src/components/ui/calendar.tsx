@@ -10,16 +10,6 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react
 
 import { cn } from "@/lib/styles"
 
-/*
- * Calendar · Figma PINTARA → Components → 03 · Date & Time → panel kalender
- * (Selection=Single / Selection=Range) dan ".Calendar day".
- *
- * - Locale Indonesia, minggu dimulai Senin, 6 baris (42 sel) termasuk
- *   tanggal bulan sekitar.
- * - Sel 36px, jarak 4px, radius 4 (Radius/S).
- * - State sel: default (putih) · outside month (Grayscale/Surface/subtitle) ·
- *   selected (Primary/Surface/default) · in range (Primary/Surface/subtitle).
- */
 function Calendar({
   className,
   classNames,
@@ -32,7 +22,6 @@ function Calendar({
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
   const defaultClassNames = getDefaultClassNames()
-  /* Locale DayPicker kompatibel dengan date-fns; tipe di-cast untuk format() */
   const dfLocale = locale as Locale
 
   return (

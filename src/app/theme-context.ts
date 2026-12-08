@@ -1,6 +1,5 @@
 import * as React from "react"
 
-/* Konteks tema tampilan; provider di ./theme.tsx */
 type Theme = "light" | "dark" | "system"
 
 const ThemeContext = React.createContext<{

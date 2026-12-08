@@ -26,25 +26,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-/*
- * Sidebar · shadcn base-vega (Base UI).
- *
- * Struktur mengikuti registry shadcn; bagian yang disesuaikan dengan project
- * PINTARA:
- *   - import `cn`, `useIsMobile`, dan komponen UI lokal;
- *   - status buka/ciut disimpan di localStorage `pintara-sidebar-collapsed`
- *     (bukan cookie) agar sesuai pilihan pengguna sebelumnya;
- *   - TooltipProvider dibungkus di SidebarProvider.
- *
- * AppShell merender Sidebar hanya di tablet/desktop; mobile memakai
- * BottomNavigation, jadi cabang Sheet di sini tidak dipakai di alur utama.
- */
 const SIDEBAR_COOKIE_NAME = "pintara-sidebar-collapsed"
 const SIDEBAR_WIDTH = "16.5rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
-/* Lebar rail ikon sesuai default shadcn: 3rem. Dengan SidebarGroup p-2,
-   area konten 32px sama dengan lebar SidebarMenuButton collapsed (size-8),
-   sehingga ikon otomatis center tanpa class tambahan. */
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
@@ -61,7 +45,6 @@ function writeStoredOpen(open: boolean) {
   try {
     localStorage.setItem(SIDEBAR_COOKIE_NAME, open ? "1" : "0")
   } catch {
-    /* localStorage tidak tersedia (mode privat ketat) */
   }
 }
 
@@ -242,7 +225,6 @@ function Sidebar({
       data-side={side}
       data-slot="sidebar"
     >
-      {/* Ruang tetap selebar sidebar di desktop */}
       <div
         data-slot="sidebar-gap"
         className={cn(

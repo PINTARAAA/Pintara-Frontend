@@ -32,22 +32,9 @@ import {
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/styles"
 
-/*
- * AppShell · layout route untuk area satu peran (Wali Murid, Tutor,
- * Pengelola). Halaman dirender di <Outlet />.
- *
- * Mobile (< lg 768px, sesuai Figma): BottomNavigation menempel di bawah.
- * Layar detail/formulir menyembunyikannya lewat `handle: { hideBottomNav: true }`.
- *
- * Tablet & desktop (≥ lg 768px): Sidebar shadcn (Base UI) di kiri — Brand di
- * header, menu peran di content, baris Tema + tombol ciutkan + menu pengguna
- * (Pengaturan/Keluar) di footer. Sidebar bisa diciutkan menjadi rail ikon
- * dengan tooltip (Cmd/Ctrl+B atau tombol ciutkan).
- */
 type NavSubItem = {
   label: string
   to: string
-  /* true = aktif hanya bila URL persis sama (anak yang menjadi awalan anak lain) */
   exact?: boolean
 }
 
@@ -55,30 +42,16 @@ type NavItem = {
   label: string
   to: string
   icon: LucideIcon
-  /* true = aktif hanya bila URL sama persis (untuk Beranda/index) */
   end?: boolean
-  /* Label di sidebar desktop bila berbeda dari bottom navigation, mis. "Riwayat les" */
   sidebarLabel?: string
-  /*
-   * Awalan path lain yang juga menandai menu ini aktif, mis. Beranda tutor
-   * tetap aktif di /tutor/penawaran (dibuka dari tugas Beranda)
-   */
   activeOn?: string[]
-  /*
-   * Sub-menu sidebar bertingkat (hanya desktop). Induk tetap menaut ke `to`,
-   * otomatis terbuka saat salah satu anak aktif. Bottom navigation mobile
-   * memakai menu induk apa adanya; halaman anak dijangkau lewat sub-nav di
-   * dalam layar.
-   */
   children?: NavSubItem[]
 }
 
-/* Grup menu sidebar desktop; label opsional tampil sebagai judul kecil */
 type SidebarNavGroup = { label?: string; items: NavItem[] }
 
 type RouteHandle = { hideBottomNav?: boolean }
 
-/* Cocok bila URL sama persis atau berada di bawah path ini */
 function matchesPath(pathname: string, path: string) {
   return pathname === path || pathname.startsWith(`${path}/`)
 }
@@ -156,11 +129,6 @@ function SideItem({ item }: { item: NavItem }) {
   )
 }
 
-/*
- * Menu sidebar bertingkat: baris induk menaut ke `item.to`, tombol panah
- * membuka/menutup daftar anak. Terbuka otomatis saat salah satu anak aktif
- * (termasuk saat halaman dibuka langsung lewat tautan/notifikasi).
- */
 function SideGroupItem({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon
   const label = item.sidebarLabel ?? item.label
@@ -272,26 +240,13 @@ function AppShell({
   sidebarFooterNav,
   sidebarFooter,
 }: {
-  /* Menu utama (Beranda, Jadwal, …) */
   items: NavItem[]
-  /* Menu utilitas (Akun, Lainnya): grup bawah Sidebar, akhir BottomNavigation */
   utilityItems?: NavItem[]
-  /*
-   * Opsional, khusus sidebar desktop (tanpa grup): menu utama & utilitas bila
-   * berbeda dari bottom navigation, mis. wali menambah "Riwayat les".
-   * Default: `items` / `utilityItems`.
-   */
   sidebarItems?: NavItem[]
   sidebarUtilityList?: NavItem[]
-  /*
-   * Opsional, khusus desktop: menu sidebar berkelompok (Figma → Sidebar /
-   * Pengelola) menggantikan `items` + `utilityItems` di sidebar.
-   */
   sidebarGroups?: SidebarNavGroup[]
   sidebarUtilityItems?: NavItem[]
-  /* Menu tambahan di footer sidebar, di atas tombol "Ciutkan sidebar" (mis. Notifikasi) */
   sidebarFooterNav?: NavItem[]
-  /* Elemen tambahan di footer sidebar, mis. menu pengguna (Pengaturan/Keluar) */
   sidebarFooter?: React.ReactNode
 }) {
   const hideBottomNav = useMatches().some(

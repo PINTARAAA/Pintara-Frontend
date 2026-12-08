@@ -1,15 +1,5 @@
 import * as React from "react"
 
-/*
- * State yang bisa dikontrol dari luar (controlled: `value` + `onChange`)
- * atau dikelola sendiri (uncontrolled: `defaultValue`), seperti <input>.
- *
- *   const [open, setOpen] = useControllableState({
- *     value: props.open,
- *     defaultValue: false,
- *     onChange: props.onOpenChange,
- *   })
- */
 export function useControllableState<T>({
   value,
   defaultValue,

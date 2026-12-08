@@ -58,22 +58,6 @@ import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
-/*
- * P5 · Atur Jadwal Les · Figma "Atur Jadwal / Atur jadwal",
- * "/ Error - Bentrok" dan "/ Tersimpan".
- *
- * Ringkasan pasangan (permintaan wali) → Sesi 1…n (Mata pelajaran · Hari,
- * Mulai · Selesai) → Mulai berlaku. Simpan Jadwal memeriksa bentrok dengan
- * jadwal tutor dan siswa (jeda 15 menit); bila bentrok tampil banner error
- * dan field sesi terkait merah. Dipakai untuk penawaran yang diterima
- * (/les/jadwal/atur/:offerId) maupun mengubah jadwal aktif
- * (/les/jadwal/:pairId/ubah).
- *
- * Desktop (Figma "… (Desktop)"): Page header "← Les"; sesi berjajar dua
- * kolom (jarak 40), Mulai berlaku di kolom kiri baris berikutnya; tombol
- * Batal (khusus desktop) · Simpan Jadwal rata kanan di bawah garis pemisah.
- * Tersimpan: Page header "Atur Jadwal Les", hasil di tengah.
- */
 const JADWAL_AKTIF = "/pengelola/les/jadwal"
 const PERLU_DIJADWALKAN = "/pengelola/les/jadwal/perlu-dijadwalkan"
 const longDate = (date: Date) =>
@@ -158,7 +142,6 @@ function ScheduleForm({
       list.map((s, i) => {
         if (i !== index) return s
         const next = { ...s, ...patch }
-        /* Mulai diubah → selesai ikut bergeser, durasi tetap 90 menit */
         if (patch.start)
           next.end = addMinutesToTime(patch.start, SESSION_MINUTES)
         return next
@@ -221,7 +204,6 @@ function ScheduleForm({
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Figma: Batal hanya ada di desktop */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -255,7 +237,6 @@ function ScheduleForm({
         noValidate
         aria-label="Formulir jadwal les"
         onSubmit={(e) => e.preventDefault()}
-        /* Desktop: sesi dua kolom (jarak 40), Mulai berlaku di kolom kiri */
         className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
       >
         {sessions.map((session, index) => (
@@ -437,7 +418,6 @@ function ConflictBanner({
   )
 }
 
-/* "Atur Jadwal / Tersimpan" */
 function ScheduleSaved({ pair }: { pair: Pair }) {
   const navigate = useNavigate()
   return (

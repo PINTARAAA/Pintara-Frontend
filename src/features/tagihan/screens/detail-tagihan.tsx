@@ -24,16 +24,6 @@ import { formatDue, formatPeriod } from "@/features/tagihan/lib"
 import { formatRupiah, formatDate } from "@/lib/format"
 import type { Bill } from "@/types/tagihan"
 
-/*
- * W6 · Tagihan / Detail · kartu tagihan (periode, no. invoice · siswa,
- * badge, sisa H4, jatuh tempo) dan kartu "Rincian Biaya". Bilah aksi
- * "Bayar Rp…" selama belum lunas.
- *
- * Versi padat: satu kartu (judul + badge, no. invoice · siswa, sisa H4 +
- * jatuh tempo, lalu bagian Rincian biaya dipisah garis), lebar desktop
- * default 768px. Desktop: Page header (kembali "Tagihan", judul "Detail
- * Tagihan") dengan tombol Bayar di kanan.
- */
 function DetailTagihan() {
   const { billId = "" } = useParams()
   const navigate = useNavigate()
@@ -109,7 +99,6 @@ function BillCard({ bill }: { bill: Bill }) {
 
       <CardSectionDivider />
 
-      {/* "Rincian biaya": item per mapel, garis pemisah, total, dibayar, sisa */}
       <CardSection
         title="Rincian biaya"
         description="Dihitung dari sesi yang terjadwal pada periode ini."

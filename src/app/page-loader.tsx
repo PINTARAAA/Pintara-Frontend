@@ -3,18 +3,8 @@ import * as React from "react"
 import { BrandLoader } from "@/components/ui/brand-loader"
 import { Button } from "@/components/ui/button"
 
-/* Setelah selama ini tanpa hasil, tampilkan state "Lambat" */
 const SLOW_AFTER_MS = 10_000
 
-/*
- * Layar memuat penuh · Figma PINTARA → UI Screen → Umum → 00 · Memuat
- *
- * Default: latar putih (sama dengan background_color PWA agar tidak
- * berkedip dari splash), Brand loader di tengah, hak cipta di bawah
- * (24px mobile, 56px desktop, sama seperti halaman masuk).
- * Lambat (≥ 10 s): label disembunyikan, judul "Masih memuat…" + pesan
- * koneksi, dan tombol Muat ulang; jarak 40px di atas judul & tombol.
- */
 export function PageLoader() {
   const [slow, setSlow] = React.useState(false)
 
