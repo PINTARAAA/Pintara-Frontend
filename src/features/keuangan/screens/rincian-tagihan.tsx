@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router"
 
 import {
   AlertBanner,
+  AttachmentPreview,
   Card,
   CardTitle,
   DetailScreen,
@@ -24,6 +25,7 @@ import {
 import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { channelLabel } from "@/features/tagihan/lib"
 import type { BillPayment } from "@/types/keuangan"
+import { resolveFileUrl } from "@/lib/api"
 import { formatRupiah, formatDayMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
@@ -32,8 +34,8 @@ import { cn } from "@/lib/styles"
  *
  * Kartu judul (siswa · bulan, badge status, no. invoice · wali) →
  * Perhitungan tagihan (per mapel: sesi × tarif, total) → Pembayaran (tiap
- * transaksi, sisa tagihan). Bilah aksi: Catat Pembayaran Manual (selama
- * belum lunas).
+ * transaksi + thumbnail bukti bila ada, sisa tagihan). Bilah aksi: Catat
+ * Pembayaran Manual (selama belum lunas).
  *
  * Versi padat: semuanya dalam satu kartu (judul + badge, lalu Perhitungan
  * dan Pembayaran dipisah garis), lebar konten desktop default 768px agar
@@ -69,27 +71,39 @@ function Row({
   label,
   value,
   muted = false,
+  attachment,
 }: {
   label: React.ReactNode
   value: React.ReactNode
   /* Transaksi yang tidak berhasil: nominal dicoret & diredupkan */
   muted?: boolean
+  /* Mis. thumbnail bukti pembayaran, di bawah label */
+  attachment?: React.ReactNode
 }) {
   return (
-    <div className="gap-ns-m flex items-start justify-between leading-normal">
-      <dt className="text-subtitle text-grayscale-text-body">{label}</dt>
-      <dd
-        className={cn(
-          "text-subtitle shrink-0 font-bold",
-          muted
-            ? "text-grayscale-text-caption line-through"
-            : "text-grayscale-text-title",
-        )}
-      >
-        {value}
-      </dd>
+    <div className="gap-ns-s flex flex-col">
+      <div className="gap-ns-m flex items-start justify-between leading-normal">
+        <dt className="text-subtitle text-grayscale-text-body">{label}</dt>
+        <dd
+          className={cn(
+            "text-subtitle shrink-0 font-bold",
+            muted
+              ? "text-grayscale-text-caption line-through"
+              : "text-grayscale-text-title",
+          )}
+        >
+          {value}
+        </dd>
+      </div>
+      {attachment && <dd>{attachment}</dd>}
     </div>
   )
+}
+
+/* Bukti dari BE: `proof` (berkas tersimpan) atau `manual.proof` (data lama) */
+function proofOf(p: BillPayment) {
+  const proof = p.proof ?? p.manual?.proof
+  return proof?.url ? { name: proof.name, url: proof.url } : null
 }
 
 function TotalRow({ label, value }: { label: string; value: number }) {
@@ -217,14 +231,26 @@ function RincianTagihan() {
                     .sort(
                       (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
                     )
-                    .map((p) => (
-                      <Row
-                        key={p.id}
-                        label={paymentLabel(p)}
-                        value={formatRupiah(p.amount)}
-                        muted={p.status !== "berhasil"}
-                      />
-                    ))}
+                    .map((p) => {
+                      const proof = proofOf(p)
+                      return (
+                        <Row
+                          key={p.id}
+                          label={paymentLabel(p)}
+                          value={formatRupiah(p.amount)}
+                          muted={p.status !== "berhasil"}
+                          attachment={
+                            proof && (
+                              <AttachmentPreview
+                                variant="thumbnail"
+                                name={proof.name || "Bukti pembayaran"}
+                                src={resolveFileUrl(proof.url)}
+                              />
+                            )
+                          }
+                        />
+                      )
+                    })}
                 </dl>
               ) : (
                 <p className="text-subtitle text-grayscale-text-caption leading-normal">
