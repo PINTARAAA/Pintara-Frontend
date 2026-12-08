@@ -1,32 +1,3 @@
-/*
- * Relay notifikasi Midtrans · KHUSUS PENGEMBANGAN LOKAL
- *
- * Midtrans tidak bisa mengirim webhook ke localhost, sehingga BE baru tahu
- * pembayaran sukses lewat job rekonsiliasi tiap 5 menit (TL-19). Skrip ini
- * menggantikan webhook itu:
- *
- *   1. tiap beberapa detik membaca transaksi Midtrans berstatus "menunggu"
- *      dari DB lokal BE;
- *   2. menanyakan statusnya ke API Midtrans (GET /v2/:orderId/status);
- *   3. bila status sudah final (settlement, capture, expire, cancel, deny,
- *      failure), meneruskan data status itu ke webhook BE
- *      (POST /publik/pembayaran/midtrans) dengan signature_key
- *      sha512(order_id + status_code + gross_amount + server key), sama
- *      seperti yang diverifikasi BE (midtrans.gateway.ts, verifySignature).
- *
- * BE memprosesnya lewat jalur webhook resmi, lalu layar pembayaran FE
- * (polling 5 detik) langsung berubah. Kode BE tidak diubah.
- *
- * Konfigurasi dibaca saat berjalan dari .env BE (default
- * ../Pintara-Backend/.env); tidak ada kunci yang disimpan di repo ini.
- *
- *   bun run midtrans:relay
- *
- * Variabel opsional:
- *   MIDTRANS_RELAY_BE_ENV    path .env BE
- *   MIDTRANS_RELAY_BE_URL    URL BE (default http://localhost:<PORT BE>)
- *   MIDTRANS_RELAY_INTERVAL  jeda antarpemeriksaan dalam ms (default 3000)
- */
 import { SQL } from "bun"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
@@ -39,7 +10,6 @@ const ENV_PATH = resolve(
     resolve(ROOT, "..", "Pintara-Backend", ".env")
 )
 const INTERVAL = Number(process.env.MIDTRANS_RELAY_INTERVAL ?? 3_000)
-/* Status Midtrans yang sudah final dan perlu diteruskan ke BE */
 const FINAL = new Set([
   "settlement",
   "capture",
@@ -58,7 +28,6 @@ function fail(message: string): never {
   process.exit(1)
 }
 
-/* Pembaca .env sederhana: KEY=VALUE, abaikan komentar & tanda kutip */
 function readEnv(path: string) {
   if (!existsSync(path)) fail(`.env BE tidak ditemukan di ${path}`)
   const env: Record<string, string> = {}
@@ -86,14 +55,12 @@ const apiBase =
 const backendUrl =
   process.env.MIDTRANS_RELAY_BE_URL ?? `http://localhost:${env.PORT || 4000}`
 
-/* Prisma menambah ?schema=public; klien SQL Bun tidak memerlukannya */
 const databaseUrl = new URL(env.DATABASE_URL)
 databaseUrl.search = ""
 const db = new SQL(databaseUrl.toString())
 
 const authHeader = `Basic ${Buffer.from(`${serverKey}:`).toString("base64")}`
 
-/* Status yang sudah diteruskan, agar tidak dikirim berulang bila BE menolak */
 const forwarded = new Map<string, string>()
 
 async function pendingOrders() {
@@ -163,7 +130,6 @@ async function tick() {
     lastError = ""
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    /* Laporkan sekali sampai pulih, mis. BE atau DB belum jalan */
     if (message !== lastError) log(`gagal: ${message}`)
     lastError = message
   } finally {
