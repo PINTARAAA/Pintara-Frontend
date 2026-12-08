@@ -10,7 +10,6 @@ import {
 import { at } from "@/lib/data/mock"
 import type { ChangeRequest, Routine, ScheduleTutor } from "@/types/jadwal"
 
-/* Nama hari sesuai getDay() date-fns: 0 = Minggu */
 export const WEEKDAYS = [
   "Minggu",
   "Senin",
@@ -21,14 +20,11 @@ export const WEEKDAYS = [
   "Sabtu",
 ] as const
 
-/* ---------- Utilitas waktu "HH.mm" ---------- */
-
 export function parseTime(time: string) {
   const [h, m] = time.split(/[.:]/).map(Number)
   return { hours: h, minutes: m }
 }
 
-/* "16.00" + 90 → "17.30" */
 export function addMinutesToTime(time: string, minutes: number) {
   const { hours, minutes: m } = parseTime(time)
   const total = hours * 60 + m + minutes
@@ -36,7 +32,6 @@ export function addMinutesToTime(time: string, minutes: number) {
   return `${pad(Math.floor(total / 60) % 24)}.${pad(total % 60)}`
 }
 
-/* "16.00–17.30" */
 export const formatTimeSlot = (startTime: string, durationMinutes: number) =>
   `${startTime}–${addMinutesToTime(startTime, durationMinutes)}`
 
@@ -45,7 +40,6 @@ function withTime(day: Date, time: string) {
   return setMinutes(setHours(startOfDay(day), hours), minutes)
 }
 
-/* Sesi berikutnya dari jadwal rutin (hari ini dihitung bila belum dimulai) */
 export function nextSessionStart(
   weekday: number,
   startTime: string,
@@ -55,8 +49,6 @@ export function nextSessionStart(
   const candidate = withTime(addDays(now, offset), startTime)
   return isAfter(candidate, now) ? candidate : addDays(candidate, 7)
 }
-
-/* ---------- Data contoh ---------- */
 
 const BUDI: ScheduleTutor = { name: "Kak Budi Santoso", shortName: "Kak Budi" }
 const NADIA: ScheduleTutor = { name: "Kak Nadia Safitri", shortName: "Kak Nadia" }

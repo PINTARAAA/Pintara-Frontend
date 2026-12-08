@@ -19,12 +19,9 @@ export type PaymentMethod =
   | "QRIS"
   | "Virtual Account BCA"
   | "GoPay"
-  /* Transaksi payment gateway; kanal sebenarnya di `channel` */
   | "Midtrans"
-  /* Pembayaran yang dicatat pengelola */
   | "Tunai di LBB"
   | "Transfer bank"
-/* "menunggu": charge Midtrans sudah dibuat, dana belum diterima */
 export type PaymentStatus = "menunggu" | "berhasil" | "kedaluwarsa" | "gagal"
 
 export type Payment = {
@@ -35,25 +32,12 @@ export type Payment = {
   method: PaymentMethod
   status: PaymentStatus
   createdAt: Date
-  /*
-   * Field di bawah dikirim BE sejak temuan #54; tetap opsional agar layar
-   * Detail Pembayaran aman bila salah satunya kosong.
-   */
-  /* Nomor transaksi untuk ditampilkan; cadangan: id */
   number?: string
   studentName?: string
-  /* Waktu pembayaran diterima; cadangan: createdAt */
   paidAt?: Date | null
-  /* Dibayar wali di aplikasi atau dicatat pengelola */
   source?: "aplikasi" | "pengelola"
-  /* Sisa tagihan setelah transaksi ini */
   balanceAfter?: number
-  /* Bukti pembayaran manual; url sudah absolut setelah withProofUrl */
   proof?: { name: string; url: string }
-  /*
-   * Payment gateway (mode PAYMENT_PROVIDER=midtrans). `token` membuka popup
-   * Snap; `paymentUrl` halaman Snap hosted sebagai cadangan.
-   */
   provider?: "mock" | "midtrans"
   channel?: string | null
   token?: string | null
@@ -73,7 +57,6 @@ export type PaymentResult = {
   bill: Bill
 }
 
-/* GET /wali/pembayaran/:trxId/kuitansi (temuan #54); url sudah absolut */
 export type ReceiptFile = {
   name: string
   size: number

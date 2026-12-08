@@ -6,14 +6,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Breakpoint · `lg` diturunkan ke 768px (default Tailwind 1024px) agar
- * tablet memakai tata letak desktop (Sidebar, lebar penuh), bukan kolom
- * mobile 480px. Di 768–1023px Sidebar otomatis diciutkan (lihat AppShell).
- * `wide` (1024px, batas desktop lama) dipakai grid dua panel berkolom kanan
- * tetap (mis. `wide:grid-cols-[minmax(0,1fr)_420px]`): di tablet panel
- * bertumpuk satu kolom. Penyesuaian layar lebar lain memakai `xl` (1280px).
- */
 @theme {
     --breakpoint-lg: 48rem;
     --breakpoint-wide: 64rem;
@@ -53,7 +45,6 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    /* Radius · Number Scale (Figma: XS 2, S 4, M 8, L 12, XL 16, Full 999) */
     --radius-xs: 2px;
     --radius-sm: 4px;
     --radius-md: 8px;
@@ -66,7 +57,6 @@
 }
 
 :root {
-    /* shadcn → PINTARA Style Tokens (lihat src/styles/tokens.css) */
     --background: var(--color-grayscale-surface-default);
     --foreground: var(--color-grayscale-text-body);
     --card: var(--color-grayscale-surface-default);
@@ -90,7 +80,7 @@
     --chart-3: var(--color-success);
     --chart-4: var(--color-info);
     --chart-5: var(--color-primary-300);
-    --radius: 12px; /* Radius/L */
+    --radius: 12px;
     --sidebar: var(--color-grayscale-surface-default);
     --sidebar-foreground: var(--color-grayscale-text-body);
     --sidebar-primary: var(--color-primary-surface-default);
@@ -100,12 +90,6 @@
     --sidebar-border: var(--color-grayscale-border-default);
     --sidebar-ring: var(--color-primary-border-default);
 }
-
-/*
- * Mode gelap: variabel shadcn di atas tidak perlu ditimpa karena semuanya
- * merujuk Style Tokens PINTARA, dan token itu yang ditimpa di `.dark`
- * (src/styles/tokens.css).
- */
 
 @layer base {
   * {
@@ -118,11 +102,6 @@
     @apply font-sans;
     }
 }
-/*
- * Toast di atas bilah aksi yang menempel (DetailScreen, mobile) agar tidak
- * menutupi tombol, sesuai frame Figma "Pendaftaran / Error - Gagal mengirim".
- * Tinggi bilah aksi: pt 12 + tombol 48 + pb max(16, safe-area) + border 1.
- */
 @media (width < 64rem) {
   body:has([data-slot="action-bar"]) [data-sonner-toaster][data-y-position="bottom"] {
     bottom: calc(

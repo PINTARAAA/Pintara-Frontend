@@ -64,14 +64,7 @@
 
   --color-primary-text-label: var(--color-neutral-white);
   --color-primary-text-primary: var(--color-primary-700);
-  /*
-   * Di luar Figma: teks/ikon aksi berwarna primary di atas permukaan
-   * (tombol Secondary/Tertiary/Link). Light = Primary/Surface/default seperti
-   * Figma; dipisah agar mode gelap bisa lebih terang tanpa mengubah latar
-   * tombol Primary.
-   */
   --color-primary-text-link: var(--color-primary-500);
-  /* Link · Hover = Primary/700, Pressed = Primary/800 (Figma: Link) */
   --color-primary-text-link-hover: var(--color-primary-700);
   --color-primary-text-link-pressed: var(--color-primary-800);
 
@@ -91,23 +84,23 @@
   --color-semantic-surface-error: var(--color-error-subtle);
   --color-semantic-surface-info: var(--color-info-subtle);
 
-  --text-h1: 3.0625rem; /* 49px */
-  --text-h1--line-height: 1.2; /* 58.8px */
-  --text-h2: 2.4375rem; /* 39px */
-  --text-h2--line-height: 1.2; /* 46.8px */
-  --text-h3: 1.9375rem; /* 31px */
-  --text-h3--line-height: 1.2; /* 37.2px */
-  --text-h4: 1.5625rem; /* 25px */
-  --text-h4--line-height: 1.2; /* 30px */
-  --text-headline: 1.25rem; /* 20px */
-  --text-headline--line-height: 1.2; /* 24px */
-  --text-body: 1rem; /* 16px */
+  --text-h1: 3.0625rem;
+  --text-h1--line-height: 1.2;
+  --text-h2: 2.4375rem;
+  --text-h2--line-height: 1.2;
+  --text-h3: 1.9375rem;
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.5625rem;
+  --text-h4--line-height: 1.2;
+  --text-headline: 1.25rem;
+  --text-headline--line-height: 1.2;
+  --text-body: 1rem;
   --text-body--line-height: 1;
-  --text-subtitle: 0.8125rem; /* 13px */
+  --text-subtitle: 0.8125rem;
   --text-subtitle--line-height: 1;
-  --text-caption: 0.6875rem; /* 11px */
+  --text-caption: 0.6875rem;
   --text-caption--line-height: 1;
-  --text-footnote: 0.625rem; /* 10px */
+  --text-footnote: 0.625rem;
   --text-footnote--line-height: 1;
 
   --spacing-ns-3xs: 2px;
@@ -148,26 +141,9 @@
   --comp-icon-lg: 32px;
 }
 
-/*
- * Mode gelap (di luar Figma: variabel Figma baru punya satu mode).
- * Aktif lewat kelas `.dark` pada <html> (lihat src/app/theme.tsx).
- * Hanya Style Tokens (semantik) yang ditimpa; Primitive tetap.
- *
- * Prinsip (bukan sekadar membalik warna mode terang):
- * - Abu-abu hampir netral (rona biru sangat tipis), bukan navy.
- * - Kedalaman lewat tingkat terang, bukan garis tepi: halaman paling
- *   gelap → kartu → `--surface-raised` (menu, dialog). Garis tepi kartu
- *   diredam; kontrol formulir memakai `--control-border` agar tetap jelas.
- * - Teks diredupkan agar tidak silau: judul 14:1, isi 11:1, caption 5,5:1.
- * - Biru dihemat: tombol Primary tetap biru brand (#2557d6), biru muda
- *   hanya untuk teks tautan/aksi.
- * - Latar status = tint tipis warna status di atas kartu, bukan warna
- *   pekat yang keruh.
- */
 .dark {
   color-scheme: dark;
 
-  /* Khusus mode gelap (tidak ada padanan di Figma) */
   --surface-raised: #20242c;
   --control-border: #4a515c;
 
@@ -198,7 +174,6 @@
   --color-primary-text-label: #ffffff;
   --color-primary-text-primary: #b4c3fb;
   --color-primary-text-link: #8fa6f7;
-  /* Mode gelap: hover/pressed makin terang (Primary/700–800 tak terbaca) */
   --color-primary-text-link-hover: #b4c3fb;
   --color-primary-text-link-pressed: var(--color-primary-100);
 
@@ -218,7 +193,6 @@
     var(--color-grayscale-surface-default)
   );
   --color-secondary-border-darker: var(--color-secondary-300);
-  /* Satu-satunya pemakaian: teks di atas Secondary/Surface/subtitle */
   --color-secondary-text-label: var(--color-secondary-200);
 
   --color-error-subtle: color-mix(
@@ -243,12 +217,6 @@
   );
 }
 
-/*
- * Penimpaan token per area (mode gelap). Komponen tidak perlu diubah:
- * utilitasnya tetap memakai token yang sama, nilainya yang diganti.
- */
-
-/* Kontrol formulir: garis tepi lebih jelas daripada garis tepi kartu */
 .dark
   :is(
     [data-slot="input"],
@@ -262,7 +230,6 @@
   --color-grayscale-border-default: var(--control-border);
 }
 
-/* Menu, popover, dialog, sheet: satu lapis di atas kartu */
 .dark
   :is(
     [data-slot="dropdown-menu-content"],
@@ -278,7 +245,6 @@
   --color-grayscale-border-default: #30353e;
 }
 
-/* Navigasi aktif: blok abu terang + teks putih, bukan blok biru */
 .dark
   :is(
       [data-slot="sidebar-nav-item"],

@@ -22,7 +22,6 @@ export const DISTRICTS = [
   "Kamal",
   "Socah",
 ] as const
-/* Radius layanan tutor dari domisilinya */
 export const SERVICE_RADIUS_KM = 5
 
 export const LEVEL_GRADES: Record<Level, string> = {
@@ -31,5 +30,4 @@ export const LEVEL_GRADES: Record<Level, string> = {
   SMA: "kelas 10–12",
 }
 
-/* Mata pelajaran untuk filter daftar siswa (gabungan semua mapel) */
 export const STUDENT_SUBJECTS = TUTOR_SUBJECTS

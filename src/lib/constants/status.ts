@@ -1,8 +1,3 @@
-/*
- * Peta status → label + tone untuk Badge.
- * Sumber: Figma PINTARA → Components → 05 · Data Display → Badge
- * (Category × Status). Label mengikuti status agar makna tidak tertukar.
- */
 export type StatusTone = "success" | "warning" | "error" | "info" | "neutral"
 
 export const STATUS_MAP = {
@@ -37,7 +32,6 @@ export const STATUS_MAP = {
     aktif: { label: "Aktif", tone: "success" },
     nonaktif: { label: "Nonaktif", tone: "neutral" },
   },
-  /* Konsultasi calon wali (temuan #44) */
   konsultasi: {
     baru: { label: "Baru", tone: "info" },
     dihubungi: { label: "Dihubungi", tone: "warning" },

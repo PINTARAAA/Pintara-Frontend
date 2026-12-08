@@ -14,14 +14,12 @@ export type AttendanceSession = {
   subject: string
   start: Date
   end: Date
-  /* Foto tutor (temuan #52); null bila tidak ada foto (TL-9) */
   tutor: { name: string; initials: string; avatarUrl?: string | null }
   tutorAttendance: Attendance
   studentAttendance: Attendance
   topic: string
   notes: string
   attachments: string[]
-  /* Dokumentasi tutor beserta url-nya; dikirim BE setelah TL-24 */
   attachment?: { name: string; size: number; url?: string }
   status: SessionStatus
   cancelReason?: string

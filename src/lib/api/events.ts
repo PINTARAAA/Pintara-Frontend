@@ -1,18 +1,5 @@
 import { getAccessToken } from "./auth-token"
 
-/*
- * Stream SSE per pengguna (temuan #51) · GET /events.
- *
- * Memakai fetch (bukan EventSource) agar header Authorization terkirim.
- * Event dari BE:
- *   event: notification · data: { id, kind, title, body, to, createdAt }
- *   event: invalidate   · data: { scope }   (mis. "jadwal")
- * Baris komentar (": ping", ": connected") diabaikan.
- *
- * Stream disambung ulang dengan backoff (1 dtk → maks. 30 dtk) bila putus.
- * 401 menghentikan stream: sesi sudah berakhir, polling yang menangani.
- */
-
 export type ServerEvent = {
   event: string
   data: Record<string, unknown>
@@ -20,7 +7,6 @@ export type ServerEvent = {
 
 type StreamOptions = {
   onEvent: (event: ServerEvent) => void
-  /* true saat stream tersambung, false saat putus/berhenti */
   onStatusChange?: (connected: boolean) => void
 }
 
@@ -45,7 +31,6 @@ function parseBlock(block: string): ServerEvent | null {
   }
 }
 
-/* Buka stream; kembalikan fungsi penutup */
 export function openEventStream({
   onEvent,
   onStatusChange,

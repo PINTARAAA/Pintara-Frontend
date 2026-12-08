@@ -14,12 +14,6 @@ export type Routine = {
   since: Date
 }
 
-/*
- * Alur BE (feat/schedule-confirmation-bruno): pengaju → ditinjau_pengelola →
- * konfirmasi pihak lawan (konfirmasi_tutor bila diajukan wali,
- * konfirmasi_wali bila diajukan tutor) → disetujui. Ditolak bisa terjadi di
- * tahap pengelola maupun pihak lawan.
- */
 export type ChangeRequestStatus =
   | "ditinjau_pengelola"
   | "konfirmasi_tutor"
@@ -43,17 +37,12 @@ export type ChangeRequest = {
   reason: string
   status: ChangeRequestStatus
   submittedAt: Date
-  /* Pengaju; BE mengisi "wali" untuk data lama */
   initiatedByRole: ChangeRole
-  /* Waktu tiap pihak setuju (pengaju otomatis tercatat saat mengajukan) */
   confirmations: { wali: Date | null; tutor: Date | null }
-  /* Waktu pengelola memutuskan */
   reviewedAt?: Date
-  /* Catatan penolakan dari pihak lawan */
   decisionNote?: string
 }
 
-/* Body POST …/pengajuan-jadwal/:id/konfirmasi */
 export type ChangeConfirmationInput = { approved: boolean; note?: string }
 
 export type Session = {
@@ -119,15 +108,8 @@ export type TutorSchedule = {
   freeDays: string[]
 }
 
-/*
- * Detail sesi dari GET /tutor/jadwal/:id. BE memakai bentuk detail presensi,
- * jadi routineId, kelas siswa, dan alamat belum dikirim (temuan #23 di
- * api-docs); FE melengkapinya dari jadwal mingguan bila sesi masih dalam
- * 4 minggu ke depan.
- */
 export type TutorScheduleDetail = {
   id: string
-  /* ID pasangan tutor–siswa (dipakai POST /tutor/pengajuan-jadwal) */
   routineId?: string
   subject: string
   start: Date
@@ -143,11 +125,6 @@ export type TutorScheduleDetail = {
   } | null
 }
 
-/*
- * Pengajuan berhenti/cuti milik wali (lanjutan temuan #49) dari
- * GET /wali/pengajuan-berhenti(?siswa=) dan /:id (TL-1, TL-2).
- * Satu pengajuan berlaku untuk satu pasangan les (semua jadwal rutinnya).
- */
 export type WaliStopRequest = {
   id: string
   pairId: string
@@ -160,7 +137,6 @@ export type WaliStopRequest = {
   reason: string
   status: "menunggu" | "disetujui" | "ditolak"
   submittedAt: Date
-  /* null selama belum diputuskan / tanpa catatan */
   decidedAt: Date | null
   note: string | null
   routines: {
