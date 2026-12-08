@@ -39,11 +39,6 @@ import type { Role } from "@/types/auth"
 
 import { ThemeSetting } from "./theme-setting"
 
-/*
- * Bagian bawah layar Akun (W8 · T6): Tampilan (pilihan tema, di luar
- * Figma) → Keamanan (Ganti password, temuan #36, di luar Figma) → Bantuan
- * (Hubungi Pengelola LBB via WhatsApp, Tentang PINTARA) → Keluar.
- */
 function AccountHelp({
   lbbContact,
   appVersion,
@@ -101,7 +96,6 @@ function AccountHelp({
   )
 }
 
-/* Temuan #36 · Keamanan: Ganti password (semua peran) */
 function SecuritySection() {
   return (
     <DashboardSection title="Keamanan">
@@ -118,10 +112,6 @@ function SecuritySection() {
   )
 }
 
-/*
- * Grup "Keluar" (W8 · T6 · P1): Confirmation modal, lalu ke
- * /masuk?alasan=keluar setelah cache data dibuang.
- */
 function useLogoutDialog(description: string) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -129,7 +119,6 @@ function useLogoutDialog(description: string) {
 
   const handleLogout = async () => {
     await logout()
-    /* Buang data akun sebelumnya agar tidak tampil ke pengguna berikutnya */
     queryClient.clear()
     navigate("/masuk?alasan=keluar", { replace: true })
   }
@@ -167,7 +156,6 @@ function LogoutItem({ description }: { description: string }) {
   )
 }
 
-/* Item "Keluar" di sidebar desktop (Figma → Sidebar / Pengelola) */
 const AKUN_PATH: Record<Role, string> = {
   wali: "/wali/akun",
   tutor: "/tutor/akun",
@@ -189,11 +177,6 @@ function initialsOf(name: string) {
     .join("")
 }
 
-/*
- * Menu pengguna di footer sidebar desktop: baris profil (avatar + nama +
- * peran) membuka Pengaturan (halaman Akun per peran) dan Keluar. Profil
- * sengaja tidak dipakai lagi sebagai item menu terpisah.
- */
 function SidebarUserMenu({ logoutDescription }: { logoutDescription: string }) {
   const { data: user } = useQuery(sessionQuery())
   const { openDialog, dialog } = useLogoutDialog(logoutDescription)

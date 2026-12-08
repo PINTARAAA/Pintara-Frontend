@@ -29,22 +29,6 @@ import {
 
 import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
 
-/*
- * P1 · Menu Lainnya (pengelola) · Figma "Lainnya / Pengelola"
- *
- * Mobile satu kolom; desktop lebar dua kolom seperti Akun wali/tutor (kanan:
- * Tampilan · Keamanan · Keluar). Urutan: Profil (avatar 48px, nama, Pengelola LBB · email) →
- * [mobile] Operasional · Data master · Laporan → Notifikasi (pengaturan
- * inline + Riwayat) → Tampilan (Theme option) → Keamanan → Keluar.
- * Pengaturan notifikasi ditanam di sini; halaman daftar terpisah dialihkan
- * ke sini.
- *
- * Menu Operasional/Data master/Laporan hanya tampil di mobile: bottom
- * navigation cuma memuat Beranda · Pendaftaran · Les · Keuangan · Lainnya,
- * jadi layar lain di sidebar desktop (Presensi, Data tutor/siswa, Manajemen
- * akun, Rekap les, Laporan keuangan) dibuka dari sini. Di desktop menu yang
- * sama sudah ada di sidebar (ROLE_SIDEBAR.pengelola).
- */
 function LainnyaPengelola() {
   const query = useQuery(pengelolaMenuQuery())
   const data = query.data
@@ -53,7 +37,6 @@ function LainnyaPengelola() {
   return (
     <TabScreen
       title="Lainnya"
-      /* Desktop: dibuka dari menu pengguna sidebar → "Pengaturan" */
       desktopTitle="Pengaturan"
       desktopHeader="page"
       action={<NotificationButton to="/pengelola/notifikasi" unread={unread} />}
@@ -163,11 +146,6 @@ function LainnyaPengelola() {
             </DashboardList>
           </div>
 
-          {/*
-           * Desktop lebar: kolom kanan 380px seperti halaman Akun wali/tutor.
-           * Kartu Tampilan dirancang selebar mobile, jadi diletakkan di sini
-           * agar tidak melar di kolom utama.
-           */}
           <div className="flex flex-col gap-ns-2xl">
             <ThemeSetting />
 

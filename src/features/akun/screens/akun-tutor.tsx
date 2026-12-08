@@ -29,22 +29,6 @@ import { tutorOffersQuery } from "@/features/penawaran/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatRupiah } from "@/lib/format"
 
-/*
- * T6 · Akun (tutor) · Figma "Akun / Tutor"
- *
- * Profil (avatar 56px, nama, Tutor · email) → Data akun (Kontak & login,
- * "Ubah kontak", temuan #48) → Profil mengajar (kartu "Kualifikasi &
- * ketersediaan": Mata pelajaran · Jenjang · Hari · Tarif; "Ubah
- * ketersediaan", temuan #48; tarif tetap dikelola Pengelola LBB) → Honor
- * (tautan ke /tutor/honor, temuan #50) dan Penawaran mengajar (tautan
- * permanen ke /tutor/penawaran, jumlah yang menunggu di deskripsi; sebelumnya
- * hanya bisa dibuka dari tugas Beranda) → Bantuan (Hubungi Pengelola LBB,
- * Tentang PINTARA) → Keluar (Confirmation modal seperti W8).
- *
- * Desktop (≥ lg, frame "Akun / Tutor (Desktop)"): halaman putih, Page header
- * "Akun" (notifikasi di sidebar); Profil · Profil mengajar di kolom utama,
- * Bantuan + Keluar 380px di kanan (jarak 32, gap tiap kolom 24).
- */
 function AkunTutor() {
   const query = useQuery(tutorAccountQuery())
   const account = query.data

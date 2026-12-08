@@ -27,14 +27,6 @@ import { getErrorMessage, isApiError } from "@/lib/api"
 import { formatPhone, isValidPhone } from "@/lib/format"
 import type { AccountContactInput } from "@/types/akun"
 
-/*
- * Ubah kontak sendiri (temuan #48) · wali `/wali/akun/ubah`, tutor
- * `/tutor/akun/ubah`.
- *
- * Hanya WhatsApp dan email yang bisa diubah sendiri; nama dan username
- * tetap lewat Pengelola LBB (password lewat /ganti-password, temuan #36). Email dipakai untuk login, jadi BE
- * menolak email yang sudah dipakai akun lain (409 duplicate_field).
- */
 const contactSchema = z.object({
   whatsapp: z
     .string()

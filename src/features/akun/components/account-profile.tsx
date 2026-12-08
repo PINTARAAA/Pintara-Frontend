@@ -3,14 +3,6 @@ import * as React from "react"
 import { InitialsAvatar } from "@/features/dashboard/components"
 import { cn } from "@/lib/styles"
 
-/*
- * Kartu profil: avatar (foto atau inisial), nama, peran · email.
- *   default = Akun wali/tutor (W8 · T6): avatar 56px, nama Body/Bold
- *   compact = Menu Lainnya pengelola (P1): avatar 48px, nama Subtitle/Bold
- *
- * avatarSlot menggantikan avatar bawaan, mis. ProfilePhotoButton yang bisa
- * diketuk untuk ganti/hapus foto (temuan #52).
- */
 function AccountProfile({
   name,
   initials,
