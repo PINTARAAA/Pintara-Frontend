@@ -2,14 +2,6 @@ import { useLocation, useNavigate } from "react-router"
 
 import { Tabs, TabsList, TabsTrigger } from "@/components"
 
-/*
- * Sub-nav Les · Pencocokan | Penawaran | Jadwal untuk mobile, karena
- * sidebar bertingkat hanya tampil di desktop. Di desktop sub-nav ini
- * disembunyikan (lg:hidden) — navigasi lewat submenu sidebar.
- *
- * <LesSubnav /> diletakkan di `subheader` layar daftar Les dengan
- * `desktopSubheader="hidden"`.
- */
 const ITEMS = [
   { value: "/pengelola/les/pencocokan", label: "Pencocokan" },
   { value: "/pengelola/les/penawaran", label: "Penawaran" },
