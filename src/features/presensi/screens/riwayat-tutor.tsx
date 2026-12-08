@@ -24,23 +24,6 @@ import type { TutorHistory, TutorSession } from "@/types/presensi"
 import { firstName, parseMonth, formatShortWeekdayDate } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * T4 · Riwayat Les (tab tutor) · Figma "Riwayat Les / Tutor" dan
- * "Riwayat Les / Tutor - Filter".
- *
- * Filter button Periode + Siswa (mobile: ketuk → Filter sheet "Filter
- * riwayat"; desktop: Filter menu per filter) → kartu ringkasan (sesi
- * terlaksana, jumlah siswa, tidak terlaksana, sesi per siswa) → Riwayat sesi
- * (badge status presensi; ketuk → detail presensi atau isi presensi).
- * Filter disimpan di ?bulan=YYYY-MM&siswa=Nama.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header "Riwayat
- * Les" dengan Filter button di kanan. Riwayat sesi di kolom utama, ringkasan
- * 380px di kanan (jarak 40).
- *
- * Riwayat sesi menampilkan 5 sesi pertama + "Lihat selengkapnya" agar
- * halaman tidak perlu digulir panjang (tambahan di luar Figma).
- */
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const ALL = "semua"
@@ -120,14 +103,9 @@ function RiwayatTutor() {
             query.isPlaceholderData && "opacity-60"
           )}
         >
-          {/* Desktop: pil pindah ke Page header */}
           <div className="lg:hidden">{pills}</div>
 
           {data.sessions.length > 0 ? (
-            /*
-             * Mobile: ringkasan lalu daftar (urutan DOM). Desktop: daftar di
-             * kolom kiri, ringkasan 380px di kanan.
-             */
             <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-ns-4xl">
               <SummaryCard
                 data={data}
@@ -138,7 +116,6 @@ function RiwayatTutor() {
                 className="wide:col-start-1 wide:row-start-1"
               >
                 <ExpandableList
-                  /* Filter berubah → daftar kembali ringkas */
                   key={`${monthKey(data.month)}-${data.student ?? ALL}`}
                   items={data.sessions}
                   renderItem={(s) => <HistoryItem key={s.id} session={s} />}

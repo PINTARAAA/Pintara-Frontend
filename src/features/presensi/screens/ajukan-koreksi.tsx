@@ -35,16 +35,6 @@ import type {
   TutorSession,
 } from "@/types/presensi"
 
-/*
- * T3 · Ajukan Koreksi Presensi (temuan #46) ·
- * `/tutor/presensi/status/:sessionId/koreksi`.
- *
- * Isian berisi data presensi saat ini; tutor mengubah yang keliru dan
- * menulis alasan. Hanya field yang berubah yang dikirim (BE menolak bila
- * tidak ada perubahan). Pengelola LBB memutuskan; bila disetujui, wali
- * memvalidasi ulang. Tidak bisa diajukan setelah presensi final atau saat
- * masih ada pengajuan yang menunggu.
- */
 const TEXT_MAX = 500
 const GROUP = "gap-ns-m"
 
@@ -123,7 +113,6 @@ function CorrectionForm({
   const [reason, setReason] = React.useState("")
   const [errors, setErrors] = React.useState<Errors>({})
 
-  /* Hanya field yang berbeda dari presensi saat ini */
   const changes = (): CorrectionChanges => {
     const next: CorrectionChanges = {}
     const isHeld = held === "ya"
@@ -131,9 +120,6 @@ function CorrectionForm({
     if (isHeld) {
       if (start !== (record.actualStart ?? "")) next.actualStart = start
       if (end !== (record.actualEnd ?? "")) next.actualEnd = end
-      /* Kehadiran siswa tidak ditanyakan: sesi terlaksana berarti siswa
-       * hadir, jadi koreksi tidak terlaksana → terlaksana ikut menandai
-       * siswa hadir. */
       if (!record.held) next.studentPresent = true
       if (topic.trim() !== (record.topic ?? "")) next.topic = topic.trim()
       if (notes.trim() !== (record.notes ?? "")) next.notes = notes.trim()

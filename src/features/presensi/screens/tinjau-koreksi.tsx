@@ -34,15 +34,6 @@ import type {
   CorrectionDecision,
 } from "@/types/presensi"
 
-/*
- * P6 · Tinjau Koreksi Presensi (temuan #46) ·
- * `/pengelola/koreksi-presensi/:correctionId` (juga tujuan notifikasi).
- *
- * Ringkasan sesi → perbandingan data saat ini (dicoret) vs diajukan →
- * alasan tutor → catatan untuk tutor (opsional). Bilah aksi: Tolak ·
- * Setujui. Setujui menerapkan perubahan dan presensi kembali menunggu
- * validasi wali. Data dari GET detail (TL-4).
- */
 const BACK = "/pengelola/presensi"
 const NOTE_MAX = 500
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
@@ -95,7 +86,6 @@ function TinjauKoreksi() {
   )
 }
 
-/* Catatan dibagikan lewat konteks agar bilah aksi (footer) bisa membacanya */
 const NoteContext = React.createContext<{
   note: string
   setNote: (note: string) => void

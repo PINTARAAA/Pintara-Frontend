@@ -42,27 +42,8 @@ import { formatTimeRange } from "@/lib/format"
 import { getErrorMessage, resolveFileUrl } from "@/lib/api"
 import { LBB_CONTACT } from "@/lib/constants"
 
-/*
- * T3 · Detail Presensi · Figma "Status Presensi / Detail - Keberatan" dan
- * "Detail - Menunggu wali".
- *
- * Kartu judul (sesi, tanggal · jadwal, badge) · [Keberatan dari wali] ·
- * Progres presensi (Timeline) · Data yang Anda isi · catatan. Bila ada
- * keberatan: bilah aksi "Hubungi Pengelola LBB" (WhatsApp).
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header (kembali
- * "Status Presensi", judul) dengan "Hubungi Pengelola LBB" di kanan. Kartu
- * judul · keberatan · data · catatan di kolom utama (gap 24), Progres
- * presensi 420px di kanan (jarak 40).
- *
- * Temuan #46: "Ajukan Koreksi" selama presensi belum final dan tidak ada
- * pengajuan yang menunggu; kartu "Pengajuan koreksi" menampilkan status
- * pengajuan terakhir. Temuan #47: saat keberatan belum diputuskan, tutor
- * bisa mengirim satu klarifikasi untuk Pengelola LBB.
- */
 const LBB_WHATSAPP = LBB_CONTACT.whatsapp
 
-/* "19 Nov, 20.15" */
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
 
 function DetailPresensi() {
@@ -201,7 +182,6 @@ function DetailPresensi() {
               <CorrectionCard correction={record.correction} />
             )}
 
-            {/* Mobile: setelah keberatan; desktop: kolom kanan */}
             <ProgressCard session={session} className="lg:hidden" />
             <FilledDataCard session={session} />
 
@@ -353,7 +333,6 @@ const CORRECTION_BADGE = {
   ditolak: { tone: "error", label: "Ditolak" },
 } as const
 
-/* Pengajuan koreksi terakhir (temuan #46) */
 function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
   const badge = CORRECTION_BADGE[correction.status]
   return (
@@ -390,7 +369,6 @@ function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
 
 const CLARIFICATION_MAX = 500
 
-/* Klarifikasi atas keberatan wali, sekali per keberatan (temuan #47) */
 function ClarificationForm({ sessionId }: { sessionId: string }) {
   const queryClient = useQueryClient()
   const [message, setMessage] = React.useState("")

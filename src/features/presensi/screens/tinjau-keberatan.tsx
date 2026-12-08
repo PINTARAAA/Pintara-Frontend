@@ -36,20 +36,6 @@ import { formatLongDate } from "@/features/presensi/lib"
 import { getErrorMessage, resolveFileUrl } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
-/*
- * P6 · Tinjau Keberatan · Figma "Verifikasi Presensi / Tinjau keberatan"
- *
- * Ringkasan sesi (badge Keberatan) → Keberatan wali (pengaju · waktu +
- * kutipan) → Data dari tutor (waktu · materi · catatan · dokumentasi ·
- * klarifikasi tutor, temuan #47) → Koreksi waktu
- * pelaksanaan (Mulai · Selesai) → Catatan koreksi (wajib, maks. 500).
- * Bilah aksi: Sesuai Tutor (data tutor dipertahankan) · Simpan Koreksi.
- * Keduanya mengembalikan presensi ke "Siap diverifikasi".
- *
- * Desktop (Figma "… / Tinjau keberatan (Desktop)"): Page header "← Verifikasi
- * Presensi" dengan tombol di kanan; ringkasan selebar konten, lalu Keberatan
- * wali + Data dari tutor di kiri dan formulir koreksi 420px di kanan.
- */
 const BACK = "/pengelola/presensi"
 const NOTE_MAX = 500
 const stamp = (date: Date) => format(date, "d MMM, HH.mm", { locale: localeId })
@@ -206,10 +192,6 @@ function ReviewForm({ session }: { session: TutorSession }) {
         <StatusBadge category="presensi" status="keberatan" />
       </div>
 
-      {/*
-       * Mobile: ditumpuk. Desktop: Keberatan wali + Data dari tutor di kolom
-       * kiri, formulir koreksi 420px di kanan (jarak 40).
-       */}
       <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
         <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader className="gap-ns-2xs">
@@ -248,7 +230,6 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   {record.notes}
                 </SummaryRow>
               )}
-              {/* Bukti dari tutor untuk dibandingkan dengan keberatan wali */}
               <SummaryRow label="Dokumentasi" labelClassName="w-[104px]">
                 {record.attachment ? (
                   <AttachmentPreview
@@ -264,7 +245,6 @@ function ReviewForm({ session }: { session: TutorSession }) {
                 )}
               </SummaryRow>
             </dl>
-            {/* Temuan #47: klarifikasi tutor atas keberatan */}
             <div className="mt-ns-l gap-ns-2xs border-grayscale-border-default pt-ns-l flex flex-col border-t leading-normal">
               <p className="text-subtitle text-grayscale-text-title font-bold">
                 Klarifikasi tutor

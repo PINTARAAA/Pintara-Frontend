@@ -25,20 +25,6 @@ import { sessionTitle } from "@/features/presensi/lib"
 import { formatDayMonth, formatWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * T3 · Status Presensi (tutor) · Figma "Status Presensi / Ringkasan" dan
- * "Status Presensi / Kosong".
- *
- * Pil bulan → kartu ringkasan (x dari y terkumpul, jumlah masuk honor,
- * Stacked progress bar + legenda) → Dikeberatan wali · Menunggu validasi
- * wali · Belum dikumpulkan (ketuk → isi presensi) · Terverifikasi (2
- * terbaru, "Lihat semua n" untuk membuka sisanya). Bulan di ?bulan=YYYY-MM.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header (kembali
- * "Presensi", judul) dengan pil bulan di kanan. Dikeberatan · Menunggu ·
- * Belum dikumpulkan di kolom utama; ringkasan + Terverifikasi 420px di kanan
- * (jarak 40, gap 24). Kosong: kartu Data state di tengah halaman.
- */
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const VERIFIED_PREVIEW = 2
@@ -83,7 +69,6 @@ function StatusPresensi() {
       backTo="/tutor/presensi"
       desktopWidth="wide"
       desktopHeaderActions={periodPill}
-      /* Kosong: isi mengisi sisa halaman agar kartu tepat di tengah */
       className={cn("gap-ns-2xl lg:pt-ns-3xl", isEmpty && "lg:flex-1")}
     >
       {query.isPending ? (
@@ -103,7 +88,6 @@ function StatusPresensi() {
             query.isPlaceholderData && "opacity-60"
           )}
         >
-          {/* Desktop: pil bulan pindah ke Page header */}
           <div className="flex lg:hidden">{periodPill}</div>
 
           {isEmpty ? (
@@ -136,11 +120,6 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
   )
 
   return (
-    /*
-     * Mobile: urutan DOM (ringkasan · keberatan · menunggu · belum ·
-     * terverifikasi). Desktop: grid, tiga daftar di kolom kiri membentang dua
-     * baris; ringkasan + Terverifikasi di kanan.
-     */
     <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
       <section
         aria-label="Ringkasan presensi"
@@ -271,7 +250,6 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
   )
 }
 
-/* Kutipan singkat keberatan: 5 kata pertama + "…" */
 function shorten(text: string, words = 5) {
   const parts = text.replace(/[.”"]+$/, "").split(/\s+/)
   return parts.length > words

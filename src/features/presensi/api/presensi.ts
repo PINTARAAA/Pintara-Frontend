@@ -12,18 +12,6 @@ import type {
   TutorSessionList,
 } from "@/types/presensi"
 
-/*
- * Presensi & Dokumentasi (tutor) · Figma PINTARA → UI Screen → Tutor → T2
- *
- * Semua endpoint tutor (/tutor/presensi, /tutor/dokumentasi, /tutor/riwayat)
- * sudah memakai BE, termasuk:
- *   submitCorrection(id, …)    → POST /tutor/presensi/:id/koreksi (temuan #46)
- *   submitClarification(id, …) → POST /tutor/presensi/:id/klarifikasi (temuan #47)
- */
-
-/* ---------- Daftar ---------- */
-
-/* Perlu diisi · nanti hari ini · sudah diisi (urutan dari BE) */
 export async function getTutorSessions(): Promise<TutorSessionList> {
   const { data } = await httpClient.get<TutorSessionList>("/tutor/presensi")
   return data
@@ -32,13 +20,9 @@ export async function getTutorSessions(): Promise<TutorSessionList> {
 export const tutorSessionsQuery = () =>
   queryOptions({ queryKey: ["presensi", "daftar"], queryFn: getTutorSessions })
 
-/* ---------- T3 · Status presensi per bulan ---------- */
-
-/* "2026-11" untuk query `bulan` */
 const monthParam = (month?: Date) =>
   month ? { bulan: format(month, "yyyy-MM") } : undefined
 
-/* Sesi yang sudah dimulai pada bulan tsb, dikelompokkan per status validasi */
 export async function getAttendanceStatus(
   month?: Date
 ): Promise<AttendanceStatusOverview> {
@@ -55,9 +39,6 @@ export const attendanceStatusQuery = (month?: Date) =>
     queryFn: () => getAttendanceStatus(month),
   })
 
-/* ---------- T4 · Riwayat les tutor ---------- */
-
-/* Riwayat bulan tsb; `siswa` = nama siswa (sama dengan daftar `students`) */
 export async function getTutorHistory(
   month?: Date,
   student?: string | null
@@ -74,12 +55,6 @@ export const tutorHistoryQuery = (month?: Date, student?: string | null) =>
     queryFn: () => getTutorHistory(month, student),
   })
 
-/* ---------- Detail ---------- */
-
-/*
- * already_filled (409; juga "keberatan sudah ditinjau" di endpoint pengelola)
- * / not_started (400) dari BE
- */
 export function attendanceErrorCode(error: unknown): AttendanceErrorCode | null {
   if (!isApiError(error)) return null
   return error.serverCode === "already_filled" ||
@@ -88,7 +63,6 @@ export function attendanceErrorCode(error: unknown): AttendanceErrorCode | null 
     : null
 }
 
-/* 404 dari BE (sesi tidak ada / bukan milik tutor) */
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
@@ -105,12 +79,9 @@ export const tutorSessionQuery = (id: string) =>
     queryFn: () => getTutorSession(id),
   })
 
-/* ---------- Unggah dokumentasi ---------- */
-
 export const DOC_ACCEPT = "image/jpeg,image/png,application/pdf"
 export const DOC_MAX_BYTES = 5 * 1024 * 1024
 
-/* Kembalikan pesan error bila file tidak memenuhi syarat */
 export function validateDocumentation(file: File): string | null {
   const okType = DOC_ACCEPT.split(",").includes(file.type)
   if (!okType || file.size > DOC_MAX_BYTES) {
@@ -121,13 +92,8 @@ export function validateDocumentation(file: File): string | null {
 
 export type UploadedDocumentation = { name: string; size: number; url: string }
 
-/* Unggahan besar (maks. 5 MB) butuh waktu lebih lama dari batas umum 15 detik */
 const UPLOAD_TIMEOUT_MS = 120_000
 
-/*
- * Unggah dokumentasi (multipart, field `file`) dengan progres.
- * Kembalikan fungsi pembatal; unggahan yang dibatalkan tidak memanggil onError.
- */
 export function uploadDocumentation(
   file: File,
   handlers: {
@@ -159,9 +125,6 @@ export function uploadDocumentation(
   return () => controller.abort()
 }
 
-/* ---------- Simpan presensi ---------- */
-
-/* 409 already_filled bila sudah diisi; 400 not_started bila sesi belum mulai */
 export async function submitAttendance(
   id: string,
   input: AttendanceInput
@@ -171,7 +134,6 @@ export async function submitAttendance(
         held: true,
         actualStart: input.actualStart,
         actualEnd: input.actualEnd,
-        /* Sesi terlaksana berarti siswa hadir; form tidak menanyakannya */
         studentPresent: true,
         topic: input.topic.trim(),
         notes: input.notes.trim(),
@@ -185,12 +147,6 @@ export async function submitAttendance(
   return data
 }
 
-/* ---------- Koreksi & klarifikasi (temuan #46, #47) ---------- */
-
-/*
- * Kode 409 dari BE untuk koreksi/klarifikasi beserta pesan untuk tutor;
- * null untuk error lain.
- */
 const PRESENSI_CONFLICTS: Record<string, string> = {
   not_filled: "Presensi sesi ini belum diisi.",
   already_finalized: "Presensi sudah final dan tidak bisa dikoreksi lagi.",
@@ -205,11 +161,6 @@ export function presensiConflictMessage(error: unknown): string | null {
   return PRESENSI_CONFLICTS[error.serverCode] ?? null
 }
 
-/*
- * Ajukan koreksi selama presensi belum final. BE hanya menerima field yang
- * berubah; respons = detail sesi dengan `record.correction` berstatus
- * menunggu.
- */
 export async function submitCorrection(
   id: string,
   input: { changes: CorrectionChanges; reason: string }
@@ -221,7 +172,6 @@ export async function submitCorrection(
   return data
 }
 
-/* Klarifikasi sekali per keberatan, sebelum pengelola memutuskan */
 export async function submitClarification(
   id: string,
   message: string

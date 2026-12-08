@@ -42,23 +42,6 @@ import { getErrorMessage } from "@/lib/api"
 import { firstName, formatWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * P6 · Verifikasi Final Presensi · Figma "Verifikasi Presensi / Ringkasan",
- * "/ Konfirmasi" dan "/ Berhasil".
- *
- * Pil periode (bulan) → kartu ringkasan (N dari total final, Stacked
- * progress bar + legenda) → Keberatan wali (ketuk → tinjau) → Siap
- * diverifikasi per tutor → Belum lengkap (menunggu wali · belum dikumpulkan).
- * "Verifikasi N Presensi" membuka Confirmation modal; setelah final, tombol
- * berganti "Hitung Rekap Honor" (P7). Bulan disimpan di ?bulan=YYYY-MM.
- *
- * Desktop (Figma "… (Desktop)"): Page header tanpa tautan kembali; pil
- * periode dan tombol aksi di kanan header. Kolom kiri: Siap diverifikasi →
- * Keberatan wali; kolom kanan 420px: ringkasan → Belum lengkap (jarak 40).
- *
- * Temuan #46: "Koreksi dari tutor" (pengajuan menunggu, semua bulan) di
- * atas Keberatan wali; ketuk → Tinjau Koreksi.
- */
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
@@ -163,7 +146,6 @@ function VerifikasiPresensi() {
             query.isPlaceholderData && "opacity-60"
           )}
         >
-          {/* Desktop: pil periode pindah ke Page header */}
           <div className="lg:hidden">{periodPill}</div>
 
           <SummaryCard data={data} className="wide:col-start-2 wide:row-start-1" />
@@ -221,7 +203,6 @@ function VerifikasiPresensi() {
               {data.ready > 0 && (
                 <DashboardSection
                   title={`Siap diverifikasi · ${data.ready}`}
-                  /* Desktop (Figma): Siap diverifikasi di atas Keberatan */
                   className="lg:order-first"
                 >
                   <ExpandableList
@@ -290,7 +271,6 @@ function VerifikasiPresensi() {
   )
 }
 
-/* Kutipan singkat alasan keberatan untuk daftar */
 function shortReason(reason?: string) {
   if (!reason) return "-"
   const first = reason.split(/[,.]/)[0].trim()
@@ -329,7 +309,6 @@ function SummaryCard({
         total={data.total}
         showLegend
         remainderLabel="Belum dikumpulkan"
-        /* Legenda hanya untuk status yang ada isinya (Final selalu tampil) */
         segments={(
           [
             { label: "Final", value: data.final, tone: "success" },

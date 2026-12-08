@@ -43,29 +43,8 @@ import { useGoBack } from "@/hooks"
 import { firstName, formatDateTime, formatTimeRange } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
 
-/*
- * T2 · Isi Presensi · Figma "Presensi / Form - Terlaksana", "- Tidak
- * terlaksana", "Error - Isian belum lengkap", "Tersimpan" dan "Error -
- * Sudah terisi".
- *
- * Status sesi menentukan isian: terlaksana → waktu pelaksanaan, materi
- * (wajib), catatan, dokumentasi (wajib; BE menerimanya opsional, jadi FE
- * yang mewajibkan sebagai bukti sesi untuk wali); tidak terlaksana → alasan (wajib) + info
- * "tidak dihitung dalam rekap honor". Kehadiran siswa tidak ditanyakan:
- * sesi terlaksana berarti siswa hadir.
- * Setiap sesi hanya bisa dipresensi sekali.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header (kembali
- * "Presensi", judul "Isi Presensi"). Form: ringkasan sesi selebar halaman,
- * isian dua kolom (jarak 40) — kiri status/waktu (pilihan radio
- * berdampingan), kanan materi/catatan/dokumentasi atau alasan + info —
- * lalu [Batal] [Simpan Presensi] rata kanan di bawah garis. Sudah terisi:
- * selebar 720px, tombol di bawah garis. Tersimpan: hasil di tengah halaman.
- */
 const NOTES_MAX = 500
-/* Grup isian: desktop tanpa garis atas FormGroup (Figma T2) */
 const GROUP = "gap-ns-m lg:border-t-0 lg:pt-0"
-/* Pilihan radio: bertumpuk di mobile, berdampingan di desktop */
 const RADIOS = "gap-ns-m lg:grid-cols-2 lg:gap-ns-2xl"
 
 function IsiPresensi() {
@@ -148,8 +127,6 @@ function IsiPresensi() {
   )
 }
 
-/* ---------- Form ---------- */
-
 type Errors = Partial<
   Record<"time" | "topic" | "file" | "cancelReason", string>
 >
@@ -189,7 +166,6 @@ function AttendanceForm({
   const [notes, setNotes] = React.useState("")
   const [reason, setReason] = React.useState("")
   const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
-  /* URL berkas hasil unggah, dikirim bersama presensi */
   const [docUrl, setDocUrl] = React.useState<string | undefined>()
   const [errors, setErrors] = React.useState<Errors>({})
   const [attempted, setAttempted] = React.useState(false)
@@ -321,7 +297,6 @@ function AttendanceForm({
       backLabel="Presensi"
       backTo="/tutor/presensi"
       desktopWidth="wide"
-      /* Desktop: [Batal] [Simpan Presensi] dirender sendiri di akhir form */
       desktopActions="none"
       footer={
         <Button onClick={handleSubmit} disabled={submit.isPending}>
@@ -353,7 +328,6 @@ function AttendanceForm({
         onSubmit={(e) => e.preventDefault()}
         className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
       >
-        {/* Kolom kiri (desktop): status, waktu, kehadiran */}
         <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
           <FormGroup title="Status sesi *" className={GROUP}>
             <RadioGroup
@@ -409,7 +383,6 @@ function AttendanceForm({
           )}
         </div>
 
-        {/* Kolom kanan (desktop): isian teks & dokumentasi, atau alasan */}
         <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
           {held === "ya" ? (
             <>
@@ -515,8 +488,6 @@ function AttendanceForm({
     </DetailScreen>
   )
 }
-
-/* ---------- Ringkasan & hasil ---------- */
 
 function AttendanceSummary({ session }: { session: TutorSession }) {
   const record = session.record
