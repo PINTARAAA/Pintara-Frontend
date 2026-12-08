@@ -17,16 +17,6 @@ import {
 import { NotificationScreen } from "@/features/notifikasi/components"
 import type { TutorNotificationKind } from "@/types/notifikasi"
 
-/*
- * T7 · Notifikasi (tutor) · Figma "Notifikasi / Tutor"
- *
- * Baru: presensi terlewat (→ isi presensi), keberatan dari wali (→ detail
- * presensi), pengingat jadwal (→ detail jadwal). Sebelumnya: rekap
- * presensi terverifikasi, honor dibayar, penawaran mengajar baru (→ detail
- * penawaran, temuan #41). Kerangka daftar di
- * NotificationScreen (sama dengan W9).
- * Desktop: Figma "Notifikasi / Tutor (Desktop)" lewat `desktopPage`.
- */
 const ICONS: Record<TutorNotificationKind, React.ReactNode> = {
   presensi: <ClipboardCheckIcon />,
   keberatan: <TriangleAlertIcon />,

@@ -5,13 +5,6 @@ import { waliAccountQuery } from "@/features/akun/api"
 import type { Role } from "@/types/auth"
 import type { AppNotification } from "@/types/notifikasi"
 
-/*
- * Tujuan notifikasi wali yang punya pilihan anak (`?siswa=`). BE mengirim
- * `to` tanpa ID siswa (mis. "/wali/jadwal"), jadi layar terbuka di anak
- * pertama. Nama anak ada di `body` sebagai salah satu bagian "· …"
- * ("Siti · Senin", "IPA · Siti"); bila tepat satu anak cocok, tujuan diberi
- * `?siswa=<id>`. Selain itu tujuan dari BE dipakai apa adanya.
- */
 const STUDENT_SCOPED = new Set(["/wali/jadwal", "/wali/riwayat"])
 
 const normalize = (value: string) => value.trim().toLowerCase()
@@ -33,7 +26,6 @@ function studentTarget(
   return `${path}?${params}`
 }
 
-/* Penentu tujuan saat notifikasi dibuka; peran selain wali memakai `to` dari BE */
 function useNotificationTarget(role: Role) {
   const account = useQuery({ ...waliAccountQuery(), enabled: role === "wali" })
   const students = account.data?.students

@@ -20,32 +20,9 @@ import type { AppNotification, NotificationList } from "@/types/notifikasi"
 
 import { useNotificationTarget } from "./notification-target"
 
-/*
- * Pemantau notifikasi · dipasang sekali di RoleShell (semua layar peran).
- *
- * Tahap 1 pembaruan otomatis (temuan #51): daftar notifikasi peran diambil
- * ulang tiap POLL_MS selama tab terlihat, dan saat tab kembali difokus.
- * Bila ada notifikasi belum dibaca yang baru:
- *   - toast berisi judul notifikasi + tombol "Lihat" (tandai dibaca, buka
- *     tujuannya; lebih dari satu → buka layar Notifikasi),
- *   - semua query yang sedang tampil dimuat ulang, sehingga daftar
- *     pendaftaran, penawaran, jadwal, presensi, tagihan, dsb. ikut segar
- *     tanpa refresh halaman.
- * Pengambilan pertama hanya menjadi patokan (tidak memunculkan toast).
- *
- * Tahap 2 (temuan #51): stream SSE GET /events. Event `notification`
- * cukup memicu ambil ulang daftar notifikasi, sehingga toast dan
- * deduplikasi per ID tetap lewat satu jalur dengan polling. Event
- * `invalidate` memuat ulang query yang kunci pertamanya sama dengan
- * `data.scope`. Polling baru diperlambat ke POLL_SSE_MS setelah stream
- * terbukti mengantar event (bukan sekadar tersambung), sehingga BE yang
- * menerima koneksi tetapi tidak meneruskan event (seperti BUG-12 sebelum
- * BE fd374df) tidak membuat notifikasi terlambat.
- */
 const POLL_MS = 30_000
 const POLL_SSE_MS = 5 * 60_000
 
-/* Query yang tidak perlu ikut dimuat ulang saat ada notifikasi baru */
 const SKIP_REFRESH = new Set(["notifikasi", "auth", "akun"])
 
 type Watch = {
@@ -54,7 +31,6 @@ type Watch = {
   markRead: (id: string) => Promise<void>
 }
 
-/* queryKey sama dengan query layar Notifikasi & titik merah lonceng */
 const WATCH: Record<Role, Watch> = {
   wali: {
     queryKey: notificationsQuery().queryKey,
@@ -80,13 +56,11 @@ function NotificationWatcher({ role }: { role: Role }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const watch = WATCH[role]
-  /* Ref: penentu tujuan berubah saat daftar anak dimuat, tanpa memicu toast ulang */
   const targetOf = useNotificationTarget(role)
   const targetRef = React.useRef(targetOf)
   React.useEffect(() => {
     targetRef.current = targetOf
   }, [targetOf])
-  /* true setelah stream mengantar event; kembali false saat putus */
   const [streaming, setStreaming] = React.useState(false)
   const { data } = useQuery({
     queryKey: watch.queryKey,
@@ -114,7 +88,6 @@ function NotificationWatcher({ role }: { role: Role }) {
     [queryClient, watch.queryKey]
   )
 
-  /* ID belum dibaca yang sudah pernah terlihat; null = belum ada patokan */
   const seen = React.useRef<Set<string> | null>(null)
 
   React.useEffect(() => {
@@ -142,7 +115,6 @@ function NotificationWatcher({ role }: { role: Role }) {
       fresh.length === 1 ? first.title : `${fresh.length} notifikasi baru`,
       {
         description: fresh.length === 1 ? first.body : first.title,
-        /* Lebih lama dari bawaan (4 dtk): muncul tanpa diminta pengguna */
         duration: 10_000,
         action: {
           label: "Lihat",

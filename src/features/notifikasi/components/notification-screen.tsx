@@ -27,24 +27,6 @@ import type {
   NotificationList,
 } from "@/types/notifikasi"
 
-/*
- * Kerangka layar Notifikasi (W9 · T7)
- *
- * "Baru" (belum dibaca) dan "Sebelumnya" (sudah dibaca), masing-masing
- * List item dengan ikon sesuai jenis + chevron. Mengetuk notifikasi
- * menandainya dibaca lalu membuka layar terkait. Tiap bagian menampilkan 5
- * notifikasi pertama + "Lihat selengkapnya" agar daftar tetap ringkas. Tombol centang di top app
- * bar menandai semua dibaca (tampil bila ada yang baru).
- *
- * `desktopPage` (W9 · wali, T7 · tutor, P14 · pengelola, Figma "Notifikasi / …
- * (Desktop)"): Page header tanpa tautan kembali (Notifikasi ada di sidebar),
- * "Tandai semua dibaca" sebagai tombol teks di kanan header, daftar selebar
- * 768px. Kosong ("- Kosong (Desktop)"): kartu Data state 480px di tengah
- * area konten, horizontal dan vertikal.
- * Tanpa `desktopPage` tampilan desktop memakai Top app bar.
- */
-
-/* "2 jam lalu" · "12 menit lalu" · "08.00" (hari ini) · "8 Okt" */
 function formatWhen(date: Date, now = new Date()) {
   const minutes = differenceInMinutes(now, date)
   if (minutes < 1) return "baru saja"
@@ -65,14 +47,12 @@ function NotificationScreen<Kind extends string>({
   targetOf = (notification) => notification.to,
 }: {
   query: UseQueryResult<NotificationList<Kind>>
-  /* Key yang di-invalidate setelah status baca berubah */
   queryKey: QueryKey
   icons: Record<Kind, React.ReactNode>
   markRead: (id: string) => Promise<void>
   markAllRead: () => Promise<void>
   emptyDescription: string
   desktopPage?: boolean
-  /* Tujuan saat notifikasi dibuka; bawaan `to` dari BE */
   targetOf?: (notification: AppNotification<Kind>) => string
 }) {
   const navigate = useNavigate()
@@ -89,10 +69,6 @@ function NotificationScreen<Kind extends string>({
 
   const open = async (notification: AppNotification<Kind>) => {
     if (!notification.read) {
-      /*
-       * 404 bila notifikasi sudah tidak ada (temuan #38); tujuan tetap
-       * dibuka, daftar disegarkan agar baris usang hilang.
-       */
       await markRead(notification.id).catch(() => undefined)
       void queryClient.invalidateQueries({ queryKey })
     }
@@ -105,7 +81,6 @@ function NotificationScreen<Kind extends string>({
       renderItem={(n) => (
         <ListItem
           key={n.id}
-          /* Cadangan bila BE kelak menambah jenis di luar daftar ikon peran ini */
           icon={icons[n.kind] ?? <BellIcon />}
           title={n.title}
           description={`${n.body} · ${n.status ?? formatWhen(n.createdAt)}`}
@@ -126,7 +101,6 @@ function NotificationScreen<Kind extends string>({
       {...(desktopPage && {
         backLabel: null,
         desktopHeader: "page" as const,
-        /* Kosong: isi mengisi sisa halaman agar kartu tepat di tengah */
         ...(isEmpty && {
           desktopWidth: "wide" as const,
           className: "gap-ns-2xl lg:flex-1",
@@ -147,7 +121,6 @@ function NotificationScreen<Kind extends string>({
           <TopAppBarButton
             variant="plain"
             label="Tandai semua dibaca"
-            /* Desktop (desktopPage): diganti tombol teks di Page header */
             className={desktopPage ? "lg:hidden" : undefined}
             onClick={() => readAll.mutate()}
             disabled={readAll.isPending}
