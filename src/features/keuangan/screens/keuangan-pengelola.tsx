@@ -38,7 +38,6 @@ import {
   honorRecapQuery,
   METHOD_LABEL,
   monthKey,
-  availableMonths,
 } from "@/features/keuangan/api"
 import type { HonorRecap, TutorHonor } from "@/types/keuangan"
 
@@ -46,14 +45,10 @@ import {
   PeriodSelect,
   StudentBillsPanel,
   StudentBillsPeriodPill,
-  UnduhLaporanSheet,
+  useReportDownload,
 } from "@/features/keuangan/components"
 
-import {
-  parseMonth,
-  formatRupiah,
-  formatRupiahCompact,
-} from "@/lib/format"
+import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
 import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
@@ -130,7 +125,6 @@ const buildHonorColumns = (monthParam: string) =>
 
 function KeuanganPengelola() {
   const [params, setParams] = useSearchParams()
-  const [sheetOpen, setSheetOpen] = React.useState(false)
   const tab = params.get("tab") === "tagihan" ? "tagihan" : "honor"
   const month = parseMonth(params.get("bulan"))
 
@@ -150,12 +144,26 @@ function KeuanganPengelola() {
   const onHonorMonthChange = (key: string, isCurrent: boolean) =>
     setParam("bulan", isCurrent ? null : key)
 
+  const honorData = honor.data
+  /*
+   * Unduh langsung laporan lengkap (.xlsx) periode yang tampil: tab Honor
+   * memakai bulan rekap (default bulan terbaru dari BE), tab Tagihan memakai
+   * ?bulan atau bulan ini.
+   */
+  const report = useReportDownload()
+  const reportMonth =
+    (tab === "honor" ? honorData?.month : undefined) ?? month ?? new Date()
+  const downloadReport = () => report.download(reportMonth)
   const download = (
-    <Button variant="secondary" size="sm" onClick={() => setSheetOpen(true)}>
-      Unduh
+    <Button
+      variant="secondary"
+      size="sm"
+      disabled={report.isPending}
+      onClick={downloadReport}
+    >
+      {report.isPending ? "Menyiapkan…" : "Unduh"}
     </Button>
   )
-  const honorData = honor.data
   const onBillsMonthChange = (key: string) =>
     setParam("bulan", key === monthKey(new Date()) ? null : key)
   const desktopActions =
@@ -209,7 +217,8 @@ function KeuanganPengelola() {
         action={
           <TopAppBarButton
             label="Unduh laporan keuangan"
-            onClick={() => setSheetOpen(true)}
+            disabled={report.isPending}
+            onClick={downloadReport}
           >
             <DownloadIcon />
           </TopAppBarButton>
@@ -236,12 +245,6 @@ function KeuanganPengelola() {
           />
         </TabsContent>
       </TabScreen>
-      <UnduhLaporanSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        months={availableMonths()}
-        month={month ?? new Date()}
-      />
     </Tabs>
   )
 }
@@ -502,12 +505,12 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
             badge={
               <StatusBadge category="pembayaran" status={honorStatus(h)} />
             }
-            trailingText={formatRupiah(
-              Math.max(h.total - honorPaid(h), 0)
-            )}
+            trailingText={formatRupiah(Math.max(h.total - honorPaid(h), 0))}
             chevron
             render={
-              <Link to={`/pengelola/keuangan/honor/${monthParam}/${h.tutorId}`} />
+              <Link
+                to={`/pengelola/keuangan/honor/${monthParam}/${h.tutorId}`}
+              />
             }
           />
         )}

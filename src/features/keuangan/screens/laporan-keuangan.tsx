@@ -33,10 +33,7 @@ import {
 } from "@/features/keuangan/api"
 import type { FinanceSummary } from "@/types/keuangan"
 
-import {
-  PeriodSelect,
-  UnduhLaporanSheet,
-} from "@/features/keuangan/components"
+import { PeriodSelect, useReportDownload } from "@/features/keuangan/components"
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
@@ -45,21 +42,20 @@ import { cn } from "@/lib/styles"
  *
  * Pil periode → kartu Bagian lembaga (estimasi) → Perhitungan (tagihan −
  * honor) → Telusuri rincian (Tagihan siswa, Pembayaran siswa, Honor tutor,
- * Pembayaran honor). Bilah aksi & ikon kanan atas membuka sheet Unduh
- * laporan. Periode tanpa data → kartu "Belum ada data keuangan".
+ * Pembayaran honor). Bilah aksi & ikon kanan atas langsung mengunduh
+ * laporan lengkap (.xlsx) periode yang sedang dilihat (useReportDownload). Periode tanpa data → kartu "Belum ada data keuangan".
  * Bulan disimpan di ?bulan=YYYY-MM.
  *
  * Desktop (Figma "… (Desktop)"): Page header tanpa tautan kembali, pil
  * periode + Unduh Laporan di kanan (Kosong: pil saja). Kolom kiri: Bagian
  * lembaga + Perhitungan; kolom kanan 420px: Telusuri rincian (jarak 40).
- * Sheet unduh tampil sebagai dialog di tengah layar.
  */
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 function LaporanKeuangan() {
   const [params, setParams] = useSearchParams()
   const month = parseMonth(params.get("bulan"))
-  const [sheetOpen, setSheetOpen] = React.useState(false)
+  const report = useReportDownload()
   const navigate = useNavigate()
   const query = useQuery({
     ...financeSummaryQuery(month),
@@ -98,7 +94,8 @@ function LaporanKeuangan() {
           <span className="lg:hidden">
             <TopAppBarButton
               label="Unduh laporan keuangan"
-              onClick={() => setSheetOpen(true)}
+              disabled={report.isPending}
+              onClick={() => data && report.download(data.month)}
             >
               <DownloadIcon />
             </TopAppBarButton>
@@ -107,8 +104,12 @@ function LaporanKeuangan() {
       }
       footer={
         hasData && (
-          <Button size="sm" onClick={() => setSheetOpen(true)}>
-            Unduh Laporan
+          <Button
+            size="sm"
+            disabled={report.isPending}
+            onClick={() => report.download(data.month)}
+          >
+            {report.isPending ? "Menyiapkan…" : "Unduh Laporan"}
           </Button>
         )
       }
@@ -152,15 +153,6 @@ function LaporanKeuangan() {
           )}
           {data.state === "kosong" && <TariffSection />}
         </div>
-      )}
-
-      {hasData && (
-        <UnduhLaporanSheet
-          open={sheetOpen}
-          onOpenChange={setSheetOpen}
-          months={data.months}
-          month={data.month}
-        />
       )}
     </DetailScreen>
   )
@@ -308,10 +300,7 @@ function RincianTable({ rows }: { rows: RincianRow[] }) {
                   to={row.to}
                   className="gap-ns-s inline-flex items-center font-bold text-primary-text-primary hover:underline"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="[&>svg]:size-5"
-                  >
+                  <span aria-hidden="true" className="[&>svg]:size-5">
                     {row.icon}
                   </span>
                   {row.title}
