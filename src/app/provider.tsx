@@ -8,7 +8,6 @@ import { ThemeProvider } from "./theme"
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
-    /* Mode gelap: lihat ./theme.tsx */
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         {children}

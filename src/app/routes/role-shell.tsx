@@ -8,7 +8,6 @@ import type { Role } from "@/types/auth"
 
 import { ROLE_NAV, ROLE_SIDEBAR } from "../navigation"
 
-/* role null = tamu: Component adalah Landing page (tanpa AppShell) */
 export type HomeData = { role: Role | null; Component: React.ComponentType }
 
 export function RoleShell({ role }: { role: Role }) {
@@ -26,9 +25,7 @@ export function RoleShell({ role }: { role: Role }) {
         sidebarItems={[...main, ...(sidebarExtra?.main ?? [])]}
         sidebarUtilityList={utility}
         sidebarGroups={sidebar?.groups}
-        /* Pengelola: semua item utilitas pindah ke footer (di atas Ciutkan sidebar) */
         sidebarFooterNav={sidebar?.utility ?? sidebarExtra?.utility}
-        /* Menu pengguna: Pengaturan (halaman Akun) + Keluar */
         sidebarFooter={
           <SidebarUserMenu logoutDescription={logoutDescription} />
         }

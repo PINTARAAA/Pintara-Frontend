@@ -20,12 +20,6 @@ import type { NavItem, SidebarNavGroup } from "@/components"
 import type { Role } from "@/types/auth"
 export type { Role }
 
-/*
- * Menu tiap peran: `main` + `utility` = bottom navigation mobile dan sidebar
- * desktop, sekaligus sumber route tab. Opsional `sidebarExtra` = menu yang
- * hanya tampil di sidebar desktop (route-nya didaftarkan terpisah), disisipkan
- * di akhir grup masing-masing.
- */
 export const ROLE_NAV: Record<
   Role,
   {
@@ -42,7 +36,6 @@ export const ROLE_NAV: Record<
       { label: "Tagihan", to: "/wali/tagihan", icon: WalletIcon },
     ],
     utility: [{ label: "Akun", to: "/wali/akun", icon: UserIcon }],
-    /* Figma → Sidebar (Wali / Beranda (Desktop)): Riwayat les + Notifikasi */
     sidebarExtra: {
       main: [{ label: "Riwayat les", to: "/wali/riwayat", icon: BookOpenIcon }],
       utility: [{ label: "Notifikasi", to: "/wali/notifikasi", icon: BellIcon }],
@@ -55,7 +48,6 @@ export const ROLE_NAV: Record<
         to: "/",
         icon: HouseIcon,
         end: true,
-        /* T8 · Penawaran Mengajar dibuka dari tugas Beranda */
         activeOn: ["/tutor/penawaran"],
       },
       { label: "Jadwal", to: "/tutor/jadwal", icon: CalendarIcon },
@@ -68,7 +60,6 @@ export const ROLE_NAV: Record<
       },
     ],
     utility: [{ label: "Akun", to: "/tutor/akun", icon: UserIcon }],
-    /* Figma → Sidebar (Tutor / Beranda (Desktop)): Notifikasi di atas Akun */
     sidebarExtra: {
       utility: [
         { label: "Notifikasi", to: "/tutor/notifikasi", icon: BellIcon },
@@ -83,7 +74,6 @@ export const ROLE_NAV: Record<
         to: "/pengelola/pendaftaran",
         icon: UserPlusIcon,
         activeOn: ["/pengelola/konsultasi"],
-        /* Anak pertama sama dengan tujuan induk */
         children: [
           { label: "Pendaftaran", to: "/pengelola/pendaftaran" },
           { label: "Konsultasi", to: "/pengelola/konsultasi" },
@@ -96,12 +86,6 @@ export const ROLE_NAV: Record<
   },
 }
 
-/*
- * Sidebar desktop berkelompok · Figma PINTARA → Components → 04 · Navigation
- * → Sidebar / Pengelola. Menggabungkan bottom nav dan menu "Lainnya" versi
- * mobile ke dalam satu sidebar. Peran tanpa entri memakai ROLE_NAV apa adanya.
- * Bottom navigation mobile tetap memakai ROLE_NAV.
- */
 export const ROLE_SIDEBAR: Partial<
   Record<
     Role,
@@ -132,7 +116,6 @@ export const ROLE_SIDEBAR: Partial<
             label: "Pencocokan",
             to: "/pengelola/les/pencocokan",
             icon: UserSearchIcon,
-            /* Satu alur: antrean siswa → pilih tutor → kirim penawaran */
             children: [
               { label: "Antrean", to: "/pengelola/les/pencocokan" },
               { label: "Penawaran", to: "/pengelola/les/penawaran" },
@@ -142,7 +125,6 @@ export const ROLE_SIDEBAR: Partial<
             label: "Jadwal",
             to: "/pengelola/les/jadwal",
             icon: CalendarIcon,
-            /* Pengajuan berhenti/cuti diputuskan dari halaman Pengajuan Perubahan */
             activeOn: ["/pengelola/pengajuan-berhenti"],
             children: [
               { label: "Jadwal Aktif", to: "/pengelola/les/jadwal", exact: true },
