@@ -25,12 +25,6 @@ import { InitialsAvatar } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 
-/*
- * Potongan layar Profil Tutor / Profil Siswa (P9): kartu identitas (avatar
- * inisial 56px, nama, keterangan, badge status), kartu info (judul + baris
- * label 110px · nilai), menu ⋯ di top app bar, dan tombol Nonaktifkan /
- * Aktifkan kembali beserta dialognya.
- */
 function ProfileHeader({
   name,
   initials,
@@ -41,9 +35,7 @@ function ProfileHeader({
 }: {
   name: string
   initials: string
-  /* Foto profil (temuan #52); kosong = inisial */
   avatarUrl?: string | null
-  /* Pengganti avatar, mis. avatar yang bisa diketuk untuk ganti foto */
   avatarSlot?: React.ReactNode
   caption: React.ReactNode
   status: AccountStatus
@@ -99,7 +91,6 @@ function InfoCard({
   )
 }
 
-/* Menu ⋯ di top app bar profil */
 function ProfileMenu({
   items,
 }: {
@@ -129,11 +120,6 @@ function ProfileMenu({
   )
 }
 
-/*
- * Tombol Nonaktifkan / Aktifkan kembali. Nonaktifkan → konfirmasi →
- * (masih ada jadwal aktif) dialog "… belum bisa dinonaktifkan" dengan aksi
- * Lihat Jadwal — Figma "Data Tutor / Tidak bisa dinonaktifkan".
- */
 function StatusToggle({
   status,
   shortName,
@@ -144,13 +130,9 @@ function StatusToggle({
   onChange,
 }: {
   status: AccountStatus
-  /* Jadwal aktif yang diketahui; > 0 langsung menampilkan dialog gagal */
   activeSchedules: number
-  /* Nama sapaan untuk judul dialog, mis. "Kak Budi" */
   shortName: string
-  /* Query yang di-invalidate setelah status berubah */
   queryKey: readonly unknown[]
-  /* Saran pada dialog gagal, mis. "Pindahkan jadwal ke tutor lain" */
   scheduleHint: string
   deactivateNote: string
   onChange: (status: AccountStatus) => Promise<unknown>

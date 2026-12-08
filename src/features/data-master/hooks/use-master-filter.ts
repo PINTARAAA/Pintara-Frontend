@@ -2,7 +2,6 @@ import { useSearchParams } from "react-router"
 
 import type { AccountStatus, MasterFilter } from "@/types/data-master"
 
-/* Filter daftar Data Tutor / Data Siswa di ?q=…&mapel=…&lokasi=…&status=… */
 export const ALL = "semua"
 
 export type MasterFilterKey = "q" | "mapel" | "lokasi" | "status"
@@ -20,7 +19,6 @@ export function useMasterFilter() {
         : undefined,
   }
 
-  /* Satu atau beberapa kunci sekaligus, mis. dari Filter sheet */
   const update = (patch: Partial<Record<MasterFilterKey, string>>) => {
     const next = new URLSearchParams(params)
     for (const [key, value] of Object.entries(patch)) {

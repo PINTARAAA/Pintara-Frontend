@@ -16,13 +16,6 @@ import {
   StatusToggle,
 } from "@/features/data-master/components"
 
-/*
- * P9 · Profil Siswa · Figma "Data Siswa / Profil".
- *
- * Identitas (kelas · sekolah, status) → Data siswa (alamat les, mapel,
- * kebutuhan belajar) → Wali & akun → Les aktif (mapel · hari, jam · tutor).
- * Bilah aksi: Nonaktifkan (ditolak bila masih ada les aktif) · Ubah Profil.
- */
 function ProfilSiswa() {
   const { studentId = "" } = useParams()
   const navigate = useNavigate()
@@ -67,7 +60,6 @@ function ProfilSiswa() {
             />
             <Button
               nativeButton={false}
-              /* SEMENTARA: layar Ubah Profil Siswa belum ada di Figma */
               render={<Link to={`/pengelola/siswa/${student.id}/ubah`} />}
             >
               Ubah Profil
@@ -105,7 +97,6 @@ function ProfilSiswa() {
             caption={`Kelas ${student.grade} · ${student.school}`}
             status={student.status}
           />
-          {/* Desktop (Figma "Data Siswa / Profil (Desktop)"): 3 kolom */}
           <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2 xl:grid-cols-3">
             <InfoCard
               title="Data siswa"

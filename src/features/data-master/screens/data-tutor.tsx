@@ -18,20 +18,6 @@ import { useMasterFilter } from "@/features/data-master/hooks"
 import type { TutorRow } from "@/types/data-master"
 import { cn } from "@/lib/styles"
 
-/*
- * P9 · Data Tutor · Figma "Data Tutor / Daftar".
- *
- * Toolbar Data Table: cari nama + filter (mata pelajaran · lokasi · status)
- * dalam sheet → tabel (desktop) / daftar kartu (mobile) dengan paginasi.
- * Tombol + → Tambah Tutor.
- *
- * Filter & pencarian diproses server (query BE). Paginasi & sorting masih di
- * klien karena `GET /pengelola/tutor` mengembalikan array penuh; saat BE
- * menambah page/limit/sort, cukup hapus `manualPagination`/`manualSorting`.
- *
- * Desktop (Figma "Data Tutor / Daftar (Desktop)"): Page header tanpa
- * tautan kembali dengan tombol Tambah Tutor.
- */
 const tutorColumn = createDataTableColumnHelper<TutorRow>()
 
 const columns = tutorColumn.columns([
@@ -74,7 +60,6 @@ const columns = tutorColumn.columns([
   }),
 ])
 
-/* Nilai filter dipetakan ke URL lewat useMasterFilter */
 const toFilterPatch = (values: FilterValues) => {
   const str = (v: FilterValues[string]) => (typeof v === "string" ? v : "")
   return {

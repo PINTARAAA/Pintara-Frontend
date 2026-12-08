@@ -23,19 +23,6 @@ import {
 } from "@/features/data-master/components"
 import { formatRupiah } from "@/lib/format"
 
-/*
- * P9 · Profil Tutor · Figma "Data Tutor / Profil" dan "Tidak bisa
- * dinonaktifkan".
- *
- * Identitas (foto yang bisa diganti pengelola, temuan #52; sejak, siswa
- * aktif, status) → Kontak → Kualifikasi →
- * Ketersediaan & lokasi → Honor. Bilah aksi: Nonaktifkan (ditolak bila
- * masih ada jadwal aktif) · Ubah Profil.
- *
- * Desktop (Figma "Data Tutor / Profil (Desktop)" dan "Tidak bisa
- * dinonaktifkan (Desktop)"): Page header "← Data Tutor" dengan tombol di
- * kanan; identitas selebar konten, empat kartu info dalam grid 2 kolom.
- */
 const shortName = (name: string) => name.split(" ").slice(0, 2).join(" ")
 
 function ProfilTutor() {
@@ -136,7 +123,6 @@ function ProfilTutor() {
             caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })} · ${tutor.activeStudents} siswa aktif`}
             status={tutor.status}
           />
-          {/* Desktop: kartu info dalam grid 2 kolom, jarak 24 */}
           <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2">
             <InfoCard
               title="Kontak"

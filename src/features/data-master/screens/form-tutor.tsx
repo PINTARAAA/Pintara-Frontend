@@ -42,14 +42,6 @@ import { FormGroup } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatPhone, formatRupiah } from "@/lib/format"
 
-/*
- * P9 · Tambah Tutor / Ubah Profil Tutor · Figma "Data Tutor / Tambah tutor".
- *
- * Identitas (nama, WhatsApp, email) → Kualifikasi (pendidikan, mapel,
- * jenjang) → Ketersediaan & lokasi (hari, jam mulai–selesai, alamat) →
- * Honor (tarif per sesi). Mode ubah (/tutor/:id/ubah) memakai formulir yang
- * sama dengan isian profil saat ini.
- */
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 
 const toForm = (t: Tutor): TutorFormInput => ({
@@ -124,7 +116,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
       void queryClient.invalidateQueries({ queryKey: ["data-master", "tutor"] })
       if (tutor) toast.success("Profil tutor diperbarui")
       else showCredentialToast("Tutor ditambahkan", saved.credentialDelivery, navigate)
-      /* Ubah → kembali ke profil; Tambah → ganti formulir dengan profil baru */
       if (tutor) goBack()
       else navigate(`/pengelola/tutor/${saved.id}`, { replace: true })
     },
@@ -137,7 +128,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
         )
       } else {
         toast.error("Tutor gagal disimpan", {
-          /* Pesan BE tidak selalu diakhiri titik */
           description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
         })
       }
@@ -156,7 +146,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Figma: Batal hanya ada di desktop */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -181,10 +170,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
           e.preventDefault()
           void submit()
         }}
-        /*
-         * Desktop (Figma "Data Tutor / Tambah tutor (Desktop)"): dua kolom,
-         * Identitas + Kualifikasi di kiri, Ketersediaan + Honor di kanan
-         */
         className="gap-ns-2xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12"
       >
         <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
@@ -407,7 +392,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
   )
 }
 
-/* Judul bagian formulir (Body/Bold) dengan isian berjarak 16 */
 function Section({
   title,
   children,
@@ -425,7 +409,6 @@ function Section({
   )
 }
 
-/* Grup checkbox 2 kolom (mapel, jenjang, hari) */
 function CheckboxGroup({
   control,
   name,
@@ -449,7 +432,6 @@ function CheckboxGroup({
         control={control}
         name={name}
         render={({ field }) => (
-          /* Mobile: 2 kolom, baris 48px; desktop: satu baris berjajar */
           <div className="gap-x-ns-l lg:gap-x-ns-2xl grid grid-cols-2 *:min-h-12 lg:flex lg:flex-wrap lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
