@@ -126,7 +126,7 @@ function AttachmentThumbnail({
       className={cn(
         "flex flex-col gap-ns-2xs",
         THUMB_SIZE[size].figure,
-        className,
+        className
       )}
     >
       {src && kind === "image" ? (

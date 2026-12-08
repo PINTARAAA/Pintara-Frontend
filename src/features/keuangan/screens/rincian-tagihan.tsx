@@ -89,7 +89,7 @@ function Row({
             "text-subtitle shrink-0 font-bold",
             muted
               ? "text-grayscale-text-caption line-through"
-              : "text-grayscale-text-title",
+              : "text-grayscale-text-title"
           )}
         >
           {value}
@@ -229,7 +229,7 @@ function RincianTagihan() {
                   {bill.payments
                     .slice()
                     .sort(
-                      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+                      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
                     )
                     .map((p) => {
                       const proof = proofOf(p)
