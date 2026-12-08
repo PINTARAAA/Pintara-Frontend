@@ -16,14 +16,6 @@ import { login, LoginError } from "@/features/auth/api"
 import { loginSchema, type LoginInput } from "@/features/auth/schemas"
 import type { AuthUser, LoginErrorCode, LoginNotice } from "@/types/auth"
 
-/*
- * Form masuk · Figma PINTARA → UI Screen → Umum → 00 · Autentikasi
- *
- * State yang didukung (sama dengan frame Figma):
- *   Default · Error - Field kosong · Error - Kredensial salah ·
- *   Error - Akun nonaktif · Info - Sesi berakhir · Info - Berhasil keluar
- * Banner tampil di antara judul halaman dan isian.
- */
 const BANNERS = {
   invalid_credentials: {
     status: "error",
@@ -58,7 +50,6 @@ function LoginForm({
   notice,
   onSuccess,
 }: {
-  /* Pesan informasi dari halaman sebelumnya (sesi berakhir / keluar) */
   notice?: LoginNotice
   onSuccess: (user: AuthUser) => void
 }) {
