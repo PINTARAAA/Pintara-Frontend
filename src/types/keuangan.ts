@@ -123,6 +123,8 @@ export type BillPayment = {
   status: "menunggu" | "berhasil" | "kedaluwarsa" | "gagal"
   createdAt: Date
   manual?: { proof?: { name: string; size: number; url?: string } }
+  /* Bukti pembayaran manual yang tersimpan (url bisa relatif ke BE) */
+  proof?: { name: string; url: string }
   /* Field gateway (opsional; tidak ada pada transaksi lama/manual) */
   source?: "aplikasi" | "pengelola"
   provider?: "mock" | "midtrans"

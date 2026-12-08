@@ -6,19 +6,17 @@ import { Link, useNavigate, useParams } from "react-router"
 
 import {
   AlertBanner,
-  Link as TextLink,
+  AttachmentPreview,
+  Badge,
   DetailScreen,
   StatusBadge,
   Button,
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   DataState,
   toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import {
   isNotFoundError,
   paymentResultQuery,
@@ -32,7 +30,7 @@ import {
   isFundsCapturedFailure,
 } from "@/features/tagihan/lib"
 import { formatRupiah } from "@/lib/format"
-import { cn } from "@/lib/styles"
+import type { StatusTone } from "@/lib/constants/status"
 import type { Bill, Payment } from "@/types/tagihan"
 
 /*
@@ -40,16 +38,18 @@ import type { Bill, Payment } from "@/types/tagihan"
  * Data dari GET /wali/pembayaran/:trxId ({ payment, bill }).
  *
  * Kartu ringkas (nominal, status transaksi, waktu bayar) → "Rincian
- * Transaksi" (nomor, waktu, metode, [dicatat oleh], [bukti]) → "Tagihan"
- * (periode, invoice · siswa, total, [sisa setelah transaksi], status
- * tagihan sekarang). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
+ * Transaksi" (nomor, metode, [dicatat oleh], [thumbnail bukti]) →
+ * "Tagihan" (periode + badge status, invoice · siswa, total, [sisa setelah
+ * transaksi], sisa saat ini). Bilah aksi: Lihat Tagihan · [Unduh Kuitansi] (hanya
  * transaksi berhasil). Kuitansi PDF dibuat di FE (lib/receipt-pdf.ts) dari
  * data layar ini, bukan dari GET /wali/pembayaran/:trxId/kuitansi.
  *
  * Field bertanda [ ] tampil bila dikirim BE (temuan #54).
  *
- * Desktop: Page header (kembali "Tagihan") dengan tombol di kanan; kartu
- * ringkas selebar konten, lalu dua kartu berdampingan.
+ * Versi padat: satu kartu (nominal + status + waktu, lalu bagian Rincian
+ * transaksi dan Tagihan dipisah garis), lebar desktop default 768px. Waktu
+ * hanya di kepala kartu; "Sisa setelah transaksi ini" hanya untuk transaksi
+ * berhasil. Desktop: Page header (kembali "Tagihan") dengan tombol di kanan.
  */
 const RIWAYAT = "/wali/tagihan?tab=riwayat"
 
@@ -76,7 +76,6 @@ function DetailPembayaran() {
       desktopHeader="page"
       backLabel="Tagihan"
       backTo={RIWAYAT}
-      desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"
       footer={
@@ -91,17 +90,17 @@ function DetailPembayaran() {
             </Button>
             {result.payment.status === "menunggu" &&
               remainingOf(result.bill) > 0 && (
-              <Button
-                nativeButton={false}
-                render={
-                  <Link
-                    to={`/wali/tagihan/${result.bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`}
-                  />
-                }
-              >
-                Lanjutkan Pembayaran
-              </Button>
-            )}
+                <Button
+                  nativeButton={false}
+                  render={
+                    <Link
+                      to={`/wali/tagihan/${result.bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`}
+                    />
+                  }
+                >
+                  Lanjutkan Pembayaran
+                </Button>
+              )}
             {result.payment.status === "berhasil" && (
               <Button
                 disabled={receipt.isPending}
@@ -145,57 +144,53 @@ function DetailPembayaran() {
               description={`Pembayaran ${formatRupiah(result.payment.amount)} ini tidak diterapkan ke tagihan karena tagihan sudah dibayar sebelumnya. Hubungi pengelola LBB dan sebutkan ID transaksi ${result.payment.number ?? result.payment.id} untuk pengembalian dana.`}
             />
           )}
-          <SummaryCard payment={result.payment} />
-          <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
-            <TransactionCard payment={result.payment} />
-            <BillCard payment={result.payment} bill={result.bill} />
-          </div>
+          <Card size="compact" className="gap-ns-l">
+            <PaymentHeader payment={result.payment} />
+            <CardSectionDivider />
+            <TransactionSection payment={result.payment} />
+            <CardSectionDivider />
+            <BillSection payment={result.payment} bill={result.bill} />
+          </Card>
         </>
       ) : null}
     </DetailScreen>
   )
 }
 
-function SummaryCard({ payment }: { payment: Payment }) {
-  const status = PAYMENT_STATUS[payment.status]
+/* Warna badge status transaksi (label dari PAYMENT_STATUS) */
+const PAYMENT_TONE: Record<Payment["status"], StatusTone> = {
+  berhasil: "success",
+  menunggu: "warning",
+  gagal: "error",
+  kedaluwarsa: "neutral",
+}
+
+function PaymentHeader({ payment }: { payment: Payment }) {
   return (
-    <section
-      aria-label="Ringkasan pembayaran"
-      className="flex flex-col gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
-    >
+    <div className="flex flex-col gap-ns-2xs leading-normal">
       <div className="flex items-start justify-between gap-ns-m">
         <p className="text-h3 font-bold text-grayscale-text-title">
           {formatRupiah(payment.amount)}
         </p>
-        <span
-          className={cn(
-            "text-subtitle font-bold whitespace-nowrap",
-            status.className
-          )}
-        >
-          {status.label}
-        </span>
+        <Badge tone={PAYMENT_TONE[payment.status]} className="shrink-0">
+          {PAYMENT_STATUS[payment.status].label}
+        </Badge>
       </div>
       <p className="text-caption text-grayscale-text-caption">
         {formatDateTime(payment.paidAt ?? payment.createdAt)}
       </p>
-    </section>
+    </div>
   )
 }
 
-function TransactionCard({ payment }: { payment: Payment }) {
+function TransactionSection({ payment }: { payment: Payment }) {
   return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>Rincian Transaksi</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="flex flex-col gap-ns-m">
+    <CardSection title="Rincian transaksi">
+      {/* Desktop: bukti di kolom kanan, sejajar baris rincian */}
+      <div className="flex flex-col gap-ns-m lg:flex-row lg:items-start lg:gap-ns-2xl">
+        <dl className="flex min-w-0 flex-col gap-ns-s lg:flex-1">
           <SummaryRow label="Nomor transaksi" align="between">
             <span className="break-all">{payment.number ?? payment.id}</span>
-          </SummaryRow>
-          <SummaryRow label="Waktu" align="between">
-            {formatDateTime(payment.paidAt ?? payment.createdAt)}
           </SummaryRow>
           <SummaryRow label="Metode" align="between">
             {payment.method}
@@ -207,57 +202,46 @@ function TransactionCard({ payment }: { payment: Payment }) {
                 : "Pembayaran di aplikasi"}
             </SummaryRow>
           )}
-          {payment.proof && (
-            <SummaryRow label="Bukti" align="between">
-              <TextLink
-                size="sm"
-                className="break-all"
-                render={
-                  <a
-                    href={payment.proof.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                {payment.proof.name || "Lihat bukti"}
-              </TextLink>
-            </SummaryRow>
-          )}
         </dl>
-      </CardContent>
-    </Card>
+        {payment.proof && (
+          <div className="flex shrink-0 flex-col gap-ns-2xs">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
+              Bukti pembayaran
+            </p>
+            <AttachmentPreview
+              variant="thumbnail"
+              thumbnailSize="large"
+              name={payment.proof.name || "Bukti pembayaran"}
+              src={payment.proof.url}
+            />
+          </div>
+        )}
+      </div>
+    </CardSection>
   )
 }
 
-function BillCard({ payment, bill }: { payment: Payment; bill: Bill }) {
+function BillSection({ payment, bill }: { payment: Payment; bill: Bill }) {
   return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>Tagihan {formatPeriod(bill.period)}</CardTitle>
-        <CardDescription>
-          {bill.number} · {payment.studentName ?? bill.studentName}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Total tagihan" align="between">
-            {formatRupiah(bill.total)}
+    <CardSection
+      title={`Tagihan ${formatPeriod(bill.period)}`}
+      description={`${bill.number} · ${payment.studentName ?? bill.studentName}`}
+      aside={<StatusBadge category="pembayaran" status={statusOf(bill)} />}
+    >
+      <dl className="flex flex-col gap-ns-s">
+        <SummaryRow label="Total tagihan" align="between">
+          {formatRupiah(bill.total)}
+        </SummaryRow>
+        {payment.status === "berhasil" && payment.balanceAfter != null && (
+          <SummaryRow label="Sisa setelah transaksi ini" align="between">
+            {formatRupiah(payment.balanceAfter)}
           </SummaryRow>
-          {payment.balanceAfter != null && (
-            <SummaryRow label="Sisa setelah transaksi ini" align="between">
-              {formatRupiah(payment.balanceAfter)}
-            </SummaryRow>
-          )}
-          <SummaryRow label="Sisa saat ini" align="between">
-            {formatRupiah(remainingOf(bill))}
-          </SummaryRow>
-          <SummaryRow label="Status tagihan" align="between">
-            <StatusBadge category="pembayaran" status={statusOf(bill)} />
-          </SummaryRow>
-        </dl>
-      </CardContent>
-    </Card>
+        )}
+        <SummaryRow label="Sisa saat ini" align="between">
+          {formatRupiah(remainingOf(bill))}
+        </SummaryRow>
+      </dl>
+    </CardSection>
   )
 }
 

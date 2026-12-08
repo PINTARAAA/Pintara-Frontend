@@ -5,9 +5,6 @@ import {
   DetailScreen,
   StatusBadge,
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
   CardTitle,
   DataState,
 } from "@/components"
@@ -17,7 +14,12 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
-import { BillBreakdown, PayButton } from "@/features/tagihan/components"
+import {
+  BillBreakdown,
+  CardSection,
+  CardSectionDivider,
+  PayButton,
+} from "@/features/tagihan/components"
 import { formatDue, formatPeriod } from "@/features/tagihan/lib"
 import { formatRupiah, formatDate } from "@/lib/format"
 import type { Bill } from "@/types/tagihan"
@@ -27,9 +29,10 @@ import type { Bill } from "@/types/tagihan"
  * badge, sisa H4, jatuh tempo) dan kartu "Rincian Biaya". Bilah aksi
  * "Bayar Rp…" selama belum lunas.
  *
- * Desktop (≥ lg, frame "Detail (Desktop)"): Page header (kembali "Tagihan",
- * judul "Detail Tagihan") dengan tombol Bayar di kanan; dua kartu
- * berdampingan (gap 24, sama tinggi).
+ * Versi padat: satu kartu (judul + badge, no. invoice · siswa, sisa H4 +
+ * jatuh tempo, lalu bagian Rincian biaya dipisah garis), lebar desktop
+ * default 768px. Desktop: Page header (kembali "Tagihan", judul "Detail
+ * Tagihan") dengan tombol Bayar di kanan.
  */
 function DetailTagihan() {
   const { billId = "" } = useParams()
@@ -44,13 +47,9 @@ function DetailTagihan() {
       desktopHeader="page"
       backLabel="Tagihan"
       backTo="/wali/tagihan"
-      desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"
-      footer={
-        bill &&
-        remaining > 0 && <PayButton bill={bill} />
-      }
+      footer={bill && remaining > 0 && <PayButton bill={bill} />}
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat tagihan…" />
@@ -74,10 +73,7 @@ function DetailTagihan() {
           />
         )
       ) : bill ? (
-        <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
-          <BillCard bill={bill} />
-          <CostBreakdown bill={bill} />
-        </div>
+        <BillCard bill={bill} />
       ) : null}
     </DetailScreen>
   )
@@ -86,41 +82,40 @@ function DetailTagihan() {
 function BillCard({ bill }: { bill: Bill }) {
   const remaining = remainingOf(bill)
   return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>Tagihan {formatPeriod(bill.period)}</CardTitle>
-        <CardDescription>
-          {bill.number} · {bill.studentName}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <StatusBadge category="pembayaran" status={statusOf(bill)} />
-        <p className="text-h4 font-bold text-grayscale-text-title">
-          {formatRupiah(remaining > 0 ? remaining : bill.total)}
-        </p>
-        <p className="text-caption text-grayscale-text-caption">
-          {remaining > 0
-            ? formatDue(bill, "long")
-            : `Lunas · jatuh tempo ${formatDate(bill.dueDate)}`}
-        </p>
-      </CardContent>
-    </Card>
-  )
-}
+    <Card size="compact" className="gap-ns-l">
+      <div className="flex flex-col gap-ns-s leading-normal">
+        <div className="flex items-start justify-between gap-ns-m">
+          <div className="flex min-w-0 flex-col gap-ns-3xs">
+            <CardTitle>Tagihan {formatPeriod(bill.period)}</CardTitle>
+            <p className="text-caption text-grayscale-text-caption">
+              {bill.number} · {bill.studentName}
+            </p>
+          </div>
+          <div className="shrink-0">
+            <StatusBadge category="pembayaran" status={statusOf(bill)} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-ns-3xs">
+          <p className="text-h4 font-bold text-grayscale-text-title">
+            {formatRupiah(remaining > 0 ? remaining : bill.total)}
+          </p>
+          <p className="text-caption text-grayscale-text-caption">
+            {remaining > 0
+              ? formatDue(bill, "long")
+              : `Lunas · jatuh tempo ${formatDate(bill.dueDate)}`}
+          </p>
+        </div>
+      </div>
 
-/* "Rincian Biaya": item per mapel, garis pemisah, total, dibayar, sisa */
-function CostBreakdown({ bill }: { bill: Bill }) {
-  return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>Rincian Biaya</CardTitle>
-        <CardDescription>
-          Dihitung dari sesi yang terjadwal pada periode ini.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <BillBreakdown bill={bill} showRemaining />
-      </CardContent>
+      <CardSectionDivider />
+
+      {/* "Rincian biaya": item per mapel, garis pemisah, total, dibayar, sisa */}
+      <CardSection
+        title="Rincian biaya"
+        description="Dihitung dari sesi yang terjadwal pada periode ini."
+      >
+        <BillBreakdown bill={bill} showRemaining className="gap-ns-s" />
+      </CardSection>
     </Card>
   )
 }
