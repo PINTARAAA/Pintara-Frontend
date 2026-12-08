@@ -31,20 +31,6 @@ import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration, RejectReason } from "@/types/verifikasi"
 import { rejectionTemplate } from "@/features/verifikasi/lib"
 
-/*
- * P2 · Tolak Pendaftaran · Figma "Verifikasi Pendaftaran / Tolak"
- *
- * Ringkasan pendaftar (latar Grayscale/Surface/subtitle) → Alasan penolakan
- * (Radio, wajib) → Pesan untuk wali (Textarea wajib, maks. 500; terisi
- * templat sesuai alasan dan boleh diubah). Bilah aksi: Batal · Tolak
- * Pendaftaran (Destructive). Setelah terkirim kembali ke detail + toast.
- * Juga dipakai dari P3 ("Tolak pendaftaran" bila tutor belum tersedia);
- * ?alasan=… memilih alasan awal beserta templat pesannya.
- *
- * Desktop (Figma "… / Tolak (Desktop)"): Page header "← Detail Pendaftaran",
- * formulir selebar 720px, alasan dalam dua kolom, tombol rata kanan di
- * bawah garis pemisah.
- */
 const MESSAGE_MAX = 500
 const REASON_VALUES = REJECT_REASONS.map((r) => r.value) as [
   RejectReason,
@@ -131,7 +117,6 @@ function RejectFormScreen({
   const message = useWatch({ control: form.control, name: "message" }) ?? ""
   const detailPath = `/pengelola/pendaftaran/${registration.id}`
 
-  /* Ganti alasan → isi templat, kecuali pesan sudah diubah sendiri */
   const changeReason = (
     next: RejectReason,
     previous: RejectReason | undefined
@@ -240,7 +225,6 @@ function RejectFormScreen({
                   field.onChange(v)
                 }}
                 onBlur={field.onBlur}
-                /* Mobile: tiap baris 48px; desktop: dua kolom, baris 32px */
                 className="gap-0 *:min-h-12 lg:grid-cols-2 lg:gap-x-ns-2xl lg:*:min-h-8"
               >
                 {REJECT_REASONS.map((r) => (

@@ -10,51 +10,24 @@ import type {
   RejectInput,
 } from "@/types/verifikasi"
 
-/*
- * Verifikasi Pendaftaran (pengelola) · Figma PINTARA → UI Screen →
- * Pengelola LBB → P2 · Verifikasi Pendaftaran
- *
- * Daftar, detail, verifikasi, dan tolak sudah memakai BE (`/pengelola/pendaftaran`).
- * Bagian mock di bawah masih dibaca modul jadwal-les sampai branch
- * integrasinya.
- */
-
-/*
- * Bisa ditolak: masih menunggu verifikasi, atau sudah terverifikasi tetapi
- * belum ada tutor yang cocok (alternatif "Tolak pendaftaran" di P3).
- */
 export const canReject = (r: PengelolaRegistration) =>
   r.status === "menunggu_verifikasi" ||
   (r.status === "terverifikasi" && !r.match)
 
-/* Antre pencocokan: terverifikasi dan belum punya tutor */
 export const needsTutor = (r: PengelolaRegistration) =>
   r.status === "terverifikasi" && !r.match
 
-/* "Kelas 11 SMA" */
 export const gradeLabel = (s: PengelolaRegistration["student"]) =>
   `Kelas ${s.grade} ${s.level}`
-
-/* ---------- Error ---------- */
 
 export const isNotFoundError = (error: unknown) =>
   (isApiError(error) && error.code === "not_found") ||
   error instanceof NotFoundError
 
-/* 409 already_processed: sudah diverifikasi/ditolak (mis. oleh pengelola lain) */
 export const isAlreadyProcessedError = (error: unknown) =>
   (isApiError(error) && error.serverCode === "already_processed") ||
   error instanceof AlreadyProcessedError
 
-/* ---------- Daftar ---------- */
-
-/*
- * `status` kosong = semua status dalam satu daftar (tabel Pendaftaran).
- * Butuh dukungan BE: tanpa `status`, `GET /pengelola/pendaftaran`
- * mengembalikan semua pendaftaran (lihat .docs/backend-pendaftaran-semua-status.md).
- * Bila BE belum diperbarui, `status` wajib diisi dan `undefined` akan
- * dikembalikan sebagai "menunggu_verifikasi" oleh BE.
- */
 export async function getRegistrations(filter: {
   status?: RegistrationStatus
   query?: string
@@ -90,8 +63,6 @@ export const registrationsQuery = (filter: {
     queryFn: () => getRegistrations(filter),
   })
 
-/* ---------- Detail ---------- */
-
 export async function getRegistration(
   id: string
 ): Promise<PengelolaRegistration> {
@@ -107,9 +78,6 @@ export const registrationQuery = (id: string) =>
     queryFn: () => getRegistration(id),
   })
 
-/* ---------- Aksi ---------- */
-
-/* Verifikasi: BE membuat data siswa dan mengirim notifikasi ke wali */
 export async function verifyRegistration(
   id: string
 ): Promise<PengelolaRegistration> {
@@ -119,10 +87,6 @@ export async function verifyRegistration(
   return data
 }
 
-/*
- * Perbaiki data sebelum verifikasi. 409 already_processed bila pendaftaran
- * sudah diverifikasi/ditolak (data terkunci). `grade` seperti "7 SMP".
- */
 export async function updateRegistration(
   id: string,
   input: RegistrationEditInput
@@ -157,8 +121,6 @@ export async function rejectRegistration(
   )
   return data
 }
-
-/* ---------- Mock sementara (dibaca modul jadwal-les) ---------- */
 
 export class NotFoundError extends Error {
   constructor() {

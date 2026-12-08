@@ -34,15 +34,6 @@ import { applyFieldErrors, getErrorMessage, isApiError } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
-/*
- * P2 · Perbaiki Data Pendaftaran · PUT /pengelola/pendaftaran/:id
- *
- * Dibuka dari menu ⋯ "Perbaiki data" di Detail Pendaftaran, hanya selama
- * pendaftaran menunggu verifikasi. Isiannya sama dengan formulir pendaftaran
- * wali (W2) dalam satu halaman: Data Wali (+ sapaan) & Siswa → Kebutuhan
- * Belajar → Jadwal Belajar. Setelah diverifikasi/ditolak data terkunci
- * (409 already_processed).
- */
 const LIST = "/pengelola/pendaftaran"
 
 const SALUTATION_SELECT_OPTIONS = SALUTATION_OPTIONS.map((value) => ({
@@ -160,7 +151,6 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
         return
       }
       toast.error("Perubahan gagal disimpan", {
-        /* Pesan BE tidak selalu diakhiri titik */
         description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
       })
     },
@@ -180,7 +170,6 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Batal hanya di desktop, seperti formulir pengelola lainnya */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -212,7 +201,6 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
           <StepDataSiswa
             parentDescription="Sesuai isian wali saat mendaftar."
             parentExtra={
-              /* Desktop: setengah lebar, sejajar kolom Nama wali */
               <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
                 <Field>
                   <FieldLabel htmlFor="parentSalutation" required>

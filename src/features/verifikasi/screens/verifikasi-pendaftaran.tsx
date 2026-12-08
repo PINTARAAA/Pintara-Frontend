@@ -22,19 +22,6 @@ import type {
 } from "@/types/verifikasi"
 import { cn } from "@/lib/styles"
 
-/*
- * P2 · Verifikasi Pendaftaran (submenu Pendaftaran) · Figma "Verifikasi
- * Pendaftaran / Daftar".
- *
- * Satu tabel semua status (kolom Status), bukan tab status. Toolbar Data
- * Table: cari nama siswa/wali + filter Status · Jenjang dalam sheet.
- * Status tetap bisa difilter karena BE mengembalikan semua pendaftaran bila
- * `status` tidak dikirim (lihat .docs/backend-pendaftaran-semua-status.md).
- * Ketuk baris → detail verifikasi.
- *
- * Desktop (Figma "… / Daftar (Desktop)"): Page header "Pendaftaran" tanpa
- * tautan kembali; submenu Pendaftaran · Konsultasi ada di sidebar.
- */
 const STATUS_OPTIONS: { value: RegistrationStatus; label: string }[] = [
   { value: "menunggu_verifikasi", label: "Menunggu" },
   { value: "terverifikasi", label: "Terverifikasi" },
@@ -110,7 +97,6 @@ const toFilterPatch = (values: FilterValues) => {
   }
 }
 
-/* Ringkasan satu baris untuk kartu mobile */
 function describe(r: PengelolaRegistration) {
   const when =
     r.status === "terverifikasi" && r.verifiedAt
@@ -134,7 +120,6 @@ function VerifikasiPendaftaran() {
     placeholderData: keepPreviousData,
   })
 
-  /* Filter status diterapkan di klien: daftar memuat semua status */
   const rows = (list.data?.items ?? []).filter(
     (r) => !filter.status || r.status === filter.status
   )
