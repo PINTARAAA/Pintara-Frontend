@@ -21,6 +21,7 @@ import {
   pendingGatewayPayment,
   studentBillQuery,
 } from "@/features/keuangan/api"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { channelLabel } from "@/features/tagihan/lib"
 import type { BillPayment } from "@/types/keuangan"
 import { formatRupiah, formatDayMonth } from "@/lib/format"
@@ -104,18 +105,6 @@ function TotalRow({ label, value }: { label: string; value: number }) {
         </span>
       </div>
     </>
-  )
-}
-
-function Divider() {
-  return <div aria-hidden="true" className="bg-grayscale-border-default h-px" />
-}
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="text-caption text-grayscale-text-subtitle leading-normal font-bold">
-      {children}
-    </h3>
   )
 }
 
@@ -203,10 +192,9 @@ function RincianTagihan() {
               </p>
             </div>
 
-            <Divider />
+            <CardSectionDivider />
 
-            <section className="gap-ns-s flex flex-col">
-              <SectionTitle>Perhitungan tagihan</SectionTitle>
+            <CardSection title="Perhitungan tagihan">
               <dl className="gap-ns-s flex flex-col">
                 {bill.items.map((item) => (
                   <Row
@@ -217,12 +205,11 @@ function RincianTagihan() {
                 ))}
               </dl>
               <TotalRow label="Total tagihan" value={billTotal(bill)} />
-            </section>
+            </CardSection>
 
-            <Divider />
+            <CardSectionDivider />
 
-            <section className="gap-ns-s flex flex-col">
-              <SectionTitle>Pembayaran</SectionTitle>
+            <CardSection title="Pembayaran">
               {bill.payments.length > 0 ? (
                 <dl className="gap-ns-s flex flex-col">
                   {bill.payments
@@ -245,7 +232,7 @@ function RincianTagihan() {
                 </p>
               )}
               <TotalRow label="Sisa tagihan" value={billRemaining(bill)} />
-            </section>
+            </CardSection>
           </Card>
         </>
       ) : null}

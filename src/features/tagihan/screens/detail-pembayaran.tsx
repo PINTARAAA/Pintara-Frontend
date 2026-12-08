@@ -11,14 +11,11 @@ import {
   StatusBadge,
   Button,
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   DataState,
   toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import {
   isNotFoundError,
   paymentResultQuery,
@@ -48,8 +45,10 @@ import type { Bill, Payment } from "@/types/tagihan"
  *
  * Field bertanda [ ] tampil bila dikirim BE (temuan #54).
  *
- * Desktop: Page header (kembali "Tagihan") dengan tombol di kanan; kartu
- * ringkas selebar konten, lalu dua kartu berdampingan.
+ * Versi padat: satu kartu (nominal + status + waktu, lalu bagian Rincian
+ * transaksi dan Tagihan dipisah garis), lebar desktop default 768px. Waktu
+ * hanya di kepala kartu; "Sisa setelah transaksi ini" hanya untuk transaksi
+ * berhasil. Desktop: Page header (kembali "Tagihan") dengan tombol di kanan.
  */
 const RIWAYAT = "/wali/tagihan?tab=riwayat"
 
@@ -76,7 +75,6 @@ function DetailPembayaran() {
       desktopHeader="page"
       backLabel="Tagihan"
       backTo={RIWAYAT}
-      desktopWidth="wide"
       desktopActions="header"
       className="lg:pt-ns-3xl"
       footer={
@@ -91,17 +89,17 @@ function DetailPembayaran() {
             </Button>
             {result.payment.status === "menunggu" &&
               remainingOf(result.bill) > 0 && (
-              <Button
-                nativeButton={false}
-                render={
-                  <Link
-                    to={`/wali/tagihan/${result.bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`}
-                  />
-                }
-              >
-                Lanjutkan Pembayaran
-              </Button>
-            )}
+                <Button
+                  nativeButton={false}
+                  render={
+                    <Link
+                      to={`/wali/tagihan/${result.bill.id}/bayar?trx=${encodeURIComponent(result.payment.id)}`}
+                    />
+                  }
+                >
+                  Lanjutkan Pembayaran
+                </Button>
+              )}
             {result.payment.status === "berhasil" && (
               <Button
                 disabled={receipt.isPending}
@@ -145,24 +143,23 @@ function DetailPembayaran() {
               description={`Pembayaran ${formatRupiah(result.payment.amount)} ini tidak diterapkan ke tagihan karena tagihan sudah dibayar sebelumnya. Hubungi pengelola LBB dan sebutkan ID transaksi ${result.payment.number ?? result.payment.id} untuk pengembalian dana.`}
             />
           )}
-          <SummaryCard payment={result.payment} />
-          <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
-            <TransactionCard payment={result.payment} />
-            <BillCard payment={result.payment} bill={result.bill} />
-          </div>
+          <Card size="compact" className="gap-ns-l">
+            <PaymentHeader payment={result.payment} />
+            <CardSectionDivider />
+            <TransactionSection payment={result.payment} />
+            <CardSectionDivider />
+            <BillSection payment={result.payment} bill={result.bill} />
+          </Card>
         </>
       ) : null}
     </DetailScreen>
   )
 }
 
-function SummaryCard({ payment }: { payment: Payment }) {
+function PaymentHeader({ payment }: { payment: Payment }) {
   const status = PAYMENT_STATUS[payment.status]
   return (
-    <section
-      aria-label="Ringkasan pembayaran"
-      className="flex flex-col gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
-    >
+    <div className="flex flex-col gap-ns-2xs leading-normal">
       <div className="flex items-start justify-between gap-ns-m">
         <p className="text-h3 font-bold text-grayscale-text-title">
           {formatRupiah(payment.amount)}
@@ -170,7 +167,7 @@ function SummaryCard({ payment }: { payment: Payment }) {
         <span
           className={cn(
             "text-subtitle font-bold whitespace-nowrap",
-            status.className
+            status.className,
           )}
         >
           {status.label}
@@ -179,85 +176,70 @@ function SummaryCard({ payment }: { payment: Payment }) {
       <p className="text-caption text-grayscale-text-caption">
         {formatDateTime(payment.paidAt ?? payment.createdAt)}
       </p>
-    </section>
+    </div>
   )
 }
 
-function TransactionCard({ payment }: { payment: Payment }) {
+function TransactionSection({ payment }: { payment: Payment }) {
   return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>Rincian Transaksi</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Nomor transaksi" align="between">
-            <span className="break-all">{payment.number ?? payment.id}</span>
+    <CardSection title="Rincian transaksi">
+      <dl className="flex flex-col gap-ns-s">
+        <SummaryRow label="Nomor transaksi" align="between">
+          <span className="break-all">{payment.number ?? payment.id}</span>
+        </SummaryRow>
+        <SummaryRow label="Metode" align="between">
+          {payment.method}
+        </SummaryRow>
+        {payment.source && (
+          <SummaryRow label="Dicatat oleh" align="between">
+            {payment.source === "pengelola"
+              ? "Pengelola LBB"
+              : "Pembayaran di aplikasi"}
           </SummaryRow>
-          <SummaryRow label="Waktu" align="between">
-            {formatDateTime(payment.paidAt ?? payment.createdAt)}
+        )}
+        {payment.proof && (
+          <SummaryRow label="Bukti" align="between">
+            <TextLink
+              size="sm"
+              className="break-all"
+              render={
+                <a
+                  href={payment.proof.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              {payment.proof.name || "Lihat bukti"}
+            </TextLink>
           </SummaryRow>
-          <SummaryRow label="Metode" align="between">
-            {payment.method}
-          </SummaryRow>
-          {payment.source && (
-            <SummaryRow label="Dicatat oleh" align="between">
-              {payment.source === "pengelola"
-                ? "Pengelola LBB"
-                : "Pembayaran di aplikasi"}
-            </SummaryRow>
-          )}
-          {payment.proof && (
-            <SummaryRow label="Bukti" align="between">
-              <TextLink
-                size="sm"
-                className="break-all"
-                render={
-                  <a
-                    href={payment.proof.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                {payment.proof.name || "Lihat bukti"}
-              </TextLink>
-            </SummaryRow>
-          )}
-        </dl>
-      </CardContent>
-    </Card>
+        )}
+      </dl>
+    </CardSection>
   )
 }
 
-function BillCard({ payment, bill }: { payment: Payment; bill: Bill }) {
+function BillSection({ payment, bill }: { payment: Payment; bill: Bill }) {
   return (
-    <Card size="compact">
-      <CardHeader>
-        <CardTitle>Tagihan {formatPeriod(bill.period)}</CardTitle>
-        <CardDescription>
-          {bill.number} · {payment.studentName ?? bill.studentName}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Total tagihan" align="between">
-            {formatRupiah(bill.total)}
+    <CardSection
+      title={`Tagihan ${formatPeriod(bill.period)}`}
+      description={`${bill.number} · ${payment.studentName ?? bill.studentName}`}
+      aside={<StatusBadge category="pembayaran" status={statusOf(bill)} />}
+    >
+      <dl className="flex flex-col gap-ns-s">
+        <SummaryRow label="Total tagihan" align="between">
+          {formatRupiah(bill.total)}
+        </SummaryRow>
+        {payment.status === "berhasil" && payment.balanceAfter != null && (
+          <SummaryRow label="Sisa setelah transaksi ini" align="between">
+            {formatRupiah(payment.balanceAfter)}
           </SummaryRow>
-          {payment.balanceAfter != null && (
-            <SummaryRow label="Sisa setelah transaksi ini" align="between">
-              {formatRupiah(payment.balanceAfter)}
-            </SummaryRow>
-          )}
-          <SummaryRow label="Sisa saat ini" align="between">
-            {formatRupiah(remainingOf(bill))}
-          </SummaryRow>
-          <SummaryRow label="Status tagihan" align="between">
-            <StatusBadge category="pembayaran" status={statusOf(bill)} />
-          </SummaryRow>
-        </dl>
-      </CardContent>
-    </Card>
+        )}
+        <SummaryRow label="Sisa saat ini" align="between">
+          {formatRupiah(remainingOf(bill))}
+        </SummaryRow>
+      </dl>
+    </CardSection>
   )
 }
 
