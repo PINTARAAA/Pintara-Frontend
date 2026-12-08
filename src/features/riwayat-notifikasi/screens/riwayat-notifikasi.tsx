@@ -36,17 +36,6 @@ import type {
 import { formatDayMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * P13 · Riwayat Notifikasi · Figma "Riwayat Notifikasi / Daftar",
- * "Terkirim ulang" dan "Tidak ditemukan".
- *
- * Pil Status · Jenis · Periode (filter aktif = chip ×) → Gagal terkirim · N
- * (Kirim ulang semua; ketuk → detail) → Terkirim. Disimpan di
- * ?status=…&jenis=…&periode=….
- *
- * Desktop (Figma "… (Desktop)"): Page header tanpa tautan kembali dengan
- * pil/chip filter di kanan; daftar selebar 760px rata kiri.
- */
 const KINDS = Object.keys(KIND_LABEL) as LogNotificationKind[]
 const time = (d: Date) => format(d, "HH.mm")
 
@@ -107,10 +96,6 @@ function RiwayatNotifikasi() {
   const data = query.data
   const empty = data && data.failed.length === 0 && data.sent.length === 0
 
-  /*
-   * Status · Jenis · Tanggal → Filter button; filter aktif dengan × dan
-   * "Hapus semua". Baris subheader di mobile, Page header di desktop.
-   */
   const filters = (
     <FilterBar
       sheetTitle="Filter riwayat"
@@ -166,7 +151,6 @@ function RiwayatNotifikasi() {
       desktopHeader="page"
       desktopWidth="wide"
       desktopHeaderActions={filters}
-      /* Desktop: baris filter pindah ke Page header */
       desktopSubheader="hidden"
       subheader={filters}
     >
@@ -275,7 +259,6 @@ function RiwayatNotifikasi() {
   )
 }
 
-/* Temuan #39: log yang hanya disimulasikan BE */
 const simulatedBadge = (log: NotificationLog) =>
   log.simulated ? <Badge tone="info">Simulasi</Badge> : undefined
 

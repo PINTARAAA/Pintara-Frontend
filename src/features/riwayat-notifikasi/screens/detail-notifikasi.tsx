@@ -26,17 +26,6 @@ import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
-/*
- * P13 · Detail Notifikasi · Figma "Riwayat Notifikasi / Detail gagal".
- *
- * Kartu judul (jenis, waktu, status) → Pengiriman (penerima, kanal · kontak,
- * percobaan, penyebab) → Isi pesan → catatan. Gagal: bilah aksi Ubah Kontak
- * (Manajemen Akun) · Kirim Ulang; berhasil → kembali ke daftar dengan toast.
- *
- * Desktop (Figma "… / Detail gagal (Desktop)"): Page header "← Riwayat
- * Notifikasi" dengan tombol di kanan; kartu judul selebar konten, lalu
- * Pengiriman dan Isi pesan berdampingan (dua kolom, jarak 24).
- */
 const stamp = (d: Date) => format(d, "EEEE, d MMM yyyy · HH.mm", { locale: localeId })
 
 function DetailNotifikasi() {
@@ -56,7 +45,6 @@ function DetailNotifikasi() {
       void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
       const names = updated.recipients.map((r) => r.name).join(", ")
       toast.success("Notifikasi terkirim ulang", {
-        /* BUG-03: kirim ulang kredensial menerbitkan password sementara baru */
         description:
           updated.kind === "kredensial-akun"
             ? `Password sementara baru dikirim ke ${names}. Password sementara sebelumnya tidak berlaku lagi.`
@@ -154,7 +142,6 @@ function LogBody({ log }: { log: NotificationLog }) {
         )}
       </section>
 
-      {/* Desktop: Pengiriman & Isi pesan berdampingan */}
       <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2">
       <InfoCard
         title="Pengiriman"
