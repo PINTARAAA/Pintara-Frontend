@@ -8,10 +8,6 @@ import {
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
-/*
- * Langkah 4 · Ringkasan: kartu Compact per bagian, baris label/nilai.
- * Desktop: kartu dalam grid 2 kolom (gap 24 / 16), tinggi sebaris sama.
- */
 function StepRingkasan({ showIntro = true }: { showIntro?: boolean }) {
   const values = useFormContext<PendaftaranInput>().getValues()
   const frequency = FREQUENCY_OPTIONS.find((f) => f.value === values.frequency)

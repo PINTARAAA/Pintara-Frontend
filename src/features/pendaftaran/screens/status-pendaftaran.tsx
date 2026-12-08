@@ -43,26 +43,6 @@ import { SummaryRow } from "@/features/pendaftaran/components"
 import type { StatusOf } from "@/lib/constants"
 import { formatDate, formatDateTime, firstName } from "@/lib/format"
 
-/*
- * W3 · Status Pendaftaran · Figma PINTARA → UI Screen → Wali Murid
- *
- * Frame: Menunggu Verifikasi · Pencocokan Tutor · Selesai · Ditolak · Kosong.
- * Latar Grayscale/Surface/subtitle, konten padding 16 (bawah 24), gap 16:
- *   [banner hasil] · kartu siswa (nama, no. & tanggal kirim, badge, ringkasan)
- *   · kartu "Progres Pendaftaran" (Timeline) · [tombol Daftar Ulang]
- *
- * Desktop (≥ lg, frame "… (Desktop)"): latar putih, Page header (kembali
- *   "Beranda" + judul H3). Banner hasil selebar konten; di bawahnya kartu
- *   Progres (kolom utama) dan kartu siswa 380px + [Daftar Ulang] di kanan,
- *   jarak 32. Kosong: kartu Data state 480px di tengah berisi tombol.
- *
- * ?id=… menampilkan pendaftaran tertentu; tanpa id → pendaftaran terbaru.
- *
- * Temuan #45: bila pengelola mengusulkan hari/jam lain (tidak ada tutor
- * yang cocok), kartu "Usulan jadwal" muncul paling atas dengan Terima ·
- * Tolak (catatan opsional). Terima mengganti jadwal pendaftaran dan
- * mengembalikannya ke pencocokan tutor.
- */
 const BADGE: Record<RegistrationStage, StatusOf<"pendaftaran">> = {
   menunggu_verifikasi: "menunggu_verifikasi",
   pencocokan_tutor: "terverifikasi",
@@ -70,7 +50,6 @@ const BADGE: Record<RegistrationStage, StatusOf<"pendaftaran">> = {
   ditolak: "ditolak",
 }
 
-/* "Rabu & Jumat, 16.00" · "Senin, Rabu & Jumat, 16.00" */
 function formatRequestedSchedule(days: string[], startTime: string) {
   const list =
     days.length > 1
@@ -79,7 +58,6 @@ function formatRequestedSchedule(days: string[], startTime: string) {
   return `${list}, ${startTime}`
 }
 
-/* "Rabu, 3 Des 2026" */
 const formatLongWeekdayDate = (date: Date) =>
   format(date, "EEEE, d MMM yyyy", { locale: localeId })
 
@@ -123,7 +101,6 @@ function StatusPendaftaran() {
         />
       ) : !registration ? (
         <div className="flex flex-1 flex-col justify-center gap-ns-l">
-          {/* Mobile: tombol di bawah kartu; desktop: tombol di dalam kartu */}
           <DataState
             state="empty"
             icon={<UserPlusIcon />}
@@ -160,10 +137,6 @@ function StatusPendaftaran() {
             contact={query.data.contact}
             onOpenSchedule={() => navigate("/wali/jadwal")}
           />
-          {/*
-           * Mobile: urutan DOM (siswa · progres · tombol). Desktop: grid,
-           * progres di kolom kiri membentang dua baris; siswa + tombol kanan.
-           */}
           <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
             <StudentCard
               registration={registration}
@@ -191,7 +164,6 @@ function StatusPendaftaran() {
 
 const DECLINE_MAX = 300
 
-/* Usulan jadwal dari pengelola (temuan #45) */
 function ProposalCard({
   registration,
   queryId,
@@ -334,7 +306,6 @@ function ProposalCard({
   )
 }
 
-/* Banner hasil akhir: Selesai (success) atau Ditolak (error) */
 function ResultBanner({
   registration,
   contact,
@@ -375,7 +346,6 @@ function ResultBanner({
   return null
 }
 
-/* Kartu siswa: nama, no. pendaftaran · tanggal kirim, badge, ringkasan */
 function StudentCard({
   registration,
   className,
@@ -409,7 +379,6 @@ function StudentCard({
   )
 }
 
-/* Kartu "Progres Pendaftaran": langkah Timeline sesuai tahap */
 function ProgressCard({
   registration,
   className,

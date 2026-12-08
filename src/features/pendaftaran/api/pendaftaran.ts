@@ -10,7 +10,6 @@ import type {
   RegistrationStatusResult,
 } from "@/types/pendaftaran"
 
-/* 409 already_registered → ID pendaftaran aktif ("" bila BE tidak mengirimnya) */
 export function alreadyRegisteredIdOf(error: unknown): string | null {
   if (!isApiError(error) || error.serverCode !== "already_registered") {
     return null
@@ -44,7 +43,6 @@ export async function submitPendaftaran(
   return data
 }
 
-/* 404 not_found: ?id= tidak dikenal atau milik wali lain */
 export const isRegistrationNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
@@ -65,7 +63,6 @@ export const registrationStatusQuery = (id?: string) =>
     queryFn: () => getRegistrationStatus(id),
   })
 
-/* Semua pendaftaran wali yang belum menjadi pasangan les, terbaru dulu */
 export async function getOngoingRegistrations(): Promise<Registration[]> {
   const { data } = await httpClient.get<RegistrationListResult>(
     "/wali/pendaftaran",
@@ -74,14 +71,12 @@ export async function getOngoingRegistrations(): Promise<Registration[]> {
   return data.registrations
 }
 
-/* Kunci di bawah ["pendaftaran", "status"] agar ikut segar setelah submit */
 export const ongoingRegistrationsQuery = () =>
   queryOptions({
     queryKey: ["pendaftaran", "status", "berjalan"],
     queryFn: getOngoingRegistrations,
   })
 
-/* Pendaftaran wali yang ditolak, terbaru dulu */
 export async function getRejectedRegistrations(): Promise<Registration[]> {
   const { data } = await httpClient.get<RegistrationListResult>(
     "/wali/pendaftaran",
@@ -96,13 +91,6 @@ export const rejectedRegistrationsQuery = () =>
     queryFn: getRejectedRegistrations,
   })
 
-/* ---------- Usulan jadwal dari pengelola (temuan #45) ---------- */
-
-/*
- * Terima → hari/jam pendaftaran diganti usulan dan kembali ke antrean
- * pencocokan. Tolak → pengelola mendapat catatan (opsional). 409
- * already_processed bila usulan sudah dijawab atau sudah ada tutor.
- */
 export async function acceptScheduleProposal(
   id: string
 ): Promise<RegistrationStatusResult> {

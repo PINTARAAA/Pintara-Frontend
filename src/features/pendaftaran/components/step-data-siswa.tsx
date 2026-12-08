@@ -16,20 +16,11 @@ import {
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
-/*
- * Kelas ber-grup SD/SMP/SMA (12 opsi): desktop Dropdown Grouped, mobile
- * Select sheet tanpa search · Figma "Pendaftaran / Step 1 - Pilih kelas".
- */
 const GRADE_SELECT_OPTIONS = GRADE_OPTIONS.map((grade) => {
   const [number, level] = grade.split(" ")
   return { value: grade, label: `Kelas ${number}`, group: level }
 })
 
-/*
- * Langkah 1 · Data Wali & Siswa. `parentDescription` mengganti keterangan
- * Data Wali (pengelola memakai formulir ini untuk memperbaiki data);
- * `parentExtra` disisipkan di bawah isian wali (mis. pilihan sapaan).
- */
 function StepDataSiswa({
   parentDescription = "Diambil dari akun Anda. Ubah jika nomor WhatsApp berbeda.",
   parentExtra,
@@ -56,7 +47,6 @@ function StepDataSiswa({
         title="Data Wali"
         description={parentDescription}
       >
-        {/* Desktop: dua kolom sejajar (Figma "Row") */}
         <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="parentName" required>
@@ -87,7 +77,6 @@ function StepDataSiswa({
       </FormGroup>
 
       <FormGroup title="Data Siswa">
-        {/* Desktop: nama (2 bagian) + kelas (1 bagian) dalam satu baris */}
         <div className="contents lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="studentName" required>

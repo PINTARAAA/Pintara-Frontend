@@ -2,12 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * FormGroup · "Group / …" pada frame W2 Pendaftaran Siswa.
- * Header: judul Body/Bold + deskripsi Caption (gap 4); isi berjarak 16.
- * Desktop (≥ lg): garis atas Grayscale/Border/default dengan padding 24.
- * Dirender sebagai <fieldset> agar grup checkbox/radio punya nama aksesibel.
- */
 function FormGroup({
   title,
   description,
@@ -41,11 +35,6 @@ function FormGroup({
   )
 }
 
-/*
- * SummaryRow · "Row / …" pada kartu ringkasan: label Caption 110px +
- * nilai Subtitle/Bold. `align="between"` untuk kartu Ringkasan di layar
- * Berhasil (label kiri, nilai rata kanan).
- */
 function SummaryRow({
   label,
   align = "start",
@@ -54,7 +43,6 @@ function SummaryRow({
 }: {
   label: React.ReactNode
   align?: "start" | "between"
-  /* Lebar label default 110px (Ringkasan W2); W3 memakai 100px */
   labelClassName?: string
   children: React.ReactNode
 }) {

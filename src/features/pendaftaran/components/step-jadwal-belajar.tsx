@@ -15,8 +15,6 @@ import {
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
-/* Langkah 3 · Jadwal Belajar */
-/* `showNote`: banner "Jadwal belum final" (hanya untuk wali yang mendaftar) */
 function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
   const { control, formState } = useFormContext<PendaftaranInput>()
   const { errors } = formState
@@ -69,7 +67,6 @@ function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
         title="Waktu belajar *"
         description={`Jam mulai yang diinginkan. Durasi standar ${SESSION_MINUTES} menit per sesi.`}
       >
-        {/* Desktop: setengah lebar kolom (Figma: Jam mulai + Spacer) */}
         <Field className="lg:w-[calc(50%-var(--spacing-ns-m))]">
           <FieldLabel htmlFor="startTime" required>
             Jam mulai
