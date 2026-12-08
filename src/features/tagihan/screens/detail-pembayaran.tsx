@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from "react-router"
 import {
   AlertBanner,
   AttachmentPreview,
+  Badge,
   DetailScreen,
   StatusBadge,
   Button,
@@ -29,7 +30,7 @@ import {
   isFundsCapturedFailure,
 } from "@/features/tagihan/lib"
 import { formatRupiah } from "@/lib/format"
-import { cn } from "@/lib/styles"
+import type { StatusTone } from "@/lib/constants/status"
 import type { Bill, Payment } from "@/types/tagihan"
 
 /*
@@ -156,22 +157,24 @@ function DetailPembayaran() {
   )
 }
 
+/* Warna badge status transaksi (label dari PAYMENT_STATUS) */
+const PAYMENT_TONE: Record<Payment["status"], StatusTone> = {
+  berhasil: "success",
+  menunggu: "warning",
+  gagal: "error",
+  kedaluwarsa: "neutral",
+}
+
 function PaymentHeader({ payment }: { payment: Payment }) {
-  const status = PAYMENT_STATUS[payment.status]
   return (
     <div className="flex flex-col gap-ns-2xs leading-normal">
       <div className="flex items-start justify-between gap-ns-m">
         <p className="text-h3 font-bold text-grayscale-text-title">
           {formatRupiah(payment.amount)}
         </p>
-        <span
-          className={cn(
-            "text-subtitle font-bold whitespace-nowrap",
-            status.className,
-          )}
-        >
-          {status.label}
-        </span>
+        <Badge tone={PAYMENT_TONE[payment.status]} className="shrink-0">
+          {PAYMENT_STATUS[payment.status].label}
+        </Badge>
       </div>
       <p className="text-caption text-grayscale-text-caption">
         {formatDateTime(payment.paidAt ?? payment.createdAt)}
@@ -183,33 +186,37 @@ function PaymentHeader({ payment }: { payment: Payment }) {
 function TransactionSection({ payment }: { payment: Payment }) {
   return (
     <CardSection title="Rincian transaksi">
-      <dl className="flex flex-col gap-ns-s">
-        <SummaryRow label="Nomor transaksi" align="between">
-          <span className="break-all">{payment.number ?? payment.id}</span>
-        </SummaryRow>
-        <SummaryRow label="Metode" align="between">
-          {payment.method}
-        </SummaryRow>
-        {payment.source && (
-          <SummaryRow label="Dicatat oleh" align="between">
-            {payment.source === "pengelola"
-              ? "Pengelola LBB"
-              : "Pembayaran di aplikasi"}
+      {/* Desktop: bukti di kolom kanan, sejajar baris rincian */}
+      <div className="flex flex-col gap-ns-m lg:flex-row lg:items-start lg:gap-ns-2xl">
+        <dl className="flex min-w-0 flex-col gap-ns-s lg:flex-1">
+          <SummaryRow label="Nomor transaksi" align="between">
+            <span className="break-all">{payment.number ?? payment.id}</span>
           </SummaryRow>
+          <SummaryRow label="Metode" align="between">
+            {payment.method}
+          </SummaryRow>
+          {payment.source && (
+            <SummaryRow label="Dicatat oleh" align="between">
+              {payment.source === "pengelola"
+                ? "Pengelola LBB"
+                : "Pembayaran di aplikasi"}
+            </SummaryRow>
+          )}
+        </dl>
+        {payment.proof && (
+          <div className="flex shrink-0 flex-col gap-ns-2xs">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
+              Bukti pembayaran
+            </p>
+            <AttachmentPreview
+              variant="thumbnail"
+              thumbnailSize="large"
+              name={payment.proof.name || "Bukti pembayaran"}
+              src={payment.proof.url}
+            />
+          </div>
         )}
-      </dl>
-      {payment.proof && (
-        <div className="flex flex-col gap-ns-s pt-ns-2xs">
-          <p className="text-caption leading-normal text-grayscale-text-caption">
-            Bukti pembayaran
-          </p>
-          <AttachmentPreview
-            variant="thumbnail"
-            name={payment.proof.name || "Bukti pembayaran"}
-            src={payment.proof.url}
-          />
-        </div>
-      )}
+      </div>
     </CardSection>
   )
 }

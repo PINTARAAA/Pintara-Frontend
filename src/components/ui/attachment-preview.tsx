@@ -83,20 +83,32 @@ function ImagePreviewDialog({
   )
 }
 
+/*
+ * Ukuran thumbnail: default 88×66 (dokumentasi sesi, gambar dipangkas),
+ * large 160×120 (bukti pembayaran, gambar utuh agar struk tidak terpotong)
+ */
+const THUMB_SIZE = {
+  default: { box: "h-16.5 w-22", figure: "w-22", img: "object-cover" },
+  large: { box: "h-30 w-40", figure: "w-40", img: "object-contain" },
+} as const
+
 const THUMB_BOX =
-  "flex h-16.5 w-22 items-center justify-center overflow-hidden rounded-(--comp-radius-sm) border border-grayscale-border-default bg-grayscale-surface-subtitle text-grayscale-text-body [&_svg]:size-6"
+  "flex items-center justify-center overflow-hidden rounded-(--comp-radius-sm) border border-grayscale-border-default bg-grayscale-surface-subtitle text-grayscale-text-body [&_svg]:size-6"
 
 function AttachmentThumbnail({
   name,
   src,
   kind,
+  size = "default",
   className,
 }: {
   name: string
   src?: string | null
   kind: PreviewKind | null
+  size?: keyof typeof THUMB_SIZE
   className?: string
 }) {
+  const box = cn(THUMB_BOX, THUMB_SIZE[size].box)
   const [open, setOpen] = React.useState(false)
   const icon =
     kind === "pdf" ? (
@@ -110,18 +122,24 @@ function AttachmentThumbnail({
     "cursor-pointer outline-none transition-colors hover:border-primary-border-lighter focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
 
   return (
-    <figure className={cn("flex w-22 flex-col gap-ns-2xs", className)}>
+    <figure
+      className={cn(
+        "flex flex-col gap-ns-2xs",
+        THUMB_SIZE[size].figure,
+        className,
+      )}
+    >
       {src && kind === "image" ? (
         <button
           type="button"
           aria-label={`Lihat ${name}`}
           onClick={() => setOpen(true)}
-          className={cn(THUMB_BOX, interactive, "cursor-zoom-in")}
+          className={cn(box, interactive, "cursor-zoom-in")}
         >
           <img
             src={src}
             alt={`Dokumentasi ${name}`}
-            className="size-full object-cover"
+            className={cn("size-full", THUMB_SIZE[size].img)}
           />
         </button>
       ) : src && kind === "pdf" ? (
@@ -130,12 +148,12 @@ function AttachmentThumbnail({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Buka ${name} di tab baru`}
-          className={cn(THUMB_BOX, interactive)}
+          className={cn(box, interactive)}
         >
           {icon}
         </a>
       ) : (
-        <span className={THUMB_BOX}>{icon}</span>
+        <span className={box}>{icon}</span>
       )}
       <figcaption
         className="truncate text-caption text-grayscale-text-body"
@@ -159,11 +177,14 @@ function AttachmentPreview({
   name,
   src,
   variant = "default",
+  thumbnailSize = "default",
   className,
 }: {
   name: string
   src?: string | null
   variant?: "default" | "thumbnail"
+  /* Hanya untuk variant="thumbnail" */
+  thumbnailSize?: keyof typeof THUMB_SIZE
   className?: string
 }) {
   const [open, setOpen] = React.useState(false)
@@ -175,6 +196,7 @@ function AttachmentPreview({
         name={name}
         src={src}
         kind={kind}
+        size={thumbnailSize}
         className={className}
       />
     )
@@ -191,7 +213,9 @@ function AttachmentPreview({
 
   if (kind === "image") {
     return (
-      <figure className={cn("flex w-fit max-w-full flex-col gap-ns-xs", className)}>
+      <figure
+        className={cn("flex w-fit max-w-full flex-col gap-ns-xs", className)}
+      >
         <button
           type="button"
           aria-label={`Lihat ${name}`}
