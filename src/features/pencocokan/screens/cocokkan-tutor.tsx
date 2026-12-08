@@ -49,21 +49,6 @@ import { useExpandable } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { firstName, formatDateTime, toWhatsAppUrl } from "@/lib/format"
 
-/*
- * P3 · Cocokkan Tutor · Figma "Pencocokan / Kandidat tutor",
- * "/ Tidak ada kandidat" dan "/ Tersimpan".
- *
- * Kebutuhan siswa → kandidat tutor (Tutor candidate, dipilih seperti radio;
- * kandidat terbaik terpilih otomatis) → bilah aksi "Pilih Kak …".
- * Bila tidak ada tutor yang memenuhi semua kriteria: banner peringatan dan
- * alternatif (kecocokan sebagian · hubungi wali · tolak pendaftaran).
- * Setelah dipilih tampil layar hasil dengan ringkasan pencocokan.
- *
- * Desktop (Figma "… (Desktop)"): Page header "← Les" + "Cocokkan Tutor";
- * kandidat berjajar tiga kolom dengan tombol "Pilih Kak …" di kanan header.
- * Tidak ada kandidat: konten selebar 768px. Tersimpan: Page header tanpa
- * tautan kembali, hasil di tengah (560px), tombol berdampingan.
- */
 const LES = "/pengelola/les"
 const PENCOCOKAN = "/pengelola/les/pencocokan"
 
@@ -125,8 +110,6 @@ function CocokkanTutor() {
   )
 }
 
-/* ---------- Pilih kandidat ---------- */
-
 function CandidatePicker({
   data,
   onSaved,
@@ -147,10 +130,6 @@ function CandidatePicker({
   const effectiveId =
     selectedId ?? (fullMatches > 0 ? candidates[0]?.tutorId : null) ?? null
   const selected = candidates.find((c) => c.tutorId === effectiveId)
-  /*
-   * Kandidat ringkas: 6 teratas (dua baris di desktop) + "Lihat selengkapnya".
-   * Kandidat terpilih di luar 6 teratas tetap ditampilkan.
-   */
   const list = useExpandable(candidates, CANDIDATES_PREVIEW)
   const shownCandidates =
     selected && !list.visible.includes(selected)
@@ -167,7 +146,6 @@ function CandidatePicker({
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
       void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
-      /* Muncul di "Belum dikirim" pada tab Penawaran (P4) */
       void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
       onSaved(result)
@@ -236,7 +214,6 @@ function CandidatePicker({
             aria-label="Kandidat tutor"
             value={effectiveId}
             onValueChange={(v) => setSelectedId(v as string)}
-            /* Mobile: ditumpuk; tablet: dua kolom; desktop lebar: tiga kolom, gap 24 */
             className="gap-ns-l lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3"
           >
             {shownCandidates.map((c) => (
@@ -300,8 +277,6 @@ function StudentNeeds({
   )
 }
 
-/* ---------- Tidak ada kandidat ---------- */
-
 function NoCandidate({
   data,
   onShowPartial,
@@ -351,7 +326,6 @@ function NoCandidate({
               render={<button type="button" onClick={onShowPartial} />}
             />
           )}
-          {/* Temuan #45: usulan jadwal lewat aplikasi */}
           {r.scheduleProposal?.status === "menunggu" ? (
             <ListItem
               icon={<ClockIcon />}
@@ -396,8 +370,6 @@ function NoCandidate({
     </DetailScreen>
   )
 }
-
-/* ---------- Tersimpan ---------- */
 
 function MatchSaved({
   registration: r,

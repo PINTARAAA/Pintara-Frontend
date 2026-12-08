@@ -16,19 +16,6 @@ import { matchingQueueQuery } from "@/features/pencocokan/api"
 import { LEVELS } from "@/lib/data/data-master"
 import { formatDaysAgo } from "@/lib/format"
 
-/*
- * P3 · Pencocokan Tutor · Figma "Pencocokan / Daftar siswa" dan
- * "Pencocokan / Kosong".
- *
- * Siswa terverifikasi yang belum punya tutor (ketuk baris → pilih kandidat
- * tutor). Menu sendiri di sidebar desktop (submenu Operasional); mobile
- * membuka layar ini dari bottom navigation "Les" lalu sub-nav Pencocokan/
- * Penawaran/Jadwal.
- *
- * Tabel (desktop) / kartu (mobile) dengan pencarian nama & filter jenjang.
- * Sumber GET /pengelola/pencocokan mengembalikan array penuh, jadi pencarian,
- * filter, sorting, dan paginasi dikerjakan di klien.
- */
 const pencocokanColumn = createDataTableColumnHelper<Row>()
 
 type Row = {
