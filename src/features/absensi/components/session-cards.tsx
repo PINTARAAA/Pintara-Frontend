@@ -16,21 +16,6 @@ import { resolveFileUrl } from "@/lib/api"
 import { cn } from "@/lib/styles"
 import { formatDateTime } from "@/lib/format"
 
-/*
- * Kartu bersama Detail Sesi (W5), Riwayat Les / Detail sesi (W7), dan
- * Ajukan Keberatan:
- * catatan tutor + lampiran, dan ulasan wali (bintang 20px + komentar).
- *
- * SessionSummaryCard · Figma "Card / Ringkasan sesi" (W5 & W7, versi padat):
- * judul + badge satu baris, strip fakta di permukaan surface-subtitle (grid
- * 2 kolom di mobile, satu baris berpemisah di ≥ lg), lalu catatan tutor
- * dengan lampiran sebagai thumbnail 88×66 yang membuka pratinjau.
- *
- * Lampiran: bila BE mengirim `attachment.url` (TL-24), dokumentasi tutor
- * tampil sebagai gambar (atau PDF dengan tombol Buka ke tab baru) lewat
- * AttachmentPreview, sama seperti Detail Presensi tutor. Tanpa url hanya
- * nama berkas yang ditampilkan. Dipakai juga di Ajukan Keberatan.
- */
 type Attachment = { name: string; url?: string }
 
 function attachmentsOf(session: AttendanceSession): Attachment[] {
@@ -75,7 +60,6 @@ function NotesCard({
 type SessionFact = {
   label: string
   value: React.ReactNode
-  /* Kolom yang boleh melebar di strip desktop (mis. Tutor, Materi) */
   grow?: boolean
 }
 
@@ -91,10 +75,8 @@ function SessionSummaryCard({
   title: React.ReactNode
   badge?: React.ReactNode
   facts: SessionFact[]
-  /* Bila diisi, catatan tutor + lampiran tampil di bawah strip */
   session?: AttendanceSession
   notesTitle?: string
-  /* Isi tambahan di bawah strip, mis. alasan sesi tidak terlaksana */
   children?: React.ReactNode
   className?: string
 }) {
@@ -152,7 +134,6 @@ function SessionSummaryCard({
   )
 }
 
-/* Ulasan yang sudah dikirim wali */
 function ReviewCard({
   review,
   className,

@@ -8,25 +8,6 @@ import type {
   LessonHistory,
 } from "@/types/absensi"
 
-/*
- * Validasi Absensi & Ulasan · Figma PINTARA → UI Screen → Wali Murid → W5
- *
- * Sudah memakai BE:
- *   getAttendance()          → GET /wali/presensi
- *   getSession(id)           → GET /wali/presensi/:id
- *   approveSession(id)       → POST /wali/presensi/:id/setujui
- *   submitObjection(id, …)   → POST /wali/presensi/:id/keberatan
- *   submitReview(id, …)      → POST /wali/presensi/:id/ulasan
- *   getLessonHistory(…)      → GET /wali/riwayat-les
- */
-
-/* ---------- Daftar ---------- */
-
-/*
- * Sesi yang sudah dimulai dan diisi tutor (sesi batal tidak ikut).
- * pending = belum divalidasi, history = sudah divalidasi / keberatan;
- * keduanya urut terbaru dulu dari BE.
- */
 export async function getAttendance(): Promise<AttendanceOverview> {
   const { data } = await httpClient.get<AttendanceOverview>("/wali/presensi")
   return data
@@ -38,13 +19,6 @@ export const attendanceQuery = () =>
     queryFn: getAttendance,
   })
 
-/* ---------- W7 · Riwayat Les ---------- */
-
-/*
- * Riwayat les satu anak pada satu bulan (`siswa` = id siswa, `bulan` =
- * "YYYY-MM"). Tanpa parameter: anak pertama dan bulan berjalan.
- * `sessions` memuat semua sesi bulan tsb termasuk yang belum berlangsung.
- */
 export async function getLessonHistory(
   studentId?: string,
   month?: Date
@@ -64,19 +38,9 @@ export const lessonHistoryQuery = (studentId?: string, month?: Date) =>
     queryFn: () => getLessonHistory(studentId, month),
   })
 
-/* ---------- Detail & aksi ---------- */
-
-/*
- * 404: sesi tidak ada, milik wali lain, atau presensinya belum diisi tutor.
- * Ditampilkan "Sesi tidak ditemukan".
- */
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
-/*
- * 409 already_processed: status presensi sudah berubah (mis. disetujui dari
- * tab lain, sedang ditinjau pengelola, atau ulasan sudah dikirim).
- */
 export const isAlreadyProcessedError = (error: unknown) =>
   isApiError(error) && error.serverCode === "already_processed"
 
@@ -93,7 +57,6 @@ export const sessionQuery = (id: string) =>
     queryFn: () => getSession(id),
   })
 
-/* 400 bila presensi belum diisi tutor */
 export async function approveSession(id: string): Promise<AttendanceSession> {
   const { data } = await httpClient.post<AttendanceSession>(
     `/wali/presensi/${encodeURIComponent(id)}/setujui`
@@ -101,7 +64,6 @@ export async function approveSession(id: string): Promise<AttendanceSession> {
   return data
 }
 
-/* Status jadi keberatan; tutor & pengelola mendapat notifikasi dari BE */
 export async function submitObjection(
   id: string,
   reason: string
@@ -113,7 +75,6 @@ export async function submitObjection(
   return data
 }
 
-/* rating 1–5; komentar kosong tidak dikirim */
 export async function submitReview(
   id: string,
   review: { rating: number; comment: string }

@@ -27,20 +27,6 @@ import {
 
 import { useUnreadNotifications } from "@/features/notifikasi/api"
 
-/*
- * W5 · Validasi Absensi (tab) · Figma "Validasi Absensi / Daftar sesi" dan
- * "Validasi Absensi / Kosong".
- *
- * Tabs di bawah top app bar: "Perlu Validasi" (dengan counter) · "Riwayat".
- * Tab aktif disimpan di ?tab=riwayat agar tetap sama saat kembali dari detail.
- * Riwayat belum punya frame di Figma; memakai List item + Badge presensi
- * seperti "Riwayat sesi" di Beranda.
- *
- * Desktop (≥ lg, frame "… (Desktop)"): halaman putih, Page header "Validasi
- * Absensi" (lonceng di sidebar), Tabs selebar 400px, daftar maks. 760px,
- * jarak tab → isi 16. Kosong: kartu Data state 480px di tengah halaman.
- * Kedua daftar menampilkan 5 sesi pertama + "Lihat selengkapnya".
- */
 type TabValue = "perlu-validasi" | "riwayat"
 
 function ValidasiAbsensi() {
@@ -51,7 +37,6 @@ function ValidasiAbsensi() {
   const query = useQuery(attendanceQuery())
   const data = query.data
 
-  /* Nama anak hanya perlu ditampilkan bila wali punya lebih dari satu anak */
   const who = (s: AttendanceSession) =>
     data?.multipleStudents ? `${firstName(s.studentName)} · ` : ""
 

@@ -22,22 +22,6 @@ import {
 import { formatShortWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-/*
- * W7 · Riwayat Les (wali) · Figma "Riwayat Les / Wali"
- *
- * Filter pil anak + bulan → kartu ringkasan (sesi terlaksana, tidak
- * terlaksana, sisa jadwal bulan ini, jumlah per mapel) → "Riwayat sesi"
- * (List item tanpa ikon + Badge presensi; sesi batal tanpa badge).
- * Filter disimpan di ?siswa=…&bulan=YYYY-MM.
- *
- * Desktop (≥ lg, frame "Riwayat Les / Wali (Desktop)"): halaman putih,
- * Page header "Riwayat Les" tanpa tautan kembali dengan pil filter di kanan;
- * "Riwayat sesi" di kolom utama dan kartu ringkasan 380px di kanan (jarak 32)
- * dengan heading "Riwayat Sesi Terlaksana" (khusus desktop, di luar Figma).
- *
- * Riwayat sesi menampilkan 5 sesi pertama + "Lihat selengkapnya" agar
- * halaman tidak perlu digulir panjang (tambahan di luar Figma).
- */
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
@@ -51,7 +35,6 @@ function RiwayatLes() {
   })
   const data = query.data
 
-  /* Anak + Periode → Filter button (Figma W7 "Riwayat Les / Wali") */
   const filters = data && (
     <FilterBar
       sheetTitle="Filter riwayat"
@@ -78,7 +61,6 @@ function RiwayatLes() {
         for (const [key, value] of Object.entries(patch)) {
           next.set(key, value as string)
         }
-        /* Ganti anak → kembali ke bulan berjalan (kecuali bulan ikut dipilih) */
         if (patch.siswa && !patch.bulan) next.delete("bulan")
         setParams(next, { replace: true })
       }}
@@ -99,7 +81,6 @@ function RiwayatLes() {
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat riwayat les…" />
       ) : isNoStudentError(query.error, studentId) ? (
-        /* BUG-18: wali belum punya anak */
         <NoStudentState description="Riwayat sesi les akan tampil di sini setelah anak Anda mulai les." />
       ) : query.isError ? (
         <DataState
@@ -116,19 +97,10 @@ function RiwayatLes() {
             query.isPlaceholderData && "opacity-60"
           )}
         >
-          {/* Desktop: filter pindah ke Page header */}
           <div className="lg:hidden">{filters}</div>
 
           {data.sessions.length > 0 ? (
-            /*
-             * Mobile: ringkasan lalu daftar (urutan DOM). Desktop: grid,
-             * daftar di kolom kiri, ringkasan 380px di kanan.
-             */
             <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-ns-3xl">
-              {/*
-               * Desktop: heading di atas ringkasan agar sejajar dengan
-               * judul "Riwayat sesi" di kolom kiri (mobile tanpa heading)
-               */}
               <div className="contents wide:col-start-2 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-m">
                 <h2 className="hidden text-body leading-normal font-bold text-grayscale-text-title lg:block">
                   Riwayat Sesi Terlaksana
@@ -140,7 +112,6 @@ function RiwayatLes() {
                 className="wide:col-start-1 wide:row-start-1"
               >
                 <ExpandableList
-                  /* Filter berubah → daftar kembali ringkas */
                   key={`${data.studentId}-${monthKey(data.month)}`}
                   items={data.sessions}
                   renderItem={(session) => (
@@ -180,7 +151,6 @@ function RiwayatLes() {
   )
 }
 
-/* Kartu ringkasan: padding 16, gap 12, garis pemisah, baris per mapel */
 function SummaryCard({
   data,
   className,
