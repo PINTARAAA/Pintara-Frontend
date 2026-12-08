@@ -2,16 +2,6 @@ import type * as React from "react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Spinner · Figma PINTARA → Components → 06 · Feedback & Overlay → Loader
- *
- * Cincin Track (Primary/Surface/subtitle) dengan Arc 120° (Primary/Surface/
- * default) yang berputar 360° tiap 1 s, linear. Ukuran: sm 20/2.5,
- * md 32/3, lg 48/4. Dengan prefers-reduced-motion cincin diam dan Arc
- * berdenyut. `SpinnerRing` juga dipakai Brand loader (80/4).
- *
- * <Spinner size="sm" label="Menyimpan" />
- */
 const SIZES = {
   sm: { size: 20, stroke: 2.5 },
   md: { size: 32, stroke: 3 },
@@ -29,7 +19,6 @@ function SpinnerRing({
 }) {
   const c = size / 2
   const r = (size - stroke) / 2
-  /* Arc dari jam 12 searah jarum jam sejauh 120° */
   const end = Math.PI / 6
   const x = c + r * Math.cos(end)
   const y = c + r * Math.sin(end)

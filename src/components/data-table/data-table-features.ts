@@ -17,13 +17,6 @@ import {
   type RowData,
 } from "@tanstack/react-table"
 
-/*
- * Data table · TanStack Table v9, feature-based.
- *
- * Fitur yang didaftarkan di sini ikut ter-tree-shake; yang tidak dipakai tidak
- * masuk bundel. Filter & sort built-in harus didaftarkan di `filterFns` /
- * `sortFns` agar bisa dirujuk sebagai string pada definisi kolom.
- */
 export const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
   rowPaginationFeature,
@@ -44,9 +37,7 @@ export const dataTableFeatures = tableFeatures({
   },
 })
 
-/* Generic pertama untuk ColumnDef, Column, Table, Row, dan createColumnHelper */
 export type DataTableFeatures = typeof dataTableFeatures
 
-/* Helper kolom dengan fitur & tipe baris yang sudah terikat */
 export const createDataTableColumnHelper = <TData extends RowData>() =>
   createColumnHelper<DataTableFeatures, TData>()

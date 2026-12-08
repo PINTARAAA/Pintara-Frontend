@@ -11,20 +11,6 @@ import {
   type FieldSize,
 } from "@/lib/styles"
 
-/*
- * Select · Figma PINTARA → Components → 02 · Form Controls → Select + Dropdown
- * Trigger memakai gaya Input (sm · default/Medium · lg). Popup = "Dropdown":
- * border Grayscale/Border/default, padding & gap 4px. Item = ".Dropdown item":
- * ukuran mengikuti Token Komponen; selected → Primary/Surface/subtitle + centang.
- * Beri `size` yang sama pada <SelectTrigger> dan <SelectContent>.
- *
- * Type panel (Figma Dropdown): Default (≤7 opsi) · Grouped (8–15 opsi,
- * <SelectGroup> + <SelectLabel> sticky) · Searchable/Empty → pakai
- * <SearchableSelect> (combobox.tsx). Jarak antar-item 2px, tinggi list maks
- * ±6,5 item lalu scroll. Untuk memilih mode otomatis + Select sheet di
- * mobile, pakai <OptionSelect> (option-select.tsx).
- */
-
 const Select = SelectPrimitive.Root
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
@@ -61,7 +47,6 @@ function SelectTrigger({
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: FieldSize
-  /* Ganti chevron, mis. ikon jam pada Time picker */
   icon?: React.ReactElement<{ className?: string }>
 }) {
   return (
@@ -167,12 +152,9 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         "relative flex w-full cursor-default items-center font-normal text-grayscale-text-body outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        /* Ukuran mengikuti size pada <SelectContent> */
         "min-h-12 gap-(--comp-gap-md) rounded-(--comp-radius-md) px-(--comp-px-md) py-(--comp-py-md) text-subtitle [&_svg]:size-(--comp-icon-md)",
         "group-data-[size=sm]/select-content:min-h-9 group-data-[size=sm]/select-content:gap-(--comp-gap-sm) group-data-[size=sm]/select-content:rounded-(--comp-radius-sm) group-data-[size=sm]/select-content:px-(--comp-px-sm) group-data-[size=sm]/select-content:py-(--comp-py-sm) group-data-[size=sm]/select-content:[&_svg]:size-(--comp-icon-sm)",
         "group-data-[size=lg]/select-content:min-h-16 group-data-[size=lg]/select-content:gap-(--comp-gap-lg) group-data-[size=lg]/select-content:rounded-(--comp-radius-lg) group-data-[size=lg]/select-content:px-(--comp-px-lg) group-data-[size=lg]/select-content:py-(--comp-py-lg) group-data-[size=lg]/select-content:text-body group-data-[size=lg]/select-content:[&_svg]:size-(--comp-icon-lg)",
-        /* State: hover · selected · disabled */
-        /* Base UI memasang data-selected="" (bukan "true"), jadi pakai data-[selected] */
         "not-data-[selected]:data-highlighted:bg-grayscale-surface-subtitle data-[selected]:bg-primary-surface-subtitle data-[selected]:text-primary-text-primary data-disabled:pointer-events-none data-disabled:bg-grayscale-surface-disabled",
         className
       )}

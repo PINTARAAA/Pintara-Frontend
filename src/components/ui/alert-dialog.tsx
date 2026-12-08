@@ -8,18 +8,6 @@ import { Button } from "@/components/ui/button"
 import { useControllableState } from "@/hooks/state/use-controllable-state"
 import { cn } from "@/lib/styles"
 
-/*
- * Confirmation modal · Figma PINTARA → Components → 06 · Feedback & Overlay
- *
- * Lebar 480px, padding 24, gap 24, radius 12, border Grayscale/Border/default.
- * Struktur: Header (ikon tone 40px + tombol tutup) · Message (judul
- * Headline/Bold + deskripsi) · Actions (Batal = secondary, Konfirmasi =
- * primary; tone destructive = tombol merah).
- * Tone: default (Info, Primary) · warning (Alert Triangle) · destructive (Trash).
- *
- * Paling praktis: <ConfirmDialog tone="destructive" title="Hapus dokumen?" … />.
- * Primitive di bawah tetap tersedia untuk susunan khusus.
- */
 type Tone = "default" | "warning" | "destructive"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -74,7 +62,6 @@ function AlertDialogContent({
   )
 }
 
-/* Baris atas: ikon tone di kiri, tombol tutup di kanan */
 function AlertDialogHeader({
   className,
   ...props
@@ -100,7 +87,6 @@ const toneIcon: Record<Tone, React.ReactNode> = {
   destructive: <Trash2Icon />,
 }
 
-/* Ikon status 24px dalam lingkaran 40px; isi otomatis sesuai tone */
 function AlertDialogMedia({
   tone = "default",
   className,
@@ -123,7 +109,6 @@ function AlertDialogMedia({
   )
 }
 
-/* Tombol tutup (ikon X 20px) */
 function AlertDialogDismiss({
   className,
   ...props
@@ -143,7 +128,6 @@ function AlertDialogDismiss({
   )
 }
 
-/* Pembungkus judul + deskripsi ("Message"), gap 8 */
 function AlertDialogMessage({
   className,
   ...props
@@ -165,7 +149,6 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        /* Figma: Batal (secondary) · Konfirmasi (primary) berdampingan rata kanan */
         "flex flex-wrap justify-end gap-ns-m",
         className
       )}
@@ -233,14 +216,6 @@ function AlertDialogCancel({
   )
 }
 
-/*
- * ConfirmDialog · Confirmation modal siap pakai.
- *
- * <ConfirmDialog tone="destructive" title="Hapus dokumen?"
- *   description="Dokumen akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
- *   confirmLabel="Hapus dokumen" onConfirm={hapus}
- *   trigger={<Button variant="destructive">Hapus</Button>} />
- */
 function ConfirmDialog({
   tone = "default",
   title,
@@ -261,7 +236,6 @@ function ConfirmDialog({
   description?: React.ReactNode
   confirmLabel?: string
   cancelLabel?: string
-  /* Dialog ditutup setelah onConfirm selesai (mendukung Promise) */
   onConfirm: () => void | Promise<void>
   trigger?: React.ReactElement
   open?: boolean

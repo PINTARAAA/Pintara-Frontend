@@ -4,21 +4,6 @@ import { mergeProps } from "@base-ui/react/merge-props"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Breadcrumb · Figma PINTARA → Components → 04 · Navigation → Breadcrumb
- *
- * Satu ukuran, tinggi item 32px, 2–4 level. Level sebelumnya = tautan
- * (Primary/Text/primary, hover Grayscale/Surface/subtitle); level terakhir =
- * halaman aktif (tebal, Grayscale/Text/title). Separator default "/".
- *
- * <Breadcrumb>
- *   <BreadcrumbList>
- *     <BreadcrumbItem><BreadcrumbLink render={<Link to="/" />}>Beranda</BreadcrumbLink></BreadcrumbItem>
- *     <BreadcrumbSeparator />
- *     <BreadcrumbItem><BreadcrumbPage>Pendaftaran</BreadcrumbPage></BreadcrumbItem>
- *   </BreadcrumbList>
- * </Breadcrumb>
- */
 function Breadcrumb(props: React.ComponentProps<"nav">) {
   return <nav aria-label="Jejak halaman" data-slot="breadcrumb" {...props} />
 }

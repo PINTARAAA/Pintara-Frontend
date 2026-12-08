@@ -18,40 +18,15 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks"
 import { cn } from "@/lib/styles"
 
-/*
- * Filter · Figma PINTARA → Components → 09 · Filter
- *
- * Filter button : Label + Value ("Semua" bila belum difilter), radius 8,
- *                 tinggi 36. Active (nilai ≠ default) = latar Primary subtle +
- *                 tombol × terpisah ("Hapus filter {Label}").
- * Filter menu   : popover desktop per filter. Single → pilih langsung
- *                 diterapkan & menutup. Multiple → checkbox, grup "Dipilih (n)"
- *                 di atas, footer Reset + Terapkan (n). Cari bila opsi >7.
- * Filter sheet  : bottom sheet mobile berisi semua filter per seksi, "Reset
- *                 semua", tombol "Tampilkan …".
- * Filter toggle : mobile, tombol "Filter" + badge jumlah filter aktif di awal
- *                 baris bila baris lebih lebar dari layar; baris digeser
- *                 horizontal dengan gradasi tepi kanan.
- *
- * Pakai <FilterBar filters={[…]} onChange={(patch) => …} />. `onChange`
- * menerima semua perubahan sekaligus ({ periode: "2026-10", siswa: "" }),
- * sehingga layar cukup sekali memperbarui URL.
- */
-
 export type FilterOption = { value: string; label: string }
 
 export type FilterDef = {
   id: string
-  /* Nama filter, mis. "Periode" (judul menu/seksi) */
   label: string
   options: FilterOption[]
-  /* Pilihan tunggal: string · pilihan ganda (multiple): string[] */
   value: string | string[]
-  /* Nilai "belum difilter"; bila berbeda → Active + ×. Tanpa default:
-   * filter tidak pernah Active (mis. pilihan anak) */
   defaultValue?: string | string[]
   multiple?: boolean
-  /* Teks nilai di tombol, menggantikan label opsi */
   valueLabel?: string
   searchPlaceholder?: string
 }
@@ -84,9 +59,6 @@ function displayValue(f: FilterDef) {
   return labels.length === 1 ? labels[0] : `${labels[0]} +${labels.length - 1}`
 }
 
-/* ---------- Filter button ---------- */
-
-/* Gaya bersama Filter button / Filter toggle / Student switcher */
 export const filterButtonClass =
   "relative inline-flex h-9 shrink-0 items-center gap-ns-xs rounded-(--comp-radius-sm) border border-grayscale-border-default bg-grayscale-surface-default text-subtitle leading-normal whitespace-nowrap outline-none transition-colors hover:border-grayscale-border-darker hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter data-popup-open:border-primary-border-default data-popup-open:ring-1 data-popup-open:ring-primary-border-default data-popup-open:ring-inset data-popup-open:bg-grayscale-surface-default disabled:pointer-events-none disabled:border-grayscale-border-disabled disabled:bg-grayscale-surface-disabled disabled:text-grayscale-text-disabled pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-1/2 pointer-coarse:before:h-11 pointer-coarse:before:-translate-y-1/2 pointer-coarse:before:content-['']"
 
@@ -102,7 +74,6 @@ function FilterButton({
   onClear: () => void
   disabled?: boolean
   open?: boolean
-  /* Elemen pemicu (Popover.Trigger di desktop, <button> di mobile) */
   trigger: React.ReactElement<React.ComponentProps<"button">>
   ref?: React.Ref<HTMLDivElement>
 }) {
@@ -163,8 +134,6 @@ function FilterButton({
   )
 }
 
-/* ---------- Filter toggle (mobile) ---------- */
-
 function FilterToggle({ count, onClick }: { count: number; onClick: () => void }) {
   return (
     <button
@@ -190,9 +159,6 @@ function FilterToggle({ count, onClick }: { count: number; onClick: () => void }
   )
 }
 
-/* ---------- Isi pilihan bersama (menu & sheet) ---------- */
-
-/* .Dropdown item Small: min-h 36, px 16, py 8, radius 8, centang 20 */
 const smallItemClass =
   "flex min-h-9 w-full items-center gap-ns-2xs rounded-(--comp-radius-sm) px-ns-l py-ns-s text-left text-subtitle leading-normal text-grayscale-text-body outline-none not-aria-selected:hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset aria-selected:bg-primary-surface-subtitle aria-selected:text-primary-text-primary"
 
@@ -245,7 +211,6 @@ function MultipleOptions({
   value: string[]
   query: string
   onToggle: (value: string) => void
-  /* Grup "Dipilih (n)" di atas (Filter menu) */
   grouped?: boolean
   allLabel?: string
 }) {
@@ -283,8 +248,6 @@ function MultipleOptions({
   )
 }
 
-/* ---------- Filter menu (desktop) ---------- */
-
 function FilterMenu({
   filter,
   onApply,
@@ -315,7 +278,6 @@ function FilterMenu({
           />
         </div>
       )}
-      {/* List maks ±7 baris (36px) lalu scroll */}
       <div className={cn("max-h-63 overflow-y-auto px-ns-2xs", !filter.multiple && "pb-ns-2xs")}>
         {options.length === 0 ? (
           <DropdownEmpty query={query} />
@@ -398,8 +360,6 @@ function DesktopFilter({
   )
 }
 
-/* ---------- Filter sheet (mobile) ---------- */
-
 function FilterSheet({
   open,
   onOpenChange,
@@ -413,7 +373,6 @@ function FilterSheet({
   onOpenChange: (open: boolean) => void
   title: string
   filters: FilterDef[]
-  /* Seksi yang langsung ditampilkan (tap Filter button tertentu) */
   focusId: string | null
   onApply: (values: FilterValues) => void
   applyLabel: (values: FilterValues) => string
@@ -424,7 +383,6 @@ function FilterSheet({
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const canReset = filters.some((f) => f.defaultValue !== undefined)
 
-  /* Tap Filter button tertentu → langsung ke seksi filter tersebut */
   React.useEffect(() => {
     if (!open || !focusId) return
     const timer = window.setTimeout(() => {
@@ -541,8 +499,6 @@ function FilterSheet({
   )
 }
 
-/* ---------- Filter bar ---------- */
-
 function FilterBar({
   filters,
   onChange,
@@ -552,14 +508,9 @@ function FilterBar({
   className,
 }: {
   filters: FilterDef[]
-  /* Perubahan nilai: { [id]: value } — bisa beberapa filter sekaligus */
   onChange: (patch: FilterValues) => void
-  /* Judul Filter sheet (mobile), mis. "Filter riwayat" */
   sheetTitle?: string
-  /* Label tombol Filter sheet berdasarkan pilihan sementara, mis.
-   * (v) => `Tampilkan ${hitung(v)} sesi` */
   applyLabel?: (values: FilterValues) => string
-  /* Desktop: "Hapus semua" saat ada filter aktif (≥2 filter) */
   showClearAll?: boolean
   className?: string
 }) {
@@ -575,7 +526,6 @@ function FilterBar({
       Object.fromEntries(filters.filter((f) => isActive(f)).map((f) => [f.id, resetValue(f)]))
     )
 
-  /* Mobile: Filter toggle hanya bila baris filter lebih lebar dari layar */
   React.useEffect(() => {
     const row = rowRef.current
     if (isDesktop || !row) return

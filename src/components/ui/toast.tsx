@@ -5,18 +5,6 @@ import { Button } from "@/components/ui/button"
 import { StatusIcon, type FeedbackStatus } from "@/components/ui/status-icon"
 import { cn } from "@/lib/styles"
 
-/*
- * Toast / Snackbar · Figma PINTARA → Components → 06 · Feedback & Overlay
- *
- * Lebar 480px, padding 16, gap 12, radius 8, tinggi mengikuti isi.
- *   type="toast"    : latar putih + border Grayscale/Border/default,
- *                     judul (Subtitle/Bold) + deskripsi.
- *   type="snackbar" : latar Semantic/Surface sesuai status, judul saja.
- * Elemen: ikon status 20px · pesan · aksi (Button tertiary sm) · tutup.
- *
- * Komponen ini hanya tampilan; untuk memunculkannya pakai `toast` dari
- * "@/components/ui/toast-api" (di atas Sonner) dan pasang <Toaster /> sekali di root app.
- */
 const snackbarBg: Record<FeedbackStatus, string> = {
   success: "bg-success-subtle",
   info: "bg-info-subtle",
@@ -28,7 +16,6 @@ type ToastProps = Omit<React.ComponentProps<"div">, "title"> & {
   status: FeedbackStatus
   type?: "toast" | "snackbar"
   title: React.ReactNode
-  /* Hanya ditampilkan pada type="toast" */
   description?: React.ReactNode
   action?: { label: string; onClick: () => void }
   onDismiss?: () => void

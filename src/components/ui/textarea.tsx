@@ -1,11 +1,6 @@
 import * as React from "react"
 import { cn, fieldControlVariants, type FieldSize } from "@/lib/styles"
 
-/*
- * Textarea · Figma PINTARA → Components → 02 · Form Controls → Textarea
- * Gaya sama dengan Input; tinggi minimum sm 80 · md 112 · lg 136, py 12.
- * Counter: <FieldDescription counter="0/500"> di dalam <Field>.
- */
 const textareaMinHeight: Record<FieldSize, string> = {
   sm: "min-h-20",
   default: "min-h-28",

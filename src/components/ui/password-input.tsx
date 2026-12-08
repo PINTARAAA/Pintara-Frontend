@@ -4,11 +4,6 @@ import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/styles"
 
-/*
- * PasswordInput · Input password dengan tombol tampil/sembunyikan
- * (Figma: Login → "Toggle password visibility", ikon 20px di kanan, 20px
- * dari tepi). Ikon Eye Off saat password tersembunyi.
- */
 function PasswordInput({
   className,
   size = "default",

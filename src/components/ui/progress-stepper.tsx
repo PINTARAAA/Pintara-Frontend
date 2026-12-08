@@ -2,14 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Progress stepper · Figma PINTARA → Components → 04 · Navigation
- *
- * Nama langkah (Subtitle/Bold) + "Langkah n dari N" (Caption, Grayscale/Text/
- * caption), lalu bar bersegmen: tinggi 4px, jarak 4px, bulat penuh. Segmen
- * yang sudah dicapai = Primary/Surface/default, sisanya Grayscale/Surface/
- * disabled.
- */
 function ProgressStepper({
   step,
   totalSteps = 4,
@@ -17,7 +9,6 @@ function ProgressStepper({
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
-  /* Langkah aktif, dimulai dari 1 */
   step: number
   totalSteps?: number
   stepName: React.ReactNode

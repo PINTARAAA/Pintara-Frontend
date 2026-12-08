@@ -2,15 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Card · Figma PINTARA → Components → 05 · Data Display → Card
- *
- * Kontainer: Grayscale/Surface/default, border Grayscale/Border/default,
- * radius 12. Size default = padding 24, gap 16 (halaman detail);
- * compact = padding 16, gap 12 (layar mobile padat).
- * Struktur: Header (judul Body/Bold + deskripsi) · Body · Footer (garis
- * pemisah + teks Caption).
- */
 function Card({
   className,
   size = "default",
@@ -92,7 +83,6 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* Footer: garis pemisah Grayscale/Border/default + teks Caption */
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

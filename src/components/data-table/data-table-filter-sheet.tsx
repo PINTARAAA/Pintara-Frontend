@@ -29,15 +29,6 @@ import {
   type FilterValues,
 } from "./data-table-filter"
 
-/*
- * Data table filter · sheet dari kanan berisi field yang bisa difilter.
- *
- * Daftar field mengikuti apa yang didukung backend (didefinisikan layar lewat
- * prop `filters`). Nilai baru diterapkan saat "Terapkan"; "Reset" langsung
- * menerapkan semua filter kosong lalu menutup sheet; menutup sheet tanpa
- * menekan tombol membuang draft.
- */
-
 const ALL = "__all__"
 
 function SelectField({
@@ -51,7 +42,6 @@ function SelectField({
 }) {
   const current = typeof value === "string" && value !== "" ? value : ALL
 
-  /* `items` membuat <SelectValue> menampilkan label, bukan nilai mentah */
   const items = [
     { value: ALL, label: "Semua" },
     ...field.options.map((o) => ({ value: o.value, label: o.label })),
@@ -142,18 +132,12 @@ function DateRangeField({
   )
 }
 
-/* Nilai kosong bertipe benar untuk tiap field */
 function emptyValues(filters: FilterFieldDef[]): FilterValues {
   return Object.fromEntries(
     filters.map((f) => [f.id, f.type === "multiselect" ? [] : ""])
   )
 }
 
-/*
- * Isi sheet (draft lokal). Di-remount lewat `key` setiap kali `values` reseed,
- * sehingga draft selalu mulai dari filter yang sedang aktif tanpa sinkronisasi
- * di effect.
- */
 function FilterSheetBody({
   filters,
   values,

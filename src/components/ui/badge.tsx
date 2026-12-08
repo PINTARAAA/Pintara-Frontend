@@ -10,15 +10,6 @@ import {
 } from "@/lib/constants"
 import { cn } from "@/lib/styles"
 
-/*
- * Badge · Figma PINTARA → Components → 05 · Data Display → Badge
- *
- * Satu ukuran: tinggi 28px, px 12, gap 6, radius 8, teks 13 Grayscale/Text/
- * body. Latar = warna semantik subtle, titik 6px = warna semantik penuh.
- *
- * Pakai <StatusBadge category="pembayaran" status="lunas" /> agar label dan
- * warna selalu sesuai status, atau <Badge tone="info">Teks bebas</Badge>.
- */
 const toneClass: Record<StatusTone, string> = {
   success: "bg-success-subtle [--badge-dot:var(--color-success)]",
   warning: "bg-warning-subtle [--badge-dot:var(--color-warning)]",
@@ -36,7 +27,6 @@ function Badge({
   ...props
 }: useRender.ComponentProps<"span"> & {
   tone?: StatusTone
-  /* Show dot */
   dot?: boolean
 }) {
   return useRender({

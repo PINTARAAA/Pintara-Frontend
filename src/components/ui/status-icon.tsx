@@ -8,11 +8,6 @@ import {
 
 import { cn } from "@/lib/styles"
 
-/*
- * Ikon status semantik pada Toast, Snackbar dan Alert banner Figma PINTARA:
- * Check Circle (success) · Info (info) · Alert Triangle (warning) ·
- * X Circle (error), stroke 2px, 20px, berwarna sesuai Semantic.
- */
 type FeedbackStatus = "success" | "info" | "warning" | "error"
 
 const icons = {

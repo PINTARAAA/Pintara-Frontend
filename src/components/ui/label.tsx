@@ -1,11 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/styles"
 
-/*
- * Label · mengikuti "Label row" pada Input/Textarea Figma PINTARA:
- * Subtitle/Bold (13px), Grayscale/Text/title. Di dalam <Field size="lg">
- * otomatis menjadi Body/Bold (16px).
- */
 function Label({
   className,
   required,

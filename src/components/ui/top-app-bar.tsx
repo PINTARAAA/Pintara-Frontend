@@ -3,21 +3,6 @@ import { ArrowLeftIcon } from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Top app bar · Figma PINTARA → Components → 04 · Navigation → Top app bar
- *
- * Header layar mobile. Padding 16 / 12, gap 12, garis bawah
- * Grayscale/Border/disabled.
- *   variant="main"   : subtitle sapaan (Caption) + judul (Headline/Bold) + aksi
- *                      (mis. lonceng notifikasi) — untuk beranda tiap peran.
- *   variant="detail" : tombol kembali + judul (Body/Bold) + aksi opsional —
- *                      untuk halaman turunan.
- *
- * <TopAppBar title="Budi" subtitle="Selamat datang,"
- *   action={<TopAppBarButton label="Notifikasi" dot><BellIcon /></TopAppBarButton>} />
- * <TopAppBar variant="detail" title="Detail Les" onBack={() => navigate(-1)}
- *   action={<TopAppBarButton label="Lainnya"><EllipsisIcon /></TopAppBarButton>} />
- */
 function TopAppBar({
   variant = "main",
   title,
@@ -70,7 +55,6 @@ function TopAppBar({
   )
 }
 
-/* Tombol ikon bulat 40px (ikon 24px). `dot` = titik notifikasi Semantic/Error. */
 function TopAppBarButton({
   label,
   dot,
@@ -81,7 +65,6 @@ function TopAppBarButton({
 }: React.ComponentProps<"button"> & {
   label: string
   dot?: boolean
-  /* filled = latar Grayscale/Surface/subtitle (Main), plain = tanpa latar (Detail) */
   variant?: "filled" | "plain"
 }) {
   return (

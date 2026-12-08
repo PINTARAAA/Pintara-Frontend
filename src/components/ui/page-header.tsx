@@ -3,22 +3,6 @@ import { ArrowLeftIcon } from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
-/*
- * Page header · header halaman desktop (Figma "… (Desktop)" → "Page header").
- *
- * Pengganti Top app bar di desktop: tautan kembali opsional (ikon 16 +
- * Subtitle/Bold Primary/Text/primary, gap 6) di atas judul H3/Bold, gap 8.
- * Aksi (mis. tombol halaman) rata kanan, sejajar dasar judul, gap 12.
- * Tidak menempel dan tanpa garis bawah.
- * `subtitle` (mis. sapaan beranda, Body/Regular Grayscale/Text/subtitle)
- * tampil di atas judul dengan gap 4; aksi lalu rata tengah vertikal.
- * `description` (Body/Regular Grayscale/Text/subtitle) tampil di bawah
- * judul dengan gap 8, mis. jam · sejak pada Detail Jadwal (W4).
- *
- * <PageHeader title="Detail Pendaftaran"
- *   back={{ label: "Pendaftaran", onClick: () => navigate(-1) }}
- *   actions={<><Button variant="secondary">Tolak</Button><Button>Verifikasi</Button></>} />
- */
 function PageHeader({
   title,
   subtitle,
@@ -38,10 +22,6 @@ function PageHeader({
     <header
       data-slot="page-header"
       className={cn(
-        /*
-         * flex-wrap: bila judul + aksi tidak muat sebaris (mis. tablet), aksi
-         * turun ke baris berikutnya alih-alih menjepit judul kata per kata
-         */
         "flex w-full flex-wrap justify-between gap-ns-l",
         subtitle != null ? "items-center" : "items-end",
         className

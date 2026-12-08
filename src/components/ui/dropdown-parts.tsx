@@ -5,13 +5,6 @@ import { cn } from "@/lib/styles"
 
 export type { DropdownOption } from "@/components/ui/dropdown-utils"
 
-/*
- * Bagian bersama Dropdown & Select sheet · Figma PINTARA → Components →
- * 02 · Form Controls → Dropdown (sub-komponen .Dropdown search, .Dropdown
- * group label, .Dropdown empty).
- */
-
-/* Huruf yang cocok ditebalkan ("Searchable": Ai·syah Putri) */
 export function HighlightMatch({ text, query }: { text: string; query: string }) {
   const q = query.trim()
   const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1
@@ -25,11 +18,6 @@ export function HighlightMatch({ text, query }: { text: string; query: string })
   )
 }
 
-/*
- * .Dropdown search · tinggi 40 (popover) / 44 (sheet), px 12, gap 8, radius 8,
- * latar Grayscale/Surface/subtitle; fokus → border Primary/Border/default.
- * Tombol X mengosongkan kolom.
- */
 export function DropdownSearch({
   className,
   value,
@@ -39,7 +27,6 @@ export function DropdownSearch({
 }: Omit<React.ComponentProps<"input">, "value" | "onChange"> & {
   value: string
   onValueChange: (value: string) => void
-  /* Ganti elemen <input>, mis. <Combobox.Input /> */
   inputRender?: React.ReactElement<React.ComponentProps<"input">>
 }) {
   const inputProps: React.ComponentProps<"input"> = {
@@ -75,11 +62,9 @@ export function DropdownSearch({
   )
 }
 
-/* .Dropdown group label · pt 10 pb 4 px 12, Caption/Bold, Grayscale/Text/subtitle, sticky */
 export const dropdownGroupLabelClass =
   "sticky top-0 z-10 bg-grayscale-surface-default px-ns-m pt-2.5 pb-ns-2xs text-caption leading-normal font-bold tracking-[0.06em] text-grayscale-text-subtitle"
 
-/* Jumlah hasil "3 hasil dari 32 siswa" · pt 4 pb 2 px 12 */
 export function DropdownResultCount({
   shown,
   total,
@@ -100,7 +85,6 @@ export function DropdownResultCount({
   )
 }
 
-/* .Dropdown empty · px 16 py 20 gap 8: ikon cari di lingkaran 40, judul, saran */
 export function DropdownEmpty({
   query,
   description = "Periksa ejaan atau gunakan kata kunci lain.",
@@ -126,10 +110,5 @@ export function DropdownEmpty({
   )
 }
 
-/*
- * .Dropdown item (Medium) untuk list buatan sendiri (Select sheet):
- * min-h 48, px 20, py 12, gap 8, radius 12, teks 13; selected →
- * Primary/Surface/subtitle + teks Primary/Text/primary + centang 24.
- */
 export const dropdownItemClass =
   "relative flex min-h-12 w-full cursor-default items-center gap-(--comp-gap-md) rounded-(--comp-radius-md) px-(--comp-px-md) py-(--comp-py-md) text-left text-subtitle font-normal text-grayscale-text-body outline-none select-none [&_svg]:size-(--comp-icon-md) [&_svg]:shrink-0 not-aria-selected:hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset aria-selected:bg-primary-surface-subtitle aria-selected:text-primary-text-primary disabled:pointer-events-none disabled:bg-grayscale-surface-disabled"

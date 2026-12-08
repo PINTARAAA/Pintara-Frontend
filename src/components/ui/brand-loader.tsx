@@ -4,23 +4,12 @@ import pintaraMark from "@/assets/pintara-mark.png"
 import { SpinnerRing } from "@/components/ui/spinner"
 import { cn } from "@/lib/styles"
 
-/*
- * Brand loader · Figma PINTARA → Components → 06 · Feedback & Overlay → Loader
- *
- * Logo 56px di dalam cincin 80px (stroke 4) yang berputar, lalu label
- * Subtitle/Regular Grayscale/Text/subtitle berjarak 20px. Untuk layar
- * memuat penuh; area kecil memakai Spinner.
- *
- * <BrandLoader label="Memuat halaman…" />
- * <BrandLoader showLabel={false} />   label tetap dibacakan pembaca layar
- */
 function BrandLoader({
   label = "Memuat halaman…",
   showLabel = true,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
-  /* null bila teks status sudah ada di luar komponen */
   label?: string | null
   showLabel?: boolean
 }) {

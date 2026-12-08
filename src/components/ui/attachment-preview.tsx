@@ -15,24 +15,6 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/styles"
 
-/*
- * Pratinjau lampiran yang sudah tersimpan di server (dokumentasi sesi).
- *
- *   gambar + src : gambarnya langsung tampil (maks. 320×240, rasio asli);
- *                  klik membuka dialog ukuran penuh + "Buka di tab baru"
- *   PDF + src    : kartu berkas + tombol "Buka" ke tab baru. Tidak memakai
- *                  iframe: BE mengirim `/uploads` dengan X-Frame-Options
- *                  SAMEORIGIN, jadi PDF dari origin BE diblokir di dalam dialog
- *   tanpa src    : kartu berkas berisi nama saja (BE belum mengirim url)
- *
- * variant="thumbnail" (kartu Ringkasan sesi wali): kotak 88×66 + nama berkas
- * satu baris. Gambar membuka dialog yang sama, PDF membuka tab baru, tanpa
- * src hanya ikon (tidak bisa diklik).
- *
- * `src` sudah berupa url absolut (pemanggil memakai `resolveFileUrl`), jadi
- * komponen ini tidak bergantung pada lapisan API. Pratinjau berkas lokal
- * sebelum diunggah ada di FileUpload.
- */
 type PreviewKind = "image" | "pdf"
 
 function previewKindOf(name: string): PreviewKind | null {
@@ -83,10 +65,6 @@ function ImagePreviewDialog({
   )
 }
 
-/*
- * Ukuran thumbnail: default 88×66 (dokumentasi sesi, gambar dipangkas),
- * large 160×120 (bukti pembayaran, gambar utuh agar struk tidak terpotong)
- */
 const THUMB_SIZE = {
   default: { box: "h-16.5 w-22", figure: "w-22", img: "object-cover" },
   large: { box: "h-30 w-40", figure: "w-40", img: "object-contain" },
@@ -183,7 +161,6 @@ function AttachmentPreview({
   name: string
   src?: string | null
   variant?: "default" | "thumbnail"
-  /* Hanya untuk variant="thumbnail" */
   thumbnailSize?: keyof typeof THUMB_SIZE
   className?: string
 }) {
