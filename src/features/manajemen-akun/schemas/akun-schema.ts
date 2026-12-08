@@ -2,9 +2,6 @@ import { z } from "zod"
 
 import { isValidPhone } from "@/lib/format"
 
-/*
- * Validasi formulir Tambah / Ubah Akun · Figma "Manajemen Akun / Tambah akun".
- */
 const required = (message: string) => z.string().trim().min(1, message)
 
 export const akunSchema = z.object({

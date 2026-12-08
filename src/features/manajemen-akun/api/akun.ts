@@ -74,7 +74,6 @@ export const linkableStudentsQuery = () =>
     queryFn: getLinkableStudents,
   })
 
-/* Tambah (POST) membawa `credentialDelivery`; ubah (PUT) tidak */
 export async function saveAccount(
   input: AccountInput,
   id?: string

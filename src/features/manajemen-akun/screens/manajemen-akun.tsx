@@ -23,21 +23,6 @@ import type {
 } from "@/types/manajemen-akun"
 import { cn } from "@/lib/styles"
 
-/*
- * P10 · Manajemen Akun · Figma "Manajemen Akun / Daftar".
- *
- * Tab Wali · Tutor · Pengelola dengan jumlah → tabel (desktop) / daftar kartu
- * (mobile) berisi kolom Akun · Email · (Siswa tertaut, khusus Wali) · Status,
- * dengan pencarian & paginasi dari Data Table. Tombol + → Tambah Akun (peran
- * mengikuti tab). Disimpan di ?peran=…&q=….
- *
- * Pencarian diproses server (query BE). Paginasi & sorting di klien karena
- * `GET /pengelola/akun` mengembalikan seluruh item per peran; saat BE menambah
- * page/limit/sort, cukup hapus `manualPagination`/`manualSorting`.
- *
- * Desktop (Figma "Manajemen Akun / Daftar (Desktop)"): Page header tanpa
- * tautan kembali dengan tombol Tambah Akun; tab di subheader.
- */
 const ROLES: { value: AccountRole; label: string }[] = [
   { value: "wali", label: "Wali" },
   { value: "tutor", label: "Tutor" },
@@ -87,7 +72,6 @@ function buildColumns(role: AccountRole) {
   ])
 }
 
-/* Kartu mobile: email + info siswa tertaut (hanya wali) */
 function describe(a: AccountRow) {
   if (a.role !== "wali") return a.email
   return `${a.email} · ${a.students > 0 ? `${a.students} siswa tertaut` : "belum tertaut ke siswa"}`
@@ -128,7 +112,6 @@ function ManajemenAkun() {
             {ROLES.map((r) => (
               <TabsTrigger key={r.value} value={r.value}>
                 {r.label}
-                {/* Figma "Manajemen Akun / Kosong": counter 0 disembunyikan */}
                 {(list.data?.counts[r.value] ?? 0) > 0 && (
                   <TabsCount>{list.data?.counts[r.value]}</TabsCount>
                 )}
@@ -140,7 +123,6 @@ function ManajemenAkun() {
         {ROLES.map((r) => (
           <TabsContent key={r.value} value={r.value} className="flex flex-col">
             <AccountTable
-              /* Kembali ringkas saat tab atau kata kunci berubah */
               key={`${r.value}:${query}`}
               role={r.value}
               data={list.data}
@@ -243,5 +225,4 @@ function AccountTable({
   )
 }
 
-/* Error layar penuh hanya sebelum ada data; setelahnya DataTable menangani */
 export { ManajemenAkun }

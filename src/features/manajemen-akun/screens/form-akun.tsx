@@ -40,14 +40,6 @@ import {
   type AkunFormInput,
 } from "@/features/manajemen-akun/schemas"
 
-/*
- * P10 · Tambah Akun / Ubah Data Akun · Figma "Manajemen Akun / Tambah akun".
- *
- * Peran (Wali Murid · Tutor · Pengelola LBB) → Data akun (nama, email,
- * username, WhatsApp) → [wali] Tautkan ke siswa (pilih banyak, opsional).
- * Password sementara dikirim ke email. Mode ubah (/akun/:id/ubah) memakai
- * formulir yang sama; peran tidak bisa diganti.
- */
 const ROLES = Object.keys(ROLE_LABEL) as AccountRole[]
 
 function FormAkun() {
@@ -112,7 +104,6 @@ function AkunForm({ account }: { account?: AccountDetail }) {
         }
       : {
           role: roleParam && ROLES.includes(roleParam) ? roleParam : "wali",
-          /* Prefill dari Detail Konsultasi (temuan #44): ?nama=…&wa=… */
           name: params.get("nama") ?? "",
           email: "",
           username: "",
@@ -169,7 +160,6 @@ function AkunForm({ account }: { account?: AccountDetail }) {
       className="gap-ns-2xl"
       footer={
         <>
-          {/* Figma: Batal hanya ada di desktop */}
           <Button
             variant="secondary"
             className="hidden lg:inline-flex"
@@ -194,11 +184,6 @@ function AkunForm({ account }: { account?: AccountDetail }) {
           e.preventDefault()
           void submit()
         }}
-        /*
-         * Desktop (Figma "Manajemen Akun / Tambah akun (Desktop)"): dua
-         * kolom (jarak 48). Peran, banner tutor, dan Tautkan ke siswa
-         * mengisi kolom kiri (grid dense); Data akun di kolom kanan.
-         */
         className="gap-ns-2xl flex flex-col lg:grid lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start lg:gap-x-12"
       >
         <fieldset className="gap-ns-m flex flex-col lg:col-start-1">
@@ -250,7 +235,6 @@ function AkunForm({ account }: { account?: AccountDetail }) {
           title="Data akun"
           className={cn(
             "lg:col-start-2 lg:row-start-1",
-            /* Rentangkan ke baris kedua bila kolom kiri berisi dua bagian */
             (role === "wali" || (role === "tutor" && !account)) &&
               "lg:row-span-2"
           )}
@@ -268,7 +252,6 @@ function AkunForm({ account }: { account?: AccountDetail }) {
               {...nameField}
               onBlur={(e) => {
                 void nameField.onBlur(e)
-                /* Usulkan username dari nama bila masih kosong */
                 if (!getValues("username") && e.target.value.trim()) {
                   setValue("username", usernameOf(e.target.value))
                 }
@@ -354,7 +337,6 @@ function AkunForm({ account }: { account?: AccountDetail }) {
                 return (
                   <Field>
                     <FieldLabel htmlFor="students">Siswa</FieldLabel>
-                    {/* Data dinamis → Searchable (desktop) / Select sheet + search (mobile) */}
                     <OptionSelect
                       multiple
                       searchable

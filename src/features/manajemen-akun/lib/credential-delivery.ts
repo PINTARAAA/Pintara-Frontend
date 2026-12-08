@@ -3,17 +3,6 @@ import type { NavigateFunction } from "react-router"
 import { toast } from "@/components"
 import type { CredentialDelivery } from "@/types/manajemen-akun"
 
-/*
- * Toast hasil pengiriman password sementara (temuan #36, BUG-06). Dipakai
- * saat pengelola menambah tutor, menambah akun, dan mereset password.
- * Password tidak pernah dikembalikan API, jadi pengelola perlu tahu apakah
- * pesannya benar-benar sampai:
- *   - terkirim            → sukses, sebut kanal dan tujuannya
- *   - terkirim + simulasi → peringatan: penyedia belum dikonfigurasi BE
- *   - gagal               → peringatan + alasan
- * Dua kasus terakhir membawa tautan ke Riwayat Notifikasi (detail log bila
- * BE mengirim `logId`). Akunnya sendiri tetap tersimpan di semua kasus.
- */
 const CHANNEL_LABEL: Record<CredentialDelivery["channel"], string> = {
   email: "email",
   whatsapp: "WhatsApp",
