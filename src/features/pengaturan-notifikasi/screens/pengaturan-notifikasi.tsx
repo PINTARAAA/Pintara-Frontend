@@ -12,18 +12,6 @@ import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
 import type { NotificationSetting } from "@/types/pengaturan-notifikasi"
 
-/*
- * Pengaturan notifikasi · Figma "Pengaturan Notifikasi / Daftar" dan
- * "Tersimpan".
- *
- * Pengingat otomatis (jadwal les, presensi) dan Notifikasi kejadian. Tiap
- * baris: judul, penerima · waktu/pemicu, Switch aktif (langsung tersimpan),
- * chevron → layar ubah waktu & template.
- *
- * `NotificationSettingsPanel` ditanam langsung di halaman Lainnya pengelola
- * (satu kolom, menyusul keputusan menu); halaman daftar terpisah dialihkan
- * ke sana. Layar ubah per-setting tetap di /pengelola/pengaturan-notifikasi/:id.
- */
 function NotificationSettingsPanel({ className }: { className?: string }) {
   const query = useQuery(notificationSettingsQuery())
 
@@ -86,10 +74,6 @@ function SettingGroup({
   )
 }
 
-/*
- * Baris pengaturan: area teks & chevron = tautan ke layar ubah, Switch
- * berdiri sendiri (bukan di dalam tautan) agar keduanya bisa difokus.
- */
 function SettingRow({ setting: s }: { setting: NotificationSetting }) {
   const queryClient = useQueryClient()
   const key = notificationSettingsQuery().queryKey
@@ -98,7 +82,6 @@ function SettingRow({ setting: s }: { setting: NotificationSetting }) {
   const toggle = useMutation({
     mutationFn: (enabled: boolean) => saveNotificationSetting(s.id, { enabled }),
     networkMode: "always",
-    /* Optimistis: switch langsung berpindah, dikembalikan bila gagal */
     onMutate: async (enabled) => {
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData(key)
