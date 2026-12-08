@@ -13,14 +13,6 @@ import { formatSessions } from "@/features/jadwal-les/api"
 import { formatDateLong } from "@/lib/format"
 import type { Pair, ScheduleBoard } from "@/types/jadwal-les"
 
-/*
- * P5 · Jadwal Aktif (submenu Jadwal) · Figma "Atur Jadwal / Daftar"
- *
- * Jadwal aktif · N pasangan (ketuk baris → ubah jadwal). Tabel (desktop) /
- * kartu (mobile) dengan pencarian nama siswa/tutor. Sumber GET /pengelola/
- * jadwal mengembalikan array penuh, jadi pencarian, sorting, dan paginasi
- * dikerjakan di klien.
- */
 const BASE = "/pengelola/les/jadwal"
 const jadwalColumn = createDataTableColumnHelper<Pair>()
 

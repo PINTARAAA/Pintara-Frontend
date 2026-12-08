@@ -33,14 +33,6 @@ import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import { formatDateLong, formatDateTime } from "@/lib/format"
 import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
 
-/*
- * P5 · Tinjau Pengajuan Berhenti / Cuti (temuan #49) ·
- * `/pengelola/pengajuan-berhenti/:requestId` (juga tujuan notifikasi BE).
- *
- * Ringkasan (siswa × tutor, status) → kartu Pengajuan (jenis, tanggal,
- * alasan wali) → dampak persetujuan → catatan untuk wali (opsional). Bilah
- * aksi: Tolak · Setujui (konfirmasi). Data dari GET detail (TL-3).
- */
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
 const NOTE_MAX = 500
 
@@ -155,7 +147,6 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [note, setNote] = React.useState("")
-  /* Berhenti di masa depan: les tetap berjalan sampai tanggal berlaku */
   const stopsLater =
     request.type === "berhenti" &&
     isAfter(startOfDay(request.effectiveFrom), startOfDay(new Date()))

@@ -17,20 +17,9 @@ import { formatDayMonth } from "@/lib/format"
 import type { StatusTone } from "@/lib/constants"
 import type { ScheduleBoard, StopRequest } from "@/types/jadwal-les"
 
-/*
- * P5 · Pengajuan Perubahan (submenu Jadwal)
- *
- * Pengajuan perubahan jadwal dari wali (W4) dan pengajuan berhenti / cuti
- * (temuan #49) — keduanya menunggu keputusan pengelola, jadi digabung dalam
- * satu tabel berkolom Jenis. Ketuk baris → tinjau (tujuan mengikuti jenis).
- *
- * Desktop: Page header "Pengajuan Perubahan" + tabel dengan pencarian dan
- * filter jenis.
- */
 type Jenis = "jadwal" | "berhenti" | "cuti"
 
 type Row = {
-  /* id unik gabungan: id mentah bisa sama antar sumber */
   key: string
   id: string
   jenis: Jenis
