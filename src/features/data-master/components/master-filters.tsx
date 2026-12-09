@@ -20,7 +20,7 @@ function MasterFilters({
   onChange: (patch: Partial<Record<"q" | FilterKey, string>>) => void
 }) {
   return (
-    <div className="gap-ns-m lg:gap-ns-l flex flex-col wide:flex-row wide:items-center">
+    <div className="flex flex-col gap-ns-m lg:gap-ns-l wide:flex-row wide:items-center">
       <SearchField
         label={searchLabel}
         value={filter.query ?? ""}
@@ -63,7 +63,9 @@ function MasterFilters({
             ],
           },
         ]}
-        onChange={(patch) => onChange(patch as Partial<Record<FilterKey, string>>)}
+        onChange={(patch) =>
+          onChange(patch as Partial<Record<FilterKey, string>>)
+        }
       />
     </div>
   )
@@ -105,7 +107,7 @@ function SearchField({
       />
       <SearchIcon
         aria-hidden="true"
-        className="right-ns-l text-grayscale-text-body pointer-events-none absolute top-1/2 size-5 -translate-y-1/2"
+        className="pointer-events-none absolute top-1/2 right-ns-l size-5 -translate-y-1/2 text-grayscale-text-body"
       />
     </div>
   )

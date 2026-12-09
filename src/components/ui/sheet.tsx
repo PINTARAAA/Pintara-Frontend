@@ -28,7 +28,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-neutral-black/30 dark:bg-neutral-black/60 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs",
+        "fixed inset-0 z-50 bg-neutral-black/30 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs dark:bg-neutral-black/60",
         className
       )}
       {...props}
@@ -70,8 +70,7 @@ function SheetContent({
               />
             }
           >
-            <XIcon
-            />
+            <XIcon />
             <span className="sr-only">Tutup</span>
           </SheetPrimitive.Close>
         )}
@@ -104,7 +103,10 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-body leading-normal font-bold text-grayscale-text-title", className)}
+      className={cn(
+        "text-body leading-normal font-bold text-grayscale-text-title",
+        className
+      )}
       {...props}
     />
   )
@@ -117,7 +119,10 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-subtitle leading-normal text-grayscale-text-caption", className)}
+      className={cn(
+        "text-subtitle leading-normal text-grayscale-text-caption",
+        className
+      )}
       {...props}
     />
   )

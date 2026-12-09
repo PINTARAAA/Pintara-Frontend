@@ -23,7 +23,10 @@ import {
 } from "@/components/ui/table"
 import { useControllableState } from "@/hooks/state/use-controllable-state"
 import { cn } from "@/lib/styles"
-import { dataTableFeatures, type DataTableFeatures } from "./data-table-features"
+import {
+  dataTableFeatures,
+  type DataTableFeatures,
+} from "./data-table-features"
 import { DataTablePagination } from "./data-table-pagination"
 import type { FilterFieldDef, FilterValues } from "./data-table-filter"
 import { DataTableToolbar } from "./data-table-toolbar"
@@ -84,8 +87,7 @@ function buildSelectionColumn<TData extends RowData>(): ColumnDef<
         size="sm"
         checked={table.getIsAllPageRowsSelected()}
         indeterminate={
-          table.getIsSomePageRowsSelected() &&
-          !table.getIsAllPageRowsSelected()
+          table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Pilih semua baris di halaman ini"
@@ -148,11 +150,12 @@ function DataTable<TData extends RowData>({
     defaultValue: { pageIndex: 0, pageSize: defaultPageSize },
     onChange: onPaginationChange,
   })
-  const [rowSelection, setRowSelection] = useControllableState<RowSelectionState>({
-    value: rowSelectionProp,
-    defaultValue: {},
-    onChange: onRowSelectionChange,
-  })
+  const [rowSelection, setRowSelection] =
+    useControllableState<RowSelectionState>({
+      value: rowSelectionProp,
+      defaultValue: {},
+      onChange: onRowSelectionChange,
+    })
 
   const tableColumns = React.useMemo<ColumnDef<DataTableFeatures, TData>[]>(
     () =>
@@ -176,7 +179,8 @@ function DataTable<TData extends RowData>({
       pagination,
       rowSelection,
     },
-    onSortingChange: (updater) => setSorting(functionalUpdate(updater, sorting)),
+    onSortingChange: (updater) =>
+      setSorting(functionalUpdate(updater, sorting)),
     onPaginationChange: (updater) =>
       setPagination(functionalUpdate(updater, pagination)),
     onRowSelectionChange: (updater) =>
@@ -205,16 +209,18 @@ function DataTable<TData extends RowData>({
       ) : isError ? (
         <DataState
           state="error"
-          action={onRetry ? { label: "Coba lagi", onClick: onRetry } : undefined}
+          action={
+            onRetry ? { label: "Coba lagi", onClick: onRetry } : undefined
+          }
         />
       ) : rows.length === 0 ? (
-        emptyState ?? (
+        (emptyState ?? (
           <DataState
             state="empty"
             title={emptyTitle}
             description={emptyDescription}
           />
-        )
+        ))
       ) : (
         <>
           <div className={cn(renderListItem && "hidden lg:block")}>

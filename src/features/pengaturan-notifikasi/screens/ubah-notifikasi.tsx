@@ -44,7 +44,8 @@ const CHANNELS = Object.keys(CHANNEL_LABEL) as Channel[]
 const HOURS_BEFORE = [1, 2, 3, 24]
 const DAYS_AFTER = [1, 2]
 const MAX_REPEAT = [1, 2, 3, 5]
-const hoursLabel = (h: number) => (h >= 24 ? `${h / 24} hari sebelum sesi` : `${h} jam sebelum sesi`)
+const hoursLabel = (h: number) =>
+  h >= 24 ? `${h / 24} hari sebelum sesi` : `${h} jam sebelum sesi`
 
 function UbahNotifikasi() {
   const { settingId = "" } = useParams()
@@ -111,7 +112,9 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
 
   const showInvalid = (variables: string[]) => {
     setUnknown(variables)
-    setTemplateError(`Variabel ${variables.map((v) => `{${v}}`).join(", ")} tidak dikenal.`)
+    setTemplateError(
+      `Variabel ${variables.map((v) => `{${v}}`).join(", ")} tidak dikenal.`
+    )
   }
 
   React.useEffect(() => {
@@ -120,10 +123,17 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
 
   const save = useMutation({
     mutationFn: () =>
-      saveNotificationSetting(setting.id, { enabled, channel, timing, template }),
+      saveNotificationSetting(setting.id, {
+        enabled,
+        channel,
+        timing,
+        template,
+      }),
     networkMode: "always",
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.pengaturanNotifikasi.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.pengaturanNotifikasi.all,
+      })
       toast.success("Pengaturan tersimpan", {
         description: !saved.enabled
           ? `${saved.title} tidak akan dikirim sampai diaktifkan lagi.`
@@ -206,137 +216,164 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
       )}
 
       <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12">
-      <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
-      <label className="gap-ns-m bg-grayscale-surface-subtitle px-ns-l py-ns-m flex cursor-pointer items-center rounded-(--comp-radius-md) leading-normal">
-        <span className="gap-ns-2xs flex min-w-0 flex-1 flex-col">
-          <span className="text-subtitle leading-normal text-grayscale-text-title font-bold">
-            {setting.group === "pengingat" ? "Pengingat aktif" : "Notifikasi aktif"}
-          </span>
-          <span className="text-caption leading-normal text-grayscale-text-caption">
-            {setting.activeNote}
-          </span>
-        </span>
-        <Switch checked={enabled} onCheckedChange={setEnabled} />
-      </label>
+        <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
+          <label className="flex cursor-pointer items-center gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+            <span className="flex min-w-0 flex-1 flex-col gap-ns-2xs">
+              <span className="text-subtitle leading-normal font-bold text-grayscale-text-title">
+                {setting.group === "pengingat"
+                  ? "Pengingat aktif"
+                  : "Notifikasi aktif"}
+              </span>
+              <span className="text-caption leading-normal text-grayscale-text-caption">
+                {setting.activeNote}
+              </span>
+            </span>
+            <Switch checked={enabled} onCheckedChange={setEnabled} />
+          </label>
 
-      {timing.kind !== "kejadian" && (
-        <Section title="Waktu pengiriman">
-          {timing.kind === "sebelum_sesi" ? (
-            <SelectField
-              id="hours-before"
-              label="Kirim sebelum sesi"
-              value={String(timing.hoursBefore)}
-              options={HOURS_BEFORE.map((h) => ({ value: String(h), label: hoursLabel(h) }))}
-              onChange={(v) => setTiming({ ...timing, hoursBefore: Number(v) })}
-            />
-          ) : (
-            <>
-              <SelectField
-                id="days-after"
-                label="Kirim jika belum diisi setelah"
-                value={String(timing.daysAfter)}
-                options={DAYS_AFTER.map((d) => ({ value: String(d), label: `${d} hari setelah sesi` }))}
-                onChange={(v) => setTiming({ ...timing, daysAfter: Number(v) })}
-              />
-              <div className="gap-ns-m grid grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="send-time" required>
-                    Jam kirim
-                  </FieldLabel>
-                  <TimePicker
-                    id="send-time"
-                    start="06.00"
-                    end="20.00"
-                    value={timing.time}
-                    onValueChange={(v) => v && setTiming({ ...timing, time: v })}
-                  />
-                </Field>
+          {timing.kind !== "kejadian" && (
+            <Section title="Waktu pengiriman">
+              {timing.kind === "sebelum_sesi" ? (
                 <SelectField
-                  id="max-repeat"
-                  label="Ulangi"
-                  value={String(timing.maxRepeat)}
-                  options={MAX_REPEAT.map((n) => ({ value: String(n), label: `Maks. ${n} hari` }))}
-                  onChange={(v) => setTiming({ ...timing, maxRepeat: Number(v) })}
+                  id="hours-before"
+                  label="Kirim sebelum sesi"
+                  value={String(timing.hoursBefore)}
+                  options={HOURS_BEFORE.map((h) => ({
+                    value: String(h),
+                    label: hoursLabel(h),
+                  }))}
+                  onChange={(v) =>
+                    setTiming({ ...timing, hoursBefore: Number(v) })
+                  }
                 />
-              </div>
-            </>
+              ) : (
+                <>
+                  <SelectField
+                    id="days-after"
+                    label="Kirim jika belum diisi setelah"
+                    value={String(timing.daysAfter)}
+                    options={DAYS_AFTER.map((d) => ({
+                      value: String(d),
+                      label: `${d} hari setelah sesi`,
+                    }))}
+                    onChange={(v) =>
+                      setTiming({ ...timing, daysAfter: Number(v) })
+                    }
+                  />
+                  <div className="grid grid-cols-2 gap-ns-m">
+                    <Field>
+                      <FieldLabel htmlFor="send-time" required>
+                        Jam kirim
+                      </FieldLabel>
+                      <TimePicker
+                        id="send-time"
+                        start="06.00"
+                        end="20.00"
+                        value={timing.time}
+                        onValueChange={(v) =>
+                          v && setTiming({ ...timing, time: v })
+                        }
+                      />
+                    </Field>
+                    <SelectField
+                      id="max-repeat"
+                      label="Ulangi"
+                      value={String(timing.maxRepeat)}
+                      options={MAX_REPEAT.map((n) => ({
+                        value: String(n),
+                        label: `Maks. ${n} hari`,
+                      }))}
+                      onChange={(v) =>
+                        setTiming({ ...timing, maxRepeat: Number(v) })
+                      }
+                    />
+                  </div>
+                </>
+              )}
+              {channelField}
+            </Section>
           )}
-          {channelField}
-        </Section>
-      )}
 
-      {timing.kind === "kejadian" && channelField}
-      </div>
-
-      <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
-      <Section title="Template pesan">
-        <Field>
-          <FieldLabel htmlFor="template" required>
-            Isi pesan
-          </FieldLabel>
-          <Textarea
-            id="template"
-            ref={textareaRef}
-            value={template}
-            maxLength={TEMPLATE_MAX}
-            onChange={(e) => {
-              setTemplate(e.target.value)
-              if (templateError) setTemplateError(null)
-            }}
-            aria-invalid={templateError ? true : undefined}
-            aria-describedby={templateError ? "template-error" : "template-help"}
-          />
-          {templateError ? (
-            <FieldError id="template-error" counter={counter}>
-              {templateError}
-            </FieldError>
-          ) : (
-            <FieldDescription id="template-help" counter={counter}>
-              Variabel diganti data sebenarnya saat pesan dikirim.
-            </FieldDescription>
-          )}
-        </Field>
-        <div className="gap-ns-s flex flex-col">
-          <p className="text-caption text-grayscale-text-caption leading-normal">
-            Ketuk untuk menyisipkan variabel:
-          </p>
-          <div className="gap-ns-s flex flex-wrap">
-            {setting.variables.map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => insertVariable(v)}
-                className="bg-primary-surface-subtitle px-ns-s py-ns-2xs text-caption text-primary-text-primary hover:bg-primary-surface-default/15 focus-visible:ring-primary-border-lighter rounded-full leading-normal font-bold outline-none focus-visible:ring-2"
-              >
-                {`{${v}}`}
-              </button>
-            ))}
-          </div>
+          {timing.kind === "kejadian" && channelField}
         </div>
-      </Section>
 
-      {!templateError && template.trim() && (
-        <Section title="Pratinjau">
-          <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-            <p className="text-subtitle text-grayscale-text-title whitespace-pre-wrap">
-              {fillTemplate(template, setting.sample)}
-            </p>
-            <p className="text-caption text-grayscale-text-caption">
-              {setting.previewNote}
-            </p>
-          </div>
-        </Section>
-      )}
-      </div>
+        <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
+          <Section title="Template pesan">
+            <Field>
+              <FieldLabel htmlFor="template" required>
+                Isi pesan
+              </FieldLabel>
+              <Textarea
+                id="template"
+                ref={textareaRef}
+                value={template}
+                maxLength={TEMPLATE_MAX}
+                onChange={(e) => {
+                  setTemplate(e.target.value)
+                  if (templateError) setTemplateError(null)
+                }}
+                aria-invalid={templateError ? true : undefined}
+                aria-describedby={
+                  templateError ? "template-error" : "template-help"
+                }
+              />
+              {templateError ? (
+                <FieldError id="template-error" counter={counter}>
+                  {templateError}
+                </FieldError>
+              ) : (
+                <FieldDescription id="template-help" counter={counter}>
+                  Variabel diganti data sebenarnya saat pesan dikirim.
+                </FieldDescription>
+              )}
+            </Field>
+            <div className="flex flex-col gap-ns-s">
+              <p className="text-caption leading-normal text-grayscale-text-caption">
+                Ketuk untuk menyisipkan variabel:
+              </p>
+              <div className="flex flex-wrap gap-ns-s">
+                {setting.variables.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => insertVariable(v)}
+                    className="rounded-full bg-primary-surface-subtitle px-ns-s py-ns-2xs text-caption leading-normal font-bold text-primary-text-primary outline-none hover:bg-primary-surface-default/15 focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+                  >
+                    {`{${v}}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Section>
+
+          {!templateError && template.trim() && (
+            <Section title="Pratinjau">
+              <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+                <p className="text-subtitle whitespace-pre-wrap text-grayscale-text-title">
+                  {fillTemplate(template, setting.sample)}
+                </p>
+                <p className="text-caption text-grayscale-text-caption">
+                  {setting.previewNote}
+                </p>
+              </div>
+            </Section>
+          )}
+        </div>
       </div>
     </DetailScreen>
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
   return (
-    <section className="gap-ns-l flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-l">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}

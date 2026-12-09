@@ -55,7 +55,9 @@ export const tutorHistoryQuery = (month?: Date, student?: string | null) =>
     queryFn: () => getTutorHistory(month, student),
   })
 
-export function attendanceErrorCode(error: unknown): AttendanceErrorCode | null {
+export function attendanceErrorCode(
+  error: unknown
+): AttendanceErrorCode | null {
   if (!isApiError(error)) return null
   return error.serverCode === "already_filled" ||
     error.serverCode === "not_started"
@@ -150,7 +152,8 @@ export async function submitAttendance(
 const PRESENSI_CONFLICTS: Record<string, string> = {
   not_filled: "Presensi sesi ini belum diisi.",
   already_finalized: "Presensi sudah final dan tidak bisa dikoreksi lagi.",
-  correction_pending: "Masih ada pengajuan koreksi yang menunggu keputusan Pengelola LBB.",
+  correction_pending:
+    "Masih ada pengajuan koreksi yang menunggu keputusan Pengelola LBB.",
   not_objected: "Sesi ini tidak sedang dalam keberatan wali.",
   already_processed: "Keberatan sudah diputuskan Pengelola LBB.",
   already_filled: "Klarifikasi untuk sesi ini sudah dikirim.",

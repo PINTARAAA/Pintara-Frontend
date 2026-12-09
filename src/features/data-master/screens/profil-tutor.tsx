@@ -118,13 +118,13 @@ function ProfilTutor() {
                     queryKey: queryKeys.dataMaster.tutorAll,
                   })
                 }
-                className="text-subtitle size-14"
+                className="size-14 text-subtitle"
               />
             }
             caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })} · ${tutor.activeStudents} siswa aktif`}
             status={tutor.status}
           />
-          <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2">
+          <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
             <InfoCard
               title="Kontak"
               rows={[
@@ -157,7 +157,9 @@ function ProfilTutor() {
                 [
                   "Tarif per sesi",
                   tutor.rate === null ? (
-                    <span className="text-grayscale-text-negative">Belum diatur</span>
+                    <span className="text-grayscale-text-negative">
+                      Belum diatur
+                    </span>
                   ) : (
                     formatRupiah(tutor.rate)
                   ),

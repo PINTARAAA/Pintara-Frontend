@@ -203,7 +203,9 @@ function OwnProfilePhoto({
       onChanged={() => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.akun.all })
         void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.dashboard.all,
+        })
       }}
       className={className}
     />

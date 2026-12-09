@@ -103,7 +103,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
   const [reason, setReason] = React.useState("")
   const [errors, setErrors] = React.useState<Errors>({})
   const [pending, setPending] = React.useState<{ requestId?: string } | null>(
-    null,
+    null
   )
   const navigate = useNavigate()
 
@@ -128,7 +128,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         {
           description:
             "Pengelola LBB akan meninjaunya. Jadwal tetap berjalan sampai disetujui.",
-        },
+        }
       )
       goBack()
     },
@@ -222,7 +222,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         />
       )}
 
-      <dl className="gap-ns-m bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md)">
+      <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
         <SummaryRow label="Siswa">{routine.studentName}</SummaryRow>
         <SummaryRow label="Jadwal">
           {routine.subject} · {WEEKDAYS[routine.weekday]},{" "}
@@ -238,7 +238,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           e.preventDefault()
           submit()
         }}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <FormGroup
           title={<span className="text-subtitle">Jenis pengajuan *</span>}
@@ -275,7 +275,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           )}
         </FormGroup>
 
-        <div className="gap-ns-m grid lg:grid-cols-2">
+        <div className="grid gap-ns-m lg:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="effectiveFrom" required>
               {type === "cuti" ? "Mulai cuti" : "Berlaku mulai"}
@@ -318,7 +318,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         </div>
 
         {type && effectiveFrom && (type === "berhenti" || until) && (
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             {type === "berhenti"
               ? `Sesi mulai ${formatDateLong(effectiveFrom)} dibatalkan setelah disetujui.`
               : `Sesi ${formatDateLong(effectiveFrom)} – ${formatDateLong(until!)} dibatalkan setelah disetujui.`}

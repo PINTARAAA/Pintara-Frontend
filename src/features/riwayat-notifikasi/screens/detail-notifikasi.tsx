@@ -26,7 +26,8 @@ import { useGoBack } from "@/hooks"
 import { getErrorMessage, queryKeys } from "@/lib/api"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
-const stamp = (d: Date) => format(d, "EEEE, d MMM yyyy · HH.mm", { locale: localeId })
+const stamp = (d: Date) =>
+  format(d, "EEEE, d MMM yyyy · HH.mm", { locale: localeId })
 
 function DetailNotifikasi() {
   const { logId = "" } = useParams()
@@ -42,7 +43,9 @@ function DetailNotifikasi() {
     mutationFn: () => resendNotification(logId),
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.riwayatNotifikasi.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.riwayatNotifikasi.all,
+      })
       const names = updated.recipients.map((r) => r.name).join(", ")
       toast.success("Notifikasi terkirim ulang", {
         description:
@@ -53,7 +56,9 @@ function DetailNotifikasi() {
       goBack()
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.riwayatNotifikasi.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.riwayatNotifikasi.all,
+      })
       const reason = resendFailureReason(error)
       toast.error("Notifikasi masih gagal terkirim", {
         description: reason
@@ -100,7 +105,8 @@ function DetailNotifikasi() {
             description="Log ini mungkin sudah dihapus atau tautannya keliru."
             action={{
               label: "Kembali ke Riwayat Notifikasi",
-              onClick: () => navigate("/pengelola/riwayat-notifikasi", { replace: true }),
+              onClick: () =>
+                navigate("/pengelola/riwayat-notifikasi", { replace: true }),
             }}
           />
         ) : (
@@ -124,13 +130,15 @@ function LogBody({ log }: { log: NotificationLog }) {
     <>
       <section
         aria-label="Ringkasan notifikasi"
-        className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col items-start rounded-(--comp-radius-md) border leading-normal"
+        className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
       >
-        <h2 className="text-body text-grayscale-text-title font-bold">
+        <h2 className="text-body font-bold text-grayscale-text-title">
           {KIND_LABEL[log.kind]}
         </h2>
-        <p className="text-caption text-grayscale-text-caption">{stamp(log.sentAt)}</p>
-        <div className="gap-ns-s flex flex-wrap">
+        <p className="text-caption text-grayscale-text-caption">
+          {stamp(log.sentAt)}
+        </p>
+        <div className="flex flex-wrap gap-ns-s">
           <StatusBadge category="notifikasi" status={log.status} />
           {log.simulated && <Badge tone="info">Simulasi</Badge>}
         </div>
@@ -142,39 +150,41 @@ function LogBody({ log }: { log: NotificationLog }) {
         )}
       </section>
 
-      <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2">
-      <InfoCard
-        title="Pengiriman"
-        rows={[
-          ["Penerima", log.recipients.map(recipientLabel).join(", ")],
-          ["Kanal", channelContact(log)],
-          [
-            "Percobaan",
-            `${log.attempts} kali, terakhir ${format(log.lastAttemptAt, "HH.mm")}`,
-          ],
-          ...(failed && log.reason
-            ? ([["Penyebab", log.reason]] as [string, string][])
-            : []),
-          ...(log.resentAt
-            ? ([["Dikirim ulang", format(log.resentAt, "d MMM, HH.mm", { locale: localeId })]] as [
-                string,
-                string,
-              ][])
-            : []),
-        ]}
-      />
+      <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
+        <InfoCard
+          title="Pengiriman"
+          rows={[
+            ["Penerima", log.recipients.map(recipientLabel).join(", ")],
+            ["Kanal", channelContact(log)],
+            [
+              "Percobaan",
+              `${log.attempts} kali, terakhir ${format(log.lastAttemptAt, "HH.mm")}`,
+            ],
+            ...(failed && log.reason
+              ? ([["Penyebab", log.reason]] as [string, string][])
+              : []),
+            ...(log.resentAt
+              ? ([
+                  [
+                    "Dikirim ulang",
+                    format(log.resentAt, "d MMM, HH.mm", { locale: localeId }),
+                  ],
+                ] as [string, string][])
+              : []),
+          ]}
+        />
 
-      <InfoCard title="Isi pesan">
-        <p className="bg-grayscale-surface-subtitle px-ns-l py-ns-m text-subtitle text-grayscale-text-title rounded-(--comp-radius-md) leading-normal whitespace-pre-wrap">
-          {hidesMessage(log)
-            ? "Isi pesan disembunyikan karena memuat password sementara."
-            : log.message}
-        </p>
-      </InfoCard>
+        <InfoCard title="Isi pesan">
+          <p className="rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m text-subtitle leading-normal whitespace-pre-wrap text-grayscale-text-title">
+            {hidesMessage(log)
+              ? "Isi pesan disembunyikan karena memuat password sementara."
+              : log.message}
+          </p>
+        </InfoCard>
       </div>
 
       {failed && (
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           {log.permanent
             ? `Kirim ulang tidak akan berhasil selama ${log.channel === "email" ? "email" : "nomor"} masih tidak aktif. Perbarui kontak ${log.recipients[0]?.role === "wali" ? "wali" : "tutor"} terlebih dahulu bila perlu.`
             : "Penyebab bersifat sementara. Kirim ulang biasanya berhasil setelah penerima kembali terjangkau."}

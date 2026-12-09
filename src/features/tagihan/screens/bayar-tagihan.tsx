@@ -327,7 +327,9 @@ function PendingPaymentScreen({
   return (
     <ResultScreen
       status="pending"
-      title={confirming ? "Pembayaran sedang dikonfirmasi" : "Menunggu pembayaran"}
+      title={
+        confirming ? "Pembayaran sedang dikonfirmasi" : "Menunggu pembayaran"
+      }
       pageTitle="Pembayaran"
       highlight={formatRupiah(payment.amount)}
       description={

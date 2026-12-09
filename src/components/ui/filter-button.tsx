@@ -38,7 +38,10 @@ const SEARCH_THRESHOLD = 7
 const asArray = (v: string | string[] | undefined) =>
   v == null ? [] : Array.isArray(v) ? v : [v]
 
-const sameValue = (a: string | string[] | undefined, b: string | string[] | undefined) => {
+const sameValue = (
+  a: string | string[] | undefined,
+  b: string | string[] | undefined
+) => {
   const x = asArray(a)
   const y = asArray(b)
   return x.length === y.length && x.every((v) => y.includes(v))
@@ -81,16 +84,32 @@ function FilterButton({
   const value = displayValue(filter)
   const content = (
     <>
-      <span className={active ? "text-primary-text-primary" : "text-grayscale-text-subtitle group-disabled/filter:text-grayscale-text-disabled"}>
+      <span
+        className={
+          active
+            ? "text-primary-text-primary"
+            : "text-grayscale-text-subtitle group-disabled/filter:text-grayscale-text-disabled"
+        }
+      >
         {filter.label}
       </span>
-      <span className={cn("font-bold", active ? "text-primary-text-primary" : "text-grayscale-text-title group-disabled/filter:text-grayscale-text-disabled")}>
+      <span
+        className={cn(
+          "font-bold",
+          active
+            ? "text-primary-text-primary"
+            : "text-grayscale-text-title group-disabled/filter:text-grayscale-text-disabled"
+        )}
+      >
         {value}
       </span>
       {!active && (
         <ChevronDownIcon
           aria-hidden="true"
-          className={cn("size-4 text-grayscale-text-body transition-transform", open && "rotate-180")}
+          className={cn(
+            "size-4 text-grayscale-text-body transition-transform",
+            open && "rotate-180"
+          )}
         />
       )}
     </>
@@ -108,7 +127,12 @@ function FilterButton({
     children: content,
   })
 
-  if (!active) return <div ref={ref} className="inline-flex shrink-0">{button}</div>
+  if (!active)
+    return (
+      <div ref={ref} className="inline-flex shrink-0">
+        {button}
+      </div>
+    )
 
   return (
     <div
@@ -134,7 +158,13 @@ function FilterButton({
   )
 }
 
-function FilterToggle({ count, onClick }: { count: number; onClick: () => void }) {
+function FilterToggle({
+  count,
+  onClick,
+}: {
+  count: number
+  onClick: () => void
+}) {
   return (
     <button
       type="button"
@@ -191,7 +221,13 @@ function SingleOptions({
             <span className="min-w-0 flex-1">
               <HighlightMatch text={o.label} query={query} />
             </span>
-            {selected && <CheckIcon aria-hidden="true" strokeWidth={2} className="size-5 shrink-0" />}
+            {selected && (
+              <CheckIcon
+                aria-hidden="true"
+                strokeWidth={2}
+                className="size-5 shrink-0"
+              />
+            )}
           </button>
         )
       })}
@@ -229,13 +265,20 @@ function MultipleOptions({
       <HighlightMatch text={o.label} query={query} />
     </label>
   )
-  if (!grouped || value.length === 0) return <div className="flex flex-col">{options.map(row)}</div>
+  if (!grouped || value.length === 0)
+    return <div className="flex flex-col">{options.map(row)}</div>
   const chosen = options.filter((o) => value.includes(o.value))
   const rest = options.filter((o) => !value.includes(o.value))
   return (
     <div className="flex flex-col">
-      <div role="group" aria-label={`Dipilih (${value.length})`} className="flex flex-col">
-        <p className={cn(dropdownGroupLabelClass, "uppercase")}>Dipilih ({value.length})</p>
+      <div
+        role="group"
+        aria-label={`Dipilih (${value.length})`}
+        className="flex flex-col"
+      >
+        <p className={cn(dropdownGroupLabelClass, "uppercase")}>
+          Dipilih ({value.length})
+        </p>
         {chosen.map(row)}
       </div>
       {rest.length > 0 && (
@@ -273,12 +316,19 @@ function FilterMenu({
             value={query}
             onValueChange={setQuery}
             autoFocus
-            placeholder={filter.searchPlaceholder ?? `Cari ${filter.label.toLowerCase()}…`}
+            placeholder={
+              filter.searchPlaceholder ?? `Cari ${filter.label.toLowerCase()}…`
+            }
             aria-label={`Cari ${filter.label.toLowerCase()}`}
           />
         </div>
       )}
-      <div className={cn("max-h-63 overflow-y-auto px-ns-2xs", !filter.multiple && "pb-ns-2xs")}>
+      <div
+        className={cn(
+          "max-h-63 overflow-y-auto px-ns-2xs",
+          !filter.multiple && "pb-ns-2xs"
+        )}
+      >
         {options.length === 0 ? (
           <DropdownEmpty query={query} />
         ) : filter.multiple ? (
@@ -289,7 +339,9 @@ function FilterMenu({
             value={draft}
             query={query}
             onToggle={(v) =>
-              setDraft((d) => (d.includes(v) ? d.filter((x) => x !== v) : [...d, v]))
+              setDraft((d) =>
+                d.includes(v) ? d.filter((x) => x !== v) : [...d, v]
+              )
             }
           />
         ) : (
@@ -347,12 +399,21 @@ function DesktopFilter({
         trigger={<PopoverPrimitive.Trigger />}
       />
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Positioner anchor={anchorRef} sideOffset={4} align="start" className="isolate z-50">
+        <PopoverPrimitive.Positioner
+          anchor={anchorRef}
+          sideOffset={4}
+          align="start"
+          className="isolate z-50"
+        >
           <PopoverPrimitive.Popup
             data-slot="popover-content"
             className="w-72 origin-(--transform-origin) overflow-hidden rounded-(--comp-radius-sm) border border-grayscale-border-default bg-grayscale-surface-default shadow-[0_8px_24px_rgba(13,38,102,0.12)] outline-hidden duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
           >
-            <FilterMenu filter={filter} onApply={onChange} onClose={() => setOpen(false)} />
+            <FilterMenu
+              filter={filter}
+              onApply={onChange}
+              onClose={() => setOpen(false)}
+            />
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>
@@ -410,7 +471,10 @@ function FilterSheet({
         initialFocus={false}
         className="max-h-[85dvh] gap-0 rounded-t-[20px] border-t-0 shadow-[0_-8px_32px_0_rgba(5,20,64,0.16)]"
       >
-        <div aria-hidden="true" className="flex shrink-0 justify-center pt-ns-s pb-ns-2xs">
+        <div
+          aria-hidden="true"
+          className="flex shrink-0 justify-center pt-ns-s pb-ns-2xs"
+        >
           <span className="h-1 w-9 rounded-[2px] bg-neutral-600" />
         </div>
         <div className="flex shrink-0 items-center px-ns-l pt-ns-2xs pb-ns-s">
@@ -423,14 +487,19 @@ function FilterSheet({
               render={<button type="button" />}
               className="-mr-ns-2xs"
               onClick={() =>
-                setDraft(Object.fromEntries(filters.map((f) => [f.id, resetValue(f)])))
+                setDraft(
+                  Object.fromEntries(filters.map((f) => [f.id, resetValue(f)]))
+                )
               }
             >
               Reset semua
             </Link>
           )}
         </div>
-        <div ref={bodyRef} className="flex min-h-0 flex-col gap-ns-xl overflow-y-auto px-ns-l pt-ns-s pb-ns-l">
+        <div
+          ref={bodyRef}
+          className="flex min-h-0 flex-col gap-ns-xl overflow-y-auto px-ns-l pt-ns-s pb-ns-l"
+        >
           {filters.map((f) => {
             const query = queries[f.id] ?? ""
             const options = filterOptions(f.options, query)
@@ -442,13 +511,19 @@ function FilterSheet({
                 aria-label={f.label}
                 className="flex scroll-mt-ns-s flex-col gap-ns-2xs"
               >
-                <h3 className="text-body leading-normal font-bold text-grayscale-text-title">{f.label}</h3>
+                <h3 className="text-body leading-normal font-bold text-grayscale-text-title">
+                  {f.label}
+                </h3>
                 {f.options.length > SEARCH_THRESHOLD && (
                   <DropdownSearch
                     className="my-ns-2xs"
                     value={query}
-                    onValueChange={(q) => setQueries((s) => ({ ...s, [f.id]: q }))}
-                    placeholder={f.searchPlaceholder ?? `Cari ${f.label.toLowerCase()}…`}
+                    onValueChange={(q) =>
+                      setQueries((s) => ({ ...s, [f.id]: q }))
+                    }
+                    placeholder={
+                      f.searchPlaceholder ?? `Cari ${f.label.toLowerCase()}…`
+                    }
                     aria-label={`Cari ${f.label.toLowerCase()}`}
                   />
                 )}
@@ -464,7 +539,9 @@ function FilterSheet({
                         const list = asArray(d[f.id])
                         return {
                           ...d,
-                          [f.id]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v],
+                          [f.id]: list.includes(v)
+                            ? list.filter((x) => x !== v)
+                            : [...list, v],
                         }
                       })
                     }
@@ -523,7 +600,9 @@ function FilterBar({
 
   const clearAll = () =>
     onChange(
-      Object.fromEntries(filters.filter((f) => isActive(f)).map((f) => [f.id, resetValue(f)]))
+      Object.fromEntries(
+        filters.filter((f) => isActive(f)).map((f) => [f.id, resetValue(f)])
+      )
     )
 
   React.useEffect(() => {
@@ -538,9 +617,16 @@ function FilterBar({
 
   if (isDesktop) {
     return (
-      <div data-slot="filter-bar" className={cn("flex flex-wrap items-center gap-ns-s", className)}>
+      <div
+        data-slot="filter-bar"
+        className={cn("flex flex-wrap items-center gap-ns-s", className)}
+      >
         {filters.map((f) => (
-          <DesktopFilter key={f.id} filter={f} onChange={(v) => onChange({ [f.id]: v })} />
+          <DesktopFilter
+            key={f.id}
+            filter={f}
+            onChange={(v) => onChange({ [f.id]: v })}
+          />
         ))}
         {showClearAll && filters.length > 1 && activeCount > 0 && (
           <Link size="sm" render={<button type="button" />} onClick={clearAll}>
@@ -557,10 +643,13 @@ function FilterBar({
   }
 
   return (
-    <div data-slot="filter-bar" className={cn("relative -mx-(--gutter,0px) flex min-w-0", className)}>
+    <div
+      data-slot="filter-bar"
+      className={cn("relative -mx-(--gutter,0px) flex min-w-0", className)}
+    >
       <div
         ref={rowRef}
-        className="flex min-w-0 flex-1 items-center gap-ns-s overflow-x-auto px-(--gutter,0px) py-1 [scrollbar-width:none]"
+        className="flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-ns-s overflow-x-auto px-(--gutter,0px) py-1"
       >
         {overflow && filters.length > 1 && (
           <FilterToggle count={activeCount} onClick={() => openSheet(null)} />
@@ -570,7 +659,13 @@ function FilterBar({
             key={f.id}
             filter={f}
             onClear={() => onChange({ [f.id]: resetValue(f) })}
-            trigger={<button type="button" aria-haspopup="dialog" onClick={() => openSheet(f.id)} />}
+            trigger={
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => openSheet(f.id)}
+              />
+            }
           />
         ))}
       </div>
@@ -589,7 +684,8 @@ function FilterBar({
         onApply={(values) => {
           const patch = Object.fromEntries(
             Object.entries(values).filter(
-              ([id, v]) => !sameValue(v, filters.find((f) => f.id === id)?.value)
+              ([id, v]) =>
+                !sameValue(v, filters.find((f) => f.id === id)?.value)
             )
           )
           if (Object.keys(patch).length > 0) onChange(patch)

@@ -32,7 +32,9 @@ function usePayBill(billId: string) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: billQuery(billId).queryKey })
+      void queryClient.invalidateQueries({
+        queryKey: billQuery(billId).queryKey,
+      })
 
       const pending = pendingPaymentOf(error)
       if (pending) {

@@ -50,7 +50,8 @@ function spell(n: number): string {
   if (n < 20) return `${spell(n - 10)} belas`
   if (n < 100) return join(`${spell(Math.floor(n / 10))} puluh`, spell(n % 10))
   if (n < 200) return join("seratus", spell(n - 100))
-  if (n < 1_000) return join(`${spell(Math.floor(n / 100))} ratus`, spell(n % 100))
+  if (n < 1_000)
+    return join(`${spell(Math.floor(n / 100))} ratus`, spell(n % 100))
   if (n < 2_000) return join("seribu", spell(n - 1_000))
   if (n < 1_000_000)
     return join(`${spell(Math.floor(n / 1_000))} ribu`, spell(n % 1_000))
@@ -112,7 +113,9 @@ export async function buildReceiptPdf(result: PaymentResult) {
   const status = "PEMBAYARAN BERHASIL"
   font(7.5, "bold")
   const chipW = doc.getTextWidth(status) + 8
-  doc.setFillColor(...SUCCESS_SOFT).roundedRect(MARGIN, y - 4.5, chipW, 7, 3.5, 3.5, "F")
+  doc
+    .setFillColor(...SUCCESS_SOFT)
+    .roundedRect(MARGIN, y - 4.5, chipW, 7, 3.5, 3.5, "F")
   color(SUCCESS)
   doc.text(status, MARGIN + 4, y)
   color(CAPTION)
@@ -138,7 +141,9 @@ export async function buildReceiptPdf(result: PaymentResult) {
     ["Metode", payment.method],
     [
       "Dicatat oleh",
-      payment.source === "pengelola" ? "Pengelola LBB" : "Pembayaran di aplikasi",
+      payment.source === "pengelola"
+        ? "Pengelola LBB"
+        : "Pembayaran di aplikasi",
     ],
   ]
   for (const [label, value] of details) {
@@ -179,7 +184,9 @@ export async function buildReceiptPdf(result: PaymentResult) {
     color(TITLE)
     doc.text(lines, col.subject, baseline)
     doc.text(String(item.sessions), col.sessions, baseline, { align: "right" })
-    doc.text(formatRupiah(item.unitPrice), col.rate, baseline, { align: "right" })
+    doc.text(formatRupiah(item.unitPrice), col.rate, baseline, {
+      align: "right",
+    })
     font(8.5, "bold").text(
       formatRupiah(item.sessions * item.unitPrice),
       col.subtotal,
@@ -193,7 +200,10 @@ export async function buildReceiptPdf(result: PaymentResult) {
   const totals: [string, string][] = [
     ["Total tagihan", formatRupiah(bill.total)],
     ...(paidBefore > 0
-      ? ([["Dibayar sebelumnya", `-${formatRupiah(paidBefore)}`]] as [string, string][])
+      ? ([["Dibayar sebelumnya", `-${formatRupiah(paidBefore)}`]] as [
+          string,
+          string,
+        ][])
       : []),
     ["Dibayar transaksi ini", `-${formatRupiah(payment.amount)}`],
   ]
@@ -226,7 +236,10 @@ export async function buildReceiptPdf(result: PaymentResult) {
   )
   const boxH = 18 + words.length * 3.8
   ensure(boxH)
-  doc.setFillColor(...PRIMARY_SOFT).setDrawColor(...PRIMARY).setLineWidth(0.3)
+  doc
+    .setFillColor(...PRIMARY_SOFT)
+    .setDrawColor(...PRIMARY)
+    .setLineWidth(0.3)
   doc.roundedRect(MARGIN, y, CONTENT_W, boxH, 2.5, 2.5, "FD")
   color(CAPTION)
   font(8).text("Jumlah dibayar", MARGIN + 5, y + 6.5)

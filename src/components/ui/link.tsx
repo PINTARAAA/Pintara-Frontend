@@ -8,12 +8,12 @@ import { cn } from "@/lib/styles"
 
 const linkVariants = cva(
   [
-    "group/link relative inline-flex w-fit shrink-0 items-center gap-ns-2xs rounded-sm px-ns-2xs font-bold leading-none whitespace-nowrap text-primary-text-link outline-none select-none",
+    "group/link relative inline-flex w-fit shrink-0 items-center gap-ns-2xs rounded-sm px-ns-2xs leading-none font-bold whitespace-nowrap text-primary-text-link outline-none select-none",
     "decoration-[1.5px] underline-offset-[3px] transition-colors",
     "hover:text-primary-text-link-hover hover:underline",
     "active:text-primary-text-link-pressed active:underline",
     "focus-visible:ring-2 focus-visible:ring-primary-border-lighter",
-    "aria-disabled:pointer-events-none aria-disabled:text-grayscale-text-disabled data-disabled:pointer-events-none data-disabled:text-grayscale-text-disabled disabled:pointer-events-none disabled:text-grayscale-text-disabled",
+    "disabled:pointer-events-none disabled:text-grayscale-text-disabled aria-disabled:pointer-events-none aria-disabled:text-grayscale-text-disabled data-disabled:pointer-events-none data-disabled:text-grayscale-text-disabled",
     "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-1/2 pointer-coarse:before:h-11 pointer-coarse:before:-translate-y-1/2 pointer-coarse:before:content-['']",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:transition-transform hover:[&_svg]:translate-x-0.5",
   ],

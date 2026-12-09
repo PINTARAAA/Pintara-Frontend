@@ -1,4 +1,9 @@
-import { cn, fieldControlVariants, fieldHeight, type FieldSize } from "@/lib/styles"
+import {
+  cn,
+  fieldControlVariants,
+  fieldHeight,
+  type FieldSize,
+} from "@/lib/styles"
 
 export type DropdownOption = {
   value: string
@@ -23,7 +28,9 @@ export function groupOptions(options: DropdownOption[]) {
 }
 
 export function summarizeLabels(labels: string[]) {
-  return labels.length <= 2 ? labels.join(", ") : `${labels[0]} +${labels.length - 1}`
+  return labels.length <= 2
+    ? labels.join(", ")
+    : `${labels[0]} +${labels.length - 1}`
 }
 
 export function selectTriggerClass(size: FieldSize = "default") {

@@ -55,23 +55,23 @@ Buka `http://localhost:5173`. Pengunjung tanpa sesi melihat landing page; masuk 
 
 ## Variabel lingkungan
 
-| Nama           | Wajib | Keterangan                                                                          |
-| -------------- | ----- | ----------------------------------------------------------------------------------- |
-| `VITE_API_URL` | Ya    | URL dasar API backend, tanpa garis miring di akhir. Contoh: `http://localhost:4000` |
-| `VITE_MIDTRANS_CLIENT_KEY` | Tidak | Client key Midtrans (publik) untuk popup Snap; samakan dengan `MIDTRANS_CLIENT_KEY` di BE. Kosong = pembayaran dibuka di halaman Snap penuh (tab yang sama), lalu kembali lewat `PAYMENT_FINISH_URL`. |
-| `VITE_MIDTRANS_IS_PRODUCTION` | Tidak | `true` untuk Snap produksi; default sandbox. |
+| Nama                          | Wajib | Keterangan                                                                                                                                                                                            |
+| ----------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`                | Ya    | URL dasar API backend, tanpa garis miring di akhir. Contoh: `http://localhost:4000`                                                                                                                   |
+| `VITE_MIDTRANS_CLIENT_KEY`    | Tidak | Client key Midtrans (publik) untuk popup Snap; samakan dengan `MIDTRANS_CLIENT_KEY` di BE. Kosong = pembayaran dibuka di halaman Snap penuh (tab yang sama), lalu kembali lewat `PAYMENT_FINISH_URL`. |
+| `VITE_MIDTRANS_IS_PRODUCTION` | Tidak | `true` untuk Snap produksi; default sandbox.                                                                                                                                                          |
 
 Semua variabel yang dibaca di browser harus berawalan `VITE_`. File `.env` tidak ikut di-commit.
 
 ## Script
 
-| Perintah          | Fungsi                                                   |
-| ----------------- | -------------------------------------------------------- |
-| `bun run dev`     | Server pengembangan Vite dengan HMR                      |
-| `bun run build`   | Cek TypeScript (`tsc -b`) lalu build produksi ke `dist/` |
-| `bun run preview` | Menjalankan hasil build secara lokal                     |
-| `bun run lint`    | ESLint untuk seluruh proyek                              |
-| `bun run test`    | Vitest                                                   |
+| Perintah                 | Fungsi                                                                   |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `bun run dev`            | Server pengembangan Vite dengan HMR                                      |
+| `bun run build`          | Cek TypeScript (`tsc -b`) lalu build produksi ke `dist/`                 |
+| `bun run preview`        | Menjalankan hasil build secara lokal                                     |
+| `bun run lint`           | ESLint untuk seluruh proyek                                              |
+| `bun run test`           | Vitest                                                                   |
 | `bun run midtrans:relay` | Relay notifikasi Midtrans untuk uji pembayaran di lokal (lihat di bawah) |
 
 Format kode dengan Prettier (tanpa titik koma, trailing comma `es5`, urutan class Tailwind lewat `prettier-plugin-tailwindcss`):
@@ -118,10 +118,10 @@ Gunakan path alias `@/` (mis. `@/components`, `@/lib/api`) dan impor lewat barre
 
 Menu tiap peran didefinisikan di `src/app/navigation.ts` dan dipakai bersama oleh bottom navigation (mobile) serta sidebar (tablet & desktop).
 
-| Peran         | Menu utama                                                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wali Murid    | Beranda, Jadwal, Absensi, Tagihan, Riwayat les, Notifikasi, Akun                                                                                              |
-| Tutor         | Beranda, Jadwal, Presensi, Riwayat les, Notifikasi, Akun                                                                                                      |
+| Peran         | Menu utama                                                                                                                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wali Murid    | Beranda, Jadwal, Absensi, Tagihan, Riwayat les, Notifikasi, Akun                                                                                                                                                                          |
+| Tutor         | Beranda, Jadwal, Presensi, Riwayat les, Notifikasi, Akun                                                                                                                                                                                  |
 | Pengelola LBB | Beranda, Pendaftaran, Pencocokan, Penawaran, Jadwal (aktif · pengajuan perubahan · perlu dijadwalkan), Presensi, Keuangan, Data tutor, Data siswa, Manajemen akun, Rekap & riwayat les, Laporan keuangan, Riwayat & pengaturan notifikasi |
 
 Route tiap peran berada di bawah `/wali`, `/tutor`, dan `/pengelola`; halaman `/` menampilkan beranda sesuai peran pengguna yang masuk.

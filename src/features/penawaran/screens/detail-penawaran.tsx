@@ -118,9 +118,9 @@ function DetailPenawaran() {
         <>
           <section
             aria-label="Status penawaran"
-            className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col items-start rounded-(--comp-radius-md) border leading-normal"
+            className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
           >
-            <h2 className="text-body text-grayscale-text-title font-bold">
+            <h2 className="text-body font-bold text-grayscale-text-title">
               {offer.student.name} × {offer.tutor.name}
             </h2>
             <p className="text-caption text-grayscale-text-caption">
@@ -129,7 +129,7 @@ function DetailPenawaran() {
             <StatusBadge category="penawaran_tutor" status={offer.status} />
           </section>
 
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
+          <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
             <Card
               size="compact"
               className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
@@ -148,12 +148,15 @@ function DetailPenawaran() {
             />
 
             {offer.message && (
-              <Card size="compact" className="wide:col-start-1 wide:row-start-2">
+              <Card
+                size="compact"
+                className="wide:col-start-1 wide:row-start-2"
+              >
                 <CardHeader>
                   <CardTitle>Pesan untuk tutor</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-subtitle text-grayscale-text-body leading-normal">
+                  <p className="text-subtitle leading-normal text-grayscale-text-body">
                     {offer.message}
                   </p>
                 </CardContent>
@@ -300,7 +303,9 @@ function AcceptedResult({ offer }: { offer: Offer }) {
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate("/pengelola/les/penawaran", { replace: true })}
+            onClick={() =>
+              navigate("/pengelola/les/penawaran", { replace: true })
+            }
           >
             Nanti saja
           </Button>

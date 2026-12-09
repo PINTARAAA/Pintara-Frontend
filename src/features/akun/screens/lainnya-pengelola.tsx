@@ -51,7 +51,7 @@ function LainnyaPengelola() {
           action={{ label: "Coba lagi", onClick: () => query.refetch() }}
         />
       ) : data ? (
-        <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl">
+        <div className="grid gap-ns-2xl lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
           <div className="flex flex-col gap-ns-2xl">
             <AccountProfile
               size="compact"

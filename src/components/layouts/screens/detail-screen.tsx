@@ -56,7 +56,7 @@ function DetailScreen({
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col [--gutter:var(--spacing-ns-l)] [--gutter-end:var(--spacing-ns-l)] lg:[--gutter:var(--spacing-ns-4xl)] lg:[--gutter-end:max(var(--spacing-ns-4xl),calc(100%-var(--content-max)-var(--spacing-ns-4xl)))]",
+        "flex flex-1 flex-col [--gutter-end:var(--spacing-ns-l)] [--gutter:var(--spacing-ns-l)] lg:[--gutter-end:max(var(--spacing-ns-4xl),calc(100%-var(--content-max)-var(--spacing-ns-4xl)))] lg:[--gutter:var(--spacing-ns-4xl)]",
         WIDTHS[desktopWidth],
         surface === "default"
           ? "bg-grayscale-surface-default"
@@ -67,7 +67,7 @@ function DetailScreen({
       <div className={cn("sticky top-0 z-10", page && "lg:static")}>
         {page && (
           <PageHeader
-            className="hidden pl-(--gutter) pr-(--gutter-end) pt-ns-3xl lg:flex"
+            className="hidden pt-ns-3xl pr-(--gutter-end) pl-(--gutter) lg:flex"
             title={desktopTitle ?? title}
             description={desktopDescription}
             back={
@@ -94,14 +94,14 @@ function DetailScreen({
           onBack={back}
           action={action}
           className={cn(
-            "pl-(--gutter) pr-(--gutter-end) lg:py-ns-l",
+            "pr-(--gutter-end) pl-(--gutter) lg:py-ns-l",
             page && "lg:hidden"
           )}
         />
         {subheader != null && (
           <div
             className={cn(
-              "border-b border-grayscale-border-disabled bg-grayscale-surface-default pl-(--gutter) pr-(--gutter-end) py-ns-m",
+              "border-b border-grayscale-border-disabled bg-grayscale-surface-default py-ns-m pr-(--gutter-end) pl-(--gutter)",
               page && "lg:border-b-0 lg:pt-ns-2xl lg:pb-0",
               desktopSubheader === "hidden" && "lg:hidden"
             )}
@@ -113,7 +113,7 @@ function DetailScreen({
 
       <main
         className={cn(
-          "flex flex-1 flex-col gap-ns-l pl-(--gutter) pr-(--gutter-end) pt-ns-l pb-ns-2xl lg:flex-none lg:pt-ns-2xl",
+          "flex flex-1 flex-col gap-ns-l pt-ns-l pr-(--gutter-end) pb-ns-2xl pl-(--gutter) lg:flex-none lg:pt-ns-2xl",
           page && "lg:gap-ns-2xl",
           className
         )}
@@ -130,7 +130,7 @@ function DetailScreen({
         <div
           data-slot="action-bar"
           className={cn(
-            "sticky bottom-0 z-10 flex gap-ns-m border-t border-grayscale-border-disabled bg-grayscale-surface-default pl-(--gutter) pr-(--gutter-end) pt-ns-m pb-[max(var(--spacing-ns-l),env(safe-area-inset-bottom))] *:flex-1",
+            "sticky bottom-0 z-10 flex gap-ns-m border-t border-grayscale-border-disabled bg-grayscale-surface-default pt-ns-m pr-(--gutter-end) pb-[max(var(--spacing-ns-l),env(safe-area-inset-bottom))] pl-(--gutter) *:flex-1",
             page
               ? "lg:hidden"
               : "lg:static lg:justify-end lg:border-t-0 lg:bg-transparent lg:pt-0 lg:pb-ns-3xl lg:*:flex-none"

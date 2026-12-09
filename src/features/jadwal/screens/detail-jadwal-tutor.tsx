@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { format, isAfter, isToday } from "date-fns";
-import { id as localeId } from "date-fns/locale";
-import { Link, useNavigate, useParams } from "react-router";
+import { useQuery } from "@tanstack/react-query"
+import { format, isAfter, isToday } from "date-fns"
+import { id as localeId } from "date-fns/locale"
+import { Link, useNavigate, useParams } from "react-router"
 
 import {
   DetailScreen,
@@ -12,33 +12,29 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-} from "@/components";
+} from "@/components"
 import {
   isNotFoundError,
   tutorScheduleSessionQuery,
-} from "@/features/jadwal/api";
-import { getErrorMessage } from "@/lib/api";
-import type { TutorScheduleDetail } from "@/types/jadwal";
+} from "@/features/jadwal/api"
+import { getErrorMessage } from "@/lib/api"
+import type { TutorScheduleDetail } from "@/types/jadwal"
 
-import { SummaryRow } from "@/features/pendaftaran/components";
-import {
-  formatTimeRange,
-  formatWeekdayDate,
-  toWhatsAppUrl,
-} from "@/lib/format";
+import { SummaryRow } from "@/features/pendaftaran/components"
+import { formatTimeRange, formatWeekdayDate, toWhatsAppUrl } from "@/lib/format"
 
 function formatWhen(start: Date, end: Date) {
   const day = isToday(start)
     ? `Hari ini, ${format(start, "EEEE d MMM", { locale: localeId })}`
-    : formatWeekdayDate(start);
-  return `${day} · ${formatTimeRange(start, end)}`;
+    : formatWeekdayDate(start)
+  return `${day} · ${formatTimeRange(start, end)}`
 }
 
 function DetailJadwalTutor() {
-  const { sessionId = "" } = useParams();
-  const navigate = useNavigate();
-  const query = useQuery(tutorScheduleSessionQuery(sessionId));
-  const session = query.data;
+  const { sessionId = "" } = useParams()
+  const navigate = useNavigate()
+  const query = useQuery(tutorScheduleSessionQuery(sessionId))
+  const session = query.data
 
   return (
     <DetailScreen
@@ -151,13 +147,13 @@ function DetailJadwalTutor() {
         </>
       ) : null}
     </DetailScreen>
-  );
+  )
 }
 
 function PreviousMeeting({
   previous,
 }: {
-  previous: TutorScheduleDetail["previous"];
+  previous: TutorScheduleDetail["previous"]
 }) {
   return (
     <Card size="compact">
@@ -188,15 +184,15 @@ function PreviousMeeting({
         )}
       </CardContent>
     </Card>
-  );
+  )
 }
 
 function PresensiBanner({
   session,
   onOpen,
 }: {
-  session: TutorScheduleDetail;
-  onOpen: () => void;
+  session: TutorScheduleDetail
+  onOpen: () => void
 }) {
   if (isAfter(session.start, new Date())) {
     return (
@@ -205,7 +201,7 @@ function PresensiBanner({
         title="Presensi dibuka saat sesi dimulai"
         description={`Isi presensi mulai pukul ${format(session.start, "HH.mm")} dari menu Presensi.`}
       />
-    );
+    )
   }
   return (
     <AlertBanner
@@ -214,7 +210,7 @@ function PresensiBanner({
       description="Isi presensi dan dokumentasi sesi ini dari menu Presensi."
       action={{ label: "Buka Presensi", onClick: onOpen }}
     />
-  );
+  )
 }
 
-export { DetailJadwalTutor };
+export { DetailJadwalTutor }

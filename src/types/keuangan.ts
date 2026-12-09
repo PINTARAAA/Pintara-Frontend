@@ -99,12 +99,7 @@ export type HonorPaymentInput = {
 }
 
 export type BillPaymentMethod =
-  | "QRIS"
-  | "VA BCA"
-  | "GoPay"
-  | "Tunai di LBB"
-  | "Transfer bank"
-  | "Midtrans"
+  "QRIS" | "VA BCA" | "GoPay" | "Tunai di LBB" | "Transfer bank" | "Midtrans"
 
 export type BillPayment = {
   id: string
@@ -207,7 +202,8 @@ export type Tariff = {
   pricePerSession: number
 }
 
-export type IssueSkipReason = "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi"
+export type IssueSkipReason =
+  "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi"
 
 export type IssueBillsResult = {
   month: string

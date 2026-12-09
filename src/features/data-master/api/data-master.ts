@@ -54,7 +54,9 @@ const filterParams = (filter: MasterFilter) => {
   }
 }
 
-export async function getTutors(filter: MasterFilter = {}): Promise<TutorRow[]> {
+export async function getTutors(
+  filter: MasterFilter = {}
+): Promise<TutorRow[]> {
   const { data } = await httpClient.get<TutorRow[]>("/pengelola/tutor", {
     params: filterParams(filter),
   })
@@ -114,11 +116,13 @@ export async function saveTutor(
 ): Promise<Tutor & { credentialDelivery?: CredentialDelivery }> {
   const body = tutorBody(input)
   const { data } = id
-    ? await httpClient.put<Tutor>(`/pengelola/tutor/${encodeURIComponent(id)}`, body)
-    : await httpClient.post<Tutor & { credentialDelivery?: CredentialDelivery }>(
-        "/pengelola/tutor",
+    ? await httpClient.put<Tutor>(
+        `/pengelola/tutor/${encodeURIComponent(id)}`,
         body
       )
+    : await httpClient.post<
+        Tutor & { credentialDelivery?: CredentialDelivery }
+      >("/pengelola/tutor", body)
   return data
 }
 

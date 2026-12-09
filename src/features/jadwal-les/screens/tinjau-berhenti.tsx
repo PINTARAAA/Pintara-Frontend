@@ -95,8 +95,8 @@ function RequestBody({
   const badge = STATUS_BADGE[r.status]
   return (
     <>
-      <div className="gap-ns-s bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col items-start rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {r.studentName}
           {r.tutorName && ` × ${r.tutorName}`}
         </p>
@@ -112,7 +112,7 @@ function RequestBody({
             <CardTitle>Pengajuan</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Jenis">{TYPE_LABEL[r.type]}</SummaryRow>
               <SummaryRow label="Tanggal">{stopPeriod(r)}</SummaryRow>
               {r.routines.length > 0 && (
@@ -131,7 +131,9 @@ function RequestBody({
               )}
               <SummaryRow label="Alasan">{r.reason}</SummaryRow>
               {r.decidedAt && (
-                <SummaryRow label="Diputuskan">{formatDateTime(r.decidedAt)}</SummaryRow>
+                <SummaryRow label="Diputuskan">
+                  {formatDateTime(r.decidedAt)}
+                </SummaryRow>
               )}
               {r.note && <SummaryRow label="Catatan">{r.note}</SummaryRow>}
             </dl>
@@ -159,7 +161,9 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
       void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
       toast.success(
-        updated.status === "disetujui" ? "Pengajuan disetujui" : "Pengajuan ditolak",
+        updated.status === "disetujui"
+          ? "Pengajuan disetujui"
+          : "Pengajuan ditolak",
         {
           description:
             updated.status === "disetujui"
@@ -170,7 +174,9 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
       navigate(PENGAJUAN, { replace: true })
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.stopRequestAll })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.jadwalLes.stopRequestAll,
+      })
       if (isAlreadyProcessedError(error)) {
         toast.error("Pengajuan sudah diputuskan", {
           description: "Status terbaru ditampilkan.",
@@ -218,10 +224,12 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
             }
             description={impact}
             confirmLabel="Setujui"
-            onConfirm={() => decide.mutateAsync("setujui").then(
+            onConfirm={() =>
+              decide.mutateAsync("setujui").then(
                 () => undefined,
                 () => undefined
-              )}
+              )
+            }
             trigger={
               <Button disabled={decide.isPending}>
                 {decide.isPending ? "Menyimpan…" : "Setujui"}
@@ -232,7 +240,11 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
       }
     >
       <RequestBody request={request}>
-        <AlertBanner status="info" title="Bila disetujui" description={impact} />
+        <AlertBanner
+          status="info"
+          title="Bila disetujui"
+          description={impact}
+        />
         <Field>
           <FieldLabel htmlFor="note">Catatan untuk wali</FieldLabel>
           <Textarea

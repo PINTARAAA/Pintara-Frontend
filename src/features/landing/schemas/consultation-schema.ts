@@ -10,7 +10,10 @@ export const consultationSchema = z.object({
     .string()
     .trim()
     .min(1, "No. WhatsApp wajib diisi.")
-    .refine(isValidPhone, "Format No. WhatsApp tidak valid. Contoh: 0812-3456-7890"),
+    .refine(
+      isValidPhone,
+      "Format No. WhatsApp tidak valid. Contoh: 0812-3456-7890"
+    ),
   email: z
     .string()
     .trim()
@@ -21,7 +24,9 @@ export const consultationSchema = z.object({
   studentLevel: z.string(),
   subjects: z.array(z.string()),
   district: z.string(),
-  message: z.string().max(MESSAGE_MAX, `Pesan maksimal ${MESSAGE_MAX} karakter.`),
+  message: z
+    .string()
+    .max(MESSAGE_MAX, `Pesan maksimal ${MESSAGE_MAX} karakter.`),
 })
 
 export type ConsultationInput = z.infer<typeof consultationSchema>

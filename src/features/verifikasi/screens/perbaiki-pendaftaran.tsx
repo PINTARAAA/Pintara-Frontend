@@ -30,7 +30,12 @@ import {
   type RegistrationEditInput,
 } from "@/features/verifikasi/schemas"
 import { useGoBack } from "@/hooks"
-import { applyFieldErrors, getErrorMessage, isApiError, queryKeys } from "@/lib/api"
+import {
+  applyFieldErrors,
+  getErrorMessage,
+  isApiError,
+  queryKeys,
+} from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
@@ -130,16 +135,21 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(detailKey, updated)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.listAll })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.verifikasi.listAll,
+      })
       toast.success("Data pendaftaran diperbarui")
       toDetail()
     },
     onError: (error) => {
       if (isAlreadyProcessedError(error)) {
         toast.error("Pendaftaran sudah diproses", {
-          description: "Data tidak bisa diubah lagi. Status terbaru ditampilkan.",
+          description:
+            "Data tidak bisa diubah lagi. Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.verifikasi.all,
+        })
         toDetail()
         return
       }
@@ -183,9 +193,9 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
         </>
       }
     >
-      <p className="text-caption text-grayscale-text-caption leading-normal">
-        {registration.number} · Perbaikan langsung tersimpan tanpa
-        mengirim notifikasi ke wali.
+      <p className="text-caption leading-normal text-grayscale-text-caption">
+        {registration.number} · Perbaikan langsung tersimpan tanpa mengirim
+        notifikasi ke wali.
       </p>
 
       <FormProvider {...form}>
@@ -196,7 +206,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
             e.preventDefault()
             void submit()
           }}
-          className="gap-ns-2xl flex flex-col"
+          className="flex flex-col gap-ns-2xl"
         >
           <StepDataSiswa
             parentDescription="Sesuai isian wali saat mendaftar."
@@ -223,7 +233,9 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
                         }}
                         onBlur={field.onBlur}
                         renderValue={(v) => v}
-                        aria-invalid={errors.parentSalutation ? true : undefined}
+                        aria-invalid={
+                          errors.parentSalutation ? true : undefined
+                        }
                         aria-describedby={
                           errors.parentSalutation
                             ? "parentSalutation-error"

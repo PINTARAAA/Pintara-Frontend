@@ -63,7 +63,10 @@ export async function getBill(id: string): Promise<Bill> {
 }
 
 export const billQuery = (id: string) =>
-  queryOptions({ queryKey: queryKeys.tagihan.detail(id), queryFn: () => getBill(id) })
+  queryOptions({
+    queryKey: queryKeys.tagihan.detail(id),
+    queryFn: () => getBill(id),
+  })
 
 export async function createPayment(
   billId: string,
@@ -72,7 +75,10 @@ export async function createPayment(
 ): Promise<PaymentResult> {
   const { data } = await httpClient.post<PaymentResult>(
     `/wali/tagihan/${encodeURIComponent(billId)}/bayar`,
-    { nominal: amount, ...(options.simulateFailure && { simulateFailure: true }) }
+    {
+      nominal: amount,
+      ...(options.simulateFailure && { simulateFailure: true }),
+    }
   )
   return data
 }

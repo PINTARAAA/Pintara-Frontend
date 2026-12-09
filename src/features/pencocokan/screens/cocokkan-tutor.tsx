@@ -155,7 +155,9 @@ function CandidatePicker({
         toast.error("Siswa sudah punya tutor", {
           description: "Pencocokan ini sudah disimpan sebelumnya.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.pencocokan.all,
+        })
         navigate(PENCOCOKAN, { replace: true })
         return
       }
@@ -197,8 +199,8 @@ function CandidatePicker({
     >
       <StudentNeeds registration={registration} />
 
-      <div className="gap-ns-2xs flex flex-col leading-normal">
-        <h2 className="text-body text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs leading-normal">
+        <h2 className="text-body font-bold text-grayscale-text-title">
           {fullMatches > 0
             ? `${candidates.length} kandidat tutor aktif`
             : `${candidates.length} tutor memenuhi sebagian kriteria`}
@@ -264,9 +266,9 @@ function StudentNeeds({
   return (
     <section
       aria-label="Kebutuhan siswa"
-      className="gap-ns-2xs border-grayscale-border-default bg-grayscale-surface-default px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) border leading-normal"
+      className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default px-ns-l py-ns-m leading-normal"
     >
-      <p className="text-subtitle text-grayscale-text-title font-bold">
+      <p className="text-subtitle font-bold text-grayscale-text-title">
         {r.student.name} · {gradeLabel(r.student)}
       </p>
       <p className="text-caption text-grayscale-text-caption">
@@ -309,10 +311,10 @@ function NoCandidate({
         />
       )}
 
-      <section aria-labelledby="alternatif" className="gap-ns-m flex flex-col">
+      <section aria-labelledby="alternatif" className="flex flex-col gap-ns-m">
         <h2
           id="alternatif"
-          className="text-body text-grayscale-text-title leading-normal font-bold"
+          className="text-body leading-normal font-bold text-grayscale-text-title"
         >
           Pilih alternatif penugasan
         </h2>
@@ -338,7 +340,9 @@ function NoCandidate({
               title="Usulkan jadwal lain"
               description="Wali menerima atau menolak hari/jam baru di aplikasi"
               chevron
-              render={<Link to={`/pengelola/les/pencocokan/${r.id}/usulan-jadwal`} />}
+              render={
+                <Link to={`/pengelola/les/pencocokan/${r.id}/usulan-jadwal`} />
+              }
             />
           )}
           <ListItem
@@ -409,7 +413,7 @@ function MatchSaved({
           <CardTitle>Ringkasan pencocokan</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="gap-ns-m flex flex-col">
+          <dl className="flex flex-col gap-ns-m">
             <SummaryRow label="Siswa" align="between">
               {r.student.name} · {r.student.grade} {r.student.level}
             </SummaryRow>

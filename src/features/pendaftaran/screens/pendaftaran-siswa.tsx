@@ -19,7 +19,12 @@ import {
   submitPendaftaran,
 } from "@/features/pendaftaran/api"
 import { useGoBack } from "@/hooks"
-import { applyFieldErrors, getErrorMessage, isApiError, queryKeys } from "@/lib/api"
+import {
+  applyFieldErrors,
+  getErrorMessage,
+  isApiError,
+  queryKeys,
+} from "@/lib/api"
 import type { PendaftaranResult } from "@/types/pendaftaran"
 import {
   PendaftaranBerhasil,
@@ -161,10 +166,7 @@ function PendaftaranSiswa() {
           Lanjut
         </Button>
       ) : alreadyRegistered ? (
-        <Button
-          key="batalkan"
-          onClick={() => navigate("/", { replace: true })}
-        >
+        <Button key="batalkan" onClick={() => navigate("/", { replace: true })}>
           Batalkan Pendaftaran
         </Button>
       ) : (
@@ -195,7 +197,7 @@ function PendaftaranSiswa() {
       footer={footer}
       className="gap-ns-2xl pt-ns-2xl lg:flex-1 lg:pt-ns-3xl lg:pb-ns-4xl"
     >
-      <div className="contents lg:grid lg:flex-1 lg:content-start lg:gap-ns-4xl wide:content-normal wide:grid-cols-[minmax(0,1fr)_18.75rem]">
+      <div className="contents lg:grid lg:flex-1 lg:content-start lg:gap-ns-4xl wide:grid-cols-[minmax(0,1fr)_18.75rem] wide:content-normal">
         <FormProvider {...form}>
           <form
             noValidate

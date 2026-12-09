@@ -19,7 +19,9 @@ function studentTarget(
   if (params.has("siswa")) return notification.to
 
   const parts = new Set(notification.body.split("·").map(normalize))
-  const matches = students.filter((student) => parts.has(normalize(student.name)))
+  const matches = students.filter((student) =>
+    parts.has(normalize(student.name))
+  )
   if (matches.length !== 1) return notification.to
 
   params.set("siswa", matches[0].id)

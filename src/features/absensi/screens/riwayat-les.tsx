@@ -73,9 +73,7 @@ function RiwayatLes() {
       desktopHeader="page"
       backLabel={null}
       desktopWidth="wide"
-      desktopHeaderActions={
-        filters
-      }
+      desktopHeaderActions={filters}
       className="gap-ns-2xl lg:pt-ns-3xl"
     >
       {query.isPending ? (
@@ -100,8 +98,8 @@ function RiwayatLes() {
           <div className="lg:hidden">{filters}</div>
 
           {data.sessions.length > 0 ? (
-            <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-ns-3xl">
-              <div className="contents wide:col-start-2 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-m">
+            <div className="contents lg:grid lg:items-start lg:gap-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
+              <div className="contents lg:flex lg:flex-col lg:gap-ns-m wide:col-start-2 wide:row-start-1">
                 <h2 className="hidden text-body leading-normal font-bold text-grayscale-text-title lg:block">
                   Riwayat Sesi Terlaksana
                 </h2>

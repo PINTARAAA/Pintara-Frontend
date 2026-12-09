@@ -16,7 +16,8 @@ export const notificationsQuery = () =>
   })
 
 export function useUnreadNotifications() {
-  return useQuery({ ...notificationsQuery(), select: (d) => d.unread.length }).data
+  return useQuery({ ...notificationsQuery(), select: (d) => d.unread.length })
+    .data
 }
 
 export async function markRead(id: string) {

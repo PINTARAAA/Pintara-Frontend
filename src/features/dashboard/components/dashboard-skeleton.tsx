@@ -21,7 +21,11 @@ function SkeletonListCard({ rows = 2 }: { rows?: number }) {
 
 function DashboardSkeleton() {
   return (
-    <div role="status" aria-label="Memuat beranda" className="grid gap-ns-2xl lg:grid-cols-2">
+    <div
+      role="status"
+      aria-label="Memuat beranda"
+      className="grid gap-ns-2xl lg:grid-cols-2"
+    >
       <Skeleton className="h-50 rounded-(--comp-radius-md)" />
       <SkeletonListCard />
       <SkeletonListCard rows={1} />

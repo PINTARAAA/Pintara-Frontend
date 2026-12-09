@@ -180,8 +180,8 @@ function ReviewForm({ session }: { session: TutorSession }) {
         </>
       }
     >
-      <div className="gap-ns-s bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col items-start rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {session.subject} · {session.student.name}
           {tutor && ` × ${tutor}`}
         </p>
@@ -192,17 +192,17 @@ function ReviewForm({ session }: { session: TutorSession }) {
         <StatusBadge category="presensi" status="keberatan" />
       </div>
 
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
         <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Keberatan wali</CardTitle>
-            <p className="text-caption text-grayscale-text-caption leading-normal">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
               {session.student.parentSalutation} {session.student.parentName}
               {record.objection && ` · ${stamp(record.objection.at)}`}
             </p>
           </CardHeader>
           <CardContent>
-            <p className="text-subtitle text-grayscale-text-body leading-normal">
+            <p className="text-subtitle leading-normal text-grayscale-text-body">
               “{record.objection?.reason}”
             </p>
           </CardContent>
@@ -211,12 +211,12 @@ function ReviewForm({ session }: { session: TutorSession }) {
         <Card size="compact" className="wide:col-start-1 wide:row-start-2">
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Data dari tutor</CardTitle>
-            <p className="text-caption text-grayscale-text-caption leading-normal">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
               Diisi {tutor ?? "tutor"} · {stamp(record.submittedAt)}
             </p>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Waktu" labelClassName="w-[104px]">
                 {tutorStart}–{tutorEnd}
               </SummaryRow>
@@ -245,8 +245,8 @@ function ReviewForm({ session }: { session: TutorSession }) {
                 )}
               </SummaryRow>
             </dl>
-            <div className="mt-ns-l gap-ns-2xs border-grayscale-border-default pt-ns-l flex flex-col border-t leading-normal">
-              <p className="text-subtitle text-grayscale-text-title font-bold">
+            <div className="mt-ns-l flex flex-col gap-ns-2xs border-t border-grayscale-border-default pt-ns-l leading-normal">
+              <p className="text-subtitle font-bold text-grayscale-text-title">
                 Klarifikasi tutor
               </p>
               {record.clarification ? (
@@ -254,7 +254,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   <p className="text-caption text-grayscale-text-caption">
                     {stamp(record.clarification.submittedAt)}
                   </p>
-                  <p className="text-subtitle text-grayscale-text-body whitespace-pre-wrap">
+                  <p className="text-subtitle whitespace-pre-wrap text-grayscale-text-body">
                     “{record.clarification.message}”
                   </p>
                 </>
@@ -271,16 +271,16 @@ function ReviewForm({ session }: { session: TutorSession }) {
           noValidate
           aria-label="Formulir tinjauan keberatan"
           onSubmit={(e) => e.preventDefault()}
-          className="gap-ns-l flex flex-col wide:col-start-2 wide:row-span-2 wide:row-start-1"
+          className="flex flex-col gap-ns-l wide:col-start-2 wide:row-span-2 wide:row-start-1"
         >
           <fieldset
-            className="gap-ns-m flex flex-col"
+            className="flex flex-col gap-ns-m"
             aria-describedby={errors.time ? "time-error" : undefined}
           >
-            <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+            <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
               Koreksi waktu pelaksanaan
             </legend>
-            <div className="gap-ns-m grid grid-cols-2">
+            <div className="grid grid-cols-2 gap-ns-m">
               <Field>
                 <FieldLabel htmlFor="koreksi-mulai">Mulai</FieldLabel>
                 <TimePicker

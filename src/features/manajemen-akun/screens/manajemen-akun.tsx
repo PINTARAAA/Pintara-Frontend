@@ -56,9 +56,7 @@ function buildColumns(role: AccountRole) {
             header: "Siswa tertaut",
             cell: ({ row }) => {
               const students = row.getValue("students") as number
-              return students > 0
-                ? `${students} siswa`
-                : "belum tertaut"
+              return students > 0 ? `${students} siswa` : "belum tertaut"
             },
           }),
         ]
@@ -108,7 +106,7 @@ function ManajemenAkun() {
         desktopHeader="page"
         desktopWidth="wide"
         subheader={
-          <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px lg:mb-0 lg:w-105">
+          <TabsList className="-mb-ns-m w-full border-b border-grayscale-border-default *:-mb-px lg:mb-0 lg:w-105">
             {ROLES.map((r) => (
               <TabsTrigger key={r.value} value={r.value}>
                 {r.label}
@@ -132,9 +130,7 @@ function ManajemenAkun() {
               onRetry={() => list.refetch()}
               query={query}
               onSearchChange={(q) => update({ q })}
-              onAdd={() =>
-                navigate(`/pengelola/akun/tambah?peran=${r.value}`)
-              }
+              onAdd={() => navigate(`/pengelola/akun/tambah?peran=${r.value}`)}
             />
           </TabsContent>
         ))}
@@ -200,7 +196,10 @@ function AccountTable({
             }
             action={
               searching
-                ? { label: "Hapus pencarian", onClick: () => onSearchChange("") }
+                ? {
+                    label: "Hapus pencarian",
+                    onClick: () => onSearchChange(""),
+                  }
                 : undefined
             }
           />

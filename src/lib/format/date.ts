@@ -48,9 +48,13 @@ export function formatRelativeDay(date: Date, now = new Date()) {
   if (isToday(date)) return "Hari ini"
   if (isTomorrow(date)) return "Besok"
   if (isYesterday(date)) return "Kemarin"
-  return format(date, isSameYear(date, now) ? "EEEE, d MMM" : "EEEE, d MMM yyyy", {
-    locale: localeId,
-  })
+  return format(
+    date,
+    isSameYear(date, now) ? "EEEE, d MMM" : "EEEE, d MMM yyyy",
+    {
+      locale: localeId,
+    }
+  )
 }
 
 export function formatTimeUntil(date: Date, now = new Date()) {

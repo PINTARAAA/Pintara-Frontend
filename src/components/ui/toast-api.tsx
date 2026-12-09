@@ -11,7 +11,11 @@ type ToastOptions = {
   dismissible?: boolean
 } & Pick<ExternalToast, "id" | "duration" | "onDismiss" | "onAutoClose">
 
-function show(status: FeedbackStatus, title: React.ReactNode, options: ToastOptions = {}) {
+function show(
+  status: FeedbackStatus,
+  title: React.ReactNode,
+  options: ToastOptions = {}
+) {
   const { description, type, action, dismissible = true, ...rest } = options
   return sonner.custom(
     (id) => (
@@ -37,9 +41,13 @@ function show(status: FeedbackStatus, title: React.ReactNode, options: ToastOpti
 }
 
 export const toast = {
-  success: (title: React.ReactNode, options?: ToastOptions) => show("success", title, options),
-  info: (title: React.ReactNode, options?: ToastOptions) => show("info", title, options),
-  warning: (title: React.ReactNode, options?: ToastOptions) => show("warning", title, options),
-  error: (title: React.ReactNode, options?: ToastOptions) => show("error", title, options),
+  success: (title: React.ReactNode, options?: ToastOptions) =>
+    show("success", title, options),
+  info: (title: React.ReactNode, options?: ToastOptions) =>
+    show("info", title, options),
+  warning: (title: React.ReactNode, options?: ToastOptions) =>
+    show("warning", title, options),
+  error: (title: React.ReactNode, options?: ToastOptions) =>
+    show("error", title, options),
   dismiss: sonner.dismiss,
 }

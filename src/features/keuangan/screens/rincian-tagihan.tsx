@@ -60,12 +60,12 @@ function Row({
   attachment?: React.ReactNode
 }) {
   return (
-    <div className="gap-ns-s flex flex-col">
-      <div className="gap-ns-m flex items-start justify-between leading-normal">
+    <div className="flex flex-col gap-ns-s">
+      <div className="flex items-start justify-between gap-ns-m leading-normal">
         <dt className="text-subtitle text-grayscale-text-body">{label}</dt>
         <dd
           className={cn(
-            "text-subtitle shrink-0 font-bold",
+            "shrink-0 text-subtitle font-bold",
             muted
               ? "text-grayscale-text-caption line-through"
               : "text-grayscale-text-title"
@@ -87,12 +87,12 @@ function proofOf(p: BillPayment) {
 function TotalRow({ label, value }: { label: string; value: number }) {
   return (
     <>
-      <div aria-hidden="true" className="bg-grayscale-border-disabled h-px" />
-      <div className="gap-ns-m flex items-center justify-between leading-normal">
-        <span className="text-subtitle text-grayscale-text-title font-bold">
+      <div aria-hidden="true" className="h-px bg-grayscale-border-disabled" />
+      <div className="flex items-center justify-between gap-ns-m leading-normal">
+        <span className="text-subtitle font-bold text-grayscale-text-title">
           {label}
         </span>
-        <span className="text-body text-grayscale-text-title font-bold">
+        <span className="text-body font-bold text-grayscale-text-title">
           {formatRupiah(value)}
         </span>
       </div>
@@ -169,8 +169,8 @@ function RincianTagihan() {
             />
           )}
           <Card size="compact" className="gap-ns-l">
-            <div className="gap-ns-s flex flex-col">
-              <div className="gap-ns-m flex items-start justify-between">
+            <div className="flex flex-col gap-ns-s">
+              <div className="flex items-start justify-between gap-ns-m">
                 <CardTitle>
                   {bill.studentName} · {monthLabel(bill.period)}
                 </CardTitle>
@@ -178,7 +178,7 @@ function RincianTagihan() {
                   <StatusBadge category="pembayaran" status={status} />
                 </div>
               </div>
-              <p className="text-caption text-grayscale-text-caption leading-normal">
+              <p className="text-caption leading-normal text-grayscale-text-caption">
                 {bill.number} · wali: {bill.guardianName}
               </p>
             </div>
@@ -186,7 +186,7 @@ function RincianTagihan() {
             <CardSectionDivider />
 
             <CardSection title="Perhitungan tagihan">
-              <dl className="gap-ns-s flex flex-col">
+              <dl className="flex flex-col gap-ns-s">
                 {bill.items.map((item) => (
                   <Row
                     key={item.subject}
@@ -202,7 +202,7 @@ function RincianTagihan() {
 
             <CardSection title="Pembayaran">
               {bill.payments.length > 0 ? (
-                <dl className="gap-ns-s flex flex-col">
+                <dl className="flex flex-col gap-ns-s">
                   {bill.payments
                     .slice()
                     .sort(
@@ -230,7 +230,7 @@ function RincianTagihan() {
                     })}
                 </dl>
               ) : (
-                <p className="text-subtitle text-grayscale-text-caption leading-normal">
+                <p className="text-subtitle leading-normal text-grayscale-text-caption">
                   Belum ada pembayaran.
                 </p>
               )}

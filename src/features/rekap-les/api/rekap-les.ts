@@ -4,7 +4,9 @@ import { format } from "date-fns"
 import { httpClient, queryKeys } from "@/lib/api"
 import type { LessonRecap, RecapFilter } from "@/types/rekap-les"
 
-export async function getLessonRecap(filter: RecapFilter = {}): Promise<LessonRecap> {
+export async function getLessonRecap(
+  filter: RecapFilter = {}
+): Promise<LessonRecap> {
   const { data } = await httpClient.get<LessonRecap>("/pengelola/riwayat-les", {
     params: {
       ...(filter.month && { bulan: format(filter.month, "yyyy-MM") }),

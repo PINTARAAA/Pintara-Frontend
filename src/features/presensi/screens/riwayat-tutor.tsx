@@ -106,7 +106,7 @@ function RiwayatTutor() {
           <div className="lg:hidden">{pills}</div>
 
           {data.sessions.length > 0 ? (
-            <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-ns-4xl">
+            <div className="flex flex-col gap-ns-2xl lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_380px]">
               <SummaryCard
                 data={data}
                 className="wide:col-start-2 wide:row-start-1"
@@ -130,7 +130,6 @@ function RiwayatTutor() {
               description={`Belum ada sesi les ${data.student ? `bersama ${data.student} ` : ""}di ${monthLabel(data.month)}.`}
             />
           )}
-
         </div>
       ) : null}
     </TabScreen>

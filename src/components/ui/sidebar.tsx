@@ -44,8 +44,7 @@ function readStoredOpen(defaultOpen: boolean) {
 function writeStoredOpen(open: boolean) {
   try {
     localStorage.setItem(SIDEBAR_COOKIE_NAME, open ? "1" : "0")
-  } catch {
-  }
+  } catch {}
 }
 
 type SidebarContextProps = {
@@ -84,9 +83,7 @@ function SidebarProvider({
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
-  const [_open, _setOpen] = React.useState(() =>
-    readStoredOpen(defaultOpen)
-  )
+  const [_open, _setOpen] = React.useState(() => readStoredOpen(defaultOpen))
   const open = openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {

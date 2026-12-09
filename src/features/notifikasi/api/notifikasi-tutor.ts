@@ -9,9 +9,10 @@ import type {
 export async function getTutorNotifications(): Promise<
   NotificationList<TutorNotificationKind>
 > {
-  const { data } = await httpClient.get<NotificationList<TutorNotificationKind>>(
-    "/tutor/notifikasi"
-  )
+  const { data } =
+    await httpClient.get<NotificationList<TutorNotificationKind>>(
+      "/tutor/notifikasi"
+    )
   return data
 }
 

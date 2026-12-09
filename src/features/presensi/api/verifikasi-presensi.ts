@@ -105,7 +105,10 @@ export async function decideCorrection(
 ): Promise<AttendanceCorrection> {
   const { data } = await httpClient.post<AttendanceCorrection>(
     `/pengelola/koreksi-presensi/${encodeURIComponent(id)}`,
-    { decision: input.decision, ...(input.note?.trim() && { note: input.note.trim() }) }
+    {
+      decision: input.decision,
+      ...(input.note?.trim() && { note: input.note.trim() }),
+    }
   )
   return data
 }

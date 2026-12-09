@@ -97,7 +97,7 @@ function PencocokanPengelola() {
       subheader={<LesSubnav />}
       desktopSubheader="hidden"
     >
-      <p className="text-caption text-grayscale-text-caption leading-normal">
+      <p className="text-caption leading-normal text-grayscale-text-caption">
         Siswa terverifikasi yang belum punya tutor
       </p>
       <DataTable

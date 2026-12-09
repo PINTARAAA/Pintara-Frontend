@@ -139,7 +139,10 @@ function DaftarKonsultasi() {
             label: "Status",
             options: STATUS_OPTIONS.map((s) => ({
               value: s.value,
-              label: countOf(s.value) > 0 ? `${s.label} (${countOf(s.value)})` : s.label,
+              label:
+                countOf(s.value) > 0
+                  ? `${s.label} (${countOf(s.value)})`
+                  : s.label,
             })),
           },
         ]}
@@ -154,9 +157,7 @@ function DaftarKonsultasi() {
             state="empty"
             icon={filtered ? <SearchIcon /> : <MessageCircleIcon />}
             title={
-              filtered
-                ? "Konsultasi tidak ditemukan"
-                : "Belum ada konsultasi"
+              filtered ? "Konsultasi tidak ditemukan" : "Belum ada konsultasi"
             }
             description={
               filtered

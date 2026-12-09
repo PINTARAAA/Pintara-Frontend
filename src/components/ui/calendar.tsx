@@ -6,7 +6,11 @@ import {
   type DayButton,
 } from "react-day-picker"
 import { id as localeId } from "react-day-picker/locale"
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
@@ -36,12 +40,16 @@ function Calendar({
       locale={locale}
       formatters={{
         formatWeekdayName: (date) => format(date, "EEE", { locale: dfLocale }),
-        formatMonthDropdown: (date) => format(date, "MMM", { locale: dfLocale }),
+        formatMonthDropdown: (date) =>
+          format(date, "MMM", { locale: dfLocale }),
         ...formatters,
       }}
       classNames={{
         root: cn("w-full", defaultClassNames.root),
-        months: cn("relative flex flex-col gap-ns-l md:flex-row", defaultClassNames.months),
+        months: cn(
+          "relative flex flex-col gap-ns-l md:flex-row",
+          defaultClassNames.months
+        ),
         month: cn("flex w-full flex-col gap-ns-m", defaultClassNames.month),
         nav: cn(
           "absolute top-0 right-0 flex items-center gap-ns-2xs",
@@ -63,7 +71,10 @@ function Calendar({
           "flex h-6 items-center gap-ns-xs text-subtitle font-bold",
           defaultClassNames.dropdowns
         ),
-        dropdown_root: cn("relative rounded-sm", defaultClassNames.dropdown_root),
+        dropdown_root: cn(
+          "relative rounded-sm",
+          defaultClassNames.dropdown_root
+        ),
         dropdown: cn(
           "absolute inset-0 bg-grayscale-surface-default opacity-0",
           defaultClassNames.dropdown
@@ -75,7 +86,10 @@ function Calendar({
           defaultClassNames.caption_label
         ),
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
-        weekdays: cn("mb-ns-m flex gap-(--cell-gap)", defaultClassNames.weekdays),
+        weekdays: cn(
+          "mb-ns-m flex gap-(--cell-gap)",
+          defaultClassNames.weekdays
+        ),
         weekday: cn(
           "flex-1 text-caption font-normal text-grayscale-text-caption select-none",
           defaultClassNames.weekday
@@ -119,7 +133,13 @@ function Calendar({
               : orientation === "right"
                 ? ChevronRightIcon
                 : ChevronDownIcon
-          return <Icon className={cn("size-4", className)} strokeWidth={2.5} {...props} />
+          return (
+            <Icon
+              className={cn("size-4", className)}
+              strokeWidth={2.5}
+              {...props}
+            />
+          )
         },
         DayButton: CalendarDayButton,
         WeekNumber: ({ children, ...props }) => (
@@ -147,8 +167,7 @@ function CalendarDayButton({
     if (modifiers.focused) ref.current?.focus()
   }, [modifiers.focused])
 
-  const selectedEnd =
-    modifiers.selected && !modifiers.range_middle
+  const selectedEnd = modifiers.selected && !modifiers.range_middle
   const inRange = modifiers.range_middle
 
   return (

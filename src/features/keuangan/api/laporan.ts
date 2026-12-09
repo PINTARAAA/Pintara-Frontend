@@ -36,8 +36,7 @@ export function pendingGatewayPayment(bill: Pick<StudentBill, "payments">) {
   return (
     bill.payments.find(
       (p) =>
-        p.status === "menunggu" &&
-        (!p.expiresAt || p.expiresAt.getTime() > now)
+        p.status === "menunggu" && (!p.expiresAt || p.expiresAt.getTime() > now)
     ) ?? null
   )
 }

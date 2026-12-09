@@ -35,7 +35,8 @@ const BANNERS = {
   keluar: {
     status: "success",
     title: "Anda telah keluar",
-    description: "Sampai jumpa lagi. Masuk kembali kapan saja untuk memantau les.",
+    description:
+      "Sampai jumpa lagi. Masuk kembali kapan saja untuk memantau les.",
   },
 } as const satisfies Record<
   LoginErrorCode | LoginNotice,
@@ -96,13 +97,17 @@ function LoginForm({
 
       <div className="flex flex-col gap-ns-l">
         <Field>
-          <FieldLabel htmlFor="login-identifier">Email atau Username</FieldLabel>
+          <FieldLabel htmlFor="login-identifier">
+            Email atau Username
+          </FieldLabel>
           <Input
             id="login-identifier"
             autoComplete="username"
             placeholder="Masukkan email atau username"
             aria-invalid={errors.identifier ? true : undefined}
-            aria-describedby={errors.identifier ? "login-identifier-error" : undefined}
+            aria-describedby={
+              errors.identifier ? "login-identifier-error" : undefined
+            }
             {...form.register("identifier")}
           />
           {errors.identifier && (
@@ -119,7 +124,9 @@ function LoginForm({
             autoComplete="current-password"
             placeholder="Masukkan password"
             aria-invalid={errors.password ? true : undefined}
-            aria-describedby={errors.password ? "login-password-error" : undefined}
+            aria-describedby={
+              errors.password ? "login-password-error" : undefined
+            }
             {...form.register("password")}
           />
           {errors.password && (

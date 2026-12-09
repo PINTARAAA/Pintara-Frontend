@@ -38,7 +38,9 @@ export const ROLE_NAV: Record<
     utility: [{ label: "Akun", to: "/wali/akun", icon: UserIcon }],
     sidebarExtra: {
       main: [{ label: "Riwayat les", to: "/wali/riwayat", icon: BookOpenIcon }],
-      utility: [{ label: "Notifikasi", to: "/wali/notifikasi", icon: BellIcon }],
+      utility: [
+        { label: "Notifikasi", to: "/wali/notifikasi", icon: BellIcon },
+      ],
     },
   },
   tutor: {
@@ -127,7 +129,11 @@ export const ROLE_SIDEBAR: Partial<
             icon: CalendarIcon,
             activeOn: ["/pengelola/pengajuan-berhenti"],
             children: [
-              { label: "Jadwal Aktif", to: "/pengelola/les/jadwal", exact: true },
+              {
+                label: "Jadwal Aktif",
+                to: "/pengelola/les/jadwal",
+                exact: true,
+              },
               {
                 label: "Pengajuan Perubahan",
                 to: "/pengelola/les/jadwal/pengajuan",
@@ -138,14 +144,22 @@ export const ROLE_SIDEBAR: Partial<
               },
             ],
           },
-          { label: "Presensi", to: "/pengelola/presensi", icon: ClipboardCheckIcon },
+          {
+            label: "Presensi",
+            to: "/pengelola/presensi",
+            icon: ClipboardCheckIcon,
+          },
           { label: "Keuangan", to: "/pengelola/keuangan", icon: WalletIcon },
         ],
       },
       {
         label: "Data master",
         items: [
-          { label: "Data tutor", to: "/pengelola/tutor", icon: GraduationCapIcon },
+          {
+            label: "Data tutor",
+            to: "/pengelola/tutor",
+            icon: GraduationCapIcon,
+          },
           { label: "Data siswa", to: "/pengelola/siswa", icon: UsersIcon },
           { label: "Manajemen akun", to: "/pengelola/akun", icon: LockIcon },
         ],
@@ -153,7 +167,11 @@ export const ROLE_SIDEBAR: Partial<
       {
         label: "Laporan",
         items: [
-          { label: "Rekap & riwayat les", to: "/pengelola/riwayat", icon: BookOpenIcon },
+          {
+            label: "Rekap & riwayat les",
+            to: "/pengelola/riwayat",
+            icon: BookOpenIcon,
+          },
           {
             label: "Laporan keuangan",
             to: "/pengelola/laporan-keuangan",

@@ -42,11 +42,7 @@ const columns = jadwalColumn.columns([
   }),
 ])
 
-function JadwalAktifPanel({
-  query,
-}: {
-  query: UseQueryResult<ScheduleBoard>
-}) {
+function JadwalAktifPanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
   const [search, setSearch] = React.useState("")
   const needle = search.trim().toLowerCase()
   const active = query.data?.active ?? []

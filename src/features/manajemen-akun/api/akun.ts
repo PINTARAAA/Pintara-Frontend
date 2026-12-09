@@ -64,7 +64,9 @@ export const accountQuery = (id: string) =>
   })
 
 export async function getLinkableStudents(): Promise<LinkedStudent[]> {
-  const { data } = await httpClient.get<LinkedStudent[]>("/pengelola/akun/siswa")
+  const { data } = await httpClient.get<LinkedStudent[]>(
+    "/pengelola/akun/siswa"
+  )
   return data
 }
 
@@ -87,10 +89,9 @@ export async function saveAccount(
   }
   const { data } = id
     ? await httpClient.put<AccountDetail>(`/pengelola/akun/${id}`, body)
-    : await httpClient.post<AccountDetail & { credentialDelivery?: CredentialDelivery }>(
-        "/pengelola/akun",
-        body
-      )
+    : await httpClient.post<
+        AccountDetail & { credentialDelivery?: CredentialDelivery }
+      >("/pengelola/akun", body)
   return data
 }
 

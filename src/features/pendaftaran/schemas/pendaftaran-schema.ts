@@ -58,10 +58,7 @@ export const pendaftaranSchema = z
   })
   .superRefine(
     (value, ctx) => {
-      if (
-        value.frequency &&
-        Number(value.frequency) < value.subjects.length
-      ) {
+      if (value.frequency && Number(value.frequency) < value.subjects.length) {
         ctx.addIssue({
           code: "custom",
           path: ["frequency"],

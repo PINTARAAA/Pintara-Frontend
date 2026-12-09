@@ -165,7 +165,9 @@ function PaymentForm({
     networkMode: "always",
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.honor.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.laporanKeuangan.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.laporanKeuangan.all,
+      })
       onSaved(updated)
     },
     onError: (error) => {
@@ -204,11 +206,11 @@ function PaymentForm({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-caption text-grayscale-text-caption">
           {honor.name} · {monthLabel(honor.month)}
         </p>
-        <p className="text-body text-grayscale-text-title font-bold">
+        <p className="text-body font-bold text-grayscale-text-title">
           {honor.payment ? "Sisa honor" : "Total honor"}{" "}
           {formatRupiah(remaining)}
         </p>
@@ -218,12 +220,13 @@ function PaymentForm({
         noValidate
         aria-label="Formulir pembayaran honor"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
       >
         <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
-          <fieldset className="gap-ns-m flex flex-col">
-            <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
-              Metode pengambilan <span className="text-grayscale-text-negative">*</span>
+          <fieldset className="flex flex-col gap-ns-m">
+            <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
+              Metode pengambilan{" "}
+              <span className="text-grayscale-text-negative">*</span>
             </legend>
             <RadioGroup
               value={method}
@@ -340,7 +343,7 @@ function PaymentSaved({ honor }: { honor: HonorDetail }) {
           <CardTitle>Rincian pembayaran</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="gap-ns-m flex flex-col">
+          <dl className="flex flex-col gap-ns-m">
             <SummaryRow label="Nominal" align="between">
               {formatRupiah(payment.amount)}
             </SummaryRow>

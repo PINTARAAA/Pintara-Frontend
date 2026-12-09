@@ -113,9 +113,16 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
       saveTutor({ ...values, levels: values.levels as Level[] }, tutor?.id),
     networkMode: "always",
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dataMaster.tutorAll })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dataMaster.tutorAll,
+      })
       if (tutor) toast.success("Profil tutor diperbarui")
-      else showCredentialToast("Tutor ditambahkan", saved.credentialDelivery, navigate)
+      else
+        showCredentialToast(
+          "Tutor ditambahkan",
+          saved.credentialDelivery,
+          navigate
+        )
       if (tutor) goBack()
       else navigate(`/pengelola/tutor/${saved.id}`, { replace: true })
     },
@@ -170,9 +177,9 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-2xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12"
       >
-        <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
+        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
           <Section title="Identitas">
             <Field>
               <FieldLabel htmlFor="name" required>
@@ -265,7 +272,7 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
           </Section>
         </div>
 
-        <div className="lg:gap-ns-2xl contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col">
+        <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
           <Section title="Ketersediaan & lokasi">
             <CheckboxGroup
               control={control}
@@ -274,7 +281,7 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
               options={DAYS}
               error={errors.days?.message}
             />
-            <div className="gap-ns-m grid grid-cols-2">
+            <div className="grid grid-cols-2 gap-ns-m">
               <Controller
                 control={control}
                 name="from"
@@ -400,8 +407,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="gap-ns-l flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-l">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}
@@ -432,7 +439,7 @@ function CheckboxGroup({
         control={control}
         name={name}
         render={({ field }) => (
-          <div className="gap-x-ns-l lg:gap-x-ns-2xl grid grid-cols-2 *:min-h-12 lg:flex lg:flex-wrap lg:*:min-h-10">
+          <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
                 key={option}

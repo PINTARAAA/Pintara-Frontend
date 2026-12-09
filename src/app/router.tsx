@@ -1,8 +1,18 @@
 import type * as React from "react"
-import { createBrowserRouter, Outlet, redirect, type RouteObject } from "react-router"
+import {
+  createBrowserRouter,
+  Outlet,
+  redirect,
+  type RouteObject,
+} from "react-router"
 
 import { ROLE_NAV, type Role } from "./navigation"
-import { HomeIndex, HomeLayout, RoleShell, type HomeData } from "./routes/role-shell"
+import {
+  HomeIndex,
+  HomeLayout,
+  RoleShell,
+  type HomeData,
+} from "./routes/role-shell"
 import { PageLoader } from "./page-loader"
 import {
   getSessionRole,
@@ -18,15 +28,20 @@ const toRoute = (module: { default: React.ComponentType }) => ({
 })
 
 const placeholder = () => import("@/app/routes/placeholder").then(toRoute)
-const beranda: Record<Role, () => Promise<{ Component: React.ComponentType }>> = {
-  wali: () => import("@/pages/dashboard/beranda-wali").then(toRoute),
-  tutor: () => import("@/pages/dashboard/beranda-tutor").then(toRoute),
-  pengelola: () => import("@/pages/dashboard/beranda-pengelola").then(toRoute),
-}
+const beranda: Record<Role, () => Promise<{ Component: React.ComponentType }>> =
+  {
+    wali: () => import("@/pages/dashboard/beranda-wali").then(toRoute),
+    tutor: () => import("@/pages/dashboard/beranda-tutor").then(toRoute),
+    pengelola: () =>
+      import("@/pages/dashboard/beranda-pengelola").then(toRoute),
+  }
 const placeholderDetail = () =>
   import("@/app/routes/placeholder-detail").then(toRoute)
 
-const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType }>> = {
+const TAB_SCREENS: Record<
+  string,
+  () => Promise<{ Component: React.ComponentType }>
+> = {
   "/wali/jadwal": () => import("@/pages/jadwal/jadwal-les").then(toRoute),
   "/wali/absensi": () =>
     import("@/pages/absensi/validasi-absensi").then(toRoute),
@@ -34,7 +49,8 @@ const TAB_SCREENS: Record<string, () => Promise<{ Component: React.ComponentType
   "/wali/akun": () => import("@/pages/akun/akun-wali").then(toRoute),
   "/tutor/jadwal": () => import("@/pages/jadwal/jadwal-tutor").then(toRoute),
   "/tutor/presensi": () => import("@/pages/presensi/presensi").then(toRoute),
-  "/tutor/riwayat": () => import("@/pages/presensi/riwayat-tutor").then(toRoute),
+  "/tutor/riwayat": () =>
+    import("@/pages/presensi/riwayat-tutor").then(toRoute),
   "/tutor/akun": () => import("@/pages/akun/akun-tutor").then(toRoute),
   "/pengelola/pendaftaran": () =>
     import("@/pages/verifikasi/verifikasi-pendaftaran").then(toRoute),
@@ -70,7 +86,8 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "pendaftaran/:registrationId/ubah",
       handle: { title: "Perbaiki Data", hideBottomNav: true },
-      lazy: () => import("@/pages/verifikasi/perbaiki-pendaftaran").then(toRoute),
+      lazy: () =>
+        import("@/pages/verifikasi/perbaiki-pendaftaran").then(toRoute),
     },
     {
       path: "les/pencocokan",
@@ -81,8 +98,7 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "les/penawaran",
       handle: { title: "Penawaran" },
-      lazy: () =>
-        import("@/pages/penawaran/penawaran-pengelola").then(toRoute),
+      lazy: () => import("@/pages/penawaran/penawaran-pengelola").then(toRoute),
     },
     {
       path: "les/jadwal",
@@ -98,8 +114,7 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "les/jadwal/perlu-dijadwalkan",
       handle: { title: "Perlu Dijadwalkan" },
-      lazy: () =>
-        import("@/pages/jadwal-les/perlu-dijadwalkan").then(toRoute),
+      lazy: () => import("@/pages/jadwal-les/perlu-dijadwalkan").then(toRoute),
     },
     {
       path: "les/pencocokan/:registrationId",
@@ -169,7 +184,8 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "keuangan/honor/:month/:tutorId/bayar",
       handle: { title: "Catat Pembayaran", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
+      lazy: () =>
+        import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
     },
     {
       path: "laporan-keuangan",
@@ -281,15 +297,16 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "notifikasi",
       handle: { title: "Notifikasi", hideBottomNav: true },
-      lazy: () => import("@/pages/notifikasi/notifikasi-pengelola").then(toRoute),
+      lazy: () =>
+        import("@/pages/notifikasi/notifikasi-pengelola").then(toRoute),
     },
-    ...[
-      ["siswa/:studentId/ubah", "Ubah Profil Siswa"],
-    ].map(([path, title]) => ({
-      path,
-      handle: { title, hideBottomNav: true },
-      lazy: placeholderDetail,
-    })),
+    ...[["siswa/:studentId/ubah", "Ubah Profil Siswa"]].map(
+      ([path, title]) => ({
+        path,
+        handle: { title, hideBottomNav: true },
+        lazy: placeholderDetail,
+      })
+    ),
   ],
   tutor: [
     {
@@ -337,8 +354,7 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "jadwal/pengajuan/:requestId",
       handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/jadwal/detail-pengajuan-tutor").then(toRoute),
+      lazy: () => import("@/pages/jadwal/detail-pengajuan-tutor").then(toRoute),
     },
     {
       path: "jadwal/:sessionId",
@@ -348,8 +364,7 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "jadwal/:sessionId/ubah",
       handle: { title: "Ajukan Perubahan", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/jadwal/ajukan-perubahan-tutor").then(toRoute),
+      lazy: () => import("@/pages/jadwal/ajukan-perubahan-tutor").then(toRoute),
     },
     {
       path: "presensi/status",
@@ -456,8 +471,7 @@ const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
     {
       path: "pendaftaran",
       handle: { title: "Daftar Siswa Baru", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/pendaftaran/pendaftaran-siswa").then(toRoute),
+      lazy: () => import("@/pages/pendaftaran/pendaftaran-siswa").then(toRoute),
     },
     {
       path: "pendaftaran/status",
@@ -516,7 +530,9 @@ const homeRoute: RouteObject = {
     return { role, Component }
   },
   Component: HomeLayout,
-  children: [{ index: true, handle: { title: "Beranda" }, Component: HomeIndex }],
+  children: [
+    { index: true, handle: { title: "Beranda" }, Component: HomeIndex },
+  ],
 }
 
 export const router = createBrowserRouter([

@@ -51,7 +51,7 @@ function RekapLes() {
   const data = query.data
 
   const update = (
-    next: Partial<Record<"tab" | "bulan" | "tutor" | "siswa", string | null>>,
+    next: Partial<Record<"tab" | "bulan" | "tutor" | "siswa", string | null>>
   ) => {
     const search = new URLSearchParams(params)
     for (const [key, value] of Object.entries(next)) {
@@ -76,13 +76,13 @@ function RekapLes() {
         desktopWidth="wide"
         desktopHeaderActions={
           data && (
-            <div className="gap-ns-s flex items-center">
+            <div className="flex items-center gap-ns-s">
               <Filters data={data} filter={filter} onChange={update} />
             </div>
           )
         }
         subheader={
-          <div className="gap-ns-s flex flex-col">
+          <div className="flex flex-col gap-ns-s">
             <div className="lg:hidden">
               {data ? (
                 <Filters data={data} filter={filter} onChange={update} />
@@ -90,7 +90,7 @@ function RekapLes() {
                 <span className="h-9" />
               )}
             </div>
-            <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px lg:mb-0 lg:w-105">
+            <TabsList className="-mb-ns-m w-full border-b border-grayscale-border-default *:-mb-px lg:mb-0 lg:w-105">
               {TABS.map((t) => (
                 <TabsTrigger key={t.value} value={t.value}>
                   {t.label}
@@ -117,8 +117,8 @@ function RekapLes() {
               <div
                 aria-busy={query.isPlaceholderData}
                 className={cn(
-                  "gap-ns-l lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid wide:grid-cols-[minmax(0,1fr)_380px] lg:items-start",
-                  query.isPlaceholderData && "opacity-60",
+                  "flex flex-col gap-ns-l transition-opacity lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_380px]",
+                  query.isPlaceholderData && "opacity-60"
                 )}
               >
                 {t.value === "tutor" && (
@@ -155,7 +155,7 @@ function Filters({
   data: LessonRecap
   filter: Filter
   onChange: (
-    next: Partial<Record<"bulan" | "tutor" | "siswa", string | null>>,
+    next: Partial<Record<"bulan" | "tutor" | "siswa", string | null>>
   ) => void
 }) {
   const current = monthKey(data.months[0])
@@ -217,9 +217,9 @@ function SummaryCard({ title, caption }: { title: string; caption: string }) {
   return (
     <section
       aria-label="Ringkasan"
-      className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal wide:col-start-2 wide:row-start-1"
+      className="flex flex-col gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal wide:col-start-2 wide:row-start-1"
     >
-      <p className="text-body text-grayscale-text-title font-bold">{title}</p>
+      <p className="text-body font-bold text-grayscale-text-title">{title}</p>
       <p className="text-caption text-grayscale-text-caption">{caption}</p>
     </section>
   )
@@ -227,7 +227,7 @@ function SummaryCard({ title, caption }: { title: string; caption: string }) {
 
 function LeftColumn({ children }: { children: React.ReactNode }) {
   return (
-    <div className="lg:gap-ns-l contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
+    <div className="contents lg:flex lg:flex-col lg:gap-ns-l wide:col-start-1 wide:row-start-1">
       {children}
     </div>
   )
@@ -248,7 +248,7 @@ function PerTutor({
         caption={`${data.missed} tidak terlaksana · ${data.byTutor.length} tutor · ${data.pairs} pasangan aktif`}
       />
       <LeftColumn>
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Diurutkan dari jumlah sesi terbanyak
         </p>
         <DashboardList>
@@ -296,7 +296,7 @@ function PerStudent({
         caption={`${data.missed} tidak terlaksana · ${data.byStudent.length} siswa · ${data.pairs} pasangan aktif`}
       />
       <LeftColumn>
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Diurutkan dari jumlah sesi terbanyak
         </p>
         <DashboardList>
@@ -332,7 +332,7 @@ function PerStudent({
 function breakdown(
   items: { name: string; sessions: number }[],
   missed: number,
-  unit: string,
+  unit: string
 ) {
   const shown = items.slice(0, 3)
   return [
@@ -359,7 +359,7 @@ function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
               sessions: s.sessions,
             })),
             data.missed,
-            "siswa",
+            "siswa"
           ),
         }
       : student && !tutor
@@ -371,7 +371,7 @@ function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
                 sessions: t.sessions,
               })),
               data.missed,
-              "tutor",
+              "tutor"
             ),
           }
         : tutor && student
@@ -463,7 +463,7 @@ function NotFound({
   const filtered = !!(filter.tutorId || filter.studentId || filter.month)
 
   return (
-    <div className="gap-ns-l flex flex-col items-center">
+    <div className="flex flex-col items-center gap-ns-l">
       <DataState
         state="empty"
         icon={filtered ? <SearchIcon /> : <BookOpenIcon />}

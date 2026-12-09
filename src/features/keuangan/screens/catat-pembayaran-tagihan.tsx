@@ -183,7 +183,9 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     },
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.laporanKeuangan.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.laporanKeuangan.all,
+      })
       const status = billStatus(updated)
       toast.success("Pembayaran tercatat", {
         description: `Tagihan ${bill.studentName} sekarang ${status === "lunas" ? "Lunas" : `Dibayar Sebagian, sisa ${formatRupiah(billRemaining(updated))}`}.`,
@@ -231,11 +233,11 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-caption text-grayscale-text-caption">
           {bill.studentName} · Tagihan {monthLabel(bill.period)}
         </p>
-        <p className="text-body text-grayscale-text-title font-bold">
+        <p className="text-body font-bold text-grayscale-text-title">
           Sisa tagihan {formatRupiah(remaining)}
         </p>
       </div>
@@ -252,9 +254,9 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         noValidate
         aria-label="Formulir pembayaran tagihan"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
       >
-        <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
+        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="amount">Nominal diterima</FieldLabel>
             <Input

@@ -123,9 +123,12 @@ function AkunForm({ account }: { account?: AccountDetail }) {
     mutationFn: (values: AkunFormInput) => saveAccount(values, account?.id),
     networkMode: "always",
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.manajemenAkun.all,
+      })
       if (account) toast.success("Data akun diperbarui")
-      else showCredentialToast("Akun dibuat", saved.credentialDelivery, navigate)
+      else
+        showCredentialToast("Akun dibuat", saved.credentialDelivery, navigate)
       if (account) goBack()
       else navigate(`/pengelola/akun/${saved.id}`, { replace: true })
     },
@@ -184,10 +187,10 @@ function AkunForm({ account }: { account?: AccountDetail }) {
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-2xl flex flex-col lg:grid lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start lg:gap-x-12"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start lg:gap-x-12"
       >
-        <fieldset className="gap-ns-m flex flex-col lg:col-start-1">
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+        <fieldset className="flex flex-col gap-ns-m lg:col-start-1">
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
             Peran <span aria-hidden="true">*</span>
           </legend>
           <Controller
@@ -354,7 +357,9 @@ function AkunForm({ account }: { account?: AccountDetail }) {
                       value={field.value}
                       onValueChange={field.onChange}
                       disabled={students.isPending}
-                      confirmLabel={(n) => (n > 0 ? `Pilih ${n} siswa` : "Pilih")}
+                      confirmLabel={(n) =>
+                        n > 0 ? `Pilih ${n} siswa` : "Pilih"
+                      }
                       renderValue={(value) =>
                         value.length <= 2
                           ? value.map(nameOf).join(", ")
@@ -385,8 +390,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className={cn("gap-ns-l flex flex-col", className)}>
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className={cn("flex flex-col gap-ns-l", className)}>
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}

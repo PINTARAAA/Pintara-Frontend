@@ -18,8 +18,7 @@ const buttonVariants = cva(
           "bg-transparent text-primary-text-link hover:bg-primary-surface-subtitle aria-expanded:bg-primary-surface-subtitle",
         destructive:
           "bg-error text-primary-text-label hover:bg-error/90 focus-visible:ring-destructive/30 disabled:bg-grayscale-surface-disabled",
-        ghost:
-          "text-grayscale-text-body hover:bg-muted aria-expanded:bg-muted",
+        ghost: "text-grayscale-text-body hover:bg-muted aria-expanded:bg-muted",
         link: "h-auto! p-0! text-primary-text-link underline-offset-4 hover:underline",
         default: primary,
         outline: secondary,

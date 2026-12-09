@@ -128,7 +128,7 @@ function DetailPendaftaran() {
         <>
           <RegistrationDetails registration={registration} />
           {registration.status === "menunggu_verifikasi" && (
-            <p className="text-caption text-grayscale-text-caption leading-normal">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
               Ada data yang keliru? Perbaiki lewat menu ⋯ sebelum memverifikasi.
             </p>
           )}
@@ -238,9 +238,9 @@ function RegistrationDetails({
     <>
       <section
         aria-label="Ringkasan pendaftaran"
-        className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col items-start rounded-(--comp-radius-md) border leading-normal"
+        className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
       >
-        <h2 className="text-body text-grayscale-text-title font-bold">
+        <h2 className="text-body font-bold text-grayscale-text-title">
           {r.student.name}
         </h2>
         <p className="text-caption text-grayscale-text-caption">
@@ -255,7 +255,7 @@ function RegistrationDetails({
             <CardTitle>Penolakan</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Alasan" labelClassName={row}>
                 {
                   REJECT_REASONS.find((x) => x.value === r.rejection?.reason)
@@ -279,7 +279,7 @@ function RegistrationDetails({
             <CardTitle>Data Siswa</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Nama" labelClassName={row}>
                 {r.student.name}
               </SummaryRow>
@@ -301,7 +301,7 @@ function RegistrationDetails({
             <CardTitle>Data Wali</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Nama" labelClassName={row}>
                 {r.parent.name}
               </SummaryRow>
@@ -320,7 +320,7 @@ function RegistrationDetails({
             <CardTitle>Kebutuhan Belajar</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Mata pelajaran" labelClassName={row}>
                 {r.needs.subjects.join(", ")}
               </SummaryRow>
@@ -341,7 +341,7 @@ function RegistrationDetails({
       </div>
 
       {r.status === "terverifikasi" && r.verifiedAt && (
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Diverifikasi {stamp(r.verifiedAt)}.{" "}
           {r.match
             ? `Tutor: ${r.match.tutorName} (dipilih ${stamp(r.match.at)}).`

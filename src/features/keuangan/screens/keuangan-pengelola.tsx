@@ -201,7 +201,7 @@ function KeuanganPengelola() {
           </TopAppBarButton>
         }
         subheader={
-          <TabsList className="border-grayscale-border-default w-full border-b *:-mb-px lg:w-105">
+          <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-105">
             <TabsTrigger value="honor">Honor Tutor</TabsTrigger>
             <TabsTrigger value="tagihan">Tagihan Siswa</TabsTrigger>
           </TabsList>
@@ -273,9 +273,9 @@ function HonorPanel({
     <div
       aria-busy={query.isPlaceholderData}
       className={cn(
-        "gap-ns-2xl flex flex-col transition-opacity",
+        "flex flex-col gap-ns-2xl transition-opacity",
         data.state === "belum_dihitung" &&
-          "lg:gap-x-ns-4xl lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
+          "lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]",
         query.isPlaceholderData && "opacity-60"
       )}
     >
@@ -314,7 +314,7 @@ function NotCalculated({
   const navigate = useNavigate()
   return (
     <>
-      <div className="contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
+      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-start-1">
         <AlertBanner
           status="info"
           title={`Rekap honor ${monthName(data.month)} belum dihitung`}
@@ -348,7 +348,7 @@ function NotCalculated({
           <CardTitle>Cara perhitungan</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             Total honor tutor = Σ (sesi terverifikasi × tarif per sesi)
           </p>
         </CardContent>
@@ -387,16 +387,16 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
   )
 
   return (
-    <div className="gap-ns-2xl flex flex-col">
+    <div className="flex flex-col gap-ns-2xl">
       <section
         aria-label="Ringkasan honor"
-        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"
+        className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
       >
-        <div className="gap-ns-2xs flex flex-col">
+        <div className="flex flex-col gap-ns-2xs">
           <p className="text-caption text-grayscale-text-caption">
             Total honor {monthName(data.month)}
           </p>
-          <p className="text-h3 text-grayscale-text-title font-bold">
+          <p className="text-h3 font-bold text-grayscale-text-title">
             {formatRupiah(data.total)}
           </p>
           <p className="text-caption text-grayscale-text-caption">
@@ -410,19 +410,19 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
             { label: "Dibayar", value: data.paid.amount, tone: "success" },
           ]}
         />
-        <ul className="gap-x-ns-l gap-y-ns-s text-caption text-grayscale-text-body flex flex-wrap">
-          <li className="gap-ns-xs inline-flex items-center">
+        <ul className="flex flex-wrap gap-x-ns-l gap-y-ns-s text-caption text-grayscale-text-body">
+          <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
-              className="bg-success size-2 rounded-full"
+              className="size-2 rounded-full bg-success"
             />
             Dibayar {formatRupiahCompact(data.paid.amount)} · {data.paid.tutors}{" "}
             tutor
           </li>
-          <li className="gap-ns-xs inline-flex items-center">
+          <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
-              className="bg-grayscale-surface-disabled ring-grayscale-border-default size-2 rounded-full ring-1 ring-inset"
+              className="size-2 rounded-full bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
             />
             Belum {formatRupiahCompact(data.unpaid.amount)} ·{" "}
             {data.unpaid.tutors} tutor

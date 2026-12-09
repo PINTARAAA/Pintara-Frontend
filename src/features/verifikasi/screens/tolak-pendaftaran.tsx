@@ -154,7 +154,9 @@ function RejectFormScreen({
         toast.error("Pendaftaran sudah diproses", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.verifikasi.all,
+        })
         navigate(detailPath, { replace: true })
         return
       }
@@ -189,8 +191,8 @@ function RejectFormScreen({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {registration.student.name} · {gradeLabel(registration.student)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -203,15 +205,16 @@ function RejectFormScreen({
         noValidate
         aria-label="Formulir penolakan pendaftaran"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <fieldset
-          className="gap-ns-m flex flex-col"
+          className="flex flex-col gap-ns-m"
           aria-invalid={errors.reason ? true : undefined}
           aria-describedby={errors.reason ? "reason-error" : undefined}
         >
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
-            Alasan penolakan <span className="text-grayscale-text-negative">*</span>
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
+            Alasan penolakan{" "}
+            <span className="text-grayscale-text-negative">*</span>
           </legend>
           <Controller
             control={form.control}

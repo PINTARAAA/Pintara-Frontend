@@ -221,8 +221,8 @@ function ScheduleForm({
     >
       {conflict && <ConflictBanner draft={draft} conflict={conflict} />}
 
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {draft.student.name} × {draft.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -236,7 +236,7 @@ function ScheduleForm({
         noValidate
         aria-label="Formulir jadwal les"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
       >
         {sessions.map((session, index) => (
           <SessionFields
@@ -307,13 +307,13 @@ function SessionFields({
 
   return (
     <fieldset
-      className="gap-ns-m flex flex-col"
+      className="flex flex-col gap-ns-m"
       aria-describedby={error ? id("error") : undefined}
     >
-      <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+      <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
         Sesi {index + 1}
       </legend>
-      <div className="gap-ns-m grid grid-cols-2">
+      <div className="grid grid-cols-2 gap-ns-m">
         <Field>
           <FieldLabel htmlFor={id("mapel")} required>
             Mata pelajaran
@@ -447,12 +447,12 @@ function ScheduleSaved({ pair }: { pair: Pair }) {
           <CardTitle>
             {pair.student.name} × {pair.tutor.name}
           </CardTitle>
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             Mulai berlaku {longDate(pair.effectiveFrom)}
           </p>
         </CardHeader>
         <CardContent>
-          <dl className="gap-ns-m flex flex-col">
+          <dl className="flex flex-col gap-ns-m">
             {pair.sessions.map((s, i) => (
               <SummaryRow key={i} label={s.day} align="between">
                 {s.subject} · {formatRange(s)}

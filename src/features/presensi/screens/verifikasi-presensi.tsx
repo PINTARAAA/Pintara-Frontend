@@ -77,9 +77,7 @@ function VerifikasiPresensi() {
       ]}
       onChange={({ value }) =>
         setParams(
-          value === monthKey(data.months[0])
-            ? {}
-            : { bulan: value as string },
+          value === monthKey(data.months[0]) ? {} : { bulan: value as string },
           { replace: true }
         )
       }
@@ -142,18 +140,23 @@ function VerifikasiPresensi() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "gap-ns-2xl lg:gap-x-ns-4xl flex flex-col transition-opacity lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start",
+            "flex flex-col gap-ns-2xl transition-opacity lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]",
             query.isPlaceholderData && "opacity-60"
           )}
         >
           <div className="lg:hidden">{periodPill}</div>
 
-          <SummaryCard data={data} className="wide:col-start-2 wide:row-start-1" />
+          <SummaryCard
+            data={data}
+            className="wide:col-start-2 wide:row-start-1"
+          />
 
-          <div className="gap-ns-2xl grid lg:contents">
-            <div className="gap-ns-2xl flex flex-col wide:col-start-1 wide:row-span-2 wide:row-start-1">
+          <div className="grid gap-ns-2xl lg:contents">
+            <div className="flex flex-col gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1">
               {corrections.length > 0 && (
-                <DashboardSection title={`Koreksi dari tutor · ${corrections.length}`}>
+                <DashboardSection
+                  title={`Koreksi dari tutor · ${corrections.length}`}
+                >
                   <ExpandableList
                     key={monthKey(data.month)}
                     items={corrections}
@@ -167,7 +170,9 @@ function VerifikasiPresensi() {
                           .join(" ")}`}
                         description={`${c.start ? `${formatWeekdayDate(c.start)} · ` : ""}“${shortReason(c.reason)}”`}
                         chevron
-                        render={<Link to={`/pengelola/koreksi-presensi/${c.id}`} />}
+                        render={
+                          <Link to={`/pengelola/koreksi-presensi/${c.id}`} />
+                        }
                       />
                     )}
                   />
@@ -222,7 +227,7 @@ function VerifikasiPresensi() {
               )}
             </div>
 
-            <div className="gap-ns-m flex flex-col wide:col-start-2 wide:row-start-2">
+            <div className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-2">
               {data.waiting + data.notCollected > 0 && (
                 <DashboardSection
                   title={`Belum lengkap · ${data.waiting + data.notCollected}`}
@@ -247,7 +252,7 @@ function VerifikasiPresensi() {
                   </DashboardList>
                 </DashboardSection>
               )}
-              <p className="text-caption text-grayscale-text-caption leading-normal">
+              <p className="text-caption leading-normal text-grayscale-text-caption">
                 Presensi yang belum lengkap tidak bisa diverifikasi final dan
                 tidak dihitung ke rekap honor.
               </p>
@@ -295,12 +300,12 @@ function SummaryCard({
     <section
       aria-label="Ringkasan presensi"
       className={cn(
-        "gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal",
+        "flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal",
         className
       )}
     >
-      <div className="gap-ns-s flex flex-col">
-        <p className="text-body text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-s">
+        <p className="text-body font-bold text-grayscale-text-title">
           {data.final} dari {data.total} presensi final
         </p>
         <p className="text-caption text-grayscale-text-caption">{subtitle}</p>

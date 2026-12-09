@@ -30,7 +30,11 @@ function ChangePasswordForm({ required }: { required: boolean }) {
   const queryClient = useQueryClient()
   const form = useForm<ChangePasswordFormInput>({
     resolver: zodResolver(changePasswordSchema),
-    defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
   })
   const { errors, isSubmitting } = form.formState
 
@@ -141,7 +145,9 @@ function ChangePasswordForm({ required }: { required: boolean }) {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="confirm-password">Ulangi password baru</FieldLabel>
+          <FieldLabel htmlFor="confirm-password">
+            Ulangi password baru
+          </FieldLabel>
           <PasswordInput
             id="confirm-password"
             autoComplete="new-password"

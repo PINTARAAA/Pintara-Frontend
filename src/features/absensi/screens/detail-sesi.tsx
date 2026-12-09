@@ -43,7 +43,9 @@ function DetailSesi() {
           description: "Status terbaru ditampilkan.",
         })
         void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.all })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.dashboard.all,
+        })
         return
       }
       toast.error("Kehadiran gagal disetujui", {
@@ -120,7 +122,7 @@ function DetailSesi() {
           <div
             className={
               session.review
-                ? "contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl"
+                ? "contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem]"
                 : "contents"
             }
           >

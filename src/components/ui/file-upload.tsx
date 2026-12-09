@@ -194,14 +194,19 @@ function FileUpload({
         <div
           className={cn(
             "flex flex-col gap-ns-m rounded-(--comp-radius-md) border bg-grayscale-surface-default p-ns-l leading-normal",
-            status === "error" ? "border-error" : "border-grayscale-border-default"
+            status === "error"
+              ? "border-error"
+              : "border-grayscale-border-default"
           )}
         >
           <div className="flex items-center gap-ns-s">
             {previewKind === "image" && previewFile ? (
               <FileThumbnail file={previewFile} />
             ) : (
-              <FileTextIcon aria-hidden="true" className="size-6 shrink-0 text-grayscale-text-body" />
+              <FileTextIcon
+                aria-hidden="true"
+                className="size-6 shrink-0 text-grayscale-text-body"
+              />
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs">
               <p className="truncate text-subtitle font-bold text-grayscale-text-body">
@@ -226,7 +231,11 @@ function FileUpload({
             {onRemove && (
               <button
                 type="button"
-                aria-label={status === "uploading" ? "Batalkan unggahan" : `Hapus ${file.name}`}
+                aria-label={
+                  status === "uploading"
+                    ? "Batalkan unggahan"
+                    : `Hapus ${file.name}`
+                }
                 onClick={onRemove}
                 className="flex size-6 shrink-0 items-center justify-center rounded-sm text-grayscale-text-body outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
               >
@@ -237,7 +246,10 @@ function FileUpload({
 
           {status === "uploading" && (
             <>
-              <p className="text-caption text-primary-text-primary" aria-live="polite">
+              <p
+                className="text-caption text-primary-text-primary"
+                aria-live="polite"
+              >
                 Mengunggah · {Math.round(progress)}%
               </p>
               <div
@@ -257,7 +269,10 @@ function FileUpload({
           )}
           {status === "success" && (
             <p className="flex items-center gap-ns-s text-caption text-grayscale-text-body">
-              <CheckIcon aria-hidden="true" className="size-6 shrink-0 text-success" />
+              <CheckIcon
+                aria-hidden="true"
+                className="size-6 shrink-0 text-success"
+              />
               File berhasil diunggah.
             </p>
           )}
@@ -280,7 +295,8 @@ function FileUpload({
           }}
           onDragOver={(e) => e.preventDefault()}
           onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false)
+            if (!e.currentTarget.contains(e.relatedTarget as Node))
+              setDragging(false)
           }}
           onDrop={(e) => {
             e.preventDefault()
@@ -324,12 +340,19 @@ function FileUpload({
       )}
 
       {error ? (
-        <p id={errorId} role="alert" className="text-caption leading-normal text-grayscale-text-negative">
+        <p
+          id={errorId}
+          role="alert"
+          className="text-caption leading-normal text-grayscale-text-negative"
+        >
           {error}
         </p>
       ) : (
         helper != null && (
-          <p id={helperId} className="text-caption leading-normal text-grayscale-text-caption">
+          <p
+            id={helperId}
+            className="text-caption leading-normal text-grayscale-text-caption"
+          >
             {helper}
           </p>
         )

@@ -109,10 +109,13 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
     onError: (error) => {
       if (isAlreadyProcessedError(error)) {
         toast.error("Presensi sudah diproses", {
-          description: "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
+          description:
+            "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
         })
         void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.all })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.dashboard.all,
+        })
         navigate(`/wali/absensi/${session.id}`, { replace: true })
         return
       }

@@ -38,7 +38,9 @@ import type {
 const TEXT_MAX = 500
 const GROUP = "gap-ns-m"
 
-type Errors = Partial<Record<"time" | "topic" | "cancelReason" | "reason" | "changes", string>>
+type Errors = Partial<
+  Record<"time" | "topic" | "cancelReason" | "reason" | "changes", string>
+>
 
 function AjukanKoreksi() {
   const { sessionId = "" } = useParams()
@@ -86,7 +88,9 @@ function AjukanKoreksi() {
           action={{
             label: "Kembali ke Detail Presensi",
             onClick: () =>
-              navigate(`/tutor/presensi/status/${sessionId}`, { replace: true }),
+              navigate(`/tutor/presensi/status/${sessionId}`, {
+                replace: true,
+              }),
           }}
         />
       )}
@@ -104,12 +108,16 @@ function CorrectionForm({
   const goBack = useGoBack(`/tutor/presensi/status/${session.id}`)
   const queryClient = useQueryClient()
 
-  const [held, setHeld] = React.useState<"ya" | "tidak">(record.held ? "ya" : "tidak")
+  const [held, setHeld] = React.useState<"ya" | "tidak">(
+    record.held ? "ya" : "tidak"
+  )
   const [start, setStart] = React.useState(record.actualStart ?? "")
   const [end, setEnd] = React.useState(record.actualEnd ?? "")
   const [topic, setTopic] = React.useState(record.topic ?? "")
   const [notes, setNotes] = React.useState(record.notes ?? "")
-  const [cancelReason, setCancelReason] = React.useState(record.cancelReason ?? "")
+  const [cancelReason, setCancelReason] = React.useState(
+    record.cancelReason ?? ""
+  )
   const [reason, setReason] = React.useState("")
   const [errors, setErrors] = React.useState<Errors>({})
 
@@ -138,9 +146,11 @@ function CorrectionForm({
     } else if (!cancelReason.trim()) {
       next.cancelReason = "Alasan tidak terlaksana wajib diisi."
     }
-    if (!reason.trim()) next.reason = "Tuliskan alasan koreksi untuk Pengelola LBB."
+    if (!reason.trim())
+      next.reason = "Tuliskan alasan koreksi untuk Pengelola LBB."
     if (Object.keys(diff).length === 0) {
-      next.changes = "Belum ada data yang diubah. Ubah isian yang keliru terlebih dahulu."
+      next.changes =
+        "Belum ada data yang diubah. Ubah isian yang keliru terlebih dahulu."
     }
     return next
   }
@@ -153,14 +163,17 @@ function CorrectionForm({
       queryClient.setQueryData(tutorSessionQuery(session.id).queryKey, updated)
       void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
       toast.success("Pengajuan koreksi terkirim", {
-        description: "Pengelola LBB akan meninjau dan memberi kabar lewat notifikasi.",
+        description:
+          "Pengelola LBB akan meninjau dan memberi kabar lewat notifikasi.",
       })
       goBack()
     },
     onError: (error) => {
       const conflict = presensiConflictMessage(error)
       if (conflict) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.session(session.id) })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.presensi.session(session.id),
+        })
         toast.warning("Koreksi tidak bisa diajukan", { description: conflict })
         return
       }
@@ -219,11 +232,15 @@ function CorrectionForm({
       }
     >
       {errors.changes && (
-        <AlertBanner status="error" title="Belum ada perubahan" description={errors.changes} />
+        <AlertBanner
+          status="error"
+          title="Belum ada perubahan"
+          description={errors.changes}
+        />
       )}
 
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {sessionTitle(session)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -236,7 +253,7 @@ function CorrectionForm({
         noValidate
         aria-label="Formulir koreksi presensi"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <FormGroup title="Status sesi *" className={GROUP}>
           <RadioGroup
@@ -256,7 +273,7 @@ function CorrectionForm({
         {held === "ya" ? (
           <>
             <FormGroup title="Waktu pelaksanaan *" className={GROUP}>
-              <div className="gap-ns-m grid grid-cols-2">
+              <div className="grid grid-cols-2 gap-ns-m">
                 <Field>
                   <FieldLabel htmlFor="start">Mulai</FieldLabel>
                   <TimePicker
@@ -303,7 +320,9 @@ function CorrectionForm({
                   clear("topic")
                 }}
               />
-              {errors.topic && <FieldError id="topic-error">{errors.topic}</FieldError>}
+              {errors.topic && (
+                <FieldError id="topic-error">{errors.topic}</FieldError>
+              )}
             </Field>
 
             <Field>
@@ -337,7 +356,9 @@ function CorrectionForm({
                 clear("cancelReason")
               }}
             />
-            {errors.cancelReason && <FieldError>{errors.cancelReason}</FieldError>}
+            {errors.cancelReason && (
+              <FieldError>{errors.cancelReason}</FieldError>
+            )}
           </Field>
         )}
 
@@ -362,17 +383,23 @@ function CorrectionForm({
             }}
           />
           {errors.reason ? (
-            <FieldError id="reason-error" counter={`${reason.length}/${TEXT_MAX}`}>
+            <FieldError
+              id="reason-error"
+              counter={`${reason.length}/${TEXT_MAX}`}
+            >
               {errors.reason}
             </FieldError>
           ) : (
-            <FieldDescription id="reason-help" counter={`${reason.length}/${TEXT_MAX}`}>
+            <FieldDescription
+              id="reason-help"
+              counter={`${reason.length}/${TEXT_MAX}`}
+            >
               Dibaca Pengelola LBB saat meninjau pengajuan.
             </FieldDescription>
           )}
         </Field>
 
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Bila disetujui, wali akan memvalidasi ulang presensi ini.
         </p>
       </form>

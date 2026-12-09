@@ -36,7 +36,14 @@ export type MasterFilter = {
 
 export type TutorRow = Pick<
   Tutor,
-  "id" | "name" | "avatarUrl" | "subjects" | "levels" | "district" | "rate" | "status"
+  | "id"
+  | "name"
+  | "avatarUrl"
+  | "subjects"
+  | "levels"
+  | "district"
+  | "rate"
+  | "status"
 >
 
 export type TutorInput = Pick<

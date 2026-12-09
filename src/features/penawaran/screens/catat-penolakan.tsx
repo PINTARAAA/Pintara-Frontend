@@ -95,7 +95,8 @@ function CatatPenolakan() {
           description="Penolakan hanya bisa dicatat untuk penawaran yang masih menunggu jawaban tutor."
           action={{
             label: "Kembali ke Penawaran",
-            onClick: () => navigate("/pengelola/les/penawaran", { replace: true }),
+            onClick: () =>
+              navigate("/pengelola/les/penawaran", { replace: true }),
           }}
         />
       )}
@@ -139,7 +140,9 @@ function DeclineFormScreen({
         toast.error("Jawaban tutor sudah dicatat", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.penawaran.all,
+        })
         navigate(`${LES}/penawaran/${offer.id}`, { replace: true })
         return
       }
@@ -172,8 +175,8 @@ function DeclineFormScreen({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {offer.student.name} × {offer.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -185,15 +188,16 @@ function DeclineFormScreen({
         noValidate
         aria-label="Formulir penolakan tutor"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <fieldset
-          className="gap-ns-m flex flex-col"
+          className="flex flex-col gap-ns-m"
           aria-invalid={errors.reason ? true : undefined}
           aria-describedby={errors.reason ? "reason-error" : undefined}
         >
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
-            Alasan tutor menolak <span className="text-grayscale-text-negative">*</span>
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
+            Alasan tutor menolak{" "}
+            <span className="text-grayscale-text-negative">*</span>
           </legend>
           <Controller
             control={form.control}
@@ -280,7 +284,9 @@ function DeclinedResult({ offer }: { offer: Offer }) {
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate("/pengelola/les/penawaran", { replace: true })}
+            onClick={() =>
+              navigate("/pengelola/les/penawaran", { replace: true })
+            }
           >
             Kembali ke Penawaran
           </Button>

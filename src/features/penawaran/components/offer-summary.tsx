@@ -31,7 +31,7 @@ function OfferSummaryCard({
         <CardTitle>Ringkasan penawaran</CardTitle>
       </CardHeader>
       <CardContent>
-        <dl className="gap-ns-m flex flex-col">
+        <dl className="flex flex-col gap-ns-m">
           <SummaryRow label="Siswa" labelClassName={row}>
             {offer.student.name} · {offer.student.grade} {offer.student.level}
           </SummaryRow>
@@ -92,7 +92,7 @@ function ResultOfferCard({
         <CardTitle>Penawaran</CardTitle>
       </CardHeader>
       <CardContent>
-        <dl className="gap-ns-m flex flex-col">
+        <dl className="flex flex-col gap-ns-m">
           {offer.status === "ditolak" ? (
             <>
               <SummaryRow

@@ -113,7 +113,7 @@ function LaporanKeuangan() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "gap-ns-2xl flex flex-col transition-opacity",
+            "flex flex-col gap-ns-2xl transition-opacity",
             query.isPlaceholderData && "opacity-60"
           )}
         >
@@ -152,16 +152,16 @@ function Summary({
   const query = bulan === monthKey(new Date()) ? "" : `?bulan=${bulan}`
 
   return (
-    <div className="lg:gap-x-ns-4xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-      <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
+    <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
         <section
           aria-label="Bagian lembaga"
-          className="gap-ns-2xs border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"
+          className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
         >
           <p className="text-caption text-grayscale-text-caption">
             Bagian lembaga (estimasi)
           </p>
-          <p className="text-h3 text-grayscale-text-title font-bold">
+          <p className="text-h3 font-bold text-grayscale-text-title">
             {formatRupiah(data.institutionShare)}
           </p>
           <p className="text-caption text-grayscale-text-caption">
@@ -169,21 +169,21 @@ function Summary({
           </p>
         </section>
 
-        <section className="gap-ns-m flex flex-col">
-          <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+        <section className="flex flex-col gap-ns-m">
+          <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
             Perhitungan
           </h2>
-          <div className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal">
-            <dl className="gap-ns-m flex flex-col">
-              <div className="gap-ns-m flex items-center justify-between">
+          <div className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal">
+            <dl className="flex flex-col gap-ns-m">
+              <div className="flex items-center justify-between gap-ns-m">
                 <dt className="text-subtitle text-grayscale-text-body">
                   Total tagihan siswa
                 </dt>
-                <dd className="text-subtitle text-grayscale-text-title font-bold">
+                <dd className="text-subtitle font-bold text-grayscale-text-title">
                   {formatRupiah(data.bills.total)}
                 </dd>
               </div>
-              <div className="gap-ns-m flex items-center justify-between">
+              <div className="flex items-center justify-between gap-ns-m">
                 <dt className="text-subtitle text-grayscale-text-body">
                   Total honor tutor
                   {!data.honor.calculated && (
@@ -193,20 +193,20 @@ function Summary({
                     </span>
                   )}
                 </dt>
-                <dd className="text-subtitle text-grayscale-text-negative font-bold">
+                <dd className="text-subtitle font-bold text-grayscale-text-negative">
                   −{formatRupiah(data.honor.total)}
                 </dd>
               </div>
             </dl>
             <div
               aria-hidden="true"
-              className="bg-grayscale-border-disabled h-px"
+              className="h-px bg-grayscale-border-disabled"
             />
-            <div className="gap-ns-m flex items-center justify-between">
-              <span className="text-subtitle text-grayscale-text-title font-bold">
+            <div className="flex items-center justify-between gap-ns-m">
+              <span className="text-subtitle font-bold text-grayscale-text-title">
                 Bagian lembaga
               </span>
-              <span className="text-body text-grayscale-text-title font-bold">
+              <span className="text-body font-bold text-grayscale-text-title">
                 {formatRupiah(data.institutionShare)}
               </span>
             </div>
@@ -214,7 +214,7 @@ function Summary({
         </section>
       </div>
 
-      <div className="lg:gap-ns-2xl contents lg:flex lg:flex-col">
+      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
         <RincianTable
           rows={[
             {
@@ -263,8 +263,8 @@ type RincianRow = {
 
 function RincianTable({ rows }: { rows: RincianRow[] }) {
   return (
-    <section className="gap-ns-m flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-m">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         Telusuri rincian
       </h2>
       <Table>
@@ -281,7 +281,7 @@ function RincianTable({ rows }: { rows: RincianRow[] }) {
               <TableCell>
                 <Link
                   to={row.to}
-                  className="gap-ns-s inline-flex items-center font-bold text-primary-text-primary hover:underline"
+                  className="inline-flex items-center gap-ns-s font-bold text-primary-text-primary hover:underline"
                 >
                   <span aria-hidden="true" className="[&>svg]:size-5">
                     {row.icon}
@@ -321,8 +321,8 @@ function TariffSection() {
           .join(" · ")
 
   return (
-    <section className="gap-ns-m flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-m">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         Pengaturan tagihan
       </h2>
       <DashboardList>

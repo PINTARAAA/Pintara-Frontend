@@ -188,7 +188,9 @@ function PengajuanPerubahanPanel({
           key={r.key}
           title={`${r.student}${r.tutor ? ` × ${r.tutor}` : ""}`}
           description={`${JENIS_LABEL[r.jenis]} · ${r.summary} · ${formatDayMonth(r.submittedAt)}`}
-          badge={<Badge tone={JENIS_TONE[r.jenis]}>{JENIS_LABEL[r.jenis]}</Badge>}
+          badge={
+            <Badge tone={JENIS_TONE[r.jenis]}>{JENIS_LABEL[r.jenis]}</Badge>
+          }
           chevron
           render={<Link to={r.href} />}
         />

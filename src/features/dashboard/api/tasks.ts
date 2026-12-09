@@ -1,6 +1,9 @@
 import type { DashboardTask } from "@/types/dashboard"
 
-const PRESENTATION: Record<string, Pick<DashboardTask, "actionLabel" | "primary">> = {
+const PRESENTATION: Record<
+  string,
+  Pick<DashboardTask, "actionLabel" | "primary">
+> = {
   verifikasi: { actionLabel: "Verifikasi" },
   cocokkan: { actionLabel: "Cocokkan" },
   final: { actionLabel: "Verifikasi" },

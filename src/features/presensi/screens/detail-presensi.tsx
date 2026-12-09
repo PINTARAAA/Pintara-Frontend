@@ -69,27 +69,31 @@ function DetailPresensi() {
           <>
             {canCorrect && (
               <Button
-                variant={record?.validation === "keberatan" ? "secondary" : "primary"}
+                variant={
+                  record?.validation === "keberatan" ? "secondary" : "primary"
+                }
                 nativeButton={false}
-                render={<Link to={`/tutor/presensi/status/${sessionId}/koreksi`} />}
+                render={
+                  <Link to={`/tutor/presensi/status/${sessionId}/koreksi`} />
+                }
               >
                 Ajukan Koreksi
               </Button>
             )}
             {record?.validation === "keberatan" && (
-          <Button
-            variant="secondary"
-            nativeButton={false}
-            render={
-              <a
-                href={`https://wa.me/${LBB_WHATSAPP}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            Hubungi Pengelola LBB
-          </Button>
+              <Button
+                variant="secondary"
+                nativeButton={false}
+                render={
+                  <a
+                    href={`https://wa.me/${LBB_WHATSAPP}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                Hubungi Pengelola LBB
+              </Button>
             )}
           </>
         )
@@ -129,7 +133,7 @@ function DetailPresensi() {
           }}
         />
       ) : session && record ? (
-        <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl">
+        <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
           <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
             <Card size="compact">
               <CardHeader>
@@ -341,12 +345,13 @@ function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
         <CardTitle>Pengajuan koreksi</CardTitle>
         <CardDescription>
           Diajukan {stamp(correction.submittedAt)}
-          {correction.decidedAt && ` · diputuskan ${stamp(correction.decidedAt)}`}
+          {correction.decidedAt &&
+            ` · diputuskan ${stamp(correction.decidedAt)}`}
         </CardDescription>
       </CardHeader>
-      <CardContent className="gap-ns-m flex flex-col items-start">
+      <CardContent className="flex flex-col items-start gap-ns-m">
         <Badge tone={badge.tone}>{badge.label}</Badge>
-        <dl className="gap-ns-m flex w-full flex-col">
+        <dl className="flex w-full flex-col gap-ns-m">
           {describeChanges(correction.changes).map(([label, value]) => (
             <SummaryRow key={label} label={label}>
               {value}
@@ -358,7 +363,7 @@ function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
           )}
         </dl>
         {correction.status === "disetujui" && (
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             Data presensi sudah diperbarui dan menunggu validasi ulang wali.
           </p>
         )}
@@ -379,16 +384,23 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorSessionQuery(sessionId).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.statusAll })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.presensi.statusAll,
+      })
       toast.success("Klarifikasi terkirim", {
-        description: "Pengelola LBB akan mempertimbangkannya saat meninjau keberatan.",
+        description:
+          "Pengelola LBB akan mempertimbangkannya saat meninjau keberatan.",
       })
     },
     onError: (err) => {
       const conflict = presensiConflictMessage(err)
       if (conflict) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.session(sessionId) })
-        toast.warning("Klarifikasi tidak bisa dikirim", { description: conflict })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.presensi.session(sessionId),
+        })
+        toast.warning("Klarifikasi tidak bisa dikirim", {
+          description: conflict,
+        })
         return
       }
       toast.error("Klarifikasi gagal dikirim", {
@@ -410,7 +422,7 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
         <form
           noValidate
           aria-label="Formulir klarifikasi"
-          className="gap-ns-m flex flex-col"
+          className="flex flex-col gap-ns-m"
           onSubmit={(e) => {
             e.preventDefault()
             if (!message.trim()) {
@@ -440,7 +452,9 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
                 {error}
               </FieldError>
             ) : (
-              <FieldDescription counter={`${message.length}/${CLARIFICATION_MAX}`}>
+              <FieldDescription
+                counter={`${message.length}/${CLARIFICATION_MAX}`}
+              >
                 Wali tidak melihat klarifikasi ini.
               </FieldDescription>
             )}

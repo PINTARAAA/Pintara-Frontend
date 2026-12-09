@@ -142,7 +142,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
     multipleStudents ? firstName(bill.studentName) : undefined
 
   return (
-    <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+    <div className="grid gap-ns-2xl lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr]">
       <DashboardSection title="Segera dibayar" className="wide:row-span-2">
         <PriorityBill bill={priority} />
       </DashboardSection>

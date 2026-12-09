@@ -125,12 +125,16 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
     onError: (error) => {
       const sentOfferId = alreadySentOfferId(error)
       if (sentOfferId) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.penawaran.all,
+        })
         navigate(`${LES}/penawaran/${sentOfferId}`, { replace: true })
         return
       }
       if (offerErrorCode(error) === "no_match") {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.pencocokan.all,
+        })
         navigate(`${LES}/pencocokan/${draft.registrationId}`, {
           replace: true,
         })
@@ -207,7 +211,7 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
             </FieldDescription>
           </Field>
 
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             Setelah tutor menjawab, catat tanggapannya di halaman detail
             penawaran.
           </p>

@@ -93,7 +93,8 @@ function SessionSummaryCard({
             key={fact.label}
             className={cn(
               "flex min-w-0 flex-col gap-ns-3xs",
-              i > 0 && "lg:border-l lg:border-grayscale-border-default lg:pl-ns-l",
+              i > 0 &&
+                "lg:border-l lg:border-grayscale-border-default lg:pl-ns-l",
               fact.grow ? "lg:flex-1" : "lg:shrink-0"
             )}
           >
@@ -116,7 +117,10 @@ function SessionSummaryCard({
             {session.notes || "Tutor tidak menambahkan catatan."}
           </p>
           {files.length > 0 && (
-            <ul className="flex flex-wrap gap-ns-s pt-ns-2xs" aria-label="Lampiran">
+            <ul
+              className="flex flex-wrap gap-ns-s pt-ns-2xs"
+              aria-label="Lampiran"
+            >
               {files.map((file) => (
                 <li key={file.name}>
                   <AttachmentPreview

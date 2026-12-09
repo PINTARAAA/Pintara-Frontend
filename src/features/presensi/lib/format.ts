@@ -17,7 +17,6 @@ export function formatToFill(session: TutorSession, now = new Date()) {
   return `${formatWeekdayDate(session.start)} · ${range} · terlewat ${late} hari`
 }
 
-
 const CHANGE_LABEL: Record<keyof CorrectionChanges, string> = {
   held: "Status sesi",
   actualStart: "Jam mulai",

@@ -139,7 +139,9 @@ function DeclineFormScreen({
         toast.error("Penawaran sudah dijawab", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.tutorAll })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.penawaran.tutorAll,
+        })
         navigate(`${PENAWARAN_TUTOR}/${offer.id}`, { replace: true })
         return
       }
@@ -173,8 +175,8 @@ function DeclineFormScreen({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {offer.student.name} · {offer.student.grade} {offer.student.level}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -186,14 +188,14 @@ function DeclineFormScreen({
         noValidate
         aria-label="Formulir penolakan penawaran"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <fieldset
-          className="gap-ns-m flex flex-col"
+          className="flex flex-col gap-ns-m"
           aria-invalid={errors.reason ? true : undefined}
           aria-describedby={errors.reason ? "reason-error" : undefined}
         >
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
             Alasan menolak{" "}
             <span className="text-grayscale-text-negative">*</span>
           </legend>

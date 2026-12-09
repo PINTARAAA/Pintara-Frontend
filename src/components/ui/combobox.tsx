@@ -69,12 +69,17 @@ export function SearchableSelect({
   const labelOf = (value: string) =>
     options.find((o) => o.value === value)?.label ?? value
 
-  const selected = props.multiple ? props.value : props.value ? [props.value] : []
+  const selected = props.multiple
+    ? props.value
+    : props.value
+      ? [props.value]
+      : []
   const display =
     selected.length === 0
       ? null
       : props.multiple
-        ? (props.renderValue?.(props.value) ?? summarizeLabels(props.value.map(labelOf)))
+        ? (props.renderValue?.(props.value) ??
+          summarizeLabels(props.value.map(labelOf)))
         : (props.renderValue?.(props.value!) ?? labelOf(props.value!))
 
   const rootProps = props.multiple
@@ -120,7 +125,11 @@ export function SearchableSelect({
         data-size={size}
         aria-describedby={props["aria-describedby"]}
         aria-invalid={props["aria-invalid"]}
-        className={cn(selectTriggerClass(size), "group/select-trigger", className)}
+        className={cn(
+          selectTriggerClass(size),
+          "group/select-trigger",
+          className
+        )}
       >
         <span
           className={cn(

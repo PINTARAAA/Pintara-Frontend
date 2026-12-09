@@ -57,7 +57,9 @@ export async function submitTutorScheduleChange(
   return data
 }
 
-export async function getTutorChangeRequest(id: string): Promise<ChangeRequest> {
+export async function getTutorChangeRequest(
+  id: string
+): Promise<ChangeRequest> {
   const { data } = await httpClient.get<ChangeRequest>(
     `/tutor/pengajuan-jadwal/${encodeURIComponent(id)}`
   )
@@ -76,7 +78,10 @@ export async function confirmTutorChangeRequest(
 ): Promise<ChangeRequest> {
   const { data } = await httpClient.post<ChangeRequest>(
     `/tutor/pengajuan-jadwal/${encodeURIComponent(id)}/konfirmasi`,
-    { approved: input.approved, ...(input.note?.trim() && { note: input.note.trim() }) }
+    {
+      approved: input.approved,
+      ...(input.note?.trim() && { note: input.note.trim() }),
+    }
   )
   return data
 }

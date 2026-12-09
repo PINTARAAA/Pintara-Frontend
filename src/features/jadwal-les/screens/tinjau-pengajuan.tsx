@@ -151,14 +151,18 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           description:
             "Ada jadwal lain yang baru tersimpan. Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.jadwalLes.all,
+        })
         return
       }
       if (isAlreadyProcessedError(error)) {
         toast.error("Pengajuan sudah diputuskan", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.jadwalLes.all,
+        })
         navigate(PENGAJUAN, { replace: true })
         return
       }
@@ -201,8 +205,8 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {request.studentName} × {request.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -210,13 +214,13 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         </p>
       </div>
 
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_420px]">
         <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader>
             <CardTitle>Perubahan</CardTitle>
           </CardHeader>
-          <CardContent className="gap-ns-m flex flex-col">
-            <dl className="gap-ns-m flex flex-col">
+          <CardContent className="flex flex-col gap-ns-m">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Dari" labelClassName="w-[104px]">
                 {fromSession.day}, {formatRange(fromSession)} ({request.subject}
                 )
@@ -228,7 +232,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
                 {scope}
               </SummaryRow>
             </dl>
-            <p className="text-subtitle text-grayscale-text-body leading-normal">
+            <p className="text-subtitle leading-normal text-grayscale-text-body">
               “{request.reason}”
             </p>
           </CardContent>

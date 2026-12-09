@@ -212,7 +212,9 @@ function TariffForm({ rates }: { rates: Tariff[] }) {
               }}
             />
             {errors[level] && (
-              <FieldError id={`rate-${level}-error`}>{errors[level]}</FieldError>
+              <FieldError id={`rate-${level}-error`}>
+                {errors[level]}
+              </FieldError>
             )}
           </Field>
         ))}
@@ -225,11 +227,13 @@ function TariffForm({ rates }: { rates: Tariff[] }) {
         {overrides.map((o, index) => (
           <div
             key={o.key}
-            className="gap-ns-m border-grayscale-border-default p-ns-l flex flex-col rounded-(--comp-radius-md) border"
+            className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default p-ns-l"
           >
-            <div className="gap-ns-m flex items-center justify-between">
-              <p className="text-subtitle text-grayscale-text-title leading-normal font-bold">
-                {o.saved ? `${o.subject} ${o.level}` : `Tarif khusus ${index + 1}`}
+            <div className="flex items-center justify-between gap-ns-m">
+              <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">
+                {o.saved
+                  ? `${o.subject} ${o.level}`
+                  : `Tarif khusus ${index + 1}`}
               </p>
               {!o.saved && (
                 <Button
@@ -246,7 +250,7 @@ function TariffForm({ rates }: { rates: Tariff[] }) {
               )}
             </div>
             {!o.saved && (
-              <div className="gap-ns-m grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-ns-m">
                 <Field>
                   <FieldLabel htmlFor={`${o.key}-level`} required>
                     Jenjang
@@ -296,7 +300,9 @@ function TariffForm({ rates }: { rates: Tariff[] }) {
                   >
                     <SelectTrigger
                       id={`${o.key}-subject`}
-                      aria-invalid={errors[`${o.key}-subject`] ? true : undefined}
+                      aria-invalid={
+                        errors[`${o.key}-subject`] ? true : undefined
+                      }
                       aria-describedby={
                         errors[`${o.key}-subject`]
                           ? `${o.key}-subject-error`
@@ -370,8 +376,8 @@ function TariffForm({ rates }: { rates: Tariff[] }) {
         </Button>
         {overrides.some((o) => o.saved) && (
           <FieldDescription>
-            Tarif yang sudah tersimpan bisa diubah nominalnya, tetapi belum
-            bisa dihapus.
+            Tarif yang sudah tersimpan bisa diubah nominalnya, tetapi belum bisa
+            dihapus.
           </FieldDescription>
         )}
       </Section>
@@ -416,9 +422,9 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="gap-ns-l flex flex-col">
-      <div className="gap-ns-2xs flex flex-col leading-normal">
-        <h2 className="text-body text-grayscale-text-title font-bold">
+    <section className="flex flex-col gap-ns-l">
+      <div className="flex flex-col gap-ns-2xs leading-normal">
+        <h2 className="text-body font-bold text-grayscale-text-title">
           {title}
         </h2>
         <p className="text-caption text-grayscale-text-caption">

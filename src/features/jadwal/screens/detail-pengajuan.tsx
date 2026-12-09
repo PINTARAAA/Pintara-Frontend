@@ -51,7 +51,10 @@ type ScreenConfig = {
   backTo: string
   backLabel: string
   query: typeof changeRequestQuery
-  confirm: (id: string, input: ChangeConfirmationInput) => Promise<ChangeRequest>
+  confirm: (
+    id: string,
+    input: ChangeConfirmationInput
+  ) => Promise<ChangeRequest>
 }
 
 const WALI: ScreenConfig = {
@@ -117,7 +120,7 @@ function ChangeRequestScreen({ config }: { config: ScreenConfig }) {
           {needsConfirmation && (
             <ConfirmationPanel request={request} config={config} />
           )}
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
+          <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr]">
             <ChangeSummaryCard
               request={request}
               className="wide:col-start-2 wide:row-start-1"
@@ -218,7 +221,9 @@ function ConfirmationPanel({
           description="Pengelola LBB sudah menyetujui. Jadwal baru berlaku setelah Anda setuju; bila ditolak, jadwal lama tetap berjalan."
         />
         <Field>
-          <FieldLabel htmlFor="confirm-note">Catatan untuk {initiator}</FieldLabel>
+          <FieldLabel htmlFor="confirm-note">
+            Catatan untuk {initiator}
+          </FieldLabel>
           <Textarea
             ref={noteRef}
             id="confirm-note"
@@ -276,7 +281,8 @@ function ConfirmationPanel({
   )
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
 
 function DetailPengajuan() {
   return <ChangeRequestScreen config={WALI} />

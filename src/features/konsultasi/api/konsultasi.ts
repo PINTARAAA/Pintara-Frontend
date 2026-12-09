@@ -21,23 +21,23 @@ export const consultationsQuery = () =>
 
 export async function updateConsultation(
   id: string,
-  input: ConsultationUpdate,
+  input: ConsultationUpdate
 ): Promise<Consultation> {
   const { data } = await httpClient.patch<Consultation>(
     `/pengelola/konsultasi/${encodeURIComponent(id)}`,
     {
       ...(input.status && { status: input.status }),
       ...(input.note !== undefined && { note: input.note.trim() }),
-    },
+    }
   )
   return data
 }
 
 export async function createConsultationAccount(
-  id: string,
+  id: string
 ): Promise<ConsultationAccountResult> {
   const { data } = await httpClient.post<ConsultationAccountResult>(
-    `/pengelola/konsultasi/${encodeURIComponent(id)}/akun`,
+    `/pengelola/konsultasi/${encodeURIComponent(id)}/akun`
   )
   return data
 }

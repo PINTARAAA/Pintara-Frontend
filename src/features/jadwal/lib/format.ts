@@ -13,7 +13,7 @@ import { WEEKDAYS } from "@/lib/constants"
 const dayMonth = (date: Date) => format(date, "d MMM", { locale: localeId })
 
 export function formatScope(
-  request: Pick<ChangeRequest, "scope" | "effectiveDate" | "from">,
+  request: Pick<ChangeRequest, "scope" | "effectiveDate" | "from">
 ) {
   return request.scope === "seterusnya"
     ? `Seterusnya, mulai ${dayMonth(request.effectiveDate)}`
@@ -47,8 +47,7 @@ export const counterpartOf = (
 export const awaitsConfirmationFrom = (
   request: Pick<ChangeRequest, "status" | "initiatedByRole">,
   role: ChangeRole
-) =>
-  counterpartOf(request) === role && request.status === `konfirmasi_${role}`
+) => counterpartOf(request) === role && request.status === `konfirmasi_${role}`
 
 export function changeStatusLabelFor(
   request: Pick<ChangeRequest, "status" | "initiatedByRole">,
@@ -87,7 +86,7 @@ export const STOP_STATUS_LABEL: Record<WaliStopRequest["status"], string> = {
 }
 
 export function formatStopPeriod(
-  r: Pick<WaliStopRequest, "type" | "effectiveFrom" | "until">,
+  r: Pick<WaliStopRequest, "type" | "effectiveFrom" | "until">
 ) {
   return r.type === "cuti" && r.until
     ? formatDateRange(r.effectiveFrom, r.until)

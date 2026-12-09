@@ -46,12 +46,21 @@ function ForgotPasswordForm() {
           description={`Bila ${sentTo} terdaftar, password sementara sudah dikirim ke email akun tersebut (atau WhatsApp bila tidak ada email). Password ini berlaku 30 menit dan hanya bisa dipakai sekali.`}
         />
         <ul className="flex list-disc flex-col gap-ns-s pl-ns-l text-caption leading-normal text-grayscale-text-body">
-          <li>Password lama Anda tetap bisa dipakai bila ternyata masih ingat.</li>
-          <li>Setelah masuk dengan password sementara, Anda diminta membuat password baru.</li>
+          <li>
+            Password lama Anda tetap bisa dipakai bila ternyata masih ingat.
+          </li>
+          <li>
+            Setelah masuk dengan password sementara, Anda diminta membuat
+            password baru.
+          </li>
           <li>Tidak menerima pesan? Hubungi Pengelola LBB.</li>
         </ul>
         <div className="flex flex-col gap-ns-m">
-          <Button size="lg" nativeButton={false} render={<RouterLink to="/masuk" />}>
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<RouterLink to="/masuk" />}
+          >
             Kembali ke Halaman Masuk
           </Button>
           <Button
@@ -95,7 +104,11 @@ function ForgotPasswordForm() {
         <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting ? "Mengirim…" : "Kirim Password Sementara"}
         </Button>
-        <Button variant="tertiary" nativeButton={false} render={<RouterLink to="/masuk" />}>
+        <Button
+          variant="tertiary"
+          nativeButton={false}
+          render={<RouterLink to="/masuk" />}
+        >
           Kembali ke Halaman Masuk
         </Button>
       </div>

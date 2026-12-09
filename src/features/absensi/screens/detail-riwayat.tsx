@@ -61,7 +61,7 @@ function DetailRiwayat() {
               }}
             />
           )}
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl">
+          <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
             <SessionSummary session={session} />
             {session.review && <ReviewCard review={session.review} />}
           </div>

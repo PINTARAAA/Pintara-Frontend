@@ -32,7 +32,12 @@ import { FormGroup } from "@/features/pendaftaran/components"
 import { getErrorMessage, isApiError } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import { DISTRICTS, LEVEL_GRADES, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
+import {
+  DISTRICTS,
+  LEVEL_GRADES,
+  LEVELS,
+  TUTOR_SUBJECTS,
+} from "@/lib/constants"
 
 const NEXT_STEPS = [
   "Pengelola LBB menghubungi Anda lewat WhatsApp untuk membahas kebutuhan belajar anak.",
@@ -57,7 +62,10 @@ function ConsultationSection({
   className?: string
   whatsappUrl: string
 }) {
-  const [sent, setSent] = React.useState<{ name: string; whatsapp: string } | null>(null)
+  const [sent, setSent] = React.useState<{
+    name: string
+    whatsapp: string
+  } | null>(null)
 
   return (
     <section
@@ -73,19 +81,28 @@ function ConsultationSection({
           <p className="text-caption leading-normal font-bold tracking-[0.08em] text-primary-text-link uppercase lg:text-subtitle">
             Konsultasi gratis
           </p>
-          <h2 id="konsultasi-title" className="text-h4 font-bold text-grayscale-text-title lg:text-h2">
+          <h2
+            id="konsultasi-title"
+            className="text-h4 font-bold text-grayscale-text-title lg:text-h2"
+          >
             Ceritakan kebutuhan belajar anak Anda
           </h2>
           <p className="text-[15px] leading-normal text-grayscale-text-subtitle lg:text-lg lg:leading-normal">
-            Isi formulir singkat ini. Belum perlu akun, dan tidak ada biaya untuk konsultasi.
+            Isi formulir singkat ini. Belum perlu akun, dan tidak ada biaya
+            untuk konsultasi.
           </p>
         </header>
 
         <div className="flex flex-col gap-ns-m">
-          <p className="text-body font-bold text-grayscale-text-title">Setelah formulir dikirim</p>
+          <p className="text-body font-bold text-grayscale-text-title">
+            Setelah formulir dikirim
+          </p>
           <ol className="flex flex-col gap-ns-m">
             {NEXT_STEPS.map((step, i) => (
-              <li key={step} className="flex gap-ns-m text-subtitle leading-normal text-grayscale-text-body">
+              <li
+                key={step}
+                className="flex gap-ns-m text-subtitle leading-normal text-grayscale-text-body"
+              >
                 <span
                   aria-hidden="true"
                   className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-surface-subtitle text-caption font-bold text-primary-text-primary"
@@ -99,10 +116,18 @@ function ConsultationSection({
         </div>
 
         <div className="flex items-start gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l">
-          <MessageCircleIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary-text-link" />
+          <MessageCircleIcon
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0 text-primary-text-link"
+          />
           <p className="text-subtitle leading-normal text-grayscale-text-body">
             Lebih suka langsung chat?{" "}
-            <TextLink size="sm" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <TextLink
+              size="sm"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Konsultasi via WhatsApp
             </TextLink>
           </p>
@@ -151,14 +176,19 @@ function ConsultationForm({
         (key) => fieldErrors[key]
       )
       for (const key of known) form.setError(key, { message: fieldErrors[key] })
-      if (known.length === 0) form.setError("root", { message: getErrorMessage(error) })
+      if (known.length === 0)
+        form.setError("root", { message: getErrorMessage(error) })
     }
   })
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-ns-2xl">
       {errors.root?.message && (
-        <AlertBanner status="error" title="Formulir belum terkirim" description={errors.root.message} />
+        <AlertBanner
+          status="error"
+          title="Formulir belum terkirim"
+          description={errors.root.message}
+        />
       )}
 
       <div className="flex flex-col gap-ns-l">
@@ -171,11 +201,15 @@ function ConsultationForm({
             autoComplete="name"
             placeholder="Contoh: Siti Aminah"
             aria-invalid={errors.parentName ? true : undefined}
-            aria-describedby={errors.parentName ? "konsultasi-nama-error" : undefined}
+            aria-describedby={
+              errors.parentName ? "konsultasi-nama-error" : undefined
+            }
             {...form.register("parentName")}
           />
           {errors.parentName && (
-            <FieldError id="konsultasi-nama-error">{errors.parentName.message}</FieldError>
+            <FieldError id="konsultasi-nama-error">
+              {errors.parentName.message}
+            </FieldError>
           )}
         </Field>
 
@@ -189,11 +223,15 @@ function ConsultationForm({
               autoComplete="tel"
               placeholder="0812-3456-7890"
               aria-invalid={errors.whatsapp ? true : undefined}
-              aria-describedby={errors.whatsapp ? "konsultasi-wa-error" : undefined}
+              aria-describedby={
+                errors.whatsapp ? "konsultasi-wa-error" : undefined
+              }
               {...form.register("whatsapp")}
             />
             {errors.whatsapp && (
-              <FieldError id="konsultasi-wa-error">{errors.whatsapp.message}</FieldError>
+              <FieldError id="konsultasi-wa-error">
+                {errors.whatsapp.message}
+              </FieldError>
             )}
           </Field>
 
@@ -205,11 +243,17 @@ function ConsultationForm({
               autoComplete="email"
               placeholder="nama@email.com"
               aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? "konsultasi-email-error" : "konsultasi-email-help"}
+              aria-describedby={
+                errors.email
+                  ? "konsultasi-email-error"
+                  : "konsultasi-email-help"
+              }
               {...form.register("email")}
             />
             {errors.email ? (
-              <FieldError id="konsultasi-email-error">{errors.email.message}</FieldError>
+              <FieldError id="konsultasi-email-error">
+                {errors.email.message}
+              </FieldError>
             ) : (
               <FieldDescription id="konsultasi-email-help">
                 Opsional, untuk mengirim informasi akun.
@@ -224,8 +268,15 @@ function ConsultationForm({
             name="studentLevel"
             render={({ field }) => (
               <Field>
-                <FieldLabel htmlFor="konsultasi-jenjang">Jenjang anak</FieldLabel>
-                <Select value={field.value || null} onValueChange={(v) => field.onChange((v as string | null) ?? "")}>
+                <FieldLabel htmlFor="konsultasi-jenjang">
+                  Jenjang anak
+                </FieldLabel>
+                <Select
+                  value={field.value || null}
+                  onValueChange={(v) =>
+                    field.onChange((v as string | null) ?? "")
+                  }
+                >
                   <SelectTrigger id="konsultasi-jenjang" ref={field.ref}>
                     <SelectValue placeholder="Pilih jenjang" />
                   </SelectTrigger>
@@ -248,8 +299,15 @@ function ConsultationForm({
             name="district"
             render={({ field }) => (
               <Field>
-                <FieldLabel htmlFor="konsultasi-kecamatan">Kecamatan</FieldLabel>
-                <Select value={field.value || null} onValueChange={(v) => field.onChange((v as string | null) ?? "")}>
+                <FieldLabel htmlFor="konsultasi-kecamatan">
+                  Kecamatan
+                </FieldLabel>
+                <Select
+                  value={field.value || null}
+                  onValueChange={(v) =>
+                    field.onChange((v as string | null) ?? "")
+                  }
+                >
                   <SelectTrigger id="konsultasi-kecamatan" ref={field.ref}>
                     <SelectValue placeholder="Pilih kecamatan" />
                   </SelectTrigger>
@@ -268,7 +326,13 @@ function ConsultationForm({
           />
         </div>
 
-        <FormGroup title={<span className="text-subtitle">Mata pelajaran yang dibutuhkan</span>}>
+        <FormGroup
+          title={
+            <span className="text-subtitle">
+              Mata pelajaran yang dibutuhkan
+            </span>
+          }
+        >
           <Controller
             control={form.control}
             name="subjects"
@@ -282,7 +346,9 @@ function ConsultationForm({
                     onCheckedChange={(checked) =>
                       field.onChange(
                         checked
-                          ? TUTOR_SUBJECTS.filter((s) => s === subject || field.value.includes(s))
+                          ? TUTOR_SUBJECTS.filter(
+                              (s) => s === subject || field.value.includes(s)
+                            )
                           : field.value.filter((s) => s !== subject)
                       )
                     }
@@ -300,16 +366,27 @@ function ConsultationForm({
             maxLength={MESSAGE_MAX}
             placeholder="Contoh: anak saya kelas 8, ingin les Matematika 2× seminggu sore hari."
             aria-invalid={errors.message ? true : undefined}
-            aria-describedby={errors.message ? "konsultasi-pesan-error" : "konsultasi-pesan-help"}
+            aria-describedby={
+              errors.message
+                ? "konsultasi-pesan-error"
+                : "konsultasi-pesan-help"
+            }
             {...form.register("message")}
           />
           {errors.message ? (
-            <FieldError id="konsultasi-pesan-error" counter={`${message.length}/${MESSAGE_MAX}`}>
+            <FieldError
+              id="konsultasi-pesan-error"
+              counter={`${message.length}/${MESSAGE_MAX}`}
+            >
               {errors.message.message}
             </FieldError>
           ) : (
-            <FieldDescription id="konsultasi-pesan-help" counter={`${message.length}/${MESSAGE_MAX}`}>
-              Opsional. Jadwal yang diinginkan, kelas, atau hal lain yang perlu diketahui.
+            <FieldDescription
+              id="konsultasi-pesan-help"
+              counter={`${message.length}/${MESSAGE_MAX}`}
+            >
+              Opsional. Jadwal yang diinginkan, kelas, atau hal lain yang perlu
+              diketahui.
             </FieldDescription>
           )}
         </Field>
@@ -348,13 +425,20 @@ function SentCard({
       className="flex flex-col items-center gap-ns-xl py-ns-2xl text-center outline-none"
     >
       <span className="flex size-16 items-center justify-center rounded-full bg-success/10">
-        <CircleCheckIcon aria-hidden="true" className="size-8 text-success" strokeWidth={2} />
+        <CircleCheckIcon
+          aria-hidden="true"
+          className="size-8 text-success"
+          strokeWidth={2}
+        />
       </span>
       <div className="flex flex-col gap-ns-s">
-        <h3 className="text-h4 font-bold text-grayscale-text-title">Permintaan terkirim</h3>
+        <h3 className="text-h4 font-bold text-grayscale-text-title">
+          Permintaan terkirim
+        </h3>
         <p className="text-body leading-normal text-grayscale-text-subtitle">
-          Terima kasih, {sent.name.split(" ")[0]}. Pengelola LBB akan menghubungi Anda lewat
-          WhatsApp {formatPhone(sent.whatsapp)} pada jam kerja.
+          Terima kasih, {sent.name.split(" ")[0]}. Pengelola LBB akan
+          menghubungi Anda lewat WhatsApp {formatPhone(sent.whatsapp)} pada jam
+          kerja.
         </p>
       </div>
       <Button variant="tertiary" onClick={onReset}>

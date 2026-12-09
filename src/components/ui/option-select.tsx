@@ -51,7 +51,8 @@ export function OptionSelect(props: OptionSelectProps) {
     )
   }
 
-  if (searchable) return <SearchableSelect {...(props as SearchableSelectProps)} />
+  if (searchable)
+    return <SearchableSelect {...(props as SearchableSelectProps)} />
 
   return <PopoverSelect {...props} />
 }
@@ -114,9 +115,12 @@ function PopoverSelect({ triggerRef, ...props }: OptionSelectProps) {
           <SelectValue>
             {(value: string[]) =>
               value.length === 0 ? (
-                <span className="text-grayscale-text-subtitle">{placeholder}</span>
+                <span className="text-grayscale-text-subtitle">
+                  {placeholder}
+                </span>
               ) : (
-                (props.renderValue?.(value) ?? summarizeLabels(value.map(labelOf)))
+                (props.renderValue?.(value) ??
+                summarizeLabels(value.map(labelOf)))
               )
             }
           </SelectValue>
@@ -136,7 +140,9 @@ function PopoverSelect({ triggerRef, ...props }: OptionSelectProps) {
         <SelectValue placeholder={placeholder}>
           {(value: string | null) =>
             value == null ? (
-              <span className="text-grayscale-text-subtitle">{placeholder}</span>
+              <span className="text-grayscale-text-subtitle">
+                {placeholder}
+              </span>
             ) : (
               (props.renderValue?.(value) ?? labelOf(value))
             )

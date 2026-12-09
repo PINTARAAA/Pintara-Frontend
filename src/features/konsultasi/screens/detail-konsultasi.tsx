@@ -109,11 +109,13 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
     networkMode: "always",
     onSuccess: (result) => {
       void refresh()
-      void queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.manajemenAkun.all,
+      })
       showCredentialToast(
         "Akun wali dibuat",
         result.credentialDelivery,
-        navigate,
+        navigate
       )
     },
     onError: (error) => {
@@ -144,7 +146,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
   const canCreate = !c.accountId && c.status !== "ditutup"
   const whatsappUrl = toWhatsAppUrl(
     c.whatsapp,
-    `Halo ${c.parentName}, kami dari LBB Jelajah Ilmu menindaklanjuti permintaan konsultasi les Anda.`,
+    `Halo ${c.parentName}, kami dari LBB Jelajah Ilmu menindaklanjuti permintaan konsultasi les Anda.`
   )
   const manualAccountUrl = `/pengelola/akun/tambah?${new URLSearchParams({
     peran: "wali",
@@ -155,8 +157,8 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
 
   return (
     <>
-      <div className="gap-ns-s bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col items-start rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {c.parentName}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -173,8 +175,8 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
         />
       )}
 
-      <div className="lg:gap-x-ns-3xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-        <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-start-1">
           <InfoCard
             title="Kontak"
             rows={[
@@ -213,8 +215,8 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
           <NoteForm consultation={c} />
         </div>
 
-        <section className="gap-ns-m flex flex-col wide:col-start-2 wide:row-start-1">
-          <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+        <section className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-1">
+          <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
             Tindakan
           </h2>
           <DashboardList>
@@ -370,7 +372,7 @@ function NoteForm({ consultation: c }: { consultation: Consultation }) {
   })
 
   return (
-    <section className="gap-ns-m flex flex-col">
+    <section className="flex flex-col gap-ns-m">
       <Field>
         <FieldLabel htmlFor="consultation-note">Catatan pengelola</FieldLabel>
         <Textarea

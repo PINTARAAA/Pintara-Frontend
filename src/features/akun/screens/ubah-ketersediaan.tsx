@@ -51,7 +51,10 @@ const availabilitySchema = z
       !v.availableFrom ||
       !v.availableUntil ||
       minutes(v.availableUntil) > minutes(v.availableFrom),
-    { path: ["availableUntil"], message: "Jam selesai harus setelah jam mulai." }
+    {
+      path: ["availableUntil"],
+      message: "Jam selesai harus setelah jam mulai.",
+    }
   )
 
 function UbahKetersediaan() {
@@ -156,19 +159,19 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
       }
     >
       {conflicts && (
-        <div className="gap-ns-m flex flex-col">
+        <div className="flex flex-col gap-ns-m">
           <AlertBanner
             status="error"
             title={`Bentrok dengan ${conflicts.length} jadwal les aktif`}
             description="Jadwal berikut berada di luar hari atau jam yang Anda pilih. Hubungi Pengelola LBB untuk memindahkannya lebih dulu, atau sesuaikan ketersediaan Anda."
           />
-          <ul className="gap-ns-s text-subtitle text-grayscale-text-body flex flex-col leading-normal">
+          <ul className="flex flex-col gap-ns-s text-subtitle leading-normal text-grayscale-text-body">
             {conflicts.map((s) => (
               <li
                 key={s.id}
-                className="border-grayscale-surface-default p-ns-m rounded-md border"
+                className="rounded-md border border-grayscale-surface-default p-ns-m"
               >
-                <span className="text-grayscale-text-title font-bold">
+                <span className="font-bold text-grayscale-text-title">
                   {s.day}, {s.startTime}–{s.endTime}
                 </span>
                 {[s.subject, s.studentName]
@@ -188,7 +191,7 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-2xl flex flex-col lg:max-w-[40rem]"
+        className="flex flex-col gap-ns-2xl lg:max-w-[40rem]"
       >
         <Section title="Waktu mengajar">
           <CheckboxGroup
@@ -198,7 +201,7 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
             options={DAYS}
             error={errors.days?.message}
           />
-          <div className="gap-ns-m grid grid-cols-2">
+          <div className="grid grid-cols-2 gap-ns-m">
             <Controller
               control={control}
               name="availableFrom"
@@ -269,7 +272,7 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
           />
         </Section>
 
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Tarif per sesi tetap diatur Pengelola LBB.
         </p>
       </form>
@@ -285,8 +288,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="gap-ns-l flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-l">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}
@@ -317,7 +320,7 @@ function CheckboxGroup({
         control={control}
         name={name}
         render={({ field }) => (
-          <div className="gap-x-ns-l lg:gap-x-ns-2xl grid grid-cols-2 *:min-h-12 lg:flex lg:flex-wrap lg:*:min-h-10">
+          <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
                 key={option}

@@ -235,7 +235,9 @@ function AttendanceForm({
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorSessionQuery(session.id).queryKey, updated)
       void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.list })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.tutor })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.tutor,
+      })
       window.scrollTo({ top: 0 })
       onSaved(updated)
     },

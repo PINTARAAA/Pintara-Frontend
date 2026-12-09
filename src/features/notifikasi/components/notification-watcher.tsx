@@ -80,7 +80,10 @@ function NotificationWatcher({ role }: { role: Role }) {
           setStreaming(true)
           if (event === "notification") {
             void queryClient.invalidateQueries({ queryKey: watch.queryKey })
-          } else if (event === "invalidate" && typeof payload.scope === "string") {
+          } else if (
+            event === "invalidate" &&
+            typeof payload.scope === "string"
+          ) {
             void queryClient.invalidateQueries({ queryKey: [payload.scope] })
           }
         },
@@ -120,7 +123,7 @@ function NotificationWatcher({ role }: { role: Role }) {
           label: "Lihat",
           onClick: () => void open(fresh.length === 1 ? first : null),
         },
-      },
+      }
     )
   }, [data, navigate, queryClient, role, watch])
 

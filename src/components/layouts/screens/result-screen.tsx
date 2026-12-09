@@ -37,10 +37,10 @@ function ResultScreen({
   const page = pageTitle != null
 
   return (
-    <div className="bg-grayscale-surface-default flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col bg-grayscale-surface-default">
       {page && (
         <PageHeader
-          className="px-ns-4xl pt-ns-3xl hidden lg:flex"
+          className="hidden px-ns-4xl pt-ns-3xl lg:flex"
           title={pageTitle}
           back={pageBack}
         />
@@ -48,12 +48,12 @@ function ResultScreen({
       <div
         className={cn(
           "flex flex-1 flex-col",
-          page && "lg:pb-ns-4xl lg:justify-center"
+          page && "lg:justify-center lg:pb-ns-4xl"
         )}
       >
         <main
           className={cn(
-            "gap-ns-2xl px-ns-2xl pt-ns-3xl pb-ns-2xl mx-auto flex w-full max-w-120 flex-1 flex-col items-center",
+            "mx-auto flex w-full max-w-120 flex-1 flex-col items-center gap-ns-2xl px-ns-2xl pt-ns-3xl pb-ns-2xl",
             align === "center" && "justify-center",
             page && "lg:max-w-140 lg:flex-none lg:px-0 lg:pt-0",
             page && pageWidth === "wide" && "lg:max-w-190"
@@ -73,39 +73,39 @@ function ResultScreen({
               <Clock3Icon
                 aria-hidden="true"
                 strokeWidth={2}
-                className="text-grayscale-text-body size-11"
+                className="size-11 text-grayscale-text-body"
               />
             ) : status === "warning" ? (
               <TriangleAlertIcon
                 aria-hidden="true"
                 strokeWidth={2}
-                className="text-grayscale-text-body size-11"
+                className="size-11 text-grayscale-text-body"
               />
             ) : status === "error" ? (
               <CircleXIcon
                 aria-hidden="true"
                 strokeWidth={2}
-                className="text-grayscale-text-body size-11"
+                className="size-11 text-grayscale-text-body"
               />
             ) : (
               <CircleCheckIcon
                 aria-hidden="true"
                 strokeWidth={2}
-                className="text-grayscale-text-body size-11"
+                className="size-11 text-grayscale-text-body"
               />
             )}
           </div>
-          <div className="gap-ns-s flex flex-col text-center">
-            <h1 className="text-h4 text-grayscale-text-title font-bold">
+          <div className="flex flex-col gap-ns-s text-center">
+            <h1 className="text-h4 font-bold text-grayscale-text-title">
               {title}
             </h1>
             {highlight != null && (
-              <p className="text-h3 text-grayscale-text-title font-bold">
+              <p className="text-h3 font-bold text-grayscale-text-title">
                 {highlight}
               </p>
             )}
             {description != null && (
-              <p className="text-subtitle text-grayscale-text-body leading-normal">
+              <p className="text-subtitle leading-normal text-grayscale-text-body">
                 {description}
               </p>
             )}
@@ -118,14 +118,14 @@ function ResultScreen({
             <div
               data-slot="action-bar"
               className={cn(
-                "border-grayscale-border-disabled bg-grayscale-surface-default px-ns-l pt-ns-m sticky bottom-0 z-10 border-t pb-[max(var(--spacing-ns-l),env(safe-area-inset-bottom))]",
+                "sticky bottom-0 z-10 border-t border-grayscale-border-disabled bg-grayscale-surface-default px-ns-l pt-ns-m pb-[max(var(--spacing-ns-l),env(safe-area-inset-bottom))]",
                 page &&
                   "lg:static lg:border-t-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-0"
               )}
             >
               <div
                 className={cn(
-                  "gap-ns-m mx-auto flex w-full max-w-120 *:flex-1",
+                  "mx-auto flex w-full max-w-120 gap-ns-m *:flex-1",
                   page && "lg:justify-center lg:*:flex-none"
                 )}
               >
@@ -135,9 +135,9 @@ function ResultScreen({
           ) : (
             <div
               className={cn(
-                "gap-ns-s px-ns-2xl pt-ns-l mx-auto flex w-full max-w-120 flex-col pb-[max(var(--spacing-ns-2xl),env(safe-area-inset-bottom))]",
+                "mx-auto flex w-full max-w-120 flex-col gap-ns-s px-ns-2xl pt-ns-l pb-[max(var(--spacing-ns-2xl),env(safe-area-inset-bottom))]",
                 page &&
-                  "lg:gap-ns-2xl lg:max-w-140 lg:flex-row-reverse lg:justify-center lg:px-0 lg:pt-0 lg:pb-0"
+                  "lg:max-w-140 lg:flex-row-reverse lg:justify-center lg:gap-ns-2xl lg:px-0 lg:pt-0 lg:pb-0"
               )}
             >
               {footer}

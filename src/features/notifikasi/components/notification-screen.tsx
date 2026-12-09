@@ -22,10 +22,7 @@ import {
   DashboardSection,
   ExpandableList,
 } from "@/features/dashboard/components"
-import type {
-  AppNotification,
-  NotificationList,
-} from "@/types/notifikasi"
+import type { AppNotification, NotificationList } from "@/types/notifikasi"
 
 function formatWhen(date: Date, now = new Date()) {
   const minutes = differenceInMinutes(now, date)

@@ -130,9 +130,9 @@ function DetailPenawaranTutor() {
         <>
           <section
             aria-label="Status penawaran"
-            className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col items-start rounded-(--comp-radius-md) border leading-normal"
+            className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
           >
-            <h2 className="text-body text-grayscale-text-title font-bold">
+            <h2 className="text-body font-bold text-grayscale-text-title">
               {offer.student.name} · {offer.student.grade} {offer.student.level}
             </h2>
             <p className="text-caption text-grayscale-text-caption">

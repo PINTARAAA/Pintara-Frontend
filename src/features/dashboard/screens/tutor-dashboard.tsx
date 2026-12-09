@@ -163,7 +163,7 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
   ]
 
   return (
-    <div className="hidden flex-1 content-start gap-12 lg:grid wide:content-normal wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:gap-ns-4xl">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:content-normal wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
         <DashboardSection
           title={
@@ -292,7 +292,7 @@ function AgendaList({ data }: { data: TutorDashboardData }) {
         <li key={item.id}>
           <Link
             to="/tutor/jadwal"
-            className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) px-ns-xl py-ns-s outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+            className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) px-ns-xl py-ns-s transition-colors outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
           >
             <AgendaDate
               date={item.start}

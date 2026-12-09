@@ -32,7 +32,10 @@ const contactSchema = z.object({
     .string()
     .trim()
     .min(1, "No. WhatsApp wajib diisi.")
-    .refine(isValidPhone, "Format No. WhatsApp tidak valid. Contoh: 0812-3456-7890"),
+    .refine(
+      isValidPhone,
+      "Format No. WhatsApp tidak valid. Contoh: 0812-3456-7890"
+    ),
   email: z
     .string()
     .trim()
@@ -162,7 +165,7 @@ function ContactForm({
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-l flex flex-col lg:max-w-[30rem]"
+        className="flex flex-col gap-ns-l lg:max-w-[30rem]"
       >
         <Field>
           <FieldLabel htmlFor="whatsapp" required>
@@ -208,7 +211,7 @@ function ContactForm({
             </FieldDescription>
           )}
         </Field>
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Perlu mengubah nama? Hubungi Pengelola LBB.
         </p>
       </form>

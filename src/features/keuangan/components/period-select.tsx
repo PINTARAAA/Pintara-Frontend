@@ -41,11 +41,7 @@ function PeriodSelect({
       value={monthKey(month)}
       onValueChange={(value) => onChange(value as string)}
     >
-      <SelectTrigger
-        size="sm"
-        aria-label="Periode"
-        className="w-auto min-w-36"
-      >
+      <SelectTrigger size="sm" aria-label="Periode" className="w-auto min-w-36">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent size="sm" align="end">
@@ -64,7 +60,7 @@ function PeriodSelect({
 
   return (
     <div className={cn("flex items-center gap-ns-s", className)}>
-      <span className="hidden text-subtitle text-grayscale-text-body whitespace-nowrap lg:inline">
+      <span className="hidden text-subtitle whitespace-nowrap text-grayscale-text-body lg:inline">
         {label}
       </span>
       {select}

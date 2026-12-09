@@ -43,10 +43,7 @@ function StepDataSiswa({
 
   return (
     <>
-      <FormGroup
-        title="Data Wali"
-        description={parentDescription}
-      >
+      <FormGroup title="Data Wali" description={parentDescription}>
         <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="parentName" required>

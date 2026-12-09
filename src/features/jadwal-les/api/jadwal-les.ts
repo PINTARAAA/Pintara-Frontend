@@ -53,7 +53,10 @@ export async function getScheduleBoard(): Promise<ScheduleBoard> {
 }
 
 export const scheduleBoardQuery = () =>
-  queryOptions({ queryKey: queryKeys.jadwalLes.board, queryFn: getScheduleBoard })
+  queryOptions({
+    queryKey: queryKeys.jadwalLes.board,
+    queryFn: getScheduleBoard,
+  })
 
 export async function getScheduleDraft(
   offerId: string

@@ -208,7 +208,8 @@ export function ChangeForm({
             ? String(details.requestId)
             : null
         toast.error("Pengajuan sudah ada", {
-          description: "Sesi ini masih punya pengajuan perubahan yang berjalan.",
+          description:
+            "Sesi ini masih punya pengajuan perubahan yang berjalan.",
           ...(requestId && {
             action: {
               label: "Lihat Pengajuan",
@@ -276,7 +277,7 @@ export function ChangeForm({
         </Button>
       }
     >
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] lg:items-start lg:gap-ns-4xl">
+      <div className="contents lg:grid lg:items-start lg:gap-ns-4xl wide:grid-cols-[minmax(0,1fr)_21.25rem]">
         <form
           noValidate
           aria-label="Formulir pengajuan perubahan jadwal"
