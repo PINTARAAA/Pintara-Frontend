@@ -19,7 +19,7 @@ import {
 } from "@/features/dashboard/components"
 
 import { waliDashboardQuery } from "@/features/dashboard/api"
-import { useUnreadNotifications } from "@/features/notifikasi/api"
+import { useUnreadNotifications } from "@/features/notifikasi/hooks"
 
 import {
   isRecentStopRequest,

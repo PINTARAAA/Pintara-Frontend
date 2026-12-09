@@ -24,7 +24,7 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
-import { useTutorUnreadNotifications } from "@/features/notifikasi/api"
+import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorOffersQuery } from "@/features/penawaran/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatRupiah } from "@/lib/format"

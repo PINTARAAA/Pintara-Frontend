@@ -38,7 +38,7 @@ import {
 } from "@/features/pendaftaran/api"
 import type { Registration } from "@/types/pendaftaran"
 
-import { useUnreadNotifications } from "@/features/notifikasi/api"
+import { useUnreadNotifications } from "@/features/notifikasi/hooks"
 import { useExpandable } from "@/hooks"
 
 import {

@@ -27,7 +27,7 @@ import {
   formatWeekdayDate,
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
+import { usePengelolaUnreadNotifications } from "@/features/notifikasi/hooks"
 
 function PengelolaDashboard() {
   const query = useQuery(pengelolaDashboardQuery())

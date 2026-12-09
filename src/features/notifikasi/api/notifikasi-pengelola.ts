@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query"
+import { queryOptions } from "@tanstack/react-query"
 
 import { httpClient, queryKeys } from "@/lib/api"
 import type {
@@ -21,13 +21,6 @@ export const pengelolaNotificationsQuery = () =>
     queryFn: getPengelolaNotifications,
     staleTime: 0,
   })
-
-export function usePengelolaUnreadNotifications() {
-  return useQuery({
-    ...pengelolaNotificationsQuery(),
-    select: (d) => d.unread.length,
-  }).data
-}
 
 export async function markPengelolaRead(id: string) {
   await httpClient.post(`/pengelola/notifikasi/${id}/dibaca`)

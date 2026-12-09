@@ -33,7 +33,8 @@ import {
 } from "@/features/keuangan/api"
 import type { FinanceSummary } from "@/types/keuangan"
 
-import { PeriodSelect, useReportDownload } from "@/features/keuangan/components"
+import { PeriodSelect } from "@/features/keuangan/components"
+import { useReportDownload } from "@/features/keuangan/hooks"
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
 import { cn } from "@/lib/styles"
 

@@ -27,7 +27,7 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
-import { usePengelolaUnreadNotifications } from "@/features/notifikasi/api"
+import { usePengelolaUnreadNotifications } from "@/features/notifikasi/hooks"
 
 function LainnyaPengelola() {
   const query = useQuery(pengelolaMenuQuery())

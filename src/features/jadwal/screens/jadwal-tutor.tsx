@@ -10,7 +10,7 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
-import { useTutorUnreadNotifications } from "@/features/notifikasi/api"
+import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorScheduleQuery } from "@/features/jadwal/api"
 import { getErrorMessage } from "@/lib/api"
 import type { TutorScheduleDay } from "@/types/jadwal"

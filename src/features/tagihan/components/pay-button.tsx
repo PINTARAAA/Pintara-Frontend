@@ -5,7 +5,7 @@ import { remainingOf } from "@/features/tagihan/api"
 import { formatRupiah } from "@/lib/format"
 import type { Bill } from "@/types/tagihan"
 
-import { usePayBill } from "./use-pay-bill"
+import { usePayBill } from "@/features/tagihan/hooks"
 
 function PayButton({ bill, className }: { bill: Bill; className?: string }) {
   const navigate = useNavigate()

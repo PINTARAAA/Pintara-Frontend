@@ -1,9 +1,7 @@
 import * as React from "react"
 import {
   keepPreviousData,
-  useMutation,
   useQuery,
-  useQueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query"
 import { format } from "date-fns"
@@ -29,12 +27,10 @@ import {
   TabsList,
   TabsTrigger,
   createDataTableColumnHelper,
-  toast,
   TopAppBarButton,
   type FilterValues,
 } from "@/components"
 import {
-  calculateHonor,
   honorRecapQuery,
   METHOD_LABEL,
   monthKey,
@@ -45,11 +41,10 @@ import {
   PeriodSelect,
   StudentBillsPanel,
   StudentBillsPeriodPill,
-  useReportDownload,
 } from "@/features/keuangan/components"
+import { useCalculateHonor, useReportDownload } from "@/features/keuangan/hooks"
 
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
-import { getErrorMessage, queryKeys } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
 const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
@@ -224,24 +219,6 @@ function KeuanganPengelola() {
       </TabScreen>
     </Tabs>
   )
-}
-
-function useCalculateHonor() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (month: Date) => calculateHonor(month),
-    networkMode: "always",
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.honor.all })
-      toast.success("Rekap honor dihitung", {
-        description: `${result.tutors} tutor · total ${formatRupiah(result.total)}.`,
-      })
-    },
-    onError: (error) =>
-      toast.error("Rekap gagal dihitung", {
-        description: getErrorMessage(error),
-      }),
-  })
 }
 
 function HonorPanel({

@@ -25,7 +25,7 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
-import { useUnreadNotifications } from "@/features/notifikasi/api"
+import { useUnreadNotifications } from "@/features/notifikasi/hooks"
 
 type TabValue = "perlu-validasi" | "riwayat"
 

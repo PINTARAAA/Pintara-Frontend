@@ -32,7 +32,7 @@ import {
   remainingOf,
   statusOf,
 } from "@/features/tagihan/api"
-import { usePayBill } from "@/features/tagihan/components"
+import { usePayBill } from "@/features/tagihan/hooks"
 import {
   closeMidtransPopup,
   formatPeriod,

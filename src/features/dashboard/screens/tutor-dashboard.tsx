@@ -5,7 +5,7 @@ import { Link } from "react-router"
 
 import { TabScreen, DataState, ListItem, Skeleton } from "@/components"
 import { tutorDashboardQuery } from "@/features/dashboard/api"
-import { useTutorUnreadNotifications } from "@/features/notifikasi/api"
+import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import {
   AgendaDate,
   DashboardSkeleton,

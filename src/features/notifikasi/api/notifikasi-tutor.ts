@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query"
+import { queryOptions } from "@tanstack/react-query"
 
 import { httpClient, queryKeys } from "@/lib/api"
 import type {
@@ -22,13 +22,6 @@ export const tutorNotificationsQuery = () =>
     queryFn: getTutorNotifications,
     staleTime: 0,
   })
-
-export function useTutorUnreadNotifications() {
-  return useQuery({
-    ...tutorNotificationsQuery(),
-    select: (d) => d.unread.length,
-  }).data
-}
 
 export async function markTutorRead(id: string) {
   await httpClient.post(`/tutor/notifikasi/${id}/dibaca`)

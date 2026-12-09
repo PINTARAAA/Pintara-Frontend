@@ -18,7 +18,7 @@ import {
 import type { Role } from "@/types/auth"
 import type { AppNotification, NotificationList } from "@/types/notifikasi"
 
-import { useNotificationTarget } from "./notification-target"
+import { useNotificationTarget } from "@/features/notifikasi/hooks"
 
 const POLL_MS = 30_000
 const POLL_SSE_MS = 5 * 60_000
