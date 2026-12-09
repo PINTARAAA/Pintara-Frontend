@@ -101,11 +101,11 @@ Agar wali kembali ke PINTARA setelah membayar di halaman Snap (bukan popup), isi
 ```
 src/
 ├── app/          # router, provider, auth guard, menu tiap peran, tema, layar memuat
+│   └── routes/   # definisi route per peran (wali.ts, tutor.ts, pengelola.ts) + halaman error/404
 ├── components/
 │   ├── ui/       # komponen dasar dari Figma (Button, Sidebar, DataState, …)
 │   └── layouts/  # AppFrame, AppShell (sidebar/bottom nav), TabScreen, DetailScreen, AuthLayout
 ├── features/     # satu folder per modul: api/, components/, screens/, schema
-├── pages/        # entri route (lazy) yang merangkai screen dari features
 ├── hooks/        # hook bersama (useMediaQuery, state UI, …)
 ├── lib/          # http client, query client, format, konstanta, utilitas style
 ├── styles/       # tokens.css: Style Tokens PINTARA (warna, tipografi, spacing, mode gelap)
@@ -124,7 +124,7 @@ Menu tiap peran didefinisikan di `src/app/navigation.ts` dan dipakai bersama ole
 | Tutor         | Beranda, Jadwal, Presensi, Riwayat les, Notifikasi, Akun                                                                                                                                                                                  |
 | Pengelola LBB | Beranda, Pendaftaran, Pencocokan, Penawaran, Jadwal (aktif · pengajuan perubahan · perlu dijadwalkan), Presensi, Keuangan, Data tutor, Data siswa, Manajemen akun, Rekap & riwayat les, Laporan keuangan, Riwayat & pengaturan notifikasi |
 
-Route tiap peran berada di bawah `/wali`, `/tutor`, dan `/pengelola`; halaman `/` menampilkan beranda sesuai peran pengguna yang masuk.
+Route tiap peran berada di bawah `/wali`, `/tutor`, dan `/pengelola`; halaman `/` menampilkan beranda sesuai peran pengguna yang masuk. Untuk menambah halaman, buat screen di `features/<modul>/screens/` lalu daftarkan di `src/app/routes/<peran>.ts` dengan `page()` atau `detailPage()` (yang terakhir menyembunyikan bottom nav).
 
 ## Desain dan tampilan
 
