@@ -16,15 +16,15 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
       },
       {
         "path": "masuk",
-        "screen": "LoginRoute",
+        "screen": "Masuk",
       },
       {
         "path": "ganti-password",
-        "screen": "ChangePasswordRoute",
+        "screen": "GantiPassword",
       },
       {
         "path": "lupa-password",
-        "screen": "ForgotPasswordRoute",
+        "screen": "LupaPassword",
       },
       {
         "children": [

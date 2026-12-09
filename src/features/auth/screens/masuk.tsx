@@ -1,12 +1,12 @@
 import { useNavigate, useSearchParams } from "react-router"
 
 import { AuthLayout } from "@/components"
-import { LoginForm } from "@/features/auth"
+import { LoginForm } from "@/features/auth/components"
 import type { LoginNotice } from "@/types/auth"
 
 const NOTICES: LoginNotice[] = ["sesi-berakhir", "keluar"]
 
-export default function LoginRoute() {
+function Masuk() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const reason = params.get("alasan")
@@ -25,3 +25,5 @@ export default function LoginRoute() {
     </AuthLayout>
   )
 }
+
+export { Masuk }

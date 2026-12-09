@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 
 import { AuthLayout } from "@/components"
-import { ChangePasswordForm, sessionQuery } from "@/features/auth"
+import { sessionQuery } from "@/features/auth/api"
+import { ChangePasswordForm } from "@/features/auth/components"
 
-export default function ChangePasswordRoute() {
+function GantiPassword() {
   const { data: user } = useQuery(sessionQuery())
   const required = Boolean(user?.mustChangePassword)
 
@@ -20,3 +21,5 @@ export default function ChangePasswordRoute() {
     </AuthLayout>
   )
 }
+
+export { GantiPassword }

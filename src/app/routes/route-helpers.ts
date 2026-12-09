@@ -1,8 +1,8 @@
 import type * as React from "react"
 import type { RouteObject } from "react-router"
 
-type ScreenModule = { default: React.ComponentType }
-type LoadScreen = () => Promise<ScreenModule>
+/** Memuat komponen screen, mis. `() => import("…/bayar-tagihan").then((m) => m.BayarTagihan)`. */
+type LoadScreen = () => Promise<React.ComponentType>
 
 export type LazyScreen = () => Promise<{ Component: React.ComponentType }>
 
@@ -12,14 +12,9 @@ export type RoleRoutes = {
   routes: RouteObject[]
 }
 
-export const toRoute = (module: ScreenModule) => ({
-  Component: module.default,
-})
-
 export const lazyScreen =
   (load: LoadScreen): LazyScreen =>
-  () =>
-    load().then(toRoute)
+  async () => ({ Component: await load() })
 
 /** Halaman yang tetap menampilkan bottom nav. */
 export const page = (
@@ -43,7 +38,9 @@ export const detailPage = (
   lazy: lazyScreen(load),
 })
 
-export const placeholder = lazyScreen(() => import("./placeholder"))
-export const placeholderDetail = lazyScreen(
-  () => import("./placeholder-detail")
+export const placeholder = lazyScreen(() =>
+  import("./placeholder").then((m) => m.default)
+)
+export const placeholderDetail = lazyScreen(() =>
+  import("./placeholder-detail").then((m) => m.default)
 )

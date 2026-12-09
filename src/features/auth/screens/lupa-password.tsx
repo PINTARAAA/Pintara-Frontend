@@ -1,7 +1,7 @@
 import { AuthLayout } from "@/components"
-import { ForgotPasswordForm } from "@/features/auth"
+import { ForgotPasswordForm } from "@/features/auth/components"
 
-export default function ForgotPasswordRoute() {
+function LupaPassword() {
   return (
     <AuthLayout
       title="Lupa password"
@@ -11,3 +11,5 @@ export default function ForgotPasswordRoute() {
     </AuthLayout>
   )
 }
+
+export { LupaPassword }

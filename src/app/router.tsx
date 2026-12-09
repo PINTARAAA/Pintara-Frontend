@@ -13,6 +13,7 @@ import {
 } from "./auth-guards"
 import { ROLE_NAV, type Role } from "./navigation"
 import { PageLoader } from "./page-loader"
+import RouteError from "./routes/route-error"
 import { pengelolaRoutes } from "./routes/pengelola"
 import {
   HomeIndex,
@@ -29,7 +30,6 @@ import {
 } from "./routes/route-helpers"
 import { tutorRoutes } from "./routes/tutor"
 import { waliRoutes } from "./routes/wali"
-import RouteError from "@/pages/error/error"
 import { AppFrame } from "@/components"
 
 const ROLE_ROUTES: Record<Role, RoleRoutes> = {
@@ -39,9 +39,15 @@ const ROLE_ROUTES: Record<Role, RoleRoutes> = {
 }
 
 const beranda: Record<Role, LazyScreen> = {
-  wali: lazyScreen(() => import("@/pages/dashboard/beranda-wali")),
-  tutor: lazyScreen(() => import("@/pages/dashboard/beranda-tutor")),
-  pengelola: lazyScreen(() => import("@/pages/dashboard/beranda-pengelola")),
+  wali: lazyScreen(() =>
+    import("@/pages/dashboard/beranda-wali").then((m) => m.default)
+  ),
+  tutor: lazyScreen(() =>
+    import("@/pages/dashboard/beranda-tutor").then((m) => m.default)
+  ),
+  pengelola: lazyScreen(() =>
+    import("@/pages/dashboard/beranda-pengelola").then((m) => m.default)
+  ),
 }
 
 const PLACEHOLDER_DETAILS: RouteObject[] = [
@@ -115,24 +121,36 @@ export const router = createBrowserRouter([
       {
         path: "masuk",
         loader: redirectIfAuthenticated,
-        lazy: lazyScreen(() => import("@/pages/auth/login")),
+        lazy: lazyScreen(() =>
+          import("@/features/auth/screens/masuk").then((m) => m.Masuk)
+        ),
       },
       {
         path: "ganti-password",
         loader: requirePasswordChangeAccess,
-        lazy: lazyScreen(() => import("@/pages/auth/ganti-password")),
+        lazy: lazyScreen(() =>
+          import("@/features/auth/screens/ganti-password").then(
+            (m) => m.GantiPassword
+          )
+        ),
       },
       {
         path: "lupa-password",
         loader: redirectIfAuthenticated,
-        lazy: lazyScreen(() => import("@/pages/auth/lupa-password")),
+        lazy: lazyScreen(() =>
+          import("@/features/auth/screens/lupa-password").then(
+            (m) => m.LupaPassword
+          )
+        ),
       },
       roleRoutes("wali"),
       roleRoutes("tutor"),
       roleRoutes("pengelola"),
       {
         path: "*",
-        lazy: lazyScreen(() => import("@/pages/error/not-found")),
+        lazy: lazyScreen(() =>
+          import("./routes/not-found").then((m) => m.default)
+        ),
       },
     ],
   },
