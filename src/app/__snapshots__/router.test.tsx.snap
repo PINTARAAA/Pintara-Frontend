@@ -1,0 +1,795 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
+[
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "handle": {
+              "title": "Beranda",
+            },
+            "index": true,
+          },
+        ],
+      },
+      {
+        "path": "masuk",
+        "screen": "LoginRoute",
+      },
+      {
+        "path": "ganti-password",
+        "screen": "ChangePasswordRoute",
+      },
+      {
+        "path": "lupa-password",
+        "screen": "ForgotPasswordRoute",
+      },
+      {
+        "children": [
+          {
+            "index": true,
+          },
+          {
+            "handle": {
+              "title": "Jadwal",
+            },
+            "path": "jadwal",
+            "screen": "JadwalLesRoute",
+          },
+          {
+            "handle": {
+              "title": "Absensi",
+            },
+            "path": "absensi",
+            "screen": "ValidasiAbsensiRoute",
+          },
+          {
+            "handle": {
+              "title": "Tagihan",
+            },
+            "path": "tagihan",
+            "screen": "TagihanRoute",
+          },
+          {
+            "handle": {
+              "title": "Akun",
+            },
+            "path": "akun",
+            "screen": "AkunWaliRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Kontak",
+            },
+            "path": "akun/ubah",
+            "screen": "UbahKontakWaliRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Notifikasi",
+            },
+            "path": "notifikasi",
+            "screen": "NotifikasiWaliRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Riwayat Les",
+            },
+            "path": "riwayat",
+            "screen": "RiwayatLesRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Sesi",
+            },
+            "path": "riwayat/:sessionId",
+            "screen": "DetailRiwayatRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Tagihan",
+            },
+            "path": "tagihan/:billId",
+            "screen": "DetailTagihanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pembayaran",
+            },
+            "path": "tagihan/:billId/bayar",
+            "screen": "BayarTagihanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Pembayaran",
+            },
+            "path": "tagihan/pembayaran/:trxId",
+            "screen": "DetailPembayaranRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pembayaran",
+            },
+            "path": "pembayaran/selesai",
+            "screen": "PembayaranSelesaiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Sesi",
+            },
+            "path": "absensi/:sessionId",
+            "screen": "DetailSesiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ajukan Keberatan",
+            },
+            "path": "absensi/:sessionId/keberatan",
+            "screen": "AjukanKeberatanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Beri Ulasan",
+            },
+            "path": "absensi/:sessionId/ulasan",
+            "screen": "BeriUlasanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pengajuan Berhenti / Cuti",
+            },
+            "path": "jadwal/berhenti/:requestId",
+            "screen": "DetailBerhentiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pengajuan Perubahan",
+            },
+            "path": "jadwal/pengajuan/:requestId",
+            "screen": "DetailPengajuanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Jadwal",
+            },
+            "path": "jadwal/:routineId",
+            "screen": "DetailJadwalRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ajukan Perubahan",
+            },
+            "path": "jadwal/:routineId/ubah",
+            "screen": "AjukanPerubahanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Berhenti / Cuti Les",
+            },
+            "path": "jadwal/:routineId/berhenti",
+            "screen": "AjukanBerhentiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Daftar Siswa Baru",
+            },
+            "path": "pendaftaran",
+            "screen": "PendaftaranSiswaRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Status Pendaftaran",
+            },
+            "path": "pendaftaran/status",
+            "screen": "StatusPendaftaranRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Contoh Detail",
+            },
+            "path": "contoh",
+            "screen": "PlaceholderDetailRoute",
+          },
+        ],
+        "path": "wali",
+      },
+      {
+        "children": [
+          {
+            "index": true,
+          },
+          {
+            "handle": {
+              "title": "Jadwal",
+            },
+            "path": "jadwal",
+            "screen": "JadwalTutorRoute",
+          },
+          {
+            "handle": {
+              "title": "Presensi",
+            },
+            "path": "presensi",
+            "screen": "PresensiRoute",
+          },
+          {
+            "handle": {
+              "title": "Riwayat",
+            },
+            "path": "riwayat",
+            "screen": "RiwayatTutorRoute",
+          },
+          {
+            "handle": {
+              "title": "Akun",
+            },
+            "path": "akun",
+            "screen": "AkunTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Honor",
+            },
+            "path": "honor",
+            "screen": "HonorTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Rincian Honor",
+            },
+            "path": "honor/:month",
+            "screen": "RincianHonorTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Kontak",
+            },
+            "path": "akun/ubah",
+            "screen": "UbahKontakTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Ketersediaan",
+            },
+            "path": "akun/ketersediaan",
+            "screen": "UbahKetersediaanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Penawaran Mengajar",
+            },
+            "path": "penawaran",
+            "screen": "PenawaranTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Penawaran",
+            },
+            "path": "penawaran/:offerId",
+            "screen": "DetailPenawaranTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tolak Penawaran",
+            },
+            "path": "penawaran/:offerId/tolak",
+            "screen": "TolakPenawaranTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Notifikasi",
+            },
+            "path": "notifikasi",
+            "screen": "NotifikasiTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pengajuan Perubahan",
+            },
+            "path": "jadwal/pengajuan/:requestId",
+            "screen": "DetailPengajuanTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Jadwal",
+            },
+            "path": "jadwal/:sessionId",
+            "screen": "DetailJadwalTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ajukan Perubahan",
+            },
+            "path": "jadwal/:sessionId/ubah",
+            "screen": "AjukanPerubahanTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Status Presensi",
+            },
+            "path": "presensi/status",
+            "screen": "StatusPresensiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Presensi",
+            },
+            "path": "presensi/status/:sessionId",
+            "screen": "DetailPresensiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ajukan Koreksi",
+            },
+            "path": "presensi/status/:sessionId/koreksi",
+            "screen": "AjukanKoreksiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Isi Presensi",
+            },
+            "path": "presensi/:sessionId",
+            "screen": "IsiPresensiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Contoh Detail",
+            },
+            "path": "contoh",
+            "screen": "PlaceholderDetailRoute",
+          },
+        ],
+        "path": "tutor",
+      },
+      {
+        "children": [
+          {
+            "index": true,
+          },
+          {
+            "handle": {
+              "title": "Pendaftaran",
+            },
+            "path": "pendaftaran",
+            "screen": "VerifikasiPendaftaranRoute",
+          },
+          {
+            "handle": {
+              "title": "Les",
+            },
+            "path": "les",
+            "screen": "LesIndexRoute",
+          },
+          {
+            "handle": {
+              "title": "Keuangan",
+            },
+            "path": "keuangan",
+            "screen": "KeuanganPengelolaRoute",
+          },
+          {
+            "handle": {
+              "title": "Lainnya",
+            },
+            "path": "lainnya",
+            "screen": "LainnyaPengelolaRoute",
+          },
+          {
+            "handle": {
+              "title": "Konsultasi",
+            },
+            "path": "konsultasi",
+            "screen": "DaftarKonsultasiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Konsultasi",
+            },
+            "path": "konsultasi/:consultationId",
+            "screen": "DetailKonsultasiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Pendaftaran",
+            },
+            "path": "pendaftaran/:registrationId",
+            "screen": "DetailPendaftaranRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tolak Pendaftaran",
+            },
+            "path": "pendaftaran/:registrationId/tolak",
+            "screen": "TolakPendaftaranRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Perbaiki Data",
+            },
+            "path": "pendaftaran/:registrationId/ubah",
+            "screen": "PerbaikiPendaftaranRoute",
+          },
+          {
+            "handle": {
+              "title": "Pencocokan",
+            },
+            "path": "les/pencocokan",
+            "screen": "PencocokanPengelolaRoute",
+          },
+          {
+            "handle": {
+              "title": "Penawaran",
+            },
+            "path": "les/penawaran",
+            "screen": "PenawaranPengelolaRoute",
+          },
+          {
+            "handle": {
+              "title": "Jadwal Aktif",
+            },
+            "path": "les/jadwal",
+            "screen": "JadwalAktifRoute",
+          },
+          {
+            "handle": {
+              "title": "Pengajuan Perubahan",
+            },
+            "path": "les/jadwal/pengajuan",
+            "screen": "PengajuanPerubahanRoute",
+          },
+          {
+            "handle": {
+              "title": "Perlu Dijadwalkan",
+            },
+            "path": "les/jadwal/perlu-dijadwalkan",
+            "screen": "PerluDijadwalkanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Cocokkan Tutor",
+            },
+            "path": "les/pencocokan/:registrationId",
+            "screen": "CocokkanTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Usulkan Jadwal Lain",
+            },
+            "path": "les/pencocokan/:registrationId/usulan-jadwal",
+            "screen": "UsulkanJadwalRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Buat Penawaran",
+            },
+            "path": "les/penawaran/:registrationId/buat",
+            "screen": "BuatPenawaranRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Penawaran",
+            },
+            "path": "les/penawaran/:offerId",
+            "screen": "DetailPenawaranRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Catat Penolakan",
+            },
+            "path": "les/penawaran/:offerId/ditolak",
+            "screen": "CatatPenolakanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Atur Jadwal Les",
+            },
+            "path": "les/jadwal/atur/:offerId",
+            "screen": "AturJadwalRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Atur Jadwal Les",
+            },
+            "path": "les/jadwal/:pairId/ubah",
+            "screen": "AturJadwalRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pengajuan Perubahan",
+            },
+            "path": "les/jadwal/pengajuan/:requestId",
+            "screen": "TinjauPengajuanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pengajuan Berhenti / Cuti",
+            },
+            "path": "pengajuan-berhenti/:requestId",
+            "screen": "TinjauBerhentiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Verifikasi Presensi",
+            },
+            "path": "presensi",
+            "screen": "VerifikasiPresensiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tinjau Keberatan",
+            },
+            "path": "presensi/keberatan/:sessionId",
+            "screen": "TinjauKeberatanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tinjau Koreksi",
+            },
+            "path": "koreksi-presensi/:correctionId",
+            "screen": "TinjauKoreksiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Rincian Honor",
+            },
+            "path": "keuangan/honor/:month/:tutorId",
+            "screen": "RincianHonorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Catat Pembayaran",
+            },
+            "path": "keuangan/honor/:month/:tutorId/bayar",
+            "screen": "CatatPembayaranHonorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Laporan Keuangan",
+            },
+            "path": "laporan-keuangan",
+            "screen": "LaporanKeuanganRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tarif per Sesi",
+            },
+            "path": "laporan-keuangan/tarif",
+            "screen": "TarifSesiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tagihan Siswa",
+            },
+            "path": "laporan-keuangan/tagihan",
+            "screen": "TagihanSiswaRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Rincian Tagihan",
+            },
+            "path": "laporan-keuangan/tagihan/:billId",
+            "screen": "RincianTagihanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Catat Pembayaran",
+            },
+            "path": "laporan-keuangan/tagihan/:billId/bayar",
+            "screen": "CatatPembayaranTagihanRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Data Tutor",
+            },
+            "path": "tutor",
+            "screen": "DataTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tambah Tutor",
+            },
+            "path": "tutor/tambah",
+            "screen": "FormTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Profil Tutor",
+            },
+            "path": "tutor/:tutorId",
+            "screen": "ProfilTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Profil Tutor",
+            },
+            "path": "tutor/:tutorId/ubah",
+            "screen": "FormTutorRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Data Siswa",
+            },
+            "path": "siswa",
+            "screen": "DataSiswaRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Profil Siswa",
+            },
+            "path": "siswa/:studentId",
+            "screen": "ProfilSiswaRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Manajemen Akun",
+            },
+            "path": "akun",
+            "screen": "ManajemenAkunRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tambah Akun",
+            },
+            "path": "akun/tambah",
+            "screen": "FormAkunRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Akun",
+            },
+            "path": "akun/:accountId",
+            "screen": "DetailAkunRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Data Akun",
+            },
+            "path": "akun/:accountId/ubah",
+            "screen": "FormAkunRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Rekap & Riwayat Les",
+            },
+            "path": "riwayat",
+            "screen": "RekapLesRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Pengaturan Notifikasi",
+            },
+            "path": "pengaturan-notifikasi",
+            "screen": "PengaturanNotifikasiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Notifikasi",
+            },
+            "path": "pengaturan-notifikasi/:settingId",
+            "screen": "UbahNotifikasiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Riwayat Notifikasi",
+            },
+            "path": "riwayat-notifikasi",
+            "screen": "RiwayatNotifikasiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Detail Notifikasi",
+            },
+            "path": "riwayat-notifikasi/:logId",
+            "screen": "DetailNotifikasiRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Notifikasi",
+            },
+            "path": "notifikasi",
+            "screen": "NotifikasiPengelolaRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Profil Siswa",
+            },
+            "path": "siswa/:studentId/ubah",
+            "screen": "PlaceholderDetailRoute",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Contoh Detail",
+            },
+            "path": "contoh",
+            "screen": "PlaceholderDetailRoute",
+          },
+        ],
+        "path": "pengelola",
+      },
+      {
+        "path": "*",
+        "screen": "NotFoundRoute",
+      },
+    ],
+    "path": "/",
+  },
+]
+`;
