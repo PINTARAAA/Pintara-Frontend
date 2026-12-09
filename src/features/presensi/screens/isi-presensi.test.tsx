@@ -1,13 +1,5 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react"
-import { createMemoryRouter, RouterProvider } from "react-router"
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import {
   afterEach,
   beforeAll,
@@ -18,6 +10,7 @@ import {
   vi,
 } from "vitest"
 
+import { renderRoute, stubBrowserApis } from "@/test/render-route"
 import type { TutorSession } from "@/types/presensi"
 
 import { IsiPresensi } from "./isi-presensi"
@@ -62,37 +55,16 @@ function makeSession(startMinutesAgo: number, durationMinutes: number) {
   } satisfies TutorSession
 }
 
-function renderScreen() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+const renderScreen = () =>
+  renderRoute(<IsiPresensi />, {
+    path: "/tutor/presensi/:sessionId",
+    url: "/tutor/presensi/s1",
   })
-  const router = createMemoryRouter(
-    [{ path: "/tutor/presensi/:sessionId", element: <IsiPresensi /> }],
-    { initialEntries: ["/tutor/presensi/s1"] }
-  )
-  return render(
-    <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  )
-}
 
 const saveButton = () =>
   screen.getAllByRole("button", { name: "Simpan Presensi" })[0]
 
-beforeAll(() => {
-  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
-  window.matchMedia ??= ((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  })) as typeof window.matchMedia
-})
+beforeAll(stubBrowserApis)
 
 beforeEach(() => {
   mocks.session = makeSession(120, 90)
