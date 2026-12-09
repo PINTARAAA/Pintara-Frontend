@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest"
 
-import { queryKeys as k } from "./query-keys";
+import { queryKeys as k } from "./query-keys"
 
-const month = new Date(2026, 10, 15);
-const filter = { query: "a" } as never;
+const month = new Date(2026, 10, 15)
+const filter = { query: "a" } as never
 
 describe("queryKeys", () => {
   it("cocok dengan key literal lama", () => {
@@ -133,7 +133,7 @@ describe("queryKeys", () => {
       [k.verifikasi.listAll, ["verifikasi", "daftar"]],
       [k.verifikasi.list({}), ["verifikasi", "daftar", "semua", "", "semua"]],
       [k.verifikasi.detail("x"), ["verifikasi", "detail", "x"]],
-    ];
-    for (const [actual, expected] of cases) expect(actual).toEqual(expected);
-  });
-});
+    ]
+    for (const [actual, expected] of cases) expect(actual).toEqual(expected)
+  })
+})

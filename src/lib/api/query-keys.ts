@@ -1,47 +1,47 @@
-import type { QueryKey } from "@tanstack/react-query";
-import { format, startOfMonth } from "date-fns";
+import type { QueryKey } from "@tanstack/react-query"
+import { format, startOfMonth } from "date-fns"
 
-import type { MasterFilter, Level } from "@/types/data-master";
-import type { StopRequestStatus } from "@/types/jadwal-les";
-import type { AccountRole } from "@/types/manajemen-akun";
-import type { CorrectionStatus } from "@/types/presensi";
-import type { RecapFilter } from "@/types/rekap-les";
-import type { LogFilter } from "@/types/riwayat-notifikasi";
-import type { RegistrationStatus } from "@/types/verifikasi";
+import type { MasterFilter, Level } from "@/types/data-master"
+import type { StopRequestStatus } from "@/types/jadwal-les"
+import type { AccountRole } from "@/types/manajemen-akun"
+import type { CorrectionStatus } from "@/types/presensi"
+import type { RecapFilter } from "@/types/rekap-les"
+import type { LogFilter } from "@/types/riwayat-notifikasi"
+import type { RegistrationStatus } from "@/types/verifikasi"
 
 const monthKey = (month?: Date) =>
-  month ? format(startOfMonth(month), "yyyy-MM") : "now";
+  month ? format(startOfMonth(month), "yyyy-MM") : "now"
 
-const absensi = ["absensi"] as QueryKey;
-const akun = ["akun"] as QueryKey;
-const auth = ["auth"] as QueryKey;
-const dashboard = ["dashboard"] as QueryKey;
-const dataMaster = ["data-master"] as QueryKey;
-const dataMasterTutor = [...dataMaster, "tutor"] as QueryKey;
-const dataMasterSiswa = [...dataMaster, "siswa"] as QueryKey;
-const jadwal = ["jadwal"] as QueryKey;
-const jadwalLes = ["jadwal-les"] as QueryKey;
-const jadwalLesBerhenti = [...jadwalLes, "berhenti"] as QueryKey;
-const honor = ["honor"] as QueryKey;
-const honorTutor = [...honor, "tutor"] as QueryKey;
-const laporanKeuangan = ["laporan-keuangan"] as QueryKey;
-const konsultasi = ["konsultasi"] as QueryKey;
-const manajemenAkun = ["manajemen-akun"] as QueryKey;
-const notifikasi = ["notifikasi"] as QueryKey;
-const penawaran = ["penawaran"] as QueryKey;
-const penawaranTutor = [...penawaran, "tutor"] as QueryKey;
-const pencocokan = ["pencocokan"] as QueryKey;
-const pendaftaran = ["pendaftaran"] as QueryKey;
-const pendaftaranStatus = [...pendaftaran, "status"] as QueryKey;
-const pengaturanNotifikasi = ["pengaturan-notifikasi"] as QueryKey;
-const presensi = ["presensi"] as QueryKey;
-const presensiStatus = [...presensi, "status"] as QueryKey;
-const presensiKoreksi = [...presensi, "koreksi"] as QueryKey;
-const rekapLes = ["rekap-les"] as QueryKey;
-const riwayatNotifikasi = ["riwayat-notifikasi"] as QueryKey;
-const tagihan = ["tagihan"] as QueryKey;
-const verifikasi = ["verifikasi"] as QueryKey;
-const verifikasiDaftar = [...verifikasi, "daftar"] as QueryKey;
+const absensi = ["absensi"] as QueryKey
+const akun = ["akun"] as QueryKey
+const auth = ["auth"] as QueryKey
+const dashboard = ["dashboard"] as QueryKey
+const dataMaster = ["data-master"] as QueryKey
+const dataMasterTutor = [...dataMaster, "tutor"] as QueryKey
+const dataMasterSiswa = [...dataMaster, "siswa"] as QueryKey
+const jadwal = ["jadwal"] as QueryKey
+const jadwalLes = ["jadwal-les"] as QueryKey
+const jadwalLesBerhenti = [...jadwalLes, "berhenti"] as QueryKey
+const honor = ["honor"] as QueryKey
+const honorTutor = [...honor, "tutor"] as QueryKey
+const laporanKeuangan = ["laporan-keuangan"] as QueryKey
+const konsultasi = ["konsultasi"] as QueryKey
+const manajemenAkun = ["manajemen-akun"] as QueryKey
+const notifikasi = ["notifikasi"] as QueryKey
+const penawaran = ["penawaran"] as QueryKey
+const penawaranTutor = [...penawaran, "tutor"] as QueryKey
+const pencocokan = ["pencocokan"] as QueryKey
+const pendaftaran = ["pendaftaran"] as QueryKey
+const pendaftaranStatus = [...pendaftaran, "status"] as QueryKey
+const pengaturanNotifikasi = ["pengaturan-notifikasi"] as QueryKey
+const presensi = ["presensi"] as QueryKey
+const presensiStatus = [...presensi, "status"] as QueryKey
+const presensiKoreksi = [...presensi, "koreksi"] as QueryKey
+const rekapLes = ["rekap-les"] as QueryKey
+const riwayatNotifikasi = ["riwayat-notifikasi"] as QueryKey
+const tagihan = ["tagihan"] as QueryKey
+const verifikasi = ["verifikasi"] as QueryKey
+const verifikasiDaftar = [...verifikasi, "daftar"] as QueryKey
 
 /**
  * Satu-satunya sumber query key TanStack Query. Properti berupa array adalah
@@ -230,9 +230,9 @@ export const queryKeys = {
     all: verifikasi,
     listAll: verifikasiDaftar,
     list: (filter: {
-      status?: RegistrationStatus;
-      query?: string;
-      level?: Level;
+      status?: RegistrationStatus
+      query?: string
+      level?: Level
     }) =>
       [
         ...verifikasiDaftar,
@@ -242,4 +242,4 @@ export const queryKeys = {
       ] as QueryKey,
     detail: (id: string) => [...verifikasi, "detail", id] as QueryKey,
   },
-};
+}
