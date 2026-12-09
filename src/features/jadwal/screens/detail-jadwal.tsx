@@ -18,7 +18,6 @@ import {
   routineQuery,
   stopRequestsQuery,
 } from "@/features/jadwal/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import {
   awaitsConfirmationFrom,
   formatChangeTitle,
@@ -26,7 +25,8 @@ import {
 } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
-import { formatDate } from "@/lib/format"
+import { formatDate, formatTimeSlot } from "@/lib/format"
+import { WEEKDAYS } from "@/lib/constants"
 
 function DetailJadwal() {
   const { routineId = "" } = useParams()

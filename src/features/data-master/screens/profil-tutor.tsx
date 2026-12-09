@@ -14,7 +14,6 @@ import {
   uploadTutorPhoto,
 } from "@/features/data-master/api"
 import { ProfilePhotoButton } from "@/features/akun/components"
-import { SERVICE_RADIUS_KM } from "@/lib/data/data-master"
 import {
   InfoCard,
   ProfileHeader,
@@ -23,6 +22,7 @@ import {
 } from "@/features/data-master/components"
 import { formatRupiah } from "@/lib/format"
 import { queryKeys } from "@/lib/api"
+import { SERVICE_RADIUS_KM } from "@/lib/constants"
 
 const shortName = (name: string) => name.split(" ").slice(0, 2).join(" ")
 

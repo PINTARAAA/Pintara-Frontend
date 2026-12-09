@@ -29,9 +29,9 @@ import {
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { isAlreadyProcessedError } from "@/features/verifikasi/api"
 import { getErrorMessage, queryKeys } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { formatDateLong, formatDateTime } from "@/lib/format"
+import { formatDateLong, formatDateTime, formatTimeSlot } from "@/lib/format"
 import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
+import { WEEKDAYS } from "@/lib/constants"
 
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
 const NOTE_MAX = 500

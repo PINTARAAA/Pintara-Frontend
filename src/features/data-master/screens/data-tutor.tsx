@@ -12,11 +12,11 @@ import {
   type FilterValues,
 } from "@/components"
 import { formatLevels, tutorsQuery } from "@/features/data-master/api"
-import { DISTRICTS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
 import { formatRupiah } from "@/lib/format"
 import { useMasterFilter } from "@/features/data-master/hooks"
 import type { TutorRow } from "@/types/data-master"
 import { cn } from "@/lib/styles"
+import { DISTRICTS, TUTOR_SUBJECTS } from "@/lib/constants"
 
 const tutorColumn = createDataTableColumnHelper<TutorRow>()
 

@@ -36,7 +36,6 @@ import {
 } from "@/features/jadwal/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import type { ChangeRequest, RoutineDetail } from "@/types/jadwal"
 import {
   ChangeProgressCard,
@@ -49,6 +48,8 @@ import {
   type ScheduleChangeInput,
 } from "@/features/jadwal/schemas"
 import { FormGroup } from "@/features/pendaftaran/components"
+import { formatTimeSlot } from "@/lib/format"
+import { WEEKDAYS } from "@/lib/constants"
 
 function AjukanPerubahan() {
   const { routineId = "" } = useParams()

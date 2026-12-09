@@ -24,8 +24,8 @@ import {
 } from "@/features/pencocokan/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
-import { DAYS } from "@/lib/data/data-master"
 import type { PengelolaRegistration } from "@/types/verifikasi"
+import { DAYS } from "@/lib/constants"
 
 const NOTE_MAX = 300
 

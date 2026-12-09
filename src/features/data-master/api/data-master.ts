@@ -1,10 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import {
-  DAYS,
-  LEVEL_GRADES,
-  LEVELS,
-} from "@/lib/data/data-master"
 import { putAvatar, type AvatarUploadResult } from "@/features/akun/api/foto"
 import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
@@ -18,6 +13,7 @@ import type {
   TutorRow,
 } from "@/types/data-master"
 import type { CredentialDelivery } from "@/types/manajemen-akun"
+import { DAYS, LEVEL_GRADES, LEVELS } from "@/lib/constants"
 
 function joinOrdered(values: readonly string[], order: readonly string[]) {
   const sorted = [...values].sort((a, b) => order.indexOf(a) - order.indexOf(b))

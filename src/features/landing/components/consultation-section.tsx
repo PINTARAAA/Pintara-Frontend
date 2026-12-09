@@ -30,14 +30,9 @@ import {
 } from "@/features/landing/schemas/consultation-schema"
 import { FormGroup } from "@/features/pendaftaran/components"
 import { getErrorMessage, isApiError } from "@/lib/api"
-import {
-  DISTRICTS,
-  LEVEL_GRADES,
-  LEVELS,
-  TUTOR_SUBJECTS,
-} from "@/lib/data/data-master"
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
+import { DISTRICTS, LEVEL_GRADES, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
 
 const NEXT_STEPS = [
   "Pengelola LBB menghubungi Anda lewat WhatsApp untuk membahas kebutuhan belajar anak.",

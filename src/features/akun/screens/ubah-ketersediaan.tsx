@@ -30,8 +30,8 @@ import {
 import { FormGroup } from "@/features/pendaftaran/components"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, isApiError } from "@/lib/api"
-import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
 import type { ScheduleConflict, TutorAvailability } from "@/types/akun"
+import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
 
 const minutes = (t: string) => {
   const [h, m] = t.split(".").map(Number)

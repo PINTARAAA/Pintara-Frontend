@@ -22,10 +22,10 @@ import {
 import { saveTariffs, tariffsQuery } from "@/features/keuangan/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
-import { LEVEL_GRADES, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
 import { formatRupiah } from "@/lib/format"
 import type { Level } from "@/types/data-master"
 import type { Tariff } from "@/types/keuangan"
+import { LEVEL_GRADES, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
 
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 

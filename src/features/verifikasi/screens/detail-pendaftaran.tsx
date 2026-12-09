@@ -31,12 +31,12 @@ import {
   verifyRegistration,
 } from "@/features/verifikasi/api"
 import { getErrorMessage, queryKeys } from "@/lib/api"
-import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 import { firstName, toWhatsAppUrl } from "@/lib/format"
 import {
   formatRequestedSchedule,
   formatSubmitted,
+  REJECT_REASONS,
 } from "@/features/verifikasi/lib"
 
 const LIST = "/pengelola/pendaftaran"

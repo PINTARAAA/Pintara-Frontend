@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 import { format } from "date-fns"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
-import { OPEN_STATUSES } from "@/lib/data/jadwal"
 import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   ChangeConfirmationInput,
@@ -12,6 +11,7 @@ import type {
   WaliStopRequest,
 } from "@/types/jadwal"
 import type { StopRequest, StopRequestInput } from "@/types/jadwal-les"
+import { OPEN_STATUSES } from "@/features/jadwal/lib"
 
 export const isOpenRequest = (r: ChangeRequest) =>
   OPEN_STATUSES.includes(r.status)

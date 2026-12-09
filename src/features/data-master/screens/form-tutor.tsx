@@ -30,7 +30,6 @@ import {
   tutorQuery,
 } from "@/features/data-master/api"
 import { useGoBack } from "@/hooks"
-import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
 import type { Level, Tutor } from "@/types/data-master"
 import {
   EMPTY_TUTOR,
@@ -41,6 +40,7 @@ import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import { FormGroup } from "@/features/pendaftaran/components"
 import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatPhone, formatRupiah } from "@/lib/format"
+import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
 
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
 

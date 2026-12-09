@@ -16,9 +16,14 @@ import { isNotFoundError, stopRequestQuery } from "@/features/jadwal/api"
 import { formatStopPeriod, STOP_TYPE_LABEL } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { formatDate, formatDateLong, formatDateTime } from "@/lib/format"
+import {
+  formatDate,
+  formatDateLong,
+  formatDateTime,
+  formatTimeSlot,
+} from "@/lib/format"
 import type { WaliStopRequest } from "@/types/jadwal"
+import { WEEKDAYS } from "@/lib/constants"
 
 const BACK = "/wali/jadwal"
 

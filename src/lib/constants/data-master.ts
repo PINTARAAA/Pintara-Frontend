@@ -31,3 +31,14 @@ export const LEVEL_GRADES: Record<Level, string> = {
 }
 
 export const STUDENT_SUBJECTS = TUTOR_SUBJECTS
+
+/** Nama hari menurut indeks `Date.getDay()` (0 = Minggu). */
+export const WEEKDAYS = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+] as const

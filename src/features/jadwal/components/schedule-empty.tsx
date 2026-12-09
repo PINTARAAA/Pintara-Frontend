@@ -4,11 +4,11 @@ import { CalendarIcon, CircleCheckIcon, ClockIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { Button } from "@/components/ui/button"
-import { nextSessionStart } from "@/lib/data/jadwal"
 import { formatDate, formatWeekdayDate } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import type { Routine } from "@/types/jadwal"
 import type { Registration } from "@/types/pendaftaran"
+import { nextSessionStart } from "@/features/jadwal/lib"
 
 type StepState = "done" | "current" | "upcoming"
 type Step = {

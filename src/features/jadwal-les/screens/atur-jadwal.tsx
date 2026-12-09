@@ -35,7 +35,6 @@ import {
   toast,
 } from "@/components"
 import { useGoBack } from "@/hooks"
-import { addMinutesToTime } from "@/lib/data/jadwal"
 import {
   DAYS,
   formatRange,
@@ -55,7 +54,7 @@ import type {
 } from "@/types/jadwal-les"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage, queryKeys } from "@/lib/api"
-import { firstName } from "@/lib/format"
+import { addMinutesToTime, firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
 const JADWAL_AKTIF = "/pengelola/les/jadwal"

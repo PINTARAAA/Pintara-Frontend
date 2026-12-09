@@ -1,7 +1,6 @@
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 
-import { WEEKDAYS } from "@/lib/data/jadwal"
 import { formatDateLong, formatDateRange } from "@/lib/format"
 import type {
   ChangeRequest,
@@ -9,6 +8,7 @@ import type {
   ChangeRole,
   WaliStopRequest,
 } from "@/types/jadwal"
+import { WEEKDAYS } from "@/lib/constants"
 
 const dayMonth = (date: Date) => format(date, "d MMM", { locale: localeId })
 

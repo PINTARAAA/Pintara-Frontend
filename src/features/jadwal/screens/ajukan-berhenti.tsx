@@ -27,11 +27,11 @@ import {
 } from "@/features/jadwal/api"
 import { FormGroup, SummaryRow } from "@/features/pendaftaran/components"
 import { useGoBack } from "@/hooks"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
-import { formatDateLong } from "@/lib/format"
+import { formatDateLong, formatTimeSlot } from "@/lib/format"
 import type { RoutineDetail } from "@/types/jadwal"
 import type { StopRequestType } from "@/types/jadwal-les"
+import { WEEKDAYS } from "@/lib/constants"
 
 const REASON_MAX = 500
 

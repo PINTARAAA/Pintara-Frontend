@@ -27,9 +27,8 @@ import {
 } from "@/features/verifikasi/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, queryKeys } from "@/lib/api"
-import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration, RejectReason } from "@/types/verifikasi"
-import { rejectionTemplate } from "@/features/verifikasi/lib"
+import { REJECT_REASONS, rejectionTemplate } from "@/features/verifikasi/lib"
 
 const MESSAGE_MAX = 500
 const REASON_VALUES = REJECT_REASONS.map((r) => r.value) as [

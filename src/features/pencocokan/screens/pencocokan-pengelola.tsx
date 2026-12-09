@@ -13,8 +13,8 @@ import {
 } from "@/components"
 import { LesSubnav } from "@/features/les/components"
 import { matchingQueueQuery } from "@/features/pencocokan/api"
-import { LEVELS } from "@/lib/data/data-master"
 import { formatDaysAgo } from "@/lib/format"
+import { LEVELS } from "@/lib/constants"
 
 const pencocokanColumn = createDataTableColumnHelper<Row>()
 

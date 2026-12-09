@@ -27,12 +27,12 @@ import {
   recordDeclined,
 } from "@/features/penawaran/api"
 import { useGoBack } from "@/hooks"
-import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import type { DeclineReason, Offer } from "@/types/penawaran"
 import { ResultOfferCard } from "@/features/penawaran/components"
 import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
+import { DECLINE_REASONS } from "@/features/penawaran/lib"
 
 const LES = "/pengelola/les"
 const NOTE_MAX = 500

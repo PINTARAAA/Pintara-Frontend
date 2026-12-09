@@ -31,9 +31,9 @@ import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, queryKeys } from "@/lib/api"
-import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import { firstName } from "@/lib/format"
 import type { DeclineReason, Offer } from "@/types/penawaran"
+import { DECLINE_REASONS } from "@/features/penawaran/lib"
 
 const NOTE_MAX = 500
 const REASON_VALUES = DECLINE_REASONS.map((r) => r.value) as [

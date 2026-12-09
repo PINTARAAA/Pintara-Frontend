@@ -32,7 +32,6 @@ import {
   rejectedRegistrationsQuery,
 } from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import {
   changeStatusLabelFor,
   formatChangeTitle,
@@ -40,14 +39,16 @@ import {
   STOP_STATUS_LABEL,
 } from "@/features/jadwal/lib"
 import {
-  formatDateRange,
   firstName,
+  formatDateRange,
   formatDayMonth,
   formatTimeRange,
+  formatTimeSlot,
   formatWeekdayDate,
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import type { Registration } from "@/types/pendaftaran"
+import { WEEKDAYS } from "@/lib/constants"
 
 function JadwalLes() {
   const unreadNotifications = useUnreadNotifications()

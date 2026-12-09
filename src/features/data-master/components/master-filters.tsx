@@ -2,9 +2,9 @@ import * as React from "react"
 import { SearchIcon } from "lucide-react"
 
 import { FilterBar, Input } from "@/components"
-import { DISTRICTS } from "@/lib/data/data-master"
 import type { MasterFilter } from "@/types/data-master"
 import { ALL } from "@/features/data-master/hooks"
+import { DISTRICTS } from "@/lib/constants"
 
 type FilterKey = "mapel" | "lokasi" | "status"
 

@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { httpClient, isApiError, queryKeys } from "@/lib/api"
-import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import type {
   DeclineInput,
   DeclineReason,
@@ -10,6 +9,7 @@ import type {
   OfferList,
 } from "@/types/penawaran"
 import type { PengelolaRegistration } from "@/types/verifikasi"
+import { DECLINE_REASONS } from "@/features/penawaran/lib"
 
 export type OfferErrorCode =
   "tutor_unavailable" | "already_answered" | "no_match" | "already_sent"

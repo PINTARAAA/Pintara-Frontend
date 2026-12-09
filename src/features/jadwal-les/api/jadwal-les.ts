@@ -1,9 +1,8 @@
 import { queryOptions } from "@tanstack/react-query"
 import { addDays, getDay, startOfDay } from "date-fns"
 
-import { parseTime, WEEKDAYS } from "@/lib/data/jadwal"
 import { httpClient, isApiError, queryKeys } from "@/lib/api"
-import { formatDateLong, formatDateRange } from "@/lib/format"
+import { formatDateLong, formatDateRange, parseTime } from "@/lib/format"
 import type { ChangeRequestForReview } from "@/types/jadwal"
 import type {
   ChangeReview,
@@ -18,6 +17,7 @@ import type {
   StopRequestDetail,
   StopRequestStatus,
 } from "@/types/jadwal-les"
+import { WEEKDAYS } from "@/lib/constants"
 
 export const SESSION_MINUTES = 90
 export const BUFFER_MINUTES = 15

@@ -14,10 +14,10 @@ import {
   type FilterValues,
 } from "@/components"
 import { studentsQuery } from "@/features/data-master/api"
-import { STUDENT_SUBJECTS } from "@/lib/data/data-master"
 import { useMasterFilter } from "@/features/data-master/hooks"
 import type { StudentRow } from "@/types/data-master"
 import { cn } from "@/lib/styles"
+import { STUDENT_SUBJECTS } from "@/lib/constants"
 
 const shortTutor = (name: string) => name.split(" ").slice(0, 2).join(" ")
 
