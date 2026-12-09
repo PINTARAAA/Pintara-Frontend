@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { queryKeys as k } from "./query-keys"
+import { queryKeys as k } from "@/lib/api/query-keys"
 
 const month = new Date(2026, 10, 15)
 const filter = { query: "a" } as never

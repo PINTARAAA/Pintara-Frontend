@@ -10,10 +10,10 @@ import {
   vi,
 } from "vitest"
 
-import { renderRoute, stubBrowserApis } from "@/test/render-route"
+import { renderRoute, stubBrowserApis } from "@/test/utils/render-route"
 import type { TutorSession } from "@/types/presensi"
 
-import { IsiPresensi } from "./isi-presensi"
+import { IsiPresensi } from "@/features/presensi/screens/isi-presensi"
 
 const mocks = vi.hoisted(() => ({
   session: null as unknown as TutorSession,

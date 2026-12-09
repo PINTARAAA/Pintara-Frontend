@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { validateAttendanceSession } from "./attendance-schema"
+import { validateAttendanceSession } from "@/features/presensi/schemas/attendance-schema"
 
 const held = {
   held: "ya" as const,

@@ -11,10 +11,10 @@ import {
 } from "vitest"
 
 import { ApiError } from "@/lib/api"
-import { renderRoute, stubBrowserApis } from "@/test/render-route"
+import { renderRoute, stubBrowserApis } from "@/test/utils/render-route"
 import type { AttendanceRecord, TutorSession } from "@/types/presensi"
 
-import { AjukanKoreksi } from "./ajukan-koreksi"
+import { AjukanKoreksi } from "@/features/presensi/screens/ajukan-koreksi"
 
 const mocks = vi.hoisted(() => ({
   session: null as unknown as TutorSession,

@@ -2,7 +2,7 @@
 import type { RouteObject } from "react-router"
 import { describe, expect, it } from "vitest"
 
-import { router } from "./router"
+import { router } from "@/app/router"
 
 type RouteSnapshot = {
   path?: string

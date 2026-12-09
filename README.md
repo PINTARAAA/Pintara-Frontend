@@ -109,6 +109,7 @@ src/
 ├── hooks/        # hook bersama (useMediaQuery, state UI, …)
 ├── lib/          # http client, query client, format, konstanta, utilitas style
 ├── styles/       # tokens.css: Style Tokens PINTARA (warna, tipografi, spacing, mode gelap)
+├── test/         # semua test (vitest), struktur mengikuti src/
 └── types/
 ```
 
@@ -132,6 +133,25 @@ Screen hanya **memanggil** hook dan menyusun komponen, ditambah percabangan sede
 - mutation dengan alur `onSuccess`/`onError` (invalidasi, toast, navigasi)
 
 Buat hook per tanggung jawab (`useAttendanceForm`, `usePaymentStatus`), bukan satu hook per screen, dan jangan membungkus panggilan satu baris seperti `useQuery(billQuery(id))`.
+
+### Test
+
+Semua test berada di `src/test/` dengan struktur yang mengikuti `src/`, lalu dikelompokkan per kategori folder:
+
+```
+src/test/
+├── app/                          # router (snapshot pemetaan URL ke screen)
+├── lib/api/                      # query key
+├── features/<fitur>/
+│   ├── components/
+│   ├── hooks/
+│   ├── lib/
+│   ├── schemas/
+│   └── screens/                  # test perilaku screen (render + interaksi)
+└── utils/                        # helper test bersama, mis. renderRoute()
+```
+
+Impor kode yang diuji lewat alias `@/`, mis. `@/features/presensi/lib/correction`. Jalankan dengan `bun run test`. Sebelum memecah screen, tulis dulu test perilakunya di `screens/`, commit, lalu refactor sampai test itu lulus tanpa diubah.
 
 ## Peran dan menu
 

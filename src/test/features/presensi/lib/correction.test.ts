@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import type { AttendanceRecord } from "@/types/presensi"
 
-import { correctionChanges, correctionDefaults } from "./correction"
+import {
+  correctionChanges,
+  correctionDefaults,
+} from "@/features/presensi/lib/correction"
 
 const held: AttendanceRecord = {
   held: true,
