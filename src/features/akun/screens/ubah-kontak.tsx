@@ -219,4 +219,7 @@ function ContactForm({
   )
 }
 
-export { UbahKontak }
+const UbahKontakWali = () => <UbahKontak role="wali" />
+const UbahKontakTutor = () => <UbahKontak role="tutor" />
+
+export { UbahKontak, UbahKontakTutor, UbahKontakWali }

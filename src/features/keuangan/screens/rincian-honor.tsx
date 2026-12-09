@@ -515,4 +515,6 @@ function HonorConfirmationCard({
   )
 }
 
-export { RincianHonor }
+const RincianHonorTutor = () => <RincianHonor perspective="tutor" />
+
+export { RincianHonor, RincianHonorTutor }
