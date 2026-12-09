@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { presentTasks } from "@/features/dashboard/api/tasks"
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type { PengelolaDashboardData } from "@/types/dashboard"
 
 export async function getPengelolaDashboard(): Promise<PengelolaDashboardData> {
@@ -13,6 +13,6 @@ export async function getPengelolaDashboard(): Promise<PengelolaDashboardData> {
 
 export const pengelolaDashboardQuery = () =>
   queryOptions({
-    queryKey: ["dashboard", "pengelola"],
+    queryKey: queryKeys.dashboard.pengelola,
     queryFn: getPengelolaDashboard,
   })

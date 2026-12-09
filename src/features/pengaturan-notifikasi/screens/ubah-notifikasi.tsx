@@ -33,7 +33,7 @@ import {
   unknownVariables,
 } from "@/features/pengaturan-notifikasi/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import type {
   Channel,
   NotificationSetting,
@@ -123,7 +123,7 @@ function SettingForm({ setting }: { setting: NotificationSetting }) {
       saveNotificationSetting(setting.id, { enabled, channel, timing, template }),
     networkMode: "always",
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ["pengaturan-notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pengaturanNotifikasi.all })
       toast.success("Pengaturan tersimpan", {
         description: !saved.enabled
           ? `${saved.title} tidak akan dikirim sampai diaktifkan lagi.`

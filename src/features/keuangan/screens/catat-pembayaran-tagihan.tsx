@@ -31,7 +31,7 @@ import {
 import type { StudentBill } from "@/types/keuangan"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatRupiah } from "@/lib/format"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
@@ -183,7 +183,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     },
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.laporanKeuangan.all })
       const status = billStatus(updated)
       toast.success("Pembayaran tercatat", {
         description: `Tagihan ${bill.studentName} sekarang ${status === "lunas" ? "Lunas" : `Dibayar Sebagian, sisa ${formatRupiah(billRemaining(updated))}`}.`,

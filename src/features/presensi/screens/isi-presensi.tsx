@@ -41,7 +41,7 @@ import type { AttendanceInput, TutorSession } from "@/types/presensi"
 import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
 import { useGoBack } from "@/hooks"
 import { firstName, formatDateTime, formatTimeRange } from "@/lib/format"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 
 const NOTES_MAX = 500
 const GROUP = "gap-ns-m lg:border-t-0 lg:pt-0"
@@ -234,15 +234,15 @@ function AttendanceForm({
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorSessionQuery(session.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["presensi", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard", "tutor"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.list })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.tutor })
       window.scrollTo({ top: 0 })
       onSaved(updated)
     },
     onError: (error) => {
       const code = attendanceErrorCode(error)
       if (code === "already_filled") {
-        void queryClient.invalidateQueries({ queryKey: ["presensi"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
         toast.warning("Presensi sesi ini sudah diisi", {
           description: "Data terbaru sedang dimuat.",
         })

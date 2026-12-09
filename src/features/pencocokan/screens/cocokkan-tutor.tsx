@@ -46,7 +46,7 @@ import {
   formatShortAddress,
 } from "@/features/verifikasi/lib"
 import { useExpandable } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName, formatDateTime, toWhatsAppUrl } from "@/lib/format"
 
 const LES = "/pengelola/les"
@@ -144,10 +144,10 @@ function CandidatePicker({
       })),
     networkMode: "always",
     onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
-      void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       onSaved(result)
     },
     onError: (error) => {
@@ -155,7 +155,7 @@ function CandidatePicker({
         toast.error("Siswa sudah punya tutor", {
           description: "Pencocokan ini sudah disimpan sebelumnya.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
         navigate(PENCOCOKAN, { replace: true })
         return
       }

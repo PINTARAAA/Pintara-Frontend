@@ -35,7 +35,7 @@ import {
   submitScheduleChange,
 } from "@/features/jadwal/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import type { ChangeRequest, RoutineDetail } from "@/types/jadwal"
 import {
@@ -195,7 +195,7 @@ export function ChangeForm({
       submitChange(routine.id, values),
     networkMode: "always",
     onSuccess: (request) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
       window.scrollTo({ top: 0 })
       onSent(request)
     },
@@ -216,7 +216,7 @@ export function ChangeForm({
             },
           }),
         })
-        void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
         return
       }
       toast.error("Pengajuan gagal dikirim", {

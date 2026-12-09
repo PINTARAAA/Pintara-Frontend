@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { format } from "date-fns"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type { LessonRecap, RecapFilter } from "@/types/rekap-les"
 
 export async function getLessonRecap(filter: RecapFilter = {}): Promise<LessonRecap> {
@@ -17,11 +17,6 @@ export async function getLessonRecap(filter: RecapFilter = {}): Promise<LessonRe
 
 export const lessonRecapQuery = (filter: RecapFilter) =>
   queryOptions({
-    queryKey: [
-      "rekap-les",
-      filter.month ? format(filter.month, "yyyy-MM") : "now",
-      filter.tutorId ?? "",
-      filter.studentId ?? "",
-    ],
+    queryKey: queryKeys.rekapLes.list(filter),
     queryFn: () => getLessonRecap(filter),
   })

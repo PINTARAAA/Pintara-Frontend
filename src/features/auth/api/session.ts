@@ -1,11 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import {
-  clearAccessToken,
-  getAccessToken,
-  httpClient,
-  isApiError,
-} from "@/lib/api"
+import { clearAccessToken, getAccessToken, httpClient, isApiError, queryKeys } from "@/lib/api"
 import type { AuthUser, Role } from "@/types/auth"
 
 type MeResponse = {
@@ -44,7 +39,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
 export const sessionQuery = () =>
   queryOptions({
-    queryKey: ["auth", "me"],
+    queryKey: queryKeys.auth.me,
     queryFn: getCurrentUser,
     staleTime: Infinity,
     retry: false,

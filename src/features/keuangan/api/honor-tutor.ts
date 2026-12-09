@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   HonorConfirmInput,
   HonorDetail,
@@ -16,7 +16,7 @@ export async function getTutorHonors(): Promise<TutorHonorSummary[]> {
 
 export const tutorHonorsQuery = () =>
   queryOptions({
-    queryKey: ["honor", "tutor", "daftar"],
+    queryKey: queryKeys.honor.tutorList,
     queryFn: getTutorHonors,
   })
 
@@ -29,7 +29,7 @@ export async function getTutorHonor(monthParam: string): Promise<HonorDetail> {
 
 export const tutorHonorQuery = (monthParam: string) =>
   queryOptions({
-    queryKey: ["honor", "tutor", "rincian", monthParam],
+    queryKey: queryKeys.honor.tutorDetail(monthParam),
     queryFn: () => getTutorHonor(monthParam),
   })
 

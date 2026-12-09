@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { presentTasks } from "@/features/dashboard/api/tasks"
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type { WaliDashboardData } from "@/types/dashboard"
 
 export async function getWaliDashboard(
@@ -15,6 +15,6 @@ export async function getWaliDashboard(
 
 export const waliDashboardQuery = (studentId?: string) =>
   queryOptions({
-    queryKey: ["dashboard", "wali", studentId ?? "default"],
+    queryKey: queryKeys.dashboard.wali(studentId),
     queryFn: () => getWaliDashboard(studentId),
   })

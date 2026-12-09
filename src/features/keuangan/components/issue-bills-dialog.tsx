@@ -9,7 +9,7 @@ import {
   isAlreadyGeneratedError,
   issueBills,
 } from "@/features/keuangan/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import type { IssueBillsResult } from "@/types/keuangan"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
@@ -45,7 +45,7 @@ function IssueBillsDialog({
     networkMode: "always",
     onSuccess: (result) => {
       onOpenChange(false)
-      void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.laporanKeuangan.all })
       const skipped = skippedSummary(result)
       const openTariffs = countSkipped(result).tarif_belum_diisi > 0 && {
         action: {
@@ -71,7 +71,7 @@ function IssueBillsDialog({
     onError: (error) => {
       onOpenChange(false)
       if (isAlreadyGeneratedError(error)) {
-        void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.laporanKeuangan.all })
         toast.info("Tidak ada tagihan baru", {
           description: `Siswa yang sudah punya tagihan ${label} dilewati. Bila masih ada siswa yang belum tertagih, periksa tarif dan jadwalnya.`,
           action: {

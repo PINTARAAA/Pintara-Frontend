@@ -26,7 +26,7 @@ import {
   PERIODS,
   resendAllFailed,
 } from "@/features/riwayat-notifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import type {
   LogFilter,
   LogNotificationKind,
@@ -72,7 +72,7 @@ function RiwayatNotifikasi() {
     mutationFn: () => resendAllFailed(filter),
     networkMode: "always",
     onSuccess: ({ sent, stillFailed }) => {
-      void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.riwayatNotifikasi.all })
       if (sent.length === 0) {
         toast.error("Notifikasi masih gagal terkirim", {
           description: "Kontak penerima tidak valid. Perbarui kontaknya lalu kirim ulang.",

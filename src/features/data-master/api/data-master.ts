@@ -6,7 +6,7 @@ import {
   LEVELS,
 } from "@/lib/data/data-master"
 import { putAvatar, type AvatarUploadResult } from "@/features/akun/api/foto"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   AccountStatus,
   Level,
@@ -67,7 +67,7 @@ export async function getTutors(filter: MasterFilter = {}): Promise<TutorRow[]> 
 
 export const tutorsQuery = (filter: MasterFilter) =>
   queryOptions({
-    queryKey: ["data-master", "tutor", "daftar", filter],
+    queryKey: queryKeys.dataMaster.tutors(filter),
     queryFn: () => getTutors(filter),
   })
 
@@ -83,7 +83,7 @@ export async function getTutor(id: string): Promise<Tutor> {
 
 export const tutorQuery = (id: string) =>
   queryOptions({
-    queryKey: ["data-master", "tutor", "detail", id],
+    queryKey: queryKeys.dataMaster.tutor(id),
     queryFn: () => getTutor(id),
   })
 
@@ -155,7 +155,7 @@ export async function getStudents(
 
 export const studentsQuery = (filter: MasterFilter) =>
   queryOptions({
-    queryKey: ["data-master", "siswa", "daftar", filter],
+    queryKey: queryKeys.dataMaster.students(filter),
     queryFn: () => getStudents(filter),
   })
 
@@ -168,7 +168,7 @@ export async function getStudent(id: string): Promise<Student> {
 
 export const studentQuery = (id: string) =>
   queryOptions({
-    queryKey: ["data-master", "siswa", "detail", id],
+    queryKey: queryKeys.dataMaster.student(id),
     queryFn: () => getStudent(id),
   })
 

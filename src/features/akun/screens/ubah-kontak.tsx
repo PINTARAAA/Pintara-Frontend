@@ -23,7 +23,7 @@ import {
   waliAccountQuery,
 } from "@/features/akun/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { formatPhone, isValidPhone } from "@/lib/format"
 import type { AccountContactInput } from "@/types/akun"
 
@@ -98,7 +98,7 @@ function ContactForm({
     networkMode: "always",
     onSuccess: (account) => {
       queryClient.setQueryData(["akun", role], account)
-      void queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
       toast.success("Kontak diperbarui")
       goBack()
     },

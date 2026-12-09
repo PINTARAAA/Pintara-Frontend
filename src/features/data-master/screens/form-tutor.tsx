@@ -39,7 +39,7 @@ import {
 } from "@/features/data-master/schemas"
 import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatPhone, formatRupiah } from "@/lib/format"
 
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
@@ -113,7 +113,7 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
       saveTutor({ ...values, levels: values.levels as Level[] }, tutor?.id),
     networkMode: "always",
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ["data-master", "tutor"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dataMaster.tutorAll })
       if (tutor) toast.success("Profil tutor diperbarui")
       else showCredentialToast("Tutor ditambahkan", saved.credentialDelivery, navigate)
       if (tutor) goBack()

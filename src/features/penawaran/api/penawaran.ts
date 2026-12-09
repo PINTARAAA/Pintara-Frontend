@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import type {
   DeclineInput,
@@ -41,7 +41,7 @@ export async function getOffers(): Promise<OfferList> {
 }
 
 export const offersQuery = () =>
-  queryOptions({ queryKey: ["penawaran", "daftar"], queryFn: getOffers })
+  queryOptions({ queryKey: queryKeys.penawaran.list, queryFn: getOffers })
 
 export async function getOfferDraft(
   registrationId: string
@@ -54,7 +54,7 @@ export async function getOfferDraft(
 
 export const offerDraftQuery = (registrationId: string) =>
   queryOptions({
-    queryKey: ["penawaran", "draf", registrationId],
+    queryKey: queryKeys.penawaran.draft(registrationId),
     queryFn: () => getOfferDraft(registrationId),
     staleTime: 0,
   })
@@ -88,7 +88,7 @@ export async function getOffer(id: string): Promise<Offer> {
 
 export const offerQuery = (id: string) =>
   queryOptions({
-    queryKey: ["penawaran", "detail", id],
+    queryKey: queryKeys.penawaran.detail(id),
     queryFn: () => getOffer(id),
   })
 

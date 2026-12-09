@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   Channel,
   NotificationSetting,
@@ -44,7 +44,7 @@ export async function getNotificationSettings(): Promise<NotificationSetting[]> 
 
 export const notificationSettingsQuery = () =>
   queryOptions({
-    queryKey: ["pengaturan-notifikasi"],
+    queryKey: queryKeys.pengaturanNotifikasi.list,
     queryFn: getNotificationSettings,
   })
 
@@ -60,7 +60,7 @@ export async function getNotificationSetting(id: string): Promise<NotificationSe
 
 export const notificationSettingQuery = (id: string) =>
   queryOptions({
-    queryKey: ["pengaturan-notifikasi", id],
+    queryKey: queryKeys.pengaturanNotifikasi.detail(id),
     queryFn: () => getNotificationSetting(id),
   })
 

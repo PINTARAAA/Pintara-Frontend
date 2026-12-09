@@ -33,7 +33,7 @@ import {
 } from "@/features/penawaran/components"
 import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import type { Offer } from "@/types/penawaran"
 
@@ -55,9 +55,9 @@ function DetailPenawaranTutor() {
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorOfferQuery(offerId).queryKey, updated)
       void queryClient.invalidateQueries({
-        queryKey: ["penawaran", "tutor", "daftar"],
+        queryKey: queryKeys.penawaran.tutorList,
       })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       setAccepted(updated)
     },
     onError: (error) => {

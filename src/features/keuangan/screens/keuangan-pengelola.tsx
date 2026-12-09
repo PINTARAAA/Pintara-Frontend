@@ -49,7 +49,7 @@ import {
 } from "@/features/keuangan/components"
 
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
 const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
@@ -232,7 +232,7 @@ function useCalculateHonor() {
     mutationFn: (month: Date) => calculateHonor(month),
     networkMode: "always",
     onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ["honor"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.honor.all })
       toast.success("Rekap honor dihitung", {
         description: `${result.tutors} tutor · total ${formatRupiah(result.total)}.`,
       })

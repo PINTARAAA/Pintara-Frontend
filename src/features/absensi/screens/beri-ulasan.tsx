@@ -26,7 +26,7 @@ import {
 import type { AttendanceSession } from "@/types/absensi"
 import { formatSessionTitle, RATING_LABELS } from "@/features/absensi/lib"
 import { InitialsAvatar } from "@/features/dashboard/components"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 
 const COMMENT_MAX = 500
 
@@ -89,7 +89,7 @@ function ReviewForm({ session }: { session: AttendanceSession }) {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(sessionQuery(session.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.list })
       toast.success("Ulasan terkirim", {
         description: "Terima kasih atas masukan Anda.",
       })
@@ -100,7 +100,7 @@ function ReviewForm({ session }: { session: AttendanceSession }) {
         toast.error("Ulasan tidak bisa dikirim", {
           description: `${getErrorMessage(error).replace(/\.?$/, ".")} Status terbaru ditampilkan.`,
         })
-        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.all })
         navigate(`/wali/absensi/${session.id}`, { replace: true })
         return
       }

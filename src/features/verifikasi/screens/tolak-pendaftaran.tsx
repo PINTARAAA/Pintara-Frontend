@@ -26,7 +26,7 @@ import {
   rejectRegistration,
 } from "@/features/verifikasi/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration, RejectReason } from "@/types/verifikasi"
 import { rejectionTemplate } from "@/features/verifikasi/lib"
@@ -142,9 +142,9 @@ function RejectFormScreen({
         updated
       )
       void queryClient.invalidateQueries({
-        queryKey: ["verifikasi", "daftar"],
+        queryKey: queryKeys.verifikasi.listAll,
       })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       toast.success("Pendaftaran ditolak", {
         description: `Pesan penolakan terkirim ke ${updated.parent.name}.`,
       })
@@ -155,7 +155,7 @@ function RejectFormScreen({
         toast.error("Pendaftaran sudah diproses", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
         navigate(detailPath, { replace: true })
         return
       }

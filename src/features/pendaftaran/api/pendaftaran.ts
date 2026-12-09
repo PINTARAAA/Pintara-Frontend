@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import type { PendaftaranInput } from "@/features/pendaftaran/schemas"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   PendaftaranDefaults,
   PendaftaranResult,
@@ -28,7 +28,7 @@ export async function getPendaftaranDefaults(): Promise<PendaftaranDefaults> {
 
 export const pendaftaranDefaultsQuery = () =>
   queryOptions({
-    queryKey: ["pendaftaran", "defaults"],
+    queryKey: queryKeys.pendaftaran.defaults,
     queryFn: getPendaftaranDefaults,
     staleTime: Infinity,
   })
@@ -59,7 +59,7 @@ export async function getRegistrationStatus(
 
 export const registrationStatusQuery = (id?: string) =>
   queryOptions({
-    queryKey: ["pendaftaran", "status", id ?? "terbaru"],
+    queryKey: queryKeys.pendaftaran.status(id),
     queryFn: () => getRegistrationStatus(id),
   })
 
@@ -73,7 +73,7 @@ export async function getOngoingRegistrations(): Promise<Registration[]> {
 
 export const ongoingRegistrationsQuery = () =>
   queryOptions({
-    queryKey: ["pendaftaran", "status", "berjalan"],
+    queryKey: queryKeys.pendaftaran.ongoing,
     queryFn: getOngoingRegistrations,
   })
 
@@ -87,7 +87,7 @@ export async function getRejectedRegistrations(): Promise<Registration[]> {
 
 export const rejectedRegistrationsQuery = () =>
   queryOptions({
-    queryKey: ["pendaftaran", "status", "ditolak"],
+    queryKey: queryKeys.pendaftaran.rejected,
     queryFn: getRejectedRegistrations,
   })
 

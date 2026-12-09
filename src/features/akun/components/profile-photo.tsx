@@ -19,7 +19,7 @@ import {
   type AvatarUploadResult,
 } from "@/features/akun/api/foto"
 import { InitialsAvatar } from "@/features/dashboard/components"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
 function ProfilePhotoButton({
@@ -201,9 +201,9 @@ function OwnProfilePhoto({
       upload={uploadAvatar}
       remove={deleteAvatar}
       onChanged={() => {
-        void queryClient.invalidateQueries({ queryKey: ["akun"] })
-        void queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
-        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.akun.all })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       }}
       className={className}
     />

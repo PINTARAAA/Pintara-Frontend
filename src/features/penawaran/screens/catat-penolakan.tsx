@@ -30,7 +30,7 @@ import { useGoBack } from "@/hooks"
 import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import type { DeclineReason, Offer } from "@/types/penawaran"
 import { ResultOfferCard } from "@/features/penawaran/components"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
@@ -128,10 +128,10 @@ function DeclineFormScreen({
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(offerQuery(offer.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["penawaran", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
-      void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.list })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       onSaved(updated)
     },
     onError: (error) => {
@@ -139,7 +139,7 @@ function DeclineFormScreen({
         toast.error("Jawaban tutor sudah dicatat", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
         navigate(`${LES}/penawaran/${offer.id}`, { replace: true })
         return
       }

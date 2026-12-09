@@ -18,7 +18,7 @@ import {
 import type { AttendanceSession } from "@/types/absensi"
 import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
 import { formatSessionTitle } from "@/features/absensi/lib"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 function DetailSesi() {
@@ -33,8 +33,8 @@ function DetailSesi() {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(sessionQuery(sessionId).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.list })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       navigate(`/wali/absensi/${sessionId}/ulasan`, { replace: true })
     },
     onError: (error) => {
@@ -42,8 +42,8 @@ function DetailSesi() {
         toast.error("Presensi sudah diproses", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
-        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.all })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
         return
       }
       toast.error("Kehadiran gagal disetujui", {

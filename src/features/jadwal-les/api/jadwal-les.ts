@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { addDays, getDay, startOfDay } from "date-fns"
 
 import { parseTime, WEEKDAYS } from "@/lib/data/jadwal"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import { formatDateLong, formatDateRange } from "@/lib/format"
 import type { ChangeRequestForReview } from "@/types/jadwal"
 import type {
@@ -53,7 +53,7 @@ export async function getScheduleBoard(): Promise<ScheduleBoard> {
 }
 
 export const scheduleBoardQuery = () =>
-  queryOptions({ queryKey: ["jadwal-les", "papan"], queryFn: getScheduleBoard })
+  queryOptions({ queryKey: queryKeys.jadwalLes.board, queryFn: getScheduleBoard })
 
 export async function getScheduleDraft(
   offerId: string
@@ -66,7 +66,7 @@ export async function getScheduleDraft(
 
 export const scheduleDraftQuery = (offerId: string) =>
   queryOptions({
-    queryKey: ["jadwal-les", "draf", offerId],
+    queryKey: queryKeys.jadwalLes.draft(offerId),
     queryFn: () => getScheduleDraft(offerId),
   })
 
@@ -79,7 +79,7 @@ export async function getPairDraft(pairId: string): Promise<ScheduleDraft> {
 
 export const pairDraftQuery = (pairId: string) =>
   queryOptions({
-    queryKey: ["jadwal-les", "pasangan", pairId],
+    queryKey: queryKeys.jadwalLes.pair(pairId),
     queryFn: () => getPairDraft(pairId),
   })
 
@@ -121,7 +121,7 @@ export async function getChangeReview(
 
 export const changeReviewQuery = (requestId: string) =>
   queryOptions({
-    queryKey: ["jadwal-les", "pengajuan", requestId],
+    queryKey: queryKeys.jadwalLes.changeReview(requestId),
     queryFn: () => getChangeReview(requestId),
   })
 
@@ -148,7 +148,7 @@ export async function getStopRequests(
 
 export const stopRequestsQuery = (status?: StopRequestStatus) =>
   queryOptions({
-    queryKey: ["jadwal-les", "berhenti", status ?? "semua"],
+    queryKey: queryKeys.jadwalLes.stopRequests(status),
     queryFn: () => getStopRequests(status),
   })
 
@@ -161,7 +161,7 @@ export async function getStopRequest(id: string): Promise<StopRequestDetail> {
 
 export const stopRequestQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal-les", "berhenti", "detail", id],
+    queryKey: queryKeys.jadwalLes.stopRequest(id),
     queryFn: () => getStopRequest(id),
   })
 

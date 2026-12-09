@@ -19,7 +19,7 @@ import {
   submitPendaftaran,
 } from "@/features/pendaftaran/api"
 import { useGoBack } from "@/hooks"
-import { applyFieldErrors, getErrorMessage, isApiError } from "@/lib/api"
+import { applyFieldErrors, getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import type { PendaftaranResult } from "@/types/pendaftaran"
 import {
   PendaftaranBerhasil,
@@ -87,7 +87,7 @@ function PendaftaranSiswa() {
     networkMode: "always",
     onSuccess: (data) => {
       void queryClient.invalidateQueries({
-        queryKey: ["pendaftaran", "status"],
+        queryKey: queryKeys.pendaftaran.statusAll,
       })
       setResult(data)
       window.scrollTo({ top: 0 })

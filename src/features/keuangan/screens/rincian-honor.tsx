@@ -31,7 +31,7 @@ import {
   isHonorNotFoundError,
   tutorHonorQuery,
 } from "@/features/keuangan/api"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
 import {
@@ -342,7 +342,7 @@ function HonorConfirmationCard({
     networkMode: "always",
     onSuccess: (updated, received) => {
       queryClient.setQueryData(tutorHonorQuery(monthParam).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["honor", "tutor", "daftar"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.honor.tutorList })
       setReporting(false)
       setNote("")
       toast.success(received ? "Honor dikonfirmasi diterima" : "Laporan selisih terkirim", {

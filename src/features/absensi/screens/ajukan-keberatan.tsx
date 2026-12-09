@@ -25,7 +25,7 @@ import { NotesCard } from "@/features/absensi/components"
 import type { AttendanceSession } from "@/types/absensi"
 import { formatSessionTitle } from "@/features/absensi/lib"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 const REASON_MAX = 500
@@ -99,8 +99,8 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(sessionQuery(session.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.list })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       toast.success("Keberatan terkirim", {
         description: "Pengelola LBB akan meninjau dan mengabari Anda.",
       })
@@ -111,8 +111,8 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
         toast.error("Presensi sudah diproses", {
           description: "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
-        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.all })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
         navigate(`/wali/absensi/${session.id}`, { replace: true })
         return
       }

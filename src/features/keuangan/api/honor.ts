@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { format, startOfMonth } from "date-fns"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import { parseMonth } from "@/lib/format"
 import type {
   HonorDetail,
@@ -26,7 +26,7 @@ export async function getHonorRecap(month?: Date): Promise<HonorRecap> {
 
 export const honorRecapQuery = (month?: Date) =>
   queryOptions({
-    queryKey: ["honor", "rekap", month ? monthKey(month) : "now"],
+    queryKey: queryKeys.honor.recap(month),
     queryFn: () => getHonorRecap(month),
   })
 
@@ -72,7 +72,7 @@ export async function getHonorDetail(
 
 export const honorDetailQuery = (monthParam: string, tutorId: string) =>
   queryOptions({
-    queryKey: ["honor", "rincian", monthParam, tutorId],
+    queryKey: queryKeys.honor.detail(monthParam, tutorId),
     queryFn: () => getHonorDetail(monthParam, tutorId),
   })
 

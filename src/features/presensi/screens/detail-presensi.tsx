@@ -39,7 +39,7 @@ import {
   sessionTitle,
 } from "@/features/presensi/lib"
 import { formatTimeRange } from "@/lib/format"
-import { getErrorMessage, resolveFileUrl } from "@/lib/api"
+import { getErrorMessage, queryKeys, resolveFileUrl } from "@/lib/api"
 import { LBB_CONTACT } from "@/lib/constants"
 
 const LBB_WHATSAPP = LBB_CONTACT.whatsapp
@@ -379,7 +379,7 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorSessionQuery(sessionId).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["presensi", "status"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.statusAll })
       toast.success("Klarifikasi terkirim", {
         description: "Pengelola LBB akan mempertimbangkannya saat meninjau keberatan.",
       })
@@ -387,7 +387,7 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
     onError: (err) => {
       const conflict = presensiConflictMessage(err)
       if (conflict) {
-        void queryClient.invalidateQueries({ queryKey: ["presensi", "sesi", sessionId] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.session(sessionId) })
         toast.warning("Klarifikasi tidak bisa dikirim", { description: conflict })
         return
       }

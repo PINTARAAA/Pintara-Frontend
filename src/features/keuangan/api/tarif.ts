@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { monthKey } from "@/features/keuangan/api/honor"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   IssueBillsResult,
   IssueSkipReason,
@@ -15,7 +15,7 @@ export async function getTariffs(): Promise<Tariff[]> {
 
 export const tariffsQuery = () =>
   queryOptions({
-    queryKey: ["laporan-keuangan", "tarif"],
+    queryKey: queryKeys.laporanKeuangan.tariffs,
     queryFn: getTariffs,
   })
 

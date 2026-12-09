@@ -32,7 +32,7 @@ import {
 import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import type { AccountDetail, AccountRole } from "@/types/manajemen-akun"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import {
@@ -123,7 +123,7 @@ function AkunForm({ account }: { account?: AccountDetail }) {
     mutationFn: (values: AkunFormInput) => saveAccount(values, account?.id),
     networkMode: "always",
     onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
       if (account) toast.success("Data akun diperbarui")
       else showCredentialToast("Akun dibuat", saved.credentialDelivery, navigate)
       if (account) goBack()

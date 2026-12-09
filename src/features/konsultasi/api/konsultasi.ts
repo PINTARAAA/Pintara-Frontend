@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   Consultation,
   ConsultationAccountResult,
@@ -15,7 +15,7 @@ export async function getConsultations(): Promise<Consultation[]> {
 
 export const consultationsQuery = () =>
   queryOptions({
-    queryKey: ["konsultasi", "daftar"],
+    queryKey: queryKeys.konsultasi.list,
     queryFn: getConsultations,
   })
 

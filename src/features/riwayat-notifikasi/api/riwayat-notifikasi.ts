@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   LogFilter,
   LogList,
@@ -55,7 +55,7 @@ export async function getNotificationLogs(filter: LogFilter): Promise<LogList> {
 
 export const notificationLogsQuery = (filter: LogFilter) =>
   queryOptions({
-    queryKey: ["riwayat-notifikasi", "daftar", filter],
+    queryKey: queryKeys.riwayatNotifikasi.list(filter),
     queryFn: () => getNotificationLogs(filter),
   })
 
@@ -71,7 +71,7 @@ export async function getNotificationLog(id: string): Promise<NotificationLog> {
 
 export const notificationLogQuery = (id: string) =>
   queryOptions({
-    queryKey: ["riwayat-notifikasi", "detail", id],
+    queryKey: queryKeys.riwayatNotifikasi.detail(id),
     queryFn: () => getNotificationLog(id),
   })
 

@@ -3,7 +3,7 @@ import { format } from "date-fns"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
 import { OPEN_STATUSES } from "@/lib/data/jadwal"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   ChangeConfirmationInput,
   ChangeRequest,
@@ -27,7 +27,7 @@ export async function getWaliSchedule(
 
 export const waliScheduleQuery = (studentId?: string) =>
   queryOptions({
-    queryKey: ["jadwal", "wali", studentId ?? "default"],
+    queryKey: queryKeys.jadwal.wali(studentId),
     queryFn: () => getWaliSchedule(studentId),
   })
 
@@ -43,7 +43,7 @@ export async function getRoutine(id: string): Promise<RoutineDetail> {
 
 export const routineQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "rutin", id],
+    queryKey: queryKeys.jadwal.routine(id),
     queryFn: () => getRoutine(id),
   })
 
@@ -56,7 +56,7 @@ export async function getChangeRequest(id: string): Promise<ChangeRequest> {
 
 export const changeRequestQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "pengajuan", id],
+    queryKey: queryKeys.jadwal.changeRequest(id),
     queryFn: () => getChangeRequest(id),
   })
 
@@ -128,7 +128,7 @@ export async function getStopRequests(
 
 export const stopRequestsQuery = (studentId: string) =>
   queryOptions({
-    queryKey: ["jadwal", "berhenti", "siswa", studentId],
+    queryKey: queryKeys.jadwal.stopRequests(studentId),
     queryFn: () => getStopRequests(studentId),
     enabled: !!studentId,
   })
@@ -142,7 +142,7 @@ export async function getStopRequest(id: string): Promise<WaliStopRequest> {
 
 export const stopRequestQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "berhenti", id],
+    queryKey: queryKeys.jadwal.stopRequest(id),
     queryFn: () => getStopRequest(id),
   })
 

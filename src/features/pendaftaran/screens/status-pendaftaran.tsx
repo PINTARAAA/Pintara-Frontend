@@ -32,7 +32,7 @@ import {
   isRegistrationNotFoundError,
   registrationStatusQuery,
 } from "@/features/pendaftaran/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import type {
   RegistrationLbbContact,
   Registration,
@@ -185,7 +185,7 @@ function ProposalCard({
     networkMode: "always",
     onSuccess: (result, accept) => {
       queryClient.setQueryData(registrationStatusQuery(queryId).queryKey, result)
-      void queryClient.invalidateQueries({ queryKey: ["pendaftaran"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pendaftaran.all })
       setDeclining(false)
       toast.success(accept ? "Usulan jadwal diterima" : "Usulan jadwal ditolak", {
         description: accept
@@ -195,7 +195,7 @@ function ProposalCard({
     },
     onError: (error) => {
       if (isProposalAnsweredError(error)) {
-        void queryClient.invalidateQueries({ queryKey: ["pendaftaran", "status"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.pendaftaran.statusAll })
         toast.warning("Usulan sudah dijawab", {
           description: "Status terbaru sedang dimuat.",
         })

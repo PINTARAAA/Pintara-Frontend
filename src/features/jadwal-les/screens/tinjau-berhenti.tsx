@@ -28,7 +28,7 @@ import {
 } from "@/features/jadwal-les/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { isAlreadyProcessedError } from "@/features/verifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import { formatDateLong, formatDateTime } from "@/lib/format"
 import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
@@ -156,8 +156,8 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
       decideStopRequest(request.id, { decision, note }),
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
       toast.success(
         updated.status === "disetujui" ? "Pengajuan disetujui" : "Pengajuan ditolak",
         {
@@ -170,7 +170,7 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
       navigate(PENGAJUAN, { replace: true })
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les", "berhenti"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.stopRequestAll })
       if (isAlreadyProcessedError(error)) {
         toast.error("Pengajuan sudah diputuskan", {
           description: "Status terbaru ditampilkan.",

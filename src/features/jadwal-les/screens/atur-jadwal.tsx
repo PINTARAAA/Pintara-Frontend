@@ -54,7 +54,7 @@ import type {
   ScheduleSession,
 } from "@/types/jadwal-les"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
@@ -176,8 +176,8 @@ function ScheduleForm({
       }),
     networkMode: "always",
     onSuccess: (pair) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       onSaved(pair)
     },
     onError: (error) => {

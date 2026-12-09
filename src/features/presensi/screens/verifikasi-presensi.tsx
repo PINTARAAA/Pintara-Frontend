@@ -38,7 +38,7 @@ import {
   tutorShortName,
 } from "@/features/presensi/api"
 import type { FinalOverview } from "@/types/presensi"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName, formatWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
@@ -90,9 +90,9 @@ function VerifikasiPresensi() {
     mutationFn: () => finalizeAttendance(data?.month ?? new Date()),
     networkMode: "always",
     onSuccess: (count) => {
-      void queryClient.invalidateQueries({ queryKey: ["presensi"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       toast.success(`${count} presensi terverifikasi final`, {
         description: `Rekap honor ${monthName(data?.month ?? new Date())} siap dihitung.`,
       })

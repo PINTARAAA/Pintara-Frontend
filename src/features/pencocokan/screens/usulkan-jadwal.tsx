@@ -23,7 +23,7 @@ import {
   proposeSchedule,
 } from "@/features/pencocokan/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { DAYS } from "@/lib/data/data-master"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
@@ -91,7 +91,7 @@ function ProposalForm({
     mutationFn: () => proposeSchedule(r.id, { days, startTime, note }),
     networkMode: "always",
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
       toast.success("Usulan jadwal terkirim", {
         description: `${r.parent.salutation} ${r.parent.name} mendapat notifikasi untuk menerima atau menolak.`,
       })
@@ -100,7 +100,7 @@ function ProposalForm({
     onError: (error) => {
       const conflict = proposalConflictMessage(error)
       if (conflict) {
-        void queryClient.invalidateQueries({ queryKey: ["pencocokan", "kandidat", r.id] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.candidates(r.id) })
         toast.warning("Usulan tidak bisa dikirim", { description: conflict })
         return
       }

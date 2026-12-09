@@ -28,7 +28,7 @@ import {
 import { FormGroup, SummaryRow } from "@/features/pendaftaran/components"
 import { useGoBack } from "@/hooks"
 import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { formatDateLong } from "@/lib/format"
 import type { RoutineDetail } from "@/types/jadwal"
 import type { StopRequestType } from "@/types/jadwal-les"
@@ -120,7 +120,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
       }),
     networkMode: "always",
     onSuccess: (request) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
       toast.success(
         request.type === "berhenti"
           ? "Pengajuan berhenti terkirim"
@@ -142,7 +142,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         return
       }
       if (isRoutineInactiveError(error)) {
-        void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
         toast.warning("Jadwal sudah tidak aktif", {
           description: "Les ini sudah selesai, jadi tidak perlu diajukan lagi.",
         })

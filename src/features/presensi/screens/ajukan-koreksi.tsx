@@ -27,7 +27,7 @@ import {
 } from "@/features/presensi/api"
 import { formatLongDate, sessionTitle } from "@/features/presensi/lib"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 import type {
   AttendanceRecord,
@@ -151,7 +151,7 @@ function CorrectionForm({
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorSessionQuery(session.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["presensi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
       toast.success("Pengajuan koreksi terkirim", {
         description: "Pengelola LBB akan meninjau dan memberi kabar lewat notifikasi.",
       })
@@ -160,7 +160,7 @@ function CorrectionForm({
     onError: (error) => {
       const conflict = presensiConflictMessage(error)
       if (conflict) {
-        void queryClient.invalidateQueries({ queryKey: ["presensi", "sesi", session.id] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.session(session.id) })
         toast.warning("Koreksi tidak bisa diajukan", { description: conflict })
         return
       }

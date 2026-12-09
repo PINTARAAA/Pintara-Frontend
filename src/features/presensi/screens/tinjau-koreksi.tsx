@@ -28,7 +28,7 @@ import {
 } from "@/features/presensi/api"
 import { describeCurrent, formatLongDate } from "@/features/presensi/lib"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import type {
   AttendanceCorrection,
   CorrectionDecision,
@@ -183,7 +183,7 @@ function DecisionActions({ correction }: { correction: AttendanceCorrection }) {
       decideCorrection(correction.id, { decision, note }),
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["presensi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
       toast.success(
         updated.status === "disetujui" ? "Koreksi disetujui" : "Koreksi ditolak",
         {
@@ -197,7 +197,7 @@ function DecisionActions({ correction }: { correction: AttendanceCorrection }) {
     },
     onError: (error) => {
       const conflict = presensiConflictMessage(error)
-      void queryClient.invalidateQueries({ queryKey: ["presensi", "koreksi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.correctionAll })
       toast.error("Keputusan gagal disimpan", {
         description: conflict ?? getErrorMessage(error),
       })

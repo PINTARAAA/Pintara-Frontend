@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   ChangeConfirmationInput,
   ChangeRequest,
@@ -18,7 +18,7 @@ export async function getTutorSchedule(week = 0): Promise<TutorSchedule> {
 
 export const tutorScheduleQuery = (week = 0) =>
   queryOptions({
-    queryKey: ["jadwal", "tutor", week],
+    queryKey: queryKeys.jadwal.tutor(week),
     queryFn: () => getTutorSchedule(week),
   })
 
@@ -33,7 +33,7 @@ export async function getTutorScheduleSession(
 
 export const tutorScheduleSessionQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "tutor", "sesi", id],
+    queryKey: queryKeys.jadwal.tutorSession(id),
     queryFn: () => getTutorScheduleSession(id),
   })
 
@@ -66,7 +66,7 @@ export async function getTutorChangeRequest(id: string): Promise<ChangeRequest> 
 
 export const tutorChangeRequestQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "tutor", "pengajuan", id],
+    queryKey: queryKeys.jadwal.tutorChangeRequest(id),
     queryFn: () => getTutorChangeRequest(id),
   })
 

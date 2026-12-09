@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type {
   NotificationList,
   TutorNotificationKind,
@@ -17,7 +17,7 @@ export async function getTutorNotifications(): Promise<
 
 export const tutorNotificationsQuery = () =>
   queryOptions({
-    queryKey: ["notifikasi", "tutor"],
+    queryKey: queryKeys.notifikasi.tutor,
     queryFn: getTutorNotifications,
     staleTime: 0,
   })

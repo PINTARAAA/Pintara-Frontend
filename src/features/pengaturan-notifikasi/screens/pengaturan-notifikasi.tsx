@@ -8,7 +8,7 @@ import {
   notificationSettingsQuery,
   saveNotificationSetting,
 } from "@/features/pengaturan-notifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { cn } from "@/lib/styles"
 import type { NotificationSetting } from "@/types/pengaturan-notifikasi"
 
@@ -100,7 +100,7 @@ function SettingRow({ setting: s }: { setting: NotificationSetting }) {
         description: getErrorMessage(error),
       })
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["pengaturan-notifikasi"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.pengaturanNotifikasi.all }),
   })
 
   return (

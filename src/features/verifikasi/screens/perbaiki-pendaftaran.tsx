@@ -30,7 +30,7 @@ import {
   type RegistrationEditInput,
 } from "@/features/verifikasi/schemas"
 import { useGoBack } from "@/hooks"
-import { applyFieldErrors, getErrorMessage, isApiError } from "@/lib/api"
+import { applyFieldErrors, getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
@@ -130,7 +130,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(detailKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["verifikasi", "daftar"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.listAll })
       toast.success("Data pendaftaran diperbarui")
       toDetail()
     },
@@ -139,7 +139,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
         toast.error("Pendaftaran sudah diproses", {
           description: "Data tidak bisa diubah lagi. Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
         toDetail()
         return
       }

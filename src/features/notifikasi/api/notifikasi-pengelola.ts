@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type {
   NotificationList,
   PengelolaNotificationKind,
@@ -17,7 +17,7 @@ export async function getPengelolaNotifications(): Promise<
 
 export const pengelolaNotificationsQuery = () =>
   queryOptions({
-    queryKey: ["notifikasi", "pengelola"],
+    queryKey: queryKeys.notifikasi.pengelola,
     queryFn: getPengelolaNotifications,
     staleTime: 0,
   })

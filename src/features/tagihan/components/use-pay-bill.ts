@@ -9,7 +9,7 @@ import {
   paymentResultQuery,
   pendingPaymentOf,
 } from "@/features/tagihan/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 
 function usePayBill(billId: string) {
   const queryClient = useQueryClient()
@@ -28,8 +28,8 @@ function usePayBill(billId: string) {
         paymentResultQuery(result.payment.id).queryKey,
         result
       )
-      void queryClient.invalidateQueries({ queryKey: ["tagihan"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tagihan.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
     },
     onError: (error) => {
       void queryClient.invalidateQueries({ queryKey: billQuery(billId).queryKey })
@@ -47,7 +47,7 @@ function usePayBill(billId: string) {
         return
       }
       if (isPaymentConflictError(error)) {
-        void queryClient.invalidateQueries({ queryKey: ["tagihan"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.tagihan.all })
         toast.error("Pembayaran sedang diproses", {
           description:
             "Ada pembayaran lain untuk tagihan ini yang sedang diproses. Tunggu sebentar, lalu coba lagi. Tidak ada dana yang ditarik.",

@@ -24,7 +24,7 @@ import {
 import type { OfferDraft } from "@/types/penawaran"
 import { OfferSummaryCard } from "@/features/penawaran/components"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
@@ -94,8 +94,8 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
     networkMode: "always",
     onSuccess: (offer) => {
       queryClient.setQueryData(offerQuery(offer.id).queryKey, offer)
-      void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       toast.success("Penawaran terkirim", {
         description: `Notifikasi terkirim ke ${offer.tutor.shortName}.`,
       })
@@ -116,21 +116,21 @@ function OfferForm({ draft }: { draft: OfferDraft }) {
     mutationFn: () => chooseAnotherTutor(draft.registrationId),
     networkMode: "always",
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
-      void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
-      void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       navigate(`${LES}/pencocokan/${draft.registrationId}`, { replace: true })
     },
     onError: (error) => {
       const sentOfferId = alreadySentOfferId(error)
       if (sentOfferId) {
-        void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
         navigate(`${LES}/penawaran/${sentOfferId}`, { replace: true })
         return
       }
       if (offerErrorCode(error) === "no_match") {
-        void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
         navigate(`${LES}/pencocokan/${draft.registrationId}`, {
           replace: true,
         })

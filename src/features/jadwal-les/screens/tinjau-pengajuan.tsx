@@ -31,7 +31,7 @@ import {
   isAlreadyProcessedError,
   isNotFoundError,
 } from "@/features/verifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
@@ -130,9 +130,9 @@ function ReviewForm({ review }: { review: ChangeReview }) {
       reviewChangeRequest(request.id, approved),
     networkMode: "always",
     onSuccess: (_, approved) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
       toast.success(
         approved
           ? `Diteruskan ke ${counterpartRole} untuk konfirmasi`
@@ -151,14 +151,14 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           description:
             "Ada jadwal lain yang baru tersimpan. Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
         return
       }
       if (isAlreadyProcessedError(error)) {
         toast.error("Pengajuan sudah diputuskan", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
         navigate(PENGAJUAN, { replace: true })
         return
       }

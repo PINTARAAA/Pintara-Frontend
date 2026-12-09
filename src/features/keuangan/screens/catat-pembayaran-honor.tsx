@@ -38,7 +38,7 @@ import type { HonorDetail, HonorPaymentMethod } from "@/types/keuangan"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatRupiah, formatDate } from "@/lib/format"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
@@ -164,8 +164,8 @@ function PaymentForm({
     },
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["honor"] })
-      void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.honor.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.laporanKeuangan.all })
       onSaved(updated)
     },
     onError: (error) => {

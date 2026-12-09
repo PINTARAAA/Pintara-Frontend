@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { clearAccessToken, httpClient, isApiError } from "@/lib/api"
+import { clearAccessToken, httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   AccountContactInput,
   PengelolaMenu,
@@ -17,7 +17,7 @@ export async function getWaliAccount(): Promise<WaliAccount> {
 
 export const waliAccountQuery = () =>
   queryOptions({
-    queryKey: ["akun", "wali"],
+    queryKey: queryKeys.akun.wali,
     queryFn: getWaliAccount,
     staleTime: 5 * 60_000,
   })
@@ -29,7 +29,7 @@ export async function getTutorAccount(): Promise<TutorAccount> {
 
 export const tutorAccountQuery = () =>
   queryOptions({
-    queryKey: ["akun", "tutor"],
+    queryKey: queryKeys.akun.tutor,
     queryFn: getTutorAccount,
     staleTime: 5 * 60_000,
   })
@@ -88,7 +88,7 @@ export async function getPengelolaMenu(): Promise<PengelolaMenu> {
 
 export const pengelolaMenuQuery = () =>
   queryOptions({
-    queryKey: ["akun", "pengelola"],
+    queryKey: queryKeys.akun.pengelola,
     queryFn: getPengelolaMenu,
   })
 

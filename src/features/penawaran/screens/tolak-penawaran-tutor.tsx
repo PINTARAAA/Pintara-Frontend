@@ -30,7 +30,7 @@ import { ResultOfferCard } from "@/features/penawaran/components"
 import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { DECLINE_REASONS } from "@/lib/data/penawaran"
 import { firstName } from "@/lib/format"
 import type { DeclineReason, Offer } from "@/types/penawaran"
@@ -129,9 +129,9 @@ function DeclineFormScreen({
     onSuccess: (updated) => {
       queryClient.setQueryData(tutorOfferQuery(offer.id).queryKey, updated)
       void queryClient.invalidateQueries({
-        queryKey: ["penawaran", "tutor", "daftar"],
+        queryKey: queryKeys.penawaran.tutorList,
       })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       onSent(updated)
     },
     onError: (error) => {
@@ -139,7 +139,7 @@ function DeclineFormScreen({
         toast.error("Penawaran sudah dijawab", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["penawaran", "tutor"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.tutorAll })
         navigate(`${PENAWARAN_TUTOR}/${offer.id}`, { replace: true })
         return
       }

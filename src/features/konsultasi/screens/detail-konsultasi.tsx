@@ -35,7 +35,7 @@ import {
   updateConsultation,
 } from "@/features/konsultasi/api"
 import { showCredentialToast } from "@/features/manajemen-akun/lib"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatDateTime, formatPhone, toWhatsAppUrl } from "@/lib/format"
 import type { Consultation, ConsultationStatus } from "@/types/konsultasi"
 
@@ -88,7 +88,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
   const [createOpen, setCreateOpen] = React.useState(false)
   const [closeOpen, setCloseOpen] = React.useState(false)
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: ["konsultasi"] })
+    queryClient.invalidateQueries({ queryKey: queryKeys.konsultasi.all })
 
   const setStatus = useMutation({
     mutationFn: (status: ConsultationStatus) =>
@@ -109,7 +109,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
     networkMode: "always",
     onSuccess: (result) => {
       void refresh()
-      void queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
       showCredentialToast(
         "Akun wali dibuat",
         result.credentialDelivery,
@@ -360,7 +360,7 @@ function NoteForm({ consultation: c }: { consultation: Consultation }) {
     mutationFn: () => updateConsultation(c.id, { note }),
     networkMode: "always",
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["konsultasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.konsultasi.all })
       toast.success("Catatan disimpan")
     },
     onError: (error) =>

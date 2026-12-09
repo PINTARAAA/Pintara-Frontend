@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { format } from "date-fns"
 
-import { getErrorMessage, httpClient, isApiError } from "@/lib/api"
+import { getErrorMessage, httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   CorrectionChanges,
   AttendanceErrorCode,
@@ -18,7 +18,7 @@ export async function getTutorSessions(): Promise<TutorSessionList> {
 }
 
 export const tutorSessionsQuery = () =>
-  queryOptions({ queryKey: ["presensi", "daftar"], queryFn: getTutorSessions })
+  queryOptions({ queryKey: queryKeys.presensi.list, queryFn: getTutorSessions })
 
 const monthParam = (month?: Date) =>
   month ? { bulan: format(month, "yyyy-MM") } : undefined
@@ -35,7 +35,7 @@ export async function getAttendanceStatus(
 
 export const attendanceStatusQuery = (month?: Date) =>
   queryOptions({
-    queryKey: ["presensi", "status", month?.getTime() ?? "now"],
+    queryKey: queryKeys.presensi.status(month),
     queryFn: () => getAttendanceStatus(month),
   })
 
@@ -51,7 +51,7 @@ export async function getTutorHistory(
 
 export const tutorHistoryQuery = (month?: Date, student?: string | null) =>
   queryOptions({
-    queryKey: ["presensi", "riwayat", month?.getTime() ?? "now", student ?? "semua"],
+    queryKey: queryKeys.presensi.history(month, student),
     queryFn: () => getTutorHistory(month, student),
   })
 
@@ -75,7 +75,7 @@ export async function getTutorSession(id: string): Promise<TutorSession> {
 
 export const tutorSessionQuery = (id: string) =>
   queryOptions({
-    queryKey: ["presensi", "sesi", id],
+    queryKey: queryKeys.presensi.session(id),
     queryFn: () => getTutorSession(id),
   })
 

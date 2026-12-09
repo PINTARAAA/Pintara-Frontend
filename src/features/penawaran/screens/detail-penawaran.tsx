@@ -30,7 +30,7 @@ import {
   OfferSummaryCard,
   ResultOfferCard,
 } from "@/features/penawaran/components"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
@@ -52,8 +52,8 @@ function DetailPenawaran() {
     networkMode: "always",
     onSuccess: (updated) => {
       queryClient.setQueryData(offerQuery(offerId).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["penawaran", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.list })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       setAccepted(updated)
     },
     onError: (error) => {

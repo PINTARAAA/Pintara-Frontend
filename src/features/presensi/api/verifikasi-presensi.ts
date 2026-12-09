@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
-import { format, startOfMonth } from "date-fns"
+import { format } from "date-fns"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type {
   AttendanceCorrection,
   CorrectionDecision,
@@ -26,11 +26,7 @@ export async function getFinalOverview(month?: Date): Promise<FinalOverview> {
 
 export const finalOverviewQuery = (month?: Date) =>
   queryOptions({
-    queryKey: [
-      "presensi",
-      "final",
-      month ? startOfMonth(month).getTime() : "now",
-    ],
+    queryKey: queryKeys.presensi.finalOverview(month),
     queryFn: () => getFinalOverview(month),
   })
 
@@ -51,7 +47,7 @@ export async function getObjection(sessionId: string): Promise<TutorSession> {
 
 export const objectionQuery = (sessionId: string) =>
   queryOptions({
-    queryKey: ["presensi", "keberatan", sessionId],
+    queryKey: queryKeys.presensi.objection(sessionId),
     queryFn: () => getObjection(sessionId),
   })
 
@@ -86,7 +82,7 @@ export async function getCorrections(
 
 export const correctionsQuery = (status?: CorrectionStatus) =>
   queryOptions({
-    queryKey: ["presensi", "koreksi", status ?? "semua"],
+    queryKey: queryKeys.presensi.corrections(status),
     queryFn: () => getCorrections(status),
   })
 
@@ -99,7 +95,7 @@ export async function getCorrection(id: string): Promise<AttendanceCorrection> {
 
 export const correctionQuery = (id: string) =>
   queryOptions({
-    queryKey: ["presensi", "koreksi", "detail", id],
+    queryKey: queryKeys.presensi.correction(id),
     queryFn: () => getCorrection(id),
   })
 

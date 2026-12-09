@@ -33,7 +33,7 @@ import {
 import type { TutorSession } from "@/types/presensi"
 
 import { formatLongDate } from "@/features/presensi/lib"
-import { getErrorMessage, resolveFileUrl } from "@/lib/api"
+import { getErrorMessage, queryKeys, resolveFileUrl } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 const BACK = "/pengelola/presensi"
@@ -115,9 +115,9 @@ function ReviewForm({ session }: { session: TutorSession }) {
       ),
     networkMode: "always",
     onSuccess: (_, corrected) => {
-      void queryClient.invalidateQueries({ queryKey: ["presensi"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       toast.success(
         corrected ? "Koreksi tersimpan" : "Data tutor dipertahankan",
         {
@@ -132,7 +132,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
         toast.error("Keberatan sudah ditinjau", {
           description: "Status terbaru ditampilkan.",
         })
-        void queryClient.invalidateQueries({ queryKey: ["presensi"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
         navigate(BACK, { replace: true })
         return
       }

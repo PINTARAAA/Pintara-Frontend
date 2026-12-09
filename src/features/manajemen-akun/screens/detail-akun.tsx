@@ -37,7 +37,7 @@ import {
 } from "@/features/manajemen-akun/api"
 import { showCredentialToast } from "@/features/manajemen-akun/lib"
 import type { AccountDetail } from "@/types/manajemen-akun"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { cn } from "@/lib/styles"
 import { formatRelativeDay } from "@/lib/format"
 
@@ -94,7 +94,7 @@ function AccountBody({ account }: { account: AccountDetail }) {
   const [linkOpen, setLinkOpen] = React.useState(false)
   const active = account.status === "aktif"
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
+    queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
 
   const reset = useMutation({
     mutationFn: () => resetPassword(account.id),
@@ -301,7 +301,7 @@ function LinkStudentsSheet({
     mutationFn: () => linkStudents(account.id, selected),
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
       toast.success("Siswa tertaut diperbarui", {
         description: `${updated.students.length} siswa tertaut ke akun ${updated.name}.`,
       })

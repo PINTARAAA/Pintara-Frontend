@@ -23,7 +23,7 @@ import {
   resendFailureReason,
 } from "@/features/riwayat-notifikasi/api"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
 const stamp = (d: Date) => format(d, "EEEE, d MMM yyyy · HH.mm", { locale: localeId })
@@ -42,7 +42,7 @@ function DetailNotifikasi() {
     mutationFn: () => resendNotification(logId),
     networkMode: "always",
     onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.riwayatNotifikasi.all })
       const names = updated.recipients.map((r) => r.name).join(", ")
       toast.success("Notifikasi terkirim ulang", {
         description:
@@ -53,7 +53,7 @@ function DetailNotifikasi() {
       goBack()
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.riwayatNotifikasi.all })
       const reason = resendFailureReason(error)
       toast.error("Notifikasi masih gagal terkirim", {
         description: reason

@@ -30,7 +30,7 @@ import {
   registrationQuery,
   verifyRegistration,
 } from "@/features/verifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { getErrorMessage, queryKeys } from "@/lib/api"
 import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 import { firstName, toWhatsAppUrl } from "@/lib/format"
@@ -61,9 +61,9 @@ function DetailPendaftaran() {
         updated
       )
       void queryClient.invalidateQueries({
-        queryKey: ["verifikasi", "daftar"],
+        queryKey: queryKeys.verifikasi.listAll,
       })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       toast.success("Pendaftaran terverifikasi", {
         description: `Data siswa dibuat. Notifikasi terkirim ke ${updated.parent.name}.`,
       })
@@ -75,7 +75,7 @@ function DetailPendaftaran() {
         })
         void query.refetch()
         void queryClient.invalidateQueries({
-          queryKey: ["verifikasi", "daftar"],
+          queryKey: queryKeys.verifikasi.listAll,
         })
       } else {
         toast.error("Verifikasi gagal", {

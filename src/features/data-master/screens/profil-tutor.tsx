@@ -22,6 +22,7 @@ import {
   StatusToggle,
 } from "@/features/data-master/components"
 import { formatRupiah } from "@/lib/format"
+import { queryKeys } from "@/lib/api"
 
 const shortName = (name: string) => name.split(" ").slice(0, 2).join(" ")
 
@@ -114,7 +115,7 @@ function ProfilTutor() {
                 }
                 onChanged={() =>
                   queryClient.invalidateQueries({
-                    queryKey: ["data-master", "tutor"],
+                    queryKey: queryKeys.dataMaster.tutorAll,
                   })
                 }
                 className="text-subtitle size-14"

@@ -27,7 +27,7 @@ import {
   isNotFoundError,
   tutorChangeRequestQuery,
 } from "@/features/jadwal/api"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
 import {
   ChangeProgressCard,
   ChangeSummaryCard,
@@ -168,8 +168,8 @@ function ConfirmationPanel({
     networkMode: "always",
     onSuccess: (updated, approved) => {
       queryClient.setQueryData(queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
       toast.success(approved ? "Perubahan disetujui" : "Perubahan ditolak", {
         description: approved
           ? `Jadwal baru berlaku: ${formatChangeTitle(updated)}. ${capitalize(initiator)} sudah diberi tahu.`
