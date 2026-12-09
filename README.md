@@ -105,7 +105,7 @@ src/
 ├── components/
 │   ├── ui/       # komponen dasar dari Figma (Button, Sidebar, DataState, …)
 │   └── layouts/  # AppFrame, AppShell (sidebar/bottom nav), TabScreen, DetailScreen, AuthLayout
-├── features/     # satu folder per modul: api/, components/, screens/, schema
+├── features/     # satu folder per modul: api/, components/, hooks/, lib/, schemas/, screens/
 ├── hooks/        # hook bersama (useMediaQuery, state UI, …)
 ├── lib/          # http client, query client, format, konstanta, utilitas style
 ├── styles/       # tokens.css: Style Tokens PINTARA (warna, tipografi, spacing, mode gelap)
@@ -113,6 +113,25 @@ src/
 ```
 
 Gunakan path alias `@/` (mis. `@/components`, `@/lib/api`) dan impor lewat barrel `index.ts` bila tersedia.
+
+### Isi folder fitur
+
+| Folder        | Isi                                                                              |
+| ------------- | -------------------------------------------------------------------------------- |
+| `api/`        | Fungsi pemanggil endpoint dan `queryOptions`; query key diambil dari `queryKeys` |
+| `components/` | Komponen tampilan pendukung screen                                               |
+| `hooks/`      | Custom hook (`use-*.ts`): state form, efek samping, alur mutation                |
+| `lib/`        | Helper murni dan konstanta milik fitur                                           |
+| `schemas/`    | Schema zod untuk validasi form                                                   |
+| `screens/`    | Komponen yang dipasang di route (`src/app/routes/<peran>.ts`)                    |
+
+Screen hanya **memanggil** hook dan menyusun komponen, ditambah percabangan sederhana untuk kondisi memuat, gagal, dan kosong. Logika dipindah ke `hooks/`:
+
+- `useEffect` apa pun (polling, timer, sinkronisasi)
+- beberapa `useState` yang saling terkait, mis. state form beserta error-nya
+- mutation dengan alur `onSuccess`/`onError` (invalidasi, toast, navigasi)
+
+Buat hook per tanggung jawab (`useAttendanceForm`, `usePaymentStatus`), bukan satu hook per screen, dan jangan membungkus panggilan satu baris seperti `useQuery(billQuery(id))`.
 
 ## Peran dan menu
 
