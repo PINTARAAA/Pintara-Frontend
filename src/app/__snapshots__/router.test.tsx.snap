@@ -36,28 +36,28 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Jadwal",
             },
             "path": "jadwal",
-            "screen": "JadwalLesRoute",
+            "screen": "JadwalLes",
           },
           {
             "handle": {
               "title": "Absensi",
             },
             "path": "absensi",
-            "screen": "ValidasiAbsensiRoute",
+            "screen": "ValidasiAbsensi",
           },
           {
             "handle": {
               "title": "Tagihan",
             },
             "path": "tagihan",
-            "screen": "TagihanRoute",
+            "screen": "Tagihan",
           },
           {
             "handle": {
               "title": "Akun",
             },
             "path": "akun",
-            "screen": "AkunWaliRoute",
+            "screen": "AkunWali",
           },
           {
             "handle": {
@@ -65,7 +65,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ubah Kontak",
             },
             "path": "akun/ubah",
-            "screen": "UbahKontakWaliRoute",
+            "screen": "UbahKontakWali",
           },
           {
             "handle": {
@@ -73,7 +73,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Notifikasi",
             },
             "path": "notifikasi",
-            "screen": "NotifikasiWaliRoute",
+            "screen": "NotifikasiWali",
           },
           {
             "handle": {
@@ -81,7 +81,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Riwayat Les",
             },
             "path": "riwayat",
-            "screen": "RiwayatLesRoute",
+            "screen": "RiwayatLes",
           },
           {
             "handle": {
@@ -89,7 +89,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Sesi",
             },
             "path": "riwayat/:sessionId",
-            "screen": "DetailRiwayatRoute",
+            "screen": "DetailRiwayat",
           },
           {
             "handle": {
@@ -97,7 +97,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Tagihan",
             },
             "path": "tagihan/:billId",
-            "screen": "DetailTagihanRoute",
+            "screen": "DetailTagihan",
           },
           {
             "handle": {
@@ -105,7 +105,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pembayaran",
             },
             "path": "tagihan/:billId/bayar",
-            "screen": "BayarTagihanRoute",
+            "screen": "BayarTagihan",
           },
           {
             "handle": {
@@ -113,7 +113,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Pembayaran",
             },
             "path": "tagihan/pembayaran/:trxId",
-            "screen": "DetailPembayaranRoute",
+            "screen": "DetailPembayaran",
           },
           {
             "handle": {
@@ -121,7 +121,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pembayaran",
             },
             "path": "pembayaran/selesai",
-            "screen": "PembayaranSelesaiRoute",
+            "screen": "PembayaranSelesai",
           },
           {
             "handle": {
@@ -129,7 +129,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Sesi",
             },
             "path": "absensi/:sessionId",
-            "screen": "DetailSesiRoute",
+            "screen": "DetailSesi",
           },
           {
             "handle": {
@@ -137,7 +137,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ajukan Keberatan",
             },
             "path": "absensi/:sessionId/keberatan",
-            "screen": "AjukanKeberatanRoute",
+            "screen": "AjukanKeberatan",
           },
           {
             "handle": {
@@ -145,7 +145,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Beri Ulasan",
             },
             "path": "absensi/:sessionId/ulasan",
-            "screen": "BeriUlasanRoute",
+            "screen": "BeriUlasan",
           },
           {
             "handle": {
@@ -153,7 +153,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pengajuan Berhenti / Cuti",
             },
             "path": "jadwal/berhenti/:requestId",
-            "screen": "DetailBerhentiRoute",
+            "screen": "DetailBerhenti",
           },
           {
             "handle": {
@@ -161,7 +161,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pengajuan Perubahan",
             },
             "path": "jadwal/pengajuan/:requestId",
-            "screen": "DetailPengajuanRoute",
+            "screen": "DetailPengajuan",
           },
           {
             "handle": {
@@ -169,7 +169,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Jadwal",
             },
             "path": "jadwal/:routineId",
-            "screen": "DetailJadwalRoute",
+            "screen": "DetailJadwal",
           },
           {
             "handle": {
@@ -177,7 +177,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ajukan Perubahan",
             },
             "path": "jadwal/:routineId/ubah",
-            "screen": "AjukanPerubahanRoute",
+            "screen": "AjukanPerubahan",
           },
           {
             "handle": {
@@ -185,7 +185,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Berhenti / Cuti Les",
             },
             "path": "jadwal/:routineId/berhenti",
-            "screen": "AjukanBerhentiRoute",
+            "screen": "AjukanBerhenti",
           },
           {
             "handle": {
@@ -193,7 +193,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Daftar Siswa Baru",
             },
             "path": "pendaftaran",
-            "screen": "PendaftaranSiswaRoute",
+            "screen": "PendaftaranSiswa",
           },
           {
             "handle": {
@@ -201,7 +201,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Status Pendaftaran",
             },
             "path": "pendaftaran/status",
-            "screen": "StatusPendaftaranRoute",
+            "screen": "StatusPendaftaran",
           },
           {
             "handle": {
@@ -224,28 +224,28 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Jadwal",
             },
             "path": "jadwal",
-            "screen": "JadwalTutorRoute",
+            "screen": "JadwalTutor",
           },
           {
             "handle": {
               "title": "Presensi",
             },
             "path": "presensi",
-            "screen": "PresensiRoute",
+            "screen": "Presensi",
           },
           {
             "handle": {
               "title": "Riwayat",
             },
             "path": "riwayat",
-            "screen": "RiwayatTutorRoute",
+            "screen": "RiwayatTutor",
           },
           {
             "handle": {
               "title": "Akun",
             },
             "path": "akun",
-            "screen": "AkunTutorRoute",
+            "screen": "AkunTutor",
           },
           {
             "handle": {
@@ -253,7 +253,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Honor",
             },
             "path": "honor",
-            "screen": "HonorTutorRoute",
+            "screen": "HonorTutor",
           },
           {
             "handle": {
@@ -261,7 +261,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Rincian Honor",
             },
             "path": "honor/:month",
-            "screen": "RincianHonorTutorRoute",
+            "screen": "RincianHonorTutor",
           },
           {
             "handle": {
@@ -269,7 +269,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ubah Kontak",
             },
             "path": "akun/ubah",
-            "screen": "UbahKontakTutorRoute",
+            "screen": "UbahKontakTutor",
           },
           {
             "handle": {
@@ -277,7 +277,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ubah Ketersediaan",
             },
             "path": "akun/ketersediaan",
-            "screen": "UbahKetersediaanRoute",
+            "screen": "UbahKetersediaan",
           },
           {
             "handle": {
@@ -285,7 +285,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Penawaran Mengajar",
             },
             "path": "penawaran",
-            "screen": "PenawaranTutorRoute",
+            "screen": "PenawaranTutor",
           },
           {
             "handle": {
@@ -293,7 +293,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Penawaran",
             },
             "path": "penawaran/:offerId",
-            "screen": "DetailPenawaranTutorRoute",
+            "screen": "DetailPenawaranTutor",
           },
           {
             "handle": {
@@ -301,7 +301,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tolak Penawaran",
             },
             "path": "penawaran/:offerId/tolak",
-            "screen": "TolakPenawaranTutorRoute",
+            "screen": "TolakPenawaranTutor",
           },
           {
             "handle": {
@@ -309,7 +309,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Notifikasi",
             },
             "path": "notifikasi",
-            "screen": "NotifikasiTutorRoute",
+            "screen": "NotifikasiTutor",
           },
           {
             "handle": {
@@ -317,7 +317,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pengajuan Perubahan",
             },
             "path": "jadwal/pengajuan/:requestId",
-            "screen": "DetailPengajuanTutorRoute",
+            "screen": "DetailPengajuanTutor",
           },
           {
             "handle": {
@@ -325,7 +325,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Jadwal",
             },
             "path": "jadwal/:sessionId",
-            "screen": "DetailJadwalTutorRoute",
+            "screen": "DetailJadwalTutor",
           },
           {
             "handle": {
@@ -333,7 +333,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ajukan Perubahan",
             },
             "path": "jadwal/:sessionId/ubah",
-            "screen": "AjukanPerubahanTutorRoute",
+            "screen": "AjukanPerubahanTutor",
           },
           {
             "handle": {
@@ -341,7 +341,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Status Presensi",
             },
             "path": "presensi/status",
-            "screen": "StatusPresensiRoute",
+            "screen": "StatusPresensi",
           },
           {
             "handle": {
@@ -349,7 +349,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Presensi",
             },
             "path": "presensi/status/:sessionId",
-            "screen": "DetailPresensiRoute",
+            "screen": "DetailPresensi",
           },
           {
             "handle": {
@@ -357,7 +357,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ajukan Koreksi",
             },
             "path": "presensi/status/:sessionId/koreksi",
-            "screen": "AjukanKoreksiRoute",
+            "screen": "AjukanKoreksi",
           },
           {
             "handle": {
@@ -365,7 +365,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Isi Presensi",
             },
             "path": "presensi/:sessionId",
-            "screen": "IsiPresensiRoute",
+            "screen": "IsiPresensi",
           },
           {
             "handle": {
@@ -388,35 +388,35 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pendaftaran",
             },
             "path": "pendaftaran",
-            "screen": "VerifikasiPendaftaranRoute",
+            "screen": "VerifikasiPendaftaran",
           },
           {
             "handle": {
               "title": "Les",
             },
             "path": "les",
-            "screen": "LesIndexRoute",
+            "screen": "LesRedirect",
           },
           {
             "handle": {
               "title": "Keuangan",
             },
             "path": "keuangan",
-            "screen": "KeuanganPengelolaRoute",
+            "screen": "KeuanganPengelola",
           },
           {
             "handle": {
               "title": "Lainnya",
             },
             "path": "lainnya",
-            "screen": "LainnyaPengelolaRoute",
+            "screen": "LainnyaPengelola",
           },
           {
             "handle": {
               "title": "Konsultasi",
             },
             "path": "konsultasi",
-            "screen": "DaftarKonsultasiRoute",
+            "screen": "DaftarKonsultasi",
           },
           {
             "handle": {
@@ -424,7 +424,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Konsultasi",
             },
             "path": "konsultasi/:consultationId",
-            "screen": "DetailKonsultasiRoute",
+            "screen": "DetailKonsultasi",
           },
           {
             "handle": {
@@ -432,7 +432,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Pendaftaran",
             },
             "path": "pendaftaran/:registrationId",
-            "screen": "DetailPendaftaranRoute",
+            "screen": "DetailPendaftaran",
           },
           {
             "handle": {
@@ -440,7 +440,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tolak Pendaftaran",
             },
             "path": "pendaftaran/:registrationId/tolak",
-            "screen": "TolakPendaftaranRoute",
+            "screen": "TolakPendaftaran",
           },
           {
             "handle": {
@@ -448,42 +448,42 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Perbaiki Data",
             },
             "path": "pendaftaran/:registrationId/ubah",
-            "screen": "PerbaikiPendaftaranRoute",
+            "screen": "PerbaikiPendaftaran",
           },
           {
             "handle": {
               "title": "Pencocokan",
             },
             "path": "les/pencocokan",
-            "screen": "PencocokanPengelolaRoute",
+            "screen": "PencocokanPengelola",
           },
           {
             "handle": {
               "title": "Penawaran",
             },
             "path": "les/penawaran",
-            "screen": "PenawaranPengelolaRoute",
+            "screen": "PenawaranPengelola",
           },
           {
             "handle": {
               "title": "Jadwal Aktif",
             },
             "path": "les/jadwal",
-            "screen": "JadwalAktifRoute",
+            "screen": "JadwalAktif",
           },
           {
             "handle": {
               "title": "Pengajuan Perubahan",
             },
             "path": "les/jadwal/pengajuan",
-            "screen": "PengajuanPerubahanRoute",
+            "screen": "PengajuanPerubahan",
           },
           {
             "handle": {
               "title": "Perlu Dijadwalkan",
             },
             "path": "les/jadwal/perlu-dijadwalkan",
-            "screen": "PerluDijadwalkanRoute",
+            "screen": "PerluDijadwalkan",
           },
           {
             "handle": {
@@ -491,7 +491,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Cocokkan Tutor",
             },
             "path": "les/pencocokan/:registrationId",
-            "screen": "CocokkanTutorRoute",
+            "screen": "CocokkanTutor",
           },
           {
             "handle": {
@@ -499,7 +499,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Usulkan Jadwal Lain",
             },
             "path": "les/pencocokan/:registrationId/usulan-jadwal",
-            "screen": "UsulkanJadwalRoute",
+            "screen": "UsulkanJadwal",
           },
           {
             "handle": {
@@ -507,7 +507,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Buat Penawaran",
             },
             "path": "les/penawaran/:registrationId/buat",
-            "screen": "BuatPenawaranRoute",
+            "screen": "BuatPenawaran",
           },
           {
             "handle": {
@@ -515,7 +515,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Penawaran",
             },
             "path": "les/penawaran/:offerId",
-            "screen": "DetailPenawaranRoute",
+            "screen": "DetailPenawaran",
           },
           {
             "handle": {
@@ -523,7 +523,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Catat Penolakan",
             },
             "path": "les/penawaran/:offerId/ditolak",
-            "screen": "CatatPenolakanRoute",
+            "screen": "CatatPenolakan",
           },
           {
             "handle": {
@@ -531,7 +531,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Atur Jadwal Les",
             },
             "path": "les/jadwal/atur/:offerId",
-            "screen": "AturJadwalRoute",
+            "screen": "AturJadwal",
           },
           {
             "handle": {
@@ -539,7 +539,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Atur Jadwal Les",
             },
             "path": "les/jadwal/:pairId/ubah",
-            "screen": "AturJadwalRoute",
+            "screen": "AturJadwal",
           },
           {
             "handle": {
@@ -547,7 +547,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pengajuan Perubahan",
             },
             "path": "les/jadwal/pengajuan/:requestId",
-            "screen": "TinjauPengajuanRoute",
+            "screen": "TinjauPengajuan",
           },
           {
             "handle": {
@@ -555,7 +555,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pengajuan Berhenti / Cuti",
             },
             "path": "pengajuan-berhenti/:requestId",
-            "screen": "TinjauBerhentiRoute",
+            "screen": "TinjauBerhenti",
           },
           {
             "handle": {
@@ -563,7 +563,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Verifikasi Presensi",
             },
             "path": "presensi",
-            "screen": "VerifikasiPresensiRoute",
+            "screen": "VerifikasiPresensi",
           },
           {
             "handle": {
@@ -571,7 +571,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tinjau Keberatan",
             },
             "path": "presensi/keberatan/:sessionId",
-            "screen": "TinjauKeberatanRoute",
+            "screen": "TinjauKeberatan",
           },
           {
             "handle": {
@@ -579,7 +579,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tinjau Koreksi",
             },
             "path": "koreksi-presensi/:correctionId",
-            "screen": "TinjauKoreksiRoute",
+            "screen": "TinjauKoreksiScreen",
           },
           {
             "handle": {
@@ -587,7 +587,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Rincian Honor",
             },
             "path": "keuangan/honor/:month/:tutorId",
-            "screen": "RincianHonorRoute",
+            "screen": "RincianHonor",
           },
           {
             "handle": {
@@ -595,7 +595,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Catat Pembayaran",
             },
             "path": "keuangan/honor/:month/:tutorId/bayar",
-            "screen": "CatatPembayaranHonorRoute",
+            "screen": "CatatPembayaranHonor",
           },
           {
             "handle": {
@@ -603,7 +603,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Laporan Keuangan",
             },
             "path": "laporan-keuangan",
-            "screen": "LaporanKeuanganRoute",
+            "screen": "LaporanKeuangan",
           },
           {
             "handle": {
@@ -611,7 +611,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tarif per Sesi",
             },
             "path": "laporan-keuangan/tarif",
-            "screen": "TarifSesiRoute",
+            "screen": "TarifSesi",
           },
           {
             "handle": {
@@ -619,7 +619,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tagihan Siswa",
             },
             "path": "laporan-keuangan/tagihan",
-            "screen": "TagihanSiswaRoute",
+            "screen": "TagihanSiswa",
           },
           {
             "handle": {
@@ -627,7 +627,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Rincian Tagihan",
             },
             "path": "laporan-keuangan/tagihan/:billId",
-            "screen": "RincianTagihanRoute",
+            "screen": "RincianTagihan",
           },
           {
             "handle": {
@@ -635,7 +635,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Catat Pembayaran",
             },
             "path": "laporan-keuangan/tagihan/:billId/bayar",
-            "screen": "CatatPembayaranTagihanRoute",
+            "screen": "CatatPembayaranTagihan",
           },
           {
             "handle": {
@@ -643,7 +643,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Data Tutor",
             },
             "path": "tutor",
-            "screen": "DataTutorRoute",
+            "screen": "DataTutor",
           },
           {
             "handle": {
@@ -651,7 +651,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tambah Tutor",
             },
             "path": "tutor/tambah",
-            "screen": "FormTutorRoute",
+            "screen": "FormTutor",
           },
           {
             "handle": {
@@ -659,7 +659,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Profil Tutor",
             },
             "path": "tutor/:tutorId",
-            "screen": "ProfilTutorRoute",
+            "screen": "ProfilTutor",
           },
           {
             "handle": {
@@ -667,7 +667,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ubah Profil Tutor",
             },
             "path": "tutor/:tutorId/ubah",
-            "screen": "FormTutorRoute",
+            "screen": "FormTutor",
           },
           {
             "handle": {
@@ -675,7 +675,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Data Siswa",
             },
             "path": "siswa",
-            "screen": "DataSiswaRoute",
+            "screen": "DataSiswa",
           },
           {
             "handle": {
@@ -683,7 +683,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Profil Siswa",
             },
             "path": "siswa/:studentId",
-            "screen": "ProfilSiswaRoute",
+            "screen": "ProfilSiswa",
           },
           {
             "handle": {
@@ -691,7 +691,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Manajemen Akun",
             },
             "path": "akun",
-            "screen": "ManajemenAkunRoute",
+            "screen": "ManajemenAkun",
           },
           {
             "handle": {
@@ -699,7 +699,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Tambah Akun",
             },
             "path": "akun/tambah",
-            "screen": "FormAkunRoute",
+            "screen": "FormAkun",
           },
           {
             "handle": {
@@ -707,7 +707,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Akun",
             },
             "path": "akun/:accountId",
-            "screen": "DetailAkunRoute",
+            "screen": "DetailAkun",
           },
           {
             "handle": {
@@ -715,7 +715,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ubah Data Akun",
             },
             "path": "akun/:accountId/ubah",
-            "screen": "FormAkunRoute",
+            "screen": "FormAkun",
           },
           {
             "handle": {
@@ -723,7 +723,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Rekap & Riwayat Les",
             },
             "path": "riwayat",
-            "screen": "RekapLesRoute",
+            "screen": "RekapLes",
           },
           {
             "handle": {
@@ -731,7 +731,6 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Pengaturan Notifikasi",
             },
             "path": "pengaturan-notifikasi",
-            "screen": "PengaturanNotifikasiRoute",
           },
           {
             "handle": {
@@ -739,7 +738,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Ubah Notifikasi",
             },
             "path": "pengaturan-notifikasi/:settingId",
-            "screen": "UbahNotifikasiRoute",
+            "screen": "UbahNotifikasi",
           },
           {
             "handle": {
@@ -747,7 +746,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Riwayat Notifikasi",
             },
             "path": "riwayat-notifikasi",
-            "screen": "RiwayatNotifikasiRoute",
+            "screen": "RiwayatNotifikasi",
           },
           {
             "handle": {
@@ -755,7 +754,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Detail Notifikasi",
             },
             "path": "riwayat-notifikasi/:logId",
-            "screen": "DetailNotifikasiRoute",
+            "screen": "DetailNotifikasi",
           },
           {
             "handle": {
@@ -763,7 +762,7 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
               "title": "Notifikasi",
             },
             "path": "notifikasi",
-            "screen": "NotifikasiPengelolaRoute",
+            "screen": "NotifikasiPengelola",
           },
           {
             "handle": {

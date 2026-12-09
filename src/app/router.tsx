@@ -40,13 +40,19 @@ const ROLE_ROUTES: Record<Role, RoleRoutes> = {
 
 const beranda: Record<Role, LazyScreen> = {
   wali: lazyScreen(() =>
-    import("@/pages/dashboard/beranda-wali").then((m) => m.default)
+    import("@/features/dashboard/screens/wali-dashboard").then(
+      (m) => m.WaliDashboard
+    )
   ),
   tutor: lazyScreen(() =>
-    import("@/pages/dashboard/beranda-tutor").then((m) => m.default)
+    import("@/features/dashboard/screens/tutor-dashboard").then(
+      (m) => m.TutorDashboard
+    )
   ),
   pengelola: lazyScreen(() =>
-    import("@/pages/dashboard/beranda-pengelola").then((m) => m.default)
+    import("@/features/dashboard/screens/pengelola-dashboard").then(
+      (m) => m.PengelolaDashboard
+    )
   ),
 }
 
@@ -94,7 +100,8 @@ const homeRoute: RouteObject = {
   loader: async (): Promise<HomeData> => {
     const role = await getSessionRole()
     if (!role) {
-      const { default: Component } = await import("@/pages/landing/landing")
+      const { Landing: Component } =
+        await import("@/features/landing/screens/landing")
       return { role: null, Component }
     }
     const { Component } = await beranda[role]()

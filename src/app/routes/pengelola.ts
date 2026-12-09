@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router"
+import { redirect, type RouteObject } from "react-router"
 
 import {
   detailPage,
@@ -10,170 +10,242 @@ import {
 
 const konsultasi: RouteObject[] = [
   page("konsultasi", "Konsultasi", () =>
-    import("@/pages/konsultasi/daftar-konsultasi").then((m) => m.default)
+    import("@/features/konsultasi/screens/daftar-konsultasi").then(
+      (m) => m.DaftarKonsultasi
+    )
   ),
   detailPage("konsultasi/:consultationId", "Detail Konsultasi", () =>
-    import("@/pages/konsultasi/detail-konsultasi").then((m) => m.default)
+    import("@/features/konsultasi/screens/detail-konsultasi").then(
+      (m) => m.DetailKonsultasi
+    )
   ),
 ]
 
 const pendaftaran: RouteObject[] = [
   detailPage("pendaftaran/:registrationId", "Detail Pendaftaran", () =>
-    import("@/pages/verifikasi/detail-pendaftaran").then((m) => m.default)
+    import("@/features/verifikasi/screens/detail-pendaftaran").then(
+      (m) => m.DetailPendaftaran
+    )
   ),
   detailPage("pendaftaran/:registrationId/tolak", "Tolak Pendaftaran", () =>
-    import("@/pages/verifikasi/tolak-pendaftaran").then((m) => m.default)
+    import("@/features/verifikasi/screens/tolak-pendaftaran").then(
+      (m) => m.TolakPendaftaran
+    )
   ),
   detailPage("pendaftaran/:registrationId/ubah", "Perbaiki Data", () =>
-    import("@/pages/verifikasi/perbaiki-pendaftaran").then((m) => m.default)
+    import("@/features/verifikasi/screens/perbaiki-pendaftaran").then(
+      (m) => m.PerbaikiPendaftaran
+    )
   ),
 ]
 
 const les: RouteObject[] = [
   page("les/pencocokan", "Pencocokan", () =>
-    import("@/pages/pencocokan/pencocokan-pengelola").then((m) => m.default)
+    import("@/features/pencocokan/screens/pencocokan-pengelola").then(
+      (m) => m.PencocokanPengelola
+    )
   ),
   page("les/penawaran", "Penawaran", () =>
-    import("@/pages/penawaran/penawaran-pengelola").then((m) => m.default)
+    import("@/features/penawaran/screens/penawaran-pengelola").then(
+      (m) => m.PenawaranPengelola
+    )
   ),
   page("les/jadwal", "Jadwal Aktif", () =>
-    import("@/pages/jadwal-les/jadwal-aktif").then((m) => m.default)
+    import("@/features/jadwal-les/screens/jadwal-aktif").then(
+      (m) => m.JadwalAktif
+    )
   ),
   page("les/jadwal/pengajuan", "Pengajuan Perubahan", () =>
-    import("@/pages/jadwal-les/pengajuan-perubahan").then((m) => m.default)
+    import("@/features/jadwal-les/screens/pengajuan-perubahan").then(
+      (m) => m.PengajuanPerubahan
+    )
   ),
   page("les/jadwal/perlu-dijadwalkan", "Perlu Dijadwalkan", () =>
-    import("@/pages/jadwal-les/perlu-dijadwalkan").then((m) => m.default)
+    import("@/features/jadwal-les/screens/perlu-dijadwalkan").then(
+      (m) => m.PerluDijadwalkan
+    )
   ),
   detailPage("les/pencocokan/:registrationId", "Cocokkan Tutor", () =>
-    import("@/pages/pencocokan/cocokkan-tutor").then((m) => m.default)
+    import("@/features/pencocokan/screens/cocokkan-tutor").then(
+      (m) => m.CocokkanTutor
+    )
   ),
   detailPage(
     "les/pencocokan/:registrationId/usulan-jadwal",
     "Usulkan Jadwal Lain",
-    () => import("@/pages/pencocokan/usulkan-jadwal").then((m) => m.default)
+    () =>
+      import("@/features/pencocokan/screens/usulkan-jadwal").then(
+        (m) => m.UsulkanJadwal
+      )
   ),
   detailPage("les/penawaran/:registrationId/buat", "Buat Penawaran", () =>
-    import("@/pages/penawaran/buat-penawaran").then((m) => m.default)
+    import("@/features/penawaran/screens/buat-penawaran").then(
+      (m) => m.BuatPenawaran
+    )
   ),
   detailPage("les/penawaran/:offerId", "Detail Penawaran", () =>
-    import("@/pages/penawaran/detail-penawaran").then((m) => m.default)
+    import("@/features/penawaran/screens/detail-penawaran").then(
+      (m) => m.DetailPenawaran
+    )
   ),
   detailPage("les/penawaran/:offerId/ditolak", "Catat Penolakan", () =>
-    import("@/pages/penawaran/catat-penolakan").then((m) => m.default)
+    import("@/features/penawaran/screens/catat-penolakan").then(
+      (m) => m.CatatPenolakan
+    )
   ),
   detailPage("les/jadwal/atur/:offerId", "Atur Jadwal Les", () =>
-    import("@/pages/jadwal-les/atur-jadwal").then((m) => m.default)
+    import("@/features/jadwal-les/screens/atur-jadwal").then(
+      (m) => m.AturJadwal
+    )
   ),
   detailPage("les/jadwal/:pairId/ubah", "Atur Jadwal Les", () =>
-    import("@/pages/jadwal-les/atur-jadwal").then((m) => m.default)
+    import("@/features/jadwal-les/screens/atur-jadwal").then(
+      (m) => m.AturJadwal
+    )
   ),
   detailPage("les/jadwal/pengajuan/:requestId", "Pengajuan Perubahan", () =>
-    import("@/pages/jadwal-les/tinjau-pengajuan").then((m) => m.default)
+    import("@/features/jadwal-les/screens/tinjau-pengajuan").then(
+      (m) => m.TinjauPengajuan
+    )
   ),
   detailPage("pengajuan-berhenti/:requestId", "Pengajuan Berhenti / Cuti", () =>
-    import("@/pages/jadwal-les/tinjau-berhenti").then((m) => m.default)
+    import("@/features/jadwal-les/screens/tinjau-berhenti").then(
+      (m) => m.TinjauBerhenti
+    )
   ),
 ]
 
 const presensi: RouteObject[] = [
   detailPage("presensi", "Verifikasi Presensi", () =>
-    import("@/pages/presensi/verifikasi-presensi").then((m) => m.default)
+    import("@/features/presensi/screens/verifikasi-presensi").then(
+      (m) => m.VerifikasiPresensi
+    )
   ),
   detailPage("presensi/keberatan/:sessionId", "Tinjau Keberatan", () =>
-    import("@/pages/presensi/tinjau-keberatan").then((m) => m.default)
+    import("@/features/presensi/screens/tinjau-keberatan").then(
+      (m) => m.TinjauKeberatan
+    )
   ),
   detailPage("koreksi-presensi/:correctionId", "Tinjau Koreksi", () =>
-    import("@/pages/presensi/tinjau-koreksi").then((m) => m.default)
+    import("@/features/presensi/screens/tinjau-koreksi").then(
+      (m) => m.TinjauKoreksi
+    )
   ),
 ]
 
 const keuangan: RouteObject[] = [
   detailPage("keuangan/honor/:month/:tutorId", "Rincian Honor", () =>
-    import("@/pages/tagihan/rincian-honor").then((m) => m.default)
+    import("@/features/keuangan/screens/rincian-honor").then(
+      (m) => m.RincianHonor
+    )
   ),
   detailPage("keuangan/honor/:month/:tutorId/bayar", "Catat Pembayaran", () =>
-    import("@/pages/tagihan/catat-pembayaran-honor").then((m) => m.default)
+    import("@/features/keuangan/screens/catat-pembayaran-honor").then(
+      (m) => m.CatatPembayaranHonor
+    )
   ),
   detailPage("laporan-keuangan", "Laporan Keuangan", () =>
-    import("@/pages/tagihan/laporan-keuangan").then((m) => m.default)
+    import("@/features/keuangan/screens/laporan-keuangan").then(
+      (m) => m.LaporanKeuangan
+    )
   ),
   detailPage("laporan-keuangan/tarif", "Tarif per Sesi", () =>
-    import("@/pages/tagihan/tarif-sesi").then((m) => m.default)
+    import("@/features/keuangan/screens/tarif-sesi").then((m) => m.TarifSesi)
   ),
   detailPage("laporan-keuangan/tagihan", "Tagihan Siswa", () =>
-    import("@/pages/tagihan/tagihan-siswa").then((m) => m.default)
+    import("@/features/keuangan/screens/tagihan-siswa").then(
+      (m) => m.TagihanSiswa
+    )
   ),
   detailPage("laporan-keuangan/tagihan/:billId", "Rincian Tagihan", () =>
-    import("@/pages/tagihan/rincian-tagihan-siswa").then((m) => m.default)
+    import("@/features/keuangan/screens/rincian-tagihan").then(
+      (m) => m.RincianTagihan
+    )
   ),
   detailPage("laporan-keuangan/tagihan/:billId/bayar", "Catat Pembayaran", () =>
-    import("@/pages/tagihan/catat-pembayaran-tagihan").then((m) => m.default)
+    import("@/features/keuangan/screens/catat-pembayaran-tagihan").then(
+      (m) => m.CatatPembayaranTagihan
+    )
   ),
 ]
 
 const dataMaster: RouteObject[] = [
   detailPage("tutor", "Data Tutor", () =>
-    import("@/pages/data-master/data-tutor").then((m) => m.default)
+    import("@/features/data-master/screens/data-tutor").then((m) => m.DataTutor)
   ),
   detailPage("tutor/tambah", "Tambah Tutor", () =>
-    import("@/pages/data-master/form-tutor").then((m) => m.default)
+    import("@/features/data-master/screens/form-tutor").then((m) => m.FormTutor)
   ),
   detailPage("tutor/:tutorId", "Profil Tutor", () =>
-    import("@/pages/data-master/profil-tutor").then((m) => m.default)
+    import("@/features/data-master/screens/profil-tutor").then(
+      (m) => m.ProfilTutor
+    )
   ),
   detailPage("tutor/:tutorId/ubah", "Ubah Profil Tutor", () =>
-    import("@/pages/data-master/form-tutor").then((m) => m.default)
+    import("@/features/data-master/screens/form-tutor").then((m) => m.FormTutor)
   ),
   detailPage("siswa", "Data Siswa", () =>
-    import("@/pages/data-master/data-siswa").then((m) => m.default)
+    import("@/features/data-master/screens/data-siswa").then((m) => m.DataSiswa)
   ),
   detailPage("siswa/:studentId", "Profil Siswa", () =>
-    import("@/pages/data-master/profil-siswa").then((m) => m.default)
+    import("@/features/data-master/screens/profil-siswa").then(
+      (m) => m.ProfilSiswa
+    )
   ),
 ]
 
 const manajemenAkun: RouteObject[] = [
   detailPage("akun", "Manajemen Akun", () =>
-    import("@/pages/manajemen-akun/manajemen-akun").then((m) => m.default)
+    import("@/features/manajemen-akun/screens/manajemen-akun").then(
+      (m) => m.ManajemenAkun
+    )
   ),
   detailPage("akun/tambah", "Tambah Akun", () =>
-    import("@/pages/manajemen-akun/form-akun").then((m) => m.default)
+    import("@/features/manajemen-akun/screens/form-akun").then(
+      (m) => m.FormAkun
+    )
   ),
   detailPage("akun/:accountId", "Detail Akun", () =>
-    import("@/pages/manajemen-akun/detail-akun").then((m) => m.default)
+    import("@/features/manajemen-akun/screens/detail-akun").then(
+      (m) => m.DetailAkun
+    )
   ),
   detailPage("akun/:accountId/ubah", "Ubah Data Akun", () =>
-    import("@/pages/manajemen-akun/form-akun").then((m) => m.default)
+    import("@/features/manajemen-akun/screens/form-akun").then(
+      (m) => m.FormAkun
+    )
   ),
 ]
 
 const lainnya: RouteObject[] = [
   detailPage("riwayat", "Rekap & Riwayat Les", () =>
-    import("@/pages/rekap-les/rekap-les").then((m) => m.default)
+    import("@/features/rekap-les/screens/rekap-les").then((m) => m.RekapLes)
   ),
-  detailPage("pengaturan-notifikasi", "Pengaturan Notifikasi", () =>
-    import("@/pages/pengaturan-notifikasi/pengaturan-notifikasi").then(
-      (m) => m.default
-    )
-  ),
+  {
+    // Daftar pengaturan notifikasi ada di tab Lainnya.
+    path: "pengaturan-notifikasi",
+    handle: { title: "Pengaturan Notifikasi", hideBottomNav: true },
+    loader: () => redirect("/pengelola/lainnya"),
+  },
   detailPage("pengaturan-notifikasi/:settingId", "Ubah Notifikasi", () =>
-    import("@/pages/pengaturan-notifikasi/ubah-notifikasi").then(
-      (m) => m.default
+    import("@/features/pengaturan-notifikasi/screens/ubah-notifikasi").then(
+      (m) => m.UbahNotifikasi
     )
   ),
   detailPage("riwayat-notifikasi", "Riwayat Notifikasi", () =>
-    import("@/pages/riwayat-notifikasi/riwayat-notifikasi").then(
-      (m) => m.default
+    import("@/features/riwayat-notifikasi/screens/riwayat-notifikasi").then(
+      (m) => m.RiwayatNotifikasi
     )
   ),
   detailPage("riwayat-notifikasi/:logId", "Detail Notifikasi", () =>
-    import("@/pages/riwayat-notifikasi/detail-notifikasi").then(
-      (m) => m.default
+    import("@/features/riwayat-notifikasi/screens/detail-notifikasi").then(
+      (m) => m.DetailNotifikasi
     )
   ),
   detailPage("notifikasi", "Notifikasi", () =>
-    import("@/pages/notifikasi/notifikasi-pengelola").then((m) => m.default)
+    import("@/features/notifikasi/screens/notifikasi-pengelola").then(
+      (m) => m.NotifikasiPengelola
+    )
   ),
   {
     path: "siswa/:studentId/ubah",
@@ -185,16 +257,22 @@ const lainnya: RouteObject[] = [
 export const pengelolaRoutes: RoleRoutes = {
   tabs: {
     pendaftaran: lazyScreen(() =>
-      import("@/pages/verifikasi/verifikasi-pendaftaran").then((m) => m.default)
+      import("@/features/verifikasi/screens/verifikasi-pendaftaran").then(
+        (m) => m.VerifikasiPendaftaran
+      )
     ),
     les: lazyScreen(() =>
-      import("@/pages/les/les-redirect").then((m) => m.default)
+      import("@/features/les/screens/les-redirect").then((m) => m.LesRedirect)
     ),
     keuangan: lazyScreen(() =>
-      import("@/pages/tagihan/keuangan-pengelola").then((m) => m.default)
+      import("@/features/keuangan/screens/keuangan-pengelola").then(
+        (m) => m.KeuanganPengelola
+      )
     ),
     lainnya: lazyScreen(() =>
-      import("@/pages/akun/lainnya-pengelola").then((m) => m.default)
+      import("@/features/akun/screens/lainnya-pengelola").then(
+        (m) => m.LainnyaPengelola
+      )
     ),
   },
   routes: [
