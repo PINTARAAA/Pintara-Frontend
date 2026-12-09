@@ -1,4 +1,3 @@
-import type * as React from "react"
 import {
   createBrowserRouter,
   Outlet,
@@ -6,480 +5,43 @@ import {
   type RouteObject,
 } from "react-router"
 
-import { ROLE_NAV, type Role } from "./navigation"
-import {
-  HomeIndex,
-  HomeLayout,
-  RoleShell,
-  type HomeData,
-} from "./routes/role-shell"
-import { PageLoader } from "./page-loader"
 import {
   getSessionRole,
   redirectIfAuthenticated,
   requirePasswordChangeAccess,
   requireRole,
 } from "./auth-guards"
+import { ROLE_NAV, type Role } from "./navigation"
+import { PageLoader } from "./page-loader"
+import { pengelolaRoutes } from "./routes/pengelola"
+import {
+  HomeIndex,
+  HomeLayout,
+  RoleShell,
+  type HomeData,
+} from "./routes/role-shell"
+import {
+  lazyScreen,
+  placeholder,
+  placeholderDetail,
+  type LazyScreen,
+  type RoleRoutes,
+} from "./routes/route-helpers"
+import { tutorRoutes } from "./routes/tutor"
+import { waliRoutes } from "./routes/wali"
 import RouteError from "@/pages/error/error"
 import { AppFrame } from "@/components"
 
-const toRoute = (module: { default: React.ComponentType }) => ({
-  Component: module.default,
-})
-
-const placeholder = () => import("@/app/routes/placeholder").then(toRoute)
-const beranda: Record<Role, () => Promise<{ Component: React.ComponentType }>> =
-  {
-    wali: () => import("@/pages/dashboard/beranda-wali").then(toRoute),
-    tutor: () => import("@/pages/dashboard/beranda-tutor").then(toRoute),
-    pengelola: () =>
-      import("@/pages/dashboard/beranda-pengelola").then(toRoute),
-  }
-const placeholderDetail = () =>
-  import("@/app/routes/placeholder-detail").then(toRoute)
-
-const TAB_SCREENS: Record<
-  string,
-  () => Promise<{ Component: React.ComponentType }>
-> = {
-  "/wali/jadwal": () => import("@/pages/jadwal/jadwal-les").then(toRoute),
-  "/wali/absensi": () =>
-    import("@/pages/absensi/validasi-absensi").then(toRoute),
-  "/wali/tagihan": () => import("@/pages/tagihan/tagihan").then(toRoute),
-  "/wali/akun": () => import("@/pages/akun/akun-wali").then(toRoute),
-  "/tutor/jadwal": () => import("@/pages/jadwal/jadwal-tutor").then(toRoute),
-  "/tutor/presensi": () => import("@/pages/presensi/presensi").then(toRoute),
-  "/tutor/riwayat": () =>
-    import("@/pages/presensi/riwayat-tutor").then(toRoute),
-  "/tutor/akun": () => import("@/pages/akun/akun-tutor").then(toRoute),
-  "/pengelola/pendaftaran": () =>
-    import("@/pages/verifikasi/verifikasi-pendaftaran").then(toRoute),
-  "/pengelola/les": () => import("@/pages/les/les-redirect").then(toRoute),
-  "/pengelola/keuangan": () =>
-    import("@/pages/tagihan/keuangan-pengelola").then(toRoute),
-  "/pengelola/lainnya": () =>
-    import("@/pages/akun/lainnya-pengelola").then(toRoute),
+const ROLE_ROUTES: Record<Role, RoleRoutes> = {
+  wali: waliRoutes,
+  tutor: tutorRoutes,
+  pengelola: pengelolaRoutes,
 }
 
-const EXTRA_ROUTES: Partial<Record<Role, RouteObject[]>> = {
-  pengelola: [
-    {
-      path: "konsultasi",
-      handle: { title: "Konsultasi" },
-      lazy: () => import("@/pages/konsultasi/daftar-konsultasi").then(toRoute),
-    },
-    {
-      path: "konsultasi/:consultationId",
-      handle: { title: "Detail Konsultasi", hideBottomNav: true },
-      lazy: () => import("@/pages/konsultasi/detail-konsultasi").then(toRoute),
-    },
-    {
-      path: "pendaftaran/:registrationId",
-      handle: { title: "Detail Pendaftaran", hideBottomNav: true },
-      lazy: () => import("@/pages/verifikasi/detail-pendaftaran").then(toRoute),
-    },
-    {
-      path: "pendaftaran/:registrationId/tolak",
-      handle: { title: "Tolak Pendaftaran", hideBottomNav: true },
-      lazy: () => import("@/pages/verifikasi/tolak-pendaftaran").then(toRoute),
-    },
-    {
-      path: "pendaftaran/:registrationId/ubah",
-      handle: { title: "Perbaiki Data", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/verifikasi/perbaiki-pendaftaran").then(toRoute),
-    },
-    {
-      path: "les/pencocokan",
-      handle: { title: "Pencocokan" },
-      lazy: () =>
-        import("@/pages/pencocokan/pencocokan-pengelola").then(toRoute),
-    },
-    {
-      path: "les/penawaran",
-      handle: { title: "Penawaran" },
-      lazy: () => import("@/pages/penawaran/penawaran-pengelola").then(toRoute),
-    },
-    {
-      path: "les/jadwal",
-      handle: { title: "Jadwal Aktif" },
-      lazy: () => import("@/pages/jadwal-les/jadwal-aktif").then(toRoute),
-    },
-    {
-      path: "les/jadwal/pengajuan",
-      handle: { title: "Pengajuan Perubahan" },
-      lazy: () =>
-        import("@/pages/jadwal-les/pengajuan-perubahan").then(toRoute),
-    },
-    {
-      path: "les/jadwal/perlu-dijadwalkan",
-      handle: { title: "Perlu Dijadwalkan" },
-      lazy: () => import("@/pages/jadwal-les/perlu-dijadwalkan").then(toRoute),
-    },
-    {
-      path: "les/pencocokan/:registrationId",
-      handle: { title: "Cocokkan Tutor", hideBottomNav: true },
-      lazy: () => import("@/pages/pencocokan/cocokkan-tutor").then(toRoute),
-    },
-    {
-      path: "les/pencocokan/:registrationId/usulan-jadwal",
-      handle: { title: "Usulkan Jadwal Lain", hideBottomNav: true },
-      lazy: () => import("@/pages/pencocokan/usulkan-jadwal").then(toRoute),
-    },
-    {
-      path: "les/penawaran/:registrationId/buat",
-      handle: { title: "Buat Penawaran", hideBottomNav: true },
-      lazy: () => import("@/pages/penawaran/buat-penawaran").then(toRoute),
-    },
-    {
-      path: "les/penawaran/:offerId",
-      handle: { title: "Detail Penawaran", hideBottomNav: true },
-      lazy: () => import("@/pages/penawaran/detail-penawaran").then(toRoute),
-    },
-    {
-      path: "les/penawaran/:offerId/ditolak",
-      handle: { title: "Catat Penolakan", hideBottomNav: true },
-      lazy: () => import("@/pages/penawaran/catat-penolakan").then(toRoute),
-    },
-    {
-      path: "les/jadwal/atur/:offerId",
-      handle: { title: "Atur Jadwal Les", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal-les/atur-jadwal").then(toRoute),
-    },
-    {
-      path: "les/jadwal/:pairId/ubah",
-      handle: { title: "Atur Jadwal Les", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal-les/atur-jadwal").then(toRoute),
-    },
-    {
-      path: "les/jadwal/pengajuan/:requestId",
-      handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal-les/tinjau-pengajuan").then(toRoute),
-    },
-    {
-      path: "pengajuan-berhenti/:requestId",
-      handle: { title: "Pengajuan Berhenti / Cuti", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal-les/tinjau-berhenti").then(toRoute),
-    },
-    {
-      path: "presensi",
-      handle: { title: "Verifikasi Presensi", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/verifikasi-presensi").then(toRoute),
-    },
-    {
-      path: "presensi/keberatan/:sessionId",
-      handle: { title: "Tinjau Keberatan", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/tinjau-keberatan").then(toRoute),
-    },
-    {
-      path: "koreksi-presensi/:correctionId",
-      handle: { title: "Tinjau Koreksi", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/tinjau-koreksi").then(toRoute),
-    },
-    {
-      path: "keuangan/honor/:month/:tutorId",
-      handle: { title: "Rincian Honor", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/rincian-honor").then(toRoute),
-    },
-    {
-      path: "keuangan/honor/:month/:tutorId/bayar",
-      handle: { title: "Catat Pembayaran", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/tagihan/catat-pembayaran-honor").then(toRoute),
-    },
-    {
-      path: "laporan-keuangan",
-      handle: { title: "Laporan Keuangan", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/laporan-keuangan").then(toRoute),
-    },
-    {
-      path: "laporan-keuangan/tarif",
-      handle: { title: "Tarif per Sesi", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/tarif-sesi").then(toRoute),
-    },
-    {
-      path: "laporan-keuangan/tagihan",
-      handle: { title: "Tagihan Siswa", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/tagihan-siswa").then(toRoute),
-    },
-    {
-      path: "laporan-keuangan/tagihan/:billId",
-      handle: { title: "Rincian Tagihan", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/rincian-tagihan-siswa").then(toRoute),
-    },
-    {
-      path: "laporan-keuangan/tagihan/:billId/bayar",
-      handle: { title: "Catat Pembayaran", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/tagihan/catat-pembayaran-tagihan").then(toRoute),
-    },
-    {
-      path: "tutor",
-      handle: { title: "Data Tutor", hideBottomNav: true },
-      lazy: () => import("@/pages/data-master/data-tutor").then(toRoute),
-    },
-    {
-      path: "tutor/tambah",
-      handle: { title: "Tambah Tutor", hideBottomNav: true },
-      lazy: () => import("@/pages/data-master/form-tutor").then(toRoute),
-    },
-    {
-      path: "tutor/:tutorId",
-      handle: { title: "Profil Tutor", hideBottomNav: true },
-      lazy: () => import("@/pages/data-master/profil-tutor").then(toRoute),
-    },
-    {
-      path: "tutor/:tutorId/ubah",
-      handle: { title: "Ubah Profil Tutor", hideBottomNav: true },
-      lazy: () => import("@/pages/data-master/form-tutor").then(toRoute),
-    },
-    {
-      path: "siswa",
-      handle: { title: "Data Siswa", hideBottomNav: true },
-      lazy: () => import("@/pages/data-master/data-siswa").then(toRoute),
-    },
-    {
-      path: "siswa/:studentId",
-      handle: { title: "Profil Siswa", hideBottomNav: true },
-      lazy: () => import("@/pages/data-master/profil-siswa").then(toRoute),
-    },
-    {
-      path: "akun",
-      handle: { title: "Manajemen Akun", hideBottomNav: true },
-      lazy: () => import("@/pages/manajemen-akun/manajemen-akun").then(toRoute),
-    },
-    {
-      path: "akun/tambah",
-      handle: { title: "Tambah Akun", hideBottomNav: true },
-      lazy: () => import("@/pages/manajemen-akun/form-akun").then(toRoute),
-    },
-    {
-      path: "akun/:accountId",
-      handle: { title: "Detail Akun", hideBottomNav: true },
-      lazy: () => import("@/pages/manajemen-akun/detail-akun").then(toRoute),
-    },
-    {
-      path: "akun/:accountId/ubah",
-      handle: { title: "Ubah Data Akun", hideBottomNav: true },
-      lazy: () => import("@/pages/manajemen-akun/form-akun").then(toRoute),
-    },
-    {
-      path: "riwayat",
-      handle: { title: "Rekap & Riwayat Les", hideBottomNav: true },
-      lazy: () => import("@/pages/rekap-les/rekap-les").then(toRoute),
-    },
-    {
-      path: "pengaturan-notifikasi",
-      handle: { title: "Pengaturan Notifikasi", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/pengaturan-notifikasi/pengaturan-notifikasi").then(
-          toRoute
-        ),
-    },
-    {
-      path: "pengaturan-notifikasi/:settingId",
-      handle: { title: "Ubah Notifikasi", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/pengaturan-notifikasi/ubah-notifikasi").then(toRoute),
-    },
-    {
-      path: "riwayat-notifikasi",
-      handle: { title: "Riwayat Notifikasi", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/riwayat-notifikasi/riwayat-notifikasi").then(toRoute),
-    },
-    {
-      path: "riwayat-notifikasi/:logId",
-      handle: { title: "Detail Notifikasi", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/riwayat-notifikasi/detail-notifikasi").then(toRoute),
-    },
-    {
-      path: "notifikasi",
-      handle: { title: "Notifikasi", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/notifikasi/notifikasi-pengelola").then(toRoute),
-    },
-    ...[["siswa/:studentId/ubah", "Ubah Profil Siswa"]].map(
-      ([path, title]) => ({
-        path,
-        handle: { title, hideBottomNav: true },
-        lazy: placeholderDetail,
-      })
-    ),
-  ],
-  tutor: [
-    {
-      path: "honor",
-      handle: { title: "Honor", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/honor-tutor").then(toRoute),
-    },
-    {
-      path: "honor/:month",
-      handle: { title: "Rincian Honor", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/rincian-honor-tutor").then(toRoute),
-    },
-    {
-      path: "akun/ubah",
-      handle: { title: "Ubah Kontak", hideBottomNav: true },
-      lazy: () => import("@/pages/akun/ubah-kontak-tutor").then(toRoute),
-    },
-    {
-      path: "akun/ketersediaan",
-      handle: { title: "Ubah Ketersediaan", hideBottomNav: true },
-      lazy: () => import("@/pages/akun/ubah-ketersediaan").then(toRoute),
-    },
-    {
-      path: "penawaran",
-      handle: { title: "Penawaran Mengajar", hideBottomNav: true },
-      lazy: () => import("@/pages/penawaran/penawaran-tutor").then(toRoute),
-    },
-    {
-      path: "penawaran/:offerId",
-      handle: { title: "Detail Penawaran", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/penawaran/detail-penawaran-tutor").then(toRoute),
-    },
-    {
-      path: "penawaran/:offerId/tolak",
-      handle: { title: "Tolak Penawaran", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/penawaran/tolak-penawaran-tutor").then(toRoute),
-    },
-    {
-      path: "notifikasi",
-      handle: { title: "Notifikasi", hideBottomNav: true },
-      lazy: () => import("@/pages/notifikasi/notifikasi-tutor").then(toRoute),
-    },
-    {
-      path: "jadwal/pengajuan/:requestId",
-      handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/detail-pengajuan-tutor").then(toRoute),
-    },
-    {
-      path: "jadwal/:sessionId",
-      handle: { title: "Detail Jadwal", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/detail-jadwal-tutor").then(toRoute),
-    },
-    {
-      path: "jadwal/:sessionId/ubah",
-      handle: { title: "Ajukan Perubahan", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/ajukan-perubahan-tutor").then(toRoute),
-    },
-    {
-      path: "presensi/status",
-      handle: { title: "Status Presensi", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/status-presensi").then(toRoute),
-    },
-    {
-      path: "presensi/status/:sessionId",
-      handle: { title: "Detail Presensi", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/detail-presensi").then(toRoute),
-    },
-    {
-      path: "presensi/status/:sessionId/koreksi",
-      handle: { title: "Ajukan Koreksi", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/ajukan-koreksi").then(toRoute),
-    },
-    {
-      path: "presensi/:sessionId",
-      handle: { title: "Isi Presensi", hideBottomNav: true },
-      lazy: () => import("@/pages/presensi/isi-presensi").then(toRoute),
-    },
-  ],
-  wali: [
-    {
-      path: "akun/ubah",
-      handle: { title: "Ubah Kontak", hideBottomNav: true },
-      lazy: () => import("@/pages/akun/ubah-kontak-wali").then(toRoute),
-    },
-    {
-      path: "notifikasi",
-      handle: { title: "Notifikasi", hideBottomNav: true },
-      lazy: () => import("@/pages/notifikasi/notifikasi-wali").then(toRoute),
-    },
-    {
-      path: "riwayat",
-      handle: { title: "Riwayat Les", hideBottomNav: true },
-      lazy: () => import("@/pages/absensi/riwayat-les").then(toRoute),
-    },
-    {
-      path: "riwayat/:sessionId",
-      handle: { title: "Detail Sesi", hideBottomNav: true },
-      lazy: () => import("@/pages/absensi/detail-riwayat").then(toRoute),
-    },
-    {
-      path: "tagihan/:billId",
-      handle: { title: "Detail Tagihan", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/detail-tagihan").then(toRoute),
-    },
-    {
-      path: "tagihan/:billId/bayar",
-      handle: { title: "Pembayaran", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/bayar-tagihan").then(toRoute),
-    },
-    {
-      path: "tagihan/pembayaran/:trxId",
-      handle: { title: "Detail Pembayaran", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/detail-pembayaran").then(toRoute),
-    },
-    {
-      path: "pembayaran/selesai",
-      handle: { title: "Pembayaran", hideBottomNav: true },
-      lazy: () => import("@/pages/tagihan/pembayaran-selesai").then(toRoute),
-    },
-    {
-      path: "absensi/:sessionId",
-      handle: { title: "Detail Sesi", hideBottomNav: true },
-      lazy: () => import("@/pages/absensi/detail-sesi").then(toRoute),
-    },
-    {
-      path: "absensi/:sessionId/keberatan",
-      handle: { title: "Ajukan Keberatan", hideBottomNav: true },
-      lazy: () => import("@/pages/absensi/ajukan-keberatan").then(toRoute),
-    },
-    {
-      path: "absensi/:sessionId/ulasan",
-      handle: { title: "Beri Ulasan", hideBottomNav: true },
-      lazy: () => import("@/pages/absensi/beri-ulasan").then(toRoute),
-    },
-    {
-      path: "jadwal/berhenti/:requestId",
-      handle: { title: "Pengajuan Berhenti / Cuti", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/detail-berhenti").then(toRoute),
-    },
-    {
-      path: "jadwal/pengajuan/:requestId",
-      handle: { title: "Pengajuan Perubahan", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/detail-pengajuan").then(toRoute),
-    },
-    {
-      path: "jadwal/:routineId",
-      handle: { title: "Detail Jadwal", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/detail-jadwal").then(toRoute),
-    },
-    {
-      path: "jadwal/:routineId/ubah",
-      handle: { title: "Ajukan Perubahan", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/ajukan-perubahan").then(toRoute),
-    },
-    {
-      path: "jadwal/:routineId/berhenti",
-      handle: { title: "Berhenti / Cuti Les", hideBottomNav: true },
-      lazy: () => import("@/pages/jadwal/ajukan-berhenti").then(toRoute),
-    },
-    {
-      path: "pendaftaran",
-      handle: { title: "Daftar Siswa Baru", hideBottomNav: true },
-      lazy: () => import("@/pages/pendaftaran/pendaftaran-siswa").then(toRoute),
-    },
-    {
-      path: "pendaftaran/status",
-      handle: { title: "Status Pendaftaran", hideBottomNav: true },
-      lazy: () =>
-        import("@/pages/pendaftaran/status-pendaftaran").then(toRoute),
-    },
-  ],
+const beranda: Record<Role, LazyScreen> = {
+  wali: lazyScreen(() => import("@/pages/dashboard/beranda-wali")),
+  tutor: lazyScreen(() => import("@/pages/dashboard/beranda-tutor")),
+  pengelola: lazyScreen(() => import("@/pages/dashboard/beranda-pengelola")),
 }
 
 const PLACEHOLDER_DETAILS: RouteObject[] = [
@@ -498,18 +60,21 @@ const PLACEHOLDER_DETAILS: RouteObject[] = [
 function roleRoutes(role: Role): RouteObject {
   const { main, utility } = ROLE_NAV[role]
   const [, ...tabs] = [...main, ...utility]
-  const extras = EXTRA_ROUTES[role] ?? []
+  const { tabs: tabScreens, routes: extras } = ROLE_ROUTES[role]
   return {
     path: role,
     loader: () => requireRole(role),
     element: <RoleShell role={role} />,
     children: [
       { index: true, loader: () => redirect("/") },
-      ...tabs.map((tab) => ({
-        path: tab.to.replace(`/${role}/`, ""),
-        handle: { title: tab.label },
-        lazy: TAB_SCREENS[tab.to] ?? placeholder,
-      })),
+      ...tabs.map((tab) => {
+        const path = tab.to.replace(`/${role}/`, "")
+        return {
+          path,
+          handle: { title: tab.label },
+          lazy: tabScreens[path] ?? placeholder,
+        }
+      }),
       ...extras,
       ...PLACEHOLDER_DETAILS.filter(
         (p) => !extras.some((route) => route.path === p.path)
@@ -550,24 +115,24 @@ export const router = createBrowserRouter([
       {
         path: "masuk",
         loader: redirectIfAuthenticated,
-        lazy: () => import("@/pages/auth/login").then(toRoute),
+        lazy: lazyScreen(() => import("@/pages/auth/login")),
       },
       {
         path: "ganti-password",
         loader: requirePasswordChangeAccess,
-        lazy: () => import("@/pages/auth/ganti-password").then(toRoute),
+        lazy: lazyScreen(() => import("@/pages/auth/ganti-password")),
       },
       {
         path: "lupa-password",
         loader: redirectIfAuthenticated,
-        lazy: () => import("@/pages/auth/lupa-password").then(toRoute),
+        lazy: lazyScreen(() => import("@/pages/auth/lupa-password")),
       },
       roleRoutes("wali"),
       roleRoutes("tutor"),
       roleRoutes("pengelola"),
       {
         path: "*",
-        lazy: () => import("@/pages/error/not-found").then(toRoute),
+        lazy: lazyScreen(() => import("@/pages/error/not-found")),
       },
     ],
   },
