@@ -1,0 +1,4 @@
+# Commit format massal; abaikan di git blame:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# style: format seluruh kode dengan prettier
+a47991f09a380c7fd17ccff7c9e2bf2ba93dc50b
