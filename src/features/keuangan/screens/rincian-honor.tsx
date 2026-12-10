@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -14,7 +14,6 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
-  toast,
   StatusBadge,
   Button,
   Card,
@@ -24,14 +23,12 @@ import {
   DataState,
 } from "@/components"
 import {
-  confirmTutorHonor,
   honorDetailQuery,
-  isNotPaidError,
   METHOD_LABEL,
   isHonorNotFoundError,
   tutorHonorQuery,
 } from "@/features/keuangan/api"
-import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
+import { useConfirmHonor } from "@/features/keuangan/hooks"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
 import {
@@ -335,52 +332,20 @@ function HonorConfirmationCard({
   perspective: Perspective
 }) {
   const isTutor = perspective === "tutor"
-  const queryClient = useQueryClient()
   const [reporting, setReporting] = React.useState(false)
   const [note, setNote] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const confirmation = honor.confirmation ?? null
   const paid = (honor.paidAmount ?? honor.payment?.amount ?? 0) > 0
 
-  const confirm = useMutation({
-    mutationFn: (received: boolean) =>
-      confirmTutorHonor(monthParam, {
-        received,
-        note: received ? undefined : note,
-      }),
-    networkMode: "always",
-    onSuccess: (updated, received) => {
-      queryClient.setQueryData(tutorHonorQuery(monthParam).queryKey, updated)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.honor.tutorList,
-      })
+  const confirm = useConfirmHonor({
+    monthParam,
+    note,
+    onConfirmed: () => {
       setReporting(false)
       setNote("")
-      toast.success(
-        received ? "Honor dikonfirmasi diterima" : "Laporan selisih terkirim",
-        {
-          description: received
-            ? undefined
-            : "Pengelola LBB akan menindaklanjuti laporan Anda.",
-        }
-      )
     },
-    onError: (err) => {
-      if (isNotPaidError(err)) {
-        toast.warning("Honor belum dibayarkan", {
-          description:
-            "Konfirmasi bisa dilakukan setelah Pengelola LBB mencatat pembayaran.",
-        })
-        return
-      }
-      if (isApiError(err) && err.fieldErrors.note) {
-        setError(err.fieldErrors.note)
-        return
-      }
-      toast.error("Konfirmasi gagal dikirim", {
-        description: getErrorMessage(err),
-      })
-    },
+    onNoteError: setError,
   })
 
   if (!isTutor && !confirmation) {

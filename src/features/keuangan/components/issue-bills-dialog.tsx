@@ -1,31 +1,10 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { useNavigate } from "react-router"
 
-import { ConfirmDialog, toast } from "@/components"
-import {
-  countSkipped,
-  isAlreadyGeneratedError,
-  issueBills,
-} from "@/features/keuangan/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
-import type { IssueBillsResult } from "@/types/keuangan"
+import { ConfirmDialog } from "@/components"
+import { useIssueBills } from "@/features/keuangan/hooks"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
-
-function skippedSummary(result: IssueBillsResult) {
-  const counts = countSkipped(result)
-  return [
-    counts.sudah_ada > 0 && `${counts.sudah_ada} siswa sudah ditagih`,
-    counts.tidak_ada_sesi > 0 &&
-      `${counts.tidak_ada_sesi} siswa tidak punya sesi di bulan ini`,
-    counts.tarif_belum_diisi > 0 &&
-      `${counts.tarif_belum_diisi} siswa belum punya tarif`,
-  ]
-    .filter(Boolean)
-    .join(", ")
-}
 
 function IssueBillsDialog({
   month,
@@ -36,60 +15,12 @@ function IssueBillsDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const label = monthLabel(month)
 
-  const issue = useMutation({
-    mutationFn: () => issueBills(month),
-    networkMode: "always",
-    onSuccess: (result) => {
-      onOpenChange(false)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.laporanKeuangan.all,
-      })
-      const skipped = skippedSummary(result)
-      const openTariffs = countSkipped(result).tarif_belum_diisi > 0 && {
-        action: {
-          label: "Atur tarif",
-          onClick: () => navigate("/pengelola/laporan-keuangan/tarif"),
-        },
-        duration: 10_000,
-      }
-      if (result.created > 0) {
-        toast.success(`${result.created} tagihan ${label} diterbitkan`, {
-          description: `Wali menerima notifikasi tagihan.${skipped ? ` Dilewati: ${skipped}.` : ""}`,
-          ...(openTariffs || {}),
-        })
-      } else {
-        toast.warning(`Belum ada tagihan ${label} yang diterbitkan`, {
-          description: skipped
-            ? `${skipped.charAt(0).toUpperCase()}${skipped.slice(1)}.`
-            : "Tidak ada siswa dengan les aktif.",
-          ...(openTariffs || {}),
-        })
-      }
-    },
-    onError: (error) => {
-      onOpenChange(false)
-      if (isAlreadyGeneratedError(error)) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.laporanKeuangan.all,
-        })
-        toast.info("Tidak ada tagihan baru", {
-          description: `Siswa yang sudah punya tagihan ${label} dilewati. Bila masih ada siswa yang belum tertagih, periksa tarif dan jadwalnya.`,
-          action: {
-            label: "Atur tarif",
-            onClick: () => navigate("/pengelola/laporan-keuangan/tarif"),
-          },
-          duration: 10_000,
-        })
-      } else {
-        toast.error("Tagihan gagal diterbitkan", {
-          description: getErrorMessage(error),
-        })
-      }
-    },
+  const issue = useIssueBills({
+    month,
+    label,
+    onFinished: () => onOpenChange(false),
   })
 
   return (
