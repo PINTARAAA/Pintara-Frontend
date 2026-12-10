@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -9,7 +9,6 @@ import {
   Badge,
   Button,
   DataState,
-  toast,
 } from "@/components"
 import { InfoCard } from "@/features/data-master/components"
 import {
@@ -19,11 +18,9 @@ import {
   isNotFoundError,
   notificationLogQuery,
   recipientLabel,
-  resendNotification,
-  resendFailureReason,
 } from "@/features/riwayat-notifikasi/api"
+import { useResendNotification } from "@/features/riwayat-notifikasi/hooks"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, queryKeys } from "@/lib/api"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
 const stamp = (d: Date) =>
@@ -33,40 +30,12 @@ function DetailNotifikasi() {
   const { logId = "" } = useParams()
   const navigate = useNavigate()
   const goBack = useGoBack()
-  const queryClient = useQueryClient()
   const query = useQuery(notificationLogQuery(logId))
   const log = query.data
   const contactAccount =
     log?.recipients.length === 1 ? log.recipients[0].accountId : undefined
 
-  const resend = useMutation({
-    mutationFn: () => resendNotification(logId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.riwayatNotifikasi.all,
-      })
-      const names = updated.recipients.map((r) => r.name).join(", ")
-      toast.success("Notifikasi terkirim ulang", {
-        description:
-          updated.kind === "kredensial-akun"
-            ? `Password sementara baru dikirim ke ${names}. Password sementara sebelumnya tidak berlaku lagi.`
-            : `Status ke ${names} diperbarui menjadi Terkirim.`,
-      })
-      goBack()
-    },
-    onError: (error) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.riwayatNotifikasi.all,
-      })
-      const reason = resendFailureReason(error)
-      toast.error("Notifikasi masih gagal terkirim", {
-        description: reason
-          ? `${reason}. Perbarui kontak penerima lalu kirim ulang.`
-          : getErrorMessage(error),
-      })
-    },
-  })
+  const resend = useResendNotification(logId, goBack)
 
   return (
     <DetailScreen

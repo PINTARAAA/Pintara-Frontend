@@ -1,10 +1,5 @@
 import { BellIcon, SearchIcon } from "lucide-react"
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format, subMonths } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useSearchParams } from "react-router"
@@ -16,7 +11,6 @@ import {
   DataState,
   FilterBar,
   ListItem,
-  toast,
 } from "@/components"
 import { ExpandableList } from "@/features/dashboard/components"
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
@@ -24,9 +18,8 @@ import {
   KIND_LABEL,
   notificationLogsQuery,
   PERIODS,
-  resendAllFailed,
 } from "@/features/riwayat-notifikasi/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { useResendAllFailed } from "@/features/riwayat-notifikasi/hooks"
 import type {
   LogFilter,
   LogNotificationKind,
@@ -52,7 +45,6 @@ const names = (log: NotificationLog) =>
   log.recipients.map((r) => r.name).join(", ")
 
 function RiwayatNotifikasi() {
-  const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const statusParam = params.get("status")
   const kindParam = params.get("jenis") as LogNotificationKind | null
@@ -78,37 +70,7 @@ function RiwayatNotifikasi() {
     filter.period !== "hari-ini"
   )
 
-  const resendAll = useMutation({
-    mutationFn: () => resendAllFailed(filter),
-    networkMode: "always",
-    onSuccess: ({ sent, stillFailed }) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.riwayatNotifikasi.all,
-      })
-      if (sent.length === 0) {
-        toast.error("Notifikasi masih gagal terkirim", {
-          description:
-            "Kontak penerima tidak valid. Perbarui kontaknya lalu kirim ulang.",
-        })
-      } else {
-        toast.success(
-          sent.length === 1
-            ? "Notifikasi terkirim ulang"
-            : `${sent.length} notifikasi terkirim ulang`,
-          {
-            description: [
-              `Status ke ${sent.join(", ")} diperbarui menjadi Terkirim.`,
-              ...(stillFailed > 0
-                ? [`${stillFailed} masih gagal karena kontak tidak valid.`]
-                : []),
-            ].join(" "),
-          }
-        )
-      }
-    },
-    onError: (error) =>
-      toast.error("Kirim ulang gagal", { description: getErrorMessage(error) }),
-  })
+  const resendAll = useResendAllFailed(filter)
 
   const data = query.data
   const empty = data && data.failed.length === 0 && data.sent.length === 0
