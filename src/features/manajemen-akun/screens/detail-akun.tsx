@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import {
@@ -21,7 +21,6 @@ import {
   Sheet,
   SheetContent,
   SheetTitle,
-  toast,
 } from "@/components"
 import { DashboardList, ExpandableList } from "@/features/dashboard/components"
 import { initialsOf } from "@/features/data-master/api"
@@ -30,14 +29,15 @@ import {
   accountQuery,
   isNotFoundError,
   linkableStudentsQuery,
-  linkStudents,
-  resetPassword,
   ROLE_LABEL,
-  setAccountStatus,
 } from "@/features/manajemen-akun/api"
-import { showCredentialToast } from "@/features/manajemen-akun/lib"
+import {
+  useLinkStudents,
+  useResetPassword,
+  useToggleAccountStatus,
+} from "@/features/manajemen-akun/hooks"
 import type { AccountDetail } from "@/types/manajemen-akun"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
 import { formatRelativeDay } from "@/lib/format"
 
@@ -87,49 +87,13 @@ function DetailAkun() {
 }
 
 function AccountBody({ account }: { account: AccountDetail }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [resetOpen, setResetOpen] = React.useState(false)
   const [statusOpen, setStatusOpen] = React.useState(false)
   const [linkOpen, setLinkOpen] = React.useState(false)
   const active = account.status === "aktif"
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.manajemenAkun.all })
 
-  const reset = useMutation({
-    mutationFn: () => resetPassword(account.id),
-    networkMode: "always",
-    onSuccess: ({ credentialDelivery }) =>
-      showCredentialToast("Password direset", credentialDelivery, navigate),
-    onError: (error) =>
-      toast.error("Password gagal direset", {
-        description: getErrorMessage(error),
-      }),
-  })
-
-  const status = useMutation({
-    mutationFn: () =>
-      setAccountStatus(account.id, active ? "nonaktif" : "aktif"),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void invalidate()
-      toast.success(
-        updated.status === "aktif"
-          ? "Akun aktif kembali"
-          : "Akun dinonaktifkan",
-        {
-          description:
-            updated.status === "aktif"
-              ? `${updated.name} bisa login lagi.`
-              : `${updated.name} tidak bisa login sampai akun diaktifkan kembali.`,
-        }
-      )
-    },
-    onError: (error) =>
-      toast.error("Status akun gagal diubah", {
-        description: getErrorMessage(error),
-      }),
-  })
+  const reset = useResetPassword(account.id)
+  const status = useToggleAccountStatus(account.id, active)
 
   return (
     <>
@@ -288,7 +252,6 @@ function LinkStudentsSheet({
   onOpenChange: (open: boolean) => void
   account: AccountDetail
 }) {
-  const queryClient = useQueryClient()
   const students = useQuery({ ...linkableStudentsQuery(), enabled: open })
   const [selected, setSelected] = React.useState<string[]>(account.studentIds)
 
@@ -297,22 +260,10 @@ function LinkStudentsSheet({
     onOpenChange(next)
   }
 
-  const save = useMutation({
-    mutationFn: () => linkStudents(account.id, selected),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.manajemenAkun.all,
-      })
-      toast.success("Siswa tertaut diperbarui", {
-        description: `${updated.students.length} siswa tertaut ke akun ${updated.name}.`,
-      })
-      onOpenChange(false)
-    },
-    onError: (error) =>
-      toast.error("Siswa gagal ditautkan", {
-        description: getErrorMessage(error),
-      }),
+  const save = useLinkStudents({
+    accountId: account.id,
+    selected,
+    onSaved: () => onOpenChange(false),
   })
 
   const options = (students.data ?? [])
