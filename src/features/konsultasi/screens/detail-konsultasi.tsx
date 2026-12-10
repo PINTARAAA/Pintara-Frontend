@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import {
   CircleCheckIcon,
   CircleXIcon,
@@ -22,22 +22,18 @@ import {
   ListItem,
   StatusBadge,
   Textarea,
-  toast,
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
 import { InfoCard } from "@/features/data-master/components"
+import { consultationsQuery } from "@/features/konsultasi/api"
 import {
-  consultationsQuery,
-  createConsultationAccount,
-  existingAccountOf,
-  isDuplicateEmailError,
-  isMissingEmailError,
-  updateConsultation,
-} from "@/features/konsultasi/api"
-import { showCredentialToast } from "@/features/manajemen-akun/lib"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+  useCreateConsultationAccount,
+  useSaveConsultationNote,
+  useUpdateConsultationStatus,
+} from "@/features/konsultasi/hooks"
+import { getErrorMessage } from "@/lib/api"
 import { formatDateTime, formatPhone, toWhatsAppUrl } from "@/lib/format"
-import type { Consultation, ConsultationStatus } from "@/types/konsultasi"
+import type { Consultation } from "@/types/konsultasi"
 
 const BACK = "/pengelola/konsultasi"
 const NOTE_MAX = 500
@@ -83,63 +79,13 @@ function DetailKonsultasi() {
 }
 
 function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = React.useState(false)
   const [closeOpen, setCloseOpen] = React.useState(false)
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.konsultasi.all })
 
-  const setStatus = useMutation({
-    mutationFn: (status: ConsultationStatus) =>
-      updateConsultation(c.id, { status }),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void refresh()
-      toast.success(STATUS_TOAST[updated.status])
-    },
-    onError: (error) =>
-      toast.error("Status gagal diubah", {
-        description: getErrorMessage(error),
-      }),
-  })
-
-  const createAccount = useMutation({
-    mutationFn: () => createConsultationAccount(c.id),
-    networkMode: "always",
-    onSuccess: (result) => {
-      void refresh()
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.manajemenAkun.all,
-      })
-      showCredentialToast(
-        "Akun wali dibuat",
-        result.credentialDelivery,
-        navigate
-      )
-    },
-    onError: (error) => {
-      void refresh()
-      if (existingAccountOf(error) !== null) {
-        toast.error("Akun sudah dibuat", {
-          description:
-            "Akun untuk konsultasi ini sudah ada. Status terbaru ditampilkan.",
-        })
-      } else if (isDuplicateEmailError(error)) {
-        toast.error("Email sudah dipakai akun lain", {
-          description: `${c.email} sudah terdaftar. Cari akunnya di Manajemen Akun.`,
-        })
-      } else if (isMissingEmailError(error)) {
-        toast.error("Email belum diisi", {
-          description:
-            "Buat akun lewat Manajemen Akun dan lengkapi emailnya di sana.",
-        })
-      } else {
-        toast.error("Akun gagal dibuat", {
-          description: getErrorMessage(error),
-        })
-      }
-    },
+  const setStatus = useUpdateConsultationStatus(c.id)
+  const createAccount = useCreateConsultationAccount({
+    consultationId: c.id,
+    email: c.email,
   })
 
   const open = c.status === "baru" || c.status === "dihubungi"
@@ -341,15 +287,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
   )
 }
 
-const STATUS_TOAST: Record<ConsultationStatus, string> = {
-  baru: "Konsultasi ditandai baru",
-  dihubungi: "Konsultasi ditandai sudah dihubungi",
-  jadi_akun: "Akun wali dibuat",
-  ditutup: "Konsultasi ditutup",
-}
-
 function NoteForm({ consultation: c }: { consultation: Consultation }) {
-  const queryClient = useQueryClient()
   const saved = c.note ?? ""
   const [note, setNote] = React.useState(saved)
   const [synced, setSynced] = React.useState(saved)
@@ -358,18 +296,7 @@ function NoteForm({ consultation: c }: { consultation: Consultation }) {
     setNote(saved)
   }
 
-  const save = useMutation({
-    mutationFn: () => updateConsultation(c.id, { note }),
-    networkMode: "always",
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.konsultasi.all })
-      toast.success("Catatan disimpan")
-    },
-    onError: (error) =>
-      toast.error("Catatan gagal disimpan", {
-        description: getErrorMessage(error),
-      }),
-  })
+  const save = useSaveConsultationNote(c.id, note)
 
   return (
     <section className="flex flex-col gap-ns-m">
