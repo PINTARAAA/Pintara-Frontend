@@ -1,12 +1,6 @@
 import type * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  Controller,
-  useForm,
-  type Control,
-  type FieldPath,
-} from "react-hook-form"
+import { useQuery } from "@tanstack/react-query"
+import { Controller, type Control, type FieldPath } from "react-hook-form"
 import { useNavigate, useParams } from "react-router"
 
 import {
@@ -20,43 +14,17 @@ import {
   FieldLabel,
   Input,
   TimePicker,
-  toast,
   PhoneInput,
 } from "@/components"
-import {
-  isDuplicateEmailError,
-  isNotFoundError,
-  saveTutor,
-  tutorQuery,
-} from "@/features/data-master/api"
-import { useGoBack } from "@/hooks"
-import type { Level, Tutor } from "@/types/data-master"
-import {
-  EMPTY_TUTOR,
-  tutorSchema,
-  type TutorFormInput,
-} from "@/features/data-master/schemas"
-import { showCredentialToast } from "@/features/manajemen-akun/lib"
+import { isNotFoundError, tutorQuery } from "@/features/data-master/api"
+import { useTutorForm } from "@/features/data-master/hooks"
+import type { Tutor } from "@/types/data-master"
+import type { TutorFormInput } from "@/features/data-master/schemas"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { getErrorMessage, queryKeys } from "@/lib/api"
-import { formatPhone, formatRupiah } from "@/lib/format"
+import { formatRupiah } from "@/lib/format"
 import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
 
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
-
-const toForm = (t: Tutor): TutorFormInput => ({
-  name: t.name.replace(/^Kak\s+/, ""),
-  phone: formatPhone(t.phone),
-  email: t.email,
-  education: t.education,
-  subjects: t.subjects,
-  levels: t.levels,
-  days: t.days,
-  from: t.from,
-  until: t.until,
-  address: t.address,
-  rate: t.rate ?? 0,
-})
 
 function FormTutor() {
   const { tutorId } = useParams()
@@ -97,51 +65,9 @@ function FormTutor() {
 }
 
 function TutorForm({ tutor }: { tutor?: Tutor }) {
-  const navigate = useNavigate()
-  const goBack = useGoBack()
-  const queryClient = useQueryClient()
-  const form = useForm<TutorFormInput>({
-    resolver: zodResolver(tutorSchema),
-    mode: "onTouched",
-    defaultValues: tutor ? toForm(tutor) : EMPTY_TUTOR,
-  })
-  const { register, control, formState, setError } = form
+  const { form, save, submit, goBack } = useTutorForm(tutor)
+  const { register, control, formState } = form
   const { errors } = formState
-
-  const save = useMutation({
-    mutationFn: (values: TutorFormInput) =>
-      saveTutor({ ...values, levels: values.levels as Level[] }, tutor?.id),
-    networkMode: "always",
-    onSuccess: (saved) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.dataMaster.tutorAll,
-      })
-      if (tutor) toast.success("Profil tutor diperbarui")
-      else
-        showCredentialToast(
-          "Tutor ditambahkan",
-          saved.credentialDelivery,
-          navigate
-        )
-      if (tutor) goBack()
-      else navigate(`/pengelola/tutor/${saved.id}`, { replace: true })
-    },
-    onError: (error) => {
-      if (isDuplicateEmailError(error)) {
-        setError(
-          "email",
-          { message: "Email sudah dipakai akun lain. Gunakan email berbeda." },
-          { shouldFocus: true }
-        )
-      } else {
-        toast.error("Tutor gagal disimpan", {
-          description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-        })
-      }
-    },
-  })
-
-  const submit = form.handleSubmit((values) => save.mutate(values))
 
   return (
     <DetailScreen
