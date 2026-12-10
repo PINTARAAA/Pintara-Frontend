@@ -1,14 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { ChevronRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
-import { DataState, Switch, toast } from "@/components"
+import { DataState, Switch } from "@/components"
 import {
   describeSetting,
   notificationSettingsQuery,
-  saveNotificationSetting,
 } from "@/features/pengaturan-notifikasi/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { useToggleNotificationSetting } from "@/features/pengaturan-notifikasi/hooks"
 import { cn } from "@/lib/styles"
 import type { NotificationSetting } from "@/types/pengaturan-notifikasi"
 
@@ -75,37 +74,9 @@ function SettingGroup({
 }
 
 function SettingRow({ setting: s }: { setting: NotificationSetting }) {
-  const queryClient = useQueryClient()
-  const key = notificationSettingsQuery().queryKey
   const to = `/pengelola/pengaturan-notifikasi/${s.id}`
 
-  const toggle = useMutation({
-    mutationFn: (enabled: boolean) =>
-      saveNotificationSetting(s.id, { enabled }),
-    networkMode: "always",
-    onMutate: async (enabled) => {
-      await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData(key)
-      queryClient.setQueryData(key, (list) =>
-        list?.map((item) => (item.id === s.id ? { ...item, enabled } : item))
-      )
-      return { previous }
-    },
-    onSuccess: (updated) =>
-      toast.success(
-        `${updated.title} ${updated.enabled ? "diaktifkan" : "dinonaktifkan"}`
-      ),
-    onError: (error, __, context) => {
-      queryClient.setQueryData(key, context?.previous)
-      toast.error("Pengaturan gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
-    onSettled: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.pengaturanNotifikasi.all,
-      }),
-  })
+  const toggle = useToggleNotificationSetting(s.id)
 
   return (
     <li className="relative flex items-center border-grayscale-border-disabled transition-colors not-last:border-b hover:bg-grayscale-surface-subtitle">
