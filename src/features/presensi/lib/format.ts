@@ -7,6 +7,9 @@ import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 export const sessionTitle = (s: Pick<TutorSession, "subject" | "student">) =>
   `${s.subject} · ${s.student.name}`
 
+export const monthName = (date: Date) =>
+  format(date, "MMMM", { locale: localeId })
+
 export const formatLongDate = (date: Date) =>
   format(date, "EEEE, d MMM yyyy", { locale: localeId })
 

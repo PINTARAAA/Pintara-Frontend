@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -17,19 +17,13 @@ import {
   FieldDescription,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  correctionQuery,
-  decideCorrection,
-  isNotFoundError,
-  presensiConflictMessage,
-} from "@/features/presensi/api"
+import { correctionQuery, isNotFoundError } from "@/features/presensi/api"
+import { useDecideCorrection } from "@/features/presensi/hooks"
 import { describeCurrent, formatLongDate } from "@/features/presensi/lib"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, queryKeys } from "@/lib/api"
-import type { AttendanceCorrection, CorrectionDecision } from "@/types/presensi"
+import type { AttendanceCorrection } from "@/types/presensi"
 
 const BACK = "/pengelola/presensi"
 const NOTE_MAX = 500
@@ -181,36 +175,11 @@ function CorrectionBody({ correction }: { correction: AttendanceCorrection }) {
 function DecisionActions({ correction }: { correction: AttendanceCorrection }) {
   const { note } = React.useContext(NoteContext)
   const goBack = useGoBack(BACK)
-  const queryClient = useQueryClient()
 
-  const decide = useMutation({
-    mutationFn: (decision: CorrectionDecision["decision"]) =>
-      decideCorrection(correction.id, { decision, note }),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
-      toast.success(
-        updated.status === "disetujui"
-          ? "Koreksi disetujui"
-          : "Koreksi ditolak",
-        {
-          description:
-            updated.status === "disetujui"
-              ? "Presensi diperbarui dan menunggu validasi ulang wali."
-              : "Tutor mendapat notifikasi keputusan ini.",
-        }
-      )
-      goBack()
-    },
-    onError: (error) => {
-      const conflict = presensiConflictMessage(error)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.presensi.correctionAll,
-      })
-      toast.error("Keputusan gagal disimpan", {
-        description: conflict ?? getErrorMessage(error),
-      })
-    },
+  const decide = useDecideCorrection({
+    correctionId: correction.id,
+    note,
+    onDecided: goBack,
   })
 
   return (

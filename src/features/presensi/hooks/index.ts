@@ -1,3 +1,7 @@
 export * from "./use-attendance-form"
 export * from "./use-documentation-upload"
 export * from "./use-correction-form"
+export * from "./use-decide-correction"
+export * from "./use-finalize-attendance"
+export * from "./use-review-objection"
+export * from "./use-submit-clarification"

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -20,20 +20,18 @@ import {
   FieldLabel,
   Textarea,
   TimePicker,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
-  attendanceErrorCode,
   isNotFoundError,
   objectionQuery,
-  reviewObjection,
   tutorShortName,
 } from "@/features/presensi/api"
+import { useReviewObjection } from "@/features/presensi/hooks"
 import type { TutorSession } from "@/types/presensi"
 
 import { formatLongDate } from "@/features/presensi/lib"
-import { getErrorMessage, queryKeys, resolveFileUrl } from "@/lib/api"
+import { resolveFileUrl } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 const BACK = "/pengelola/presensi"
@@ -90,8 +88,6 @@ function TinjauKeberatan() {
 }
 
 function ReviewForm({ session }: { session: TutorSession }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const record = session.record!
   const tutorStart = record.actualStart ?? format(session.start, "HH.mm")
   const tutorEnd = record.actualEnd ?? format(session.end, "HH.mm")
@@ -105,41 +101,12 @@ function ReviewForm({ session }: { session: TutorSession }) {
   const changed = start !== tutorStart || end !== tutorEnd
   const tutor = tutorShortName(session)
 
-  const save = useMutation({
-    mutationFn: (corrected: boolean) =>
-      reviewObjection(
-        session.id,
-        corrected
-          ? { corrected: true, actualStart: start!, actualEnd: end!, note }
-          : { corrected: false, note }
-      ),
-    networkMode: "always",
-    onSuccess: (_, corrected) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      toast.success(
-        corrected ? "Koreksi tersimpan" : "Data tutor dipertahankan",
-        {
-          description:
-            "Hasil tinjauan terkirim ke tutor dan wali. Presensi siap diverifikasi final.",
-        }
-      )
-      navigate(BACK, { replace: true })
-    },
-    onError: (error) => {
-      if (attendanceErrorCode(error) === "already_filled") {
-        toast.error("Keberatan sudah ditinjau", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
-        navigate(BACK, { replace: true })
-        return
-      }
-      toast.error("Hasil tinjauan gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
+  const save = useReviewObjection({
+    sessionId: session.id,
+    start,
+    end,
+    note,
+    backTo: BACK,
   })
 
   const submit = (corrected: boolean) => {

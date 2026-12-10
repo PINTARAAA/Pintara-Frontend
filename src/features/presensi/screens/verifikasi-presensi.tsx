@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import {
@@ -24,7 +19,6 @@ import {
   FilterBar,
   ListItem,
   StackedProgressBar,
-  toast,
 } from "@/components"
 import {
   DashboardList,
@@ -33,23 +27,21 @@ import {
 } from "@/features/dashboard/components"
 import {
   correctionsQuery,
-  finalizeAttendance,
   finalOverviewQuery,
   tutorShortName,
 } from "@/features/presensi/api"
+import { useFinalizeAttendance } from "@/features/presensi/hooks"
+import { monthName } from "@/features/presensi/lib"
 import type { FinalOverview } from "@/types/presensi"
-import { getErrorMessage, queryKeys } from "@/lib/api"
 import { firstName, formatWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
-const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
 
 function VerifikasiPresensi() {
   const [params, setParams] = useSearchParams()
   const month = parseMonth(params.get("bulan"))
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const query = useQuery({
     ...finalOverviewQuery(month),
@@ -84,22 +76,7 @@ function VerifikasiPresensi() {
     />
   )
 
-  const finalize = useMutation({
-    mutationFn: () => finalizeAttendance(data?.month ?? new Date()),
-    networkMode: "always",
-    onSuccess: (count) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.presensi.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      toast.success(`${count} presensi terverifikasi final`, {
-        description: `Rekap honor ${monthName(data?.month ?? new Date())} siap dihitung.`,
-      })
-    },
-    onError: (error) =>
-      toast.error("Verifikasi gagal", {
-        description: getErrorMessage(error),
-      }),
-  })
+  const finalize = useFinalizeAttendance(data?.month)
 
   return (
     <DetailScreen
