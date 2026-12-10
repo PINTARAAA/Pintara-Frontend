@@ -1,6 +1,3 @@
-import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
 import { Link as RouterLink } from "react-router"
 
 import {
@@ -12,8 +9,7 @@ import {
   Input,
   PasswordInput,
 } from "@/components"
-import { login, LoginError } from "@/features/auth/api"
-import { loginSchema, type LoginInput } from "@/features/auth/schemas"
+import { useLoginForm } from "@/features/auth/hooks"
 import type { AuthUser, LoginErrorCode, LoginNotice } from "@/types/auth"
 
 const BANNERS = {
@@ -54,33 +50,11 @@ function LoginForm({
   notice?: LoginNotice
   onSuccess: (user: AuthUser) => void
 }) {
-  const [banner, setBanner] = React.useState<keyof typeof BANNERS | null>(
-    notice ?? null
-  )
-  const [failure, setFailure] = React.useState<string | null>(null)
-
-  const form = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { identifier: "", password: "" },
+  const { form, banner, failure, onSubmit } = useLoginForm({
+    notice,
+    onSuccess,
   })
   const { errors, isSubmitting } = form.formState
-
-  const onSubmit = form.handleSubmit(async (values) => {
-    setFailure(null)
-    try {
-      const user = await login(values)
-      onSuccess(user)
-    } catch (error) {
-      if (error instanceof LoginError) {
-        setBanner(error.code)
-      } else {
-        setBanner(null)
-        setFailure(
-          error instanceof Error ? error.message : "Terjadi kendala. Coba lagi."
-        )
-      }
-    }
-  })
 
   const shownBanner = banner ? BANNERS[banner] : null
 

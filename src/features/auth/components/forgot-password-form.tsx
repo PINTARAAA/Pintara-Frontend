@@ -1,6 +1,3 @@
-import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
 import { Link as RouterLink } from "react-router"
 
 import {
@@ -11,31 +8,11 @@ import {
   FieldLabel,
   Input,
 } from "@/components"
-import { forgotPassword } from "@/features/auth/api"
-import {
-  forgotPasswordSchema,
-  type ForgotPasswordInput,
-} from "@/features/auth/schemas"
-import { getErrorMessage } from "@/lib/api"
+import { useForgotPasswordForm } from "@/features/auth/hooks"
 
 function ForgotPasswordForm() {
-  const [sentTo, setSentTo] = React.useState<string | null>(null)
-  const [failure, setFailure] = React.useState<string | null>(null)
-  const form = useForm<ForgotPasswordInput>({
-    resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: { identifier: "" },
-  })
+  const { form, sentTo, failure, onSubmit, sendAgain } = useForgotPasswordForm()
   const { errors, isSubmitting } = form.formState
-
-  const onSubmit = form.handleSubmit(async (values) => {
-    setFailure(null)
-    try {
-      await forgotPassword(values.identifier)
-      setSentTo(values.identifier.trim())
-    } catch (error) {
-      setFailure(getErrorMessage(error))
-    }
-  })
 
   if (sentTo) {
     return (
@@ -63,13 +40,7 @@ function ForgotPasswordForm() {
           >
             Kembali ke Halaman Masuk
           </Button>
-          <Button
-            variant="tertiary"
-            onClick={() => {
-              setSentTo(null)
-              form.reset({ identifier: sentTo })
-            }}
-          >
+          <Button variant="tertiary" onClick={sendAgain}>
             Kirim ulang
           </Button>
         </div>
