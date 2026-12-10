@@ -1,4 +1,3 @@
-import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Navigate, useNavigate, useParams } from "react-router"
 
@@ -19,8 +18,7 @@ import {
 } from "@/features/penawaran/api"
 import type { OfferDraft } from "@/types/penawaran"
 import { OfferSummaryCard } from "@/features/penawaran/components"
-import { useChooseAnotherTutor, useSendOffer } from "@/features/penawaran/hooks"
-import { useGoBack } from "@/hooks"
+import { useOfferForm } from "@/features/penawaran/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
@@ -80,17 +78,8 @@ function BuatPenawaran() {
 }
 
 function OfferForm({ draft }: { draft: OfferDraft }) {
-  const goBack = useGoBack()
-  const [message, setMessage] = React.useState("")
-  const [unavailable, setUnavailable] = React.useState<string | null>(null)
-
-  const send = useSendOffer({
-    registrationId: draft.registrationId,
-    message,
-    onUnavailable: () => setUnavailable(draft.takenSlot ?? draft.schedule),
-  })
-
-  const pickAnother = useChooseAnotherTutor(draft.registrationId)
+  const { goBack, message, setMessage, unavailable, send, pickAnother } =
+    useOfferForm(draft)
 
   return (
     <DetailScreen
