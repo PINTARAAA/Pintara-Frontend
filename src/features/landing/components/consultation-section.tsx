@@ -1,7 +1,6 @@
 import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
 import { CircleCheckIcon, MessageCircleIcon } from "lucide-react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller } from "react-hook-form"
 
 import {
   AlertBanner,
@@ -22,14 +21,9 @@ import {
   SelectValue,
   Textarea,
 } from "@/components"
-import { submitConsultation } from "@/features/landing/api/konsultasi"
-import {
-  consultationSchema,
-  MESSAGE_MAX,
-  type ConsultationInput,
-} from "@/features/landing/schemas/consultation-schema"
+import { useConsultationForm, useRevealOnMount } from "@/features/landing/hooks"
+import { MESSAGE_MAX } from "@/features/landing/schemas/consultation-schema"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { getErrorMessage, isApiError } from "@/lib/api"
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import {
@@ -44,16 +38,6 @@ const NEXT_STEPS = [
   "Bila cocok, Pengelola membuatkan akun PINTARA dan mengirim informasi masuknya ke email Anda.",
   "Anda masuk, lalu mendaftarkan anak dan memilih jadwal les di aplikasi.",
 ]
-
-const EMPTY: ConsultationInput = {
-  parentName: "",
-  whatsapp: "",
-  email: "",
-  studentLevel: "",
-  subjects: [],
-  district: "",
-  message: "",
-}
 
 function ConsultationSection({
   className,
@@ -150,36 +134,8 @@ function ConsultationForm({
 }: {
   onSent: (sent: { name: string; whatsapp: string }) => void
 }) {
-  const form = useForm<ConsultationInput>({
-    resolver: zodResolver(consultationSchema),
-    defaultValues: EMPTY,
-  })
-  const { errors, isSubmitting } = form.formState
-  const message = useWatch({ control: form.control, name: "message" })
-
-  const onSubmit = form.handleSubmit(async (values) => {
-    try {
-      await submitConsultation({
-        parentName: values.parentName.trim(),
-        whatsapp: values.whatsapp.trim(),
-        email: values.email.trim() || undefined,
-        studentLevel: values.studentLevel || undefined,
-        subjects: values.subjects.length > 0 ? values.subjects : undefined,
-        district: values.district || undefined,
-        message: values.message.trim() || undefined,
-      })
-      onSent({ name: values.parentName.trim(), whatsapp: values.whatsapp })
-      form.reset(EMPTY)
-    } catch (error) {
-      const fieldErrors = isApiError(error) ? error.fieldErrors : {}
-      const known = (["parentName", "whatsapp", "email"] as const).filter(
-        (key) => fieldErrors[key]
-      )
-      for (const key of known) form.setError(key, { message: fieldErrors[key] })
-      if (known.length === 0)
-        form.setError("root", { message: getErrorMessage(error) })
-    }
-  })
+  const { form, errors, isSubmitting, message, onSubmit } =
+    useConsultationForm(onSent)
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-ns-2xl">
@@ -411,11 +367,7 @@ function SentCard({
   sent: { name: string; whatsapp: string }
   onReset: () => void
 }) {
-  const ref = React.useRef<HTMLDivElement>(null)
-  React.useEffect(() => {
-    ref.current?.focus({ preventScroll: true })
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "center" })
-  }, [])
+  const ref = useRevealOnMount()
 
   return (
     <div
