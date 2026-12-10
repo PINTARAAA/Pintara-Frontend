@@ -1,4 +1,3 @@
-import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -22,12 +21,8 @@ import {
   TimePicker,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  isNotFoundError,
-  objectionQuery,
-  tutorShortName,
-} from "@/features/presensi/api"
-import { useReviewObjection } from "@/features/presensi/hooks"
+import { isNotFoundError, objectionQuery } from "@/features/presensi/api"
+import { useObjectionReviewForm } from "@/features/presensi/hooks"
 import type { TutorSession } from "@/types/presensi"
 
 import { formatLongDate } from "@/features/presensi/lib"
@@ -89,39 +84,20 @@ function TinjauKeberatan() {
 
 function ReviewForm({ session }: { session: TutorSession }) {
   const record = session.record!
-  const tutorStart = record.actualStart ?? format(session.start, "HH.mm")
-  const tutorEnd = record.actualEnd ?? format(session.end, "HH.mm")
-
-  const [start, setStart] = React.useState<string | null>(tutorStart)
-  const [end, setEnd] = React.useState<string | null>(tutorEnd)
-  const [note, setNote] = React.useState("")
-  const [errors, setErrors] = React.useState<{ time?: string; note?: string }>(
-    {}
-  )
-  const changed = start !== tutorStart || end !== tutorEnd
-  const tutor = tutorShortName(session)
-
-  const save = useReviewObjection({
-    sessionId: session.id,
+  const {
     start,
     end,
     note,
-    backTo: BACK,
-  })
-
-  const submit = (corrected: boolean) => {
-    const next: typeof errors = {}
-    if (!note.trim()) next.note = "Catatan koreksi wajib diisi."
-    if (corrected) {
-      if (!start || !end) next.time = "Lengkapi jam mulai dan selesai."
-      else if (end <= start) next.time = "Jam selesai harus setelah jam mulai."
-      else if (!changed)
-        next.time =
-          "Ubah waktunya, atau pilih Sesuai Tutor bila data tutor benar."
-    }
-    setErrors(next)
-    if (Object.keys(next).length === 0) save.mutate(corrected)
-  }
+    errors,
+    tutor,
+    tutorStart,
+    tutorEnd,
+    save,
+    submit,
+    changeStart,
+    changeEnd,
+    changeNote,
+  } = useObjectionReviewForm(session, BACK)
 
   return (
     <DetailScreen
@@ -255,10 +231,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   start="07.00"
                   end="21.00"
                   value={start}
-                  onValueChange={(v) => {
-                    setStart(v)
-                    setErrors((e) => ({ ...e, time: undefined }))
-                  }}
+                  onValueChange={changeStart}
                   invalid={!!errors.time}
                 />
               </Field>
@@ -269,10 +242,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   start="07.15"
                   end="22.00"
                   value={end}
-                  onValueChange={(v) => {
-                    setEnd(v)
-                    setErrors((e) => ({ ...e, time: undefined }))
-                  }}
+                  onValueChange={changeEnd}
                   invalid={!!errors.time}
                 />
               </Field>
@@ -290,10 +260,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
               id="koreksi-catatan"
               maxLength={NOTE_MAX}
               value={note}
-              onChange={(e) => {
-                setNote(e.target.value)
-                setErrors((er) => ({ ...er, note: undefined }))
-              }}
+              onChange={(e) => changeNote(e.target.value)}
               placeholder={`Contoh: Sudah dikonfirmasi dengan ${tutor ?? "tutor"}…`}
               aria-invalid={errors.note ? true : undefined}
               aria-describedby={errors.note ? "note-error" : "note-help"}
