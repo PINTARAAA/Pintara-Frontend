@@ -1,9 +1,8 @@
-import * as React from "react"
 import { SearchIcon } from "lucide-react"
 
 import { FilterBar, Input } from "@/components"
 import type { MasterFilter } from "@/types/data-master"
-import { ALL } from "@/features/data-master/hooks"
+import { ALL, useDebouncedSearch } from "@/features/data-master/hooks"
 import { DISTRICTS } from "@/lib/constants"
 
 type FilterKey = "mapel" | "lokasi" | "status"
@@ -80,20 +79,7 @@ function SearchField({
   value: string
   onCommit: (value: string) => void
 }) {
-  const [draft, setDraft] = React.useState(value)
-  const commit = React.useEffectEvent((next: string) => onCommit(next))
-
-  const [synced, setSynced] = React.useState(value)
-  if (value !== synced) {
-    setSynced(value)
-    setDraft(value)
-  }
-
-  React.useEffect(() => {
-    if (draft.trim() === value.trim()) return
-    const timer = window.setTimeout(() => commit(draft), 300)
-    return () => window.clearTimeout(timer)
-  }, [draft, value])
+  const { draft, setDraft } = useDebouncedSearch(value, onCommit)
 
   return (
     <div className="relative wide:w-90 wide:shrink-0">
