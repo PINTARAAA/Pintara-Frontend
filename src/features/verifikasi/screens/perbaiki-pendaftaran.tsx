@@ -1,6 +1,5 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Controller, FormProvider, useForm } from "react-hook-form"
+import { useQuery } from "@tanstack/react-query"
+import { Controller, FormProvider } from "react-hook-form"
 import { useNavigate, useParams } from "react-router"
 
 import {
@@ -11,32 +10,16 @@ import {
   FieldError,
   FieldLabel,
   OptionSelect,
-  toast,
 } from "@/components"
 import {
   StepDataSiswa,
   StepJadwalBelajar,
   StepKebutuhanBelajar,
 } from "@/features/pendaftaran/components"
-import {
-  isAlreadyProcessedError,
-  isNotFoundError,
-  registrationQuery,
-  updateRegistration,
-} from "@/features/verifikasi/api"
-import {
-  registrationEditSchema,
-  SALUTATION_OPTIONS,
-  type RegistrationEditInput,
-} from "@/features/verifikasi/schemas"
-import { useGoBack } from "@/hooks"
-import {
-  applyFieldErrors,
-  getErrorMessage,
-  isApiError,
-  queryKeys,
-} from "@/lib/api"
-import { formatPhone } from "@/lib/format"
+import { isNotFoundError, registrationQuery } from "@/features/verifikasi/api"
+import { useRegistrationEditForm } from "@/features/verifikasi/hooks"
+import { SALUTATION_OPTIONS } from "@/features/verifikasi/schemas"
+import { getErrorMessage } from "@/lib/api"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
 const LIST = "/pengelola/pendaftaran"
@@ -45,25 +28,6 @@ const SALUTATION_SELECT_OPTIONS = SALUTATION_OPTIONS.map((value) => ({
   value,
   label: value,
 }))
-
-const FORM_FIELDS = Object.keys(
-  registrationEditSchema.shape
-) as (keyof RegistrationEditInput)[]
-
-const toForm = (r: PengelolaRegistration): RegistrationEditInput => ({
-  parentName: r.parent.name,
-  parentSalutation: r.parent.salutation === "Bapak" ? "Bapak" : "Ibu",
-  parentPhone: formatPhone(r.parent.whatsapp),
-  studentName: r.student.name,
-  grade: `${r.student.grade} ${r.student.level}`,
-  school: r.student.school,
-  address: r.student.address,
-  subjects: r.needs.subjects,
-  frequency: String(r.needs.perWeek),
-  notes: r.needs.notes ?? "",
-  days: r.needs.days,
-  startTime: r.needs.startTime,
-})
 
 function PerbaikiPendaftaran() {
   const { registrationId = "" } = useParams()
@@ -115,61 +79,8 @@ function PerbaikiPendaftaran() {
 }
 
 function EditForm({ registration }: { registration: PengelolaRegistration }) {
-  const navigate = useNavigate()
-  const goBack = useGoBack()
-  const queryClient = useQueryClient()
-  const detailKey = registrationQuery(registration.id).queryKey
-  const toDetail = () =>
-    navigate(`${LIST}/${registration.id}`, { replace: true })
-
-  const form = useForm<RegistrationEditInput>({
-    resolver: zodResolver(registrationEditSchema),
-    mode: "onTouched",
-    defaultValues: toForm(registration),
-  })
+  const { form, save, submit, goBack } = useRegistrationEditForm(registration)
   const { errors } = form.formState
-
-  const save = useMutation({
-    mutationFn: (values: RegistrationEditInput) =>
-      updateRegistration(registration.id, values),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(detailKey, updated)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.verifikasi.listAll,
-      })
-      toast.success("Data pendaftaran diperbarui")
-      toDetail()
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pendaftaran sudah diproses", {
-          description:
-            "Data tidak bisa diubah lagi. Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.verifikasi.all,
-        })
-        toDetail()
-        return
-      }
-      if (
-        isApiError(error) &&
-        applyFieldErrors(error, form.setError, FORM_FIELDS)
-      ) {
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      toast.error("Perubahan gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = form.handleSubmit(
-    (values) => save.mutate(values),
-    () => window.scrollTo({ top: 0, behavior: "smooth" })
-  )
 
   return (
     <DetailScreen
