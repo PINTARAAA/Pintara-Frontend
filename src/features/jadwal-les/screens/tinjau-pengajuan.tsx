@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -14,24 +14,19 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-  toast,
 } from "@/components"
 import {
   changeReviewQuery,
   formatRange,
-  reviewChangeRequest,
-  scheduleConflictOf,
   suggestFreeSlot,
 } from "@/features/jadwal-les/api"
 import type { ChangeReview } from "@/types/jadwal-les"
 import type { ChangeRole } from "@/types/jadwal"
 import { CHANGE_STATUS_LABEL, counterpartOf } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  isAlreadyProcessedError,
-  isNotFoundError,
-} from "@/features/verifikasi/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { isNotFoundError } from "@/features/verifikasi/api"
+import { useReviewChangeRequest } from "@/features/jadwal-les/hooks"
+import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
@@ -114,8 +109,6 @@ function decidedDescription({ request }: ChangeReview) {
 }
 
 function ReviewForm({ review }: { review: ChangeReview }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { request, fromSession, toSession, conflict } = review
   const tutorShort = request.tutor.shortName
   const student = firstName(request.studentName)
@@ -125,51 +118,12 @@ function ReviewForm({ review }: { review: ChangeReview }) {
   const counterpartRole = counterpartOf(request)
   const counterpart = partyOf(request, counterpartRole)
 
-  const decide = useMutation({
-    mutationFn: (approved: boolean) =>
-      reviewChangeRequest(request.id, approved),
-    networkMode: "always",
-    onSuccess: (_, approved) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
-      toast.success(
-        approved
-          ? `Diteruskan ke ${counterpartRole} untuk konfirmasi`
-          : "Pengajuan ditolak",
-        {
-          description: approved
-            ? `${counterpart} mengonfirmasi di aplikasi. Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)} setelah ia setuju.`
-            : `${requester} sudah diberi tahu bahwa jadwal tetap.`,
-        }
-      )
-      navigate(PENGAJUAN, { replace: true })
-    },
-    onError: (error) => {
-      if (scheduleConflictOf(error)) {
-        toast.error("Jadwal baru bentrok", {
-          description:
-            "Ada jadwal lain yang baru tersimpan. Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.jadwalLes.all,
-        })
-        return
-      }
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pengajuan sudah diputuskan", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.jadwalLes.all,
-        })
-        navigate(PENGAJUAN, { replace: true })
-        return
-      }
-      toast.error("Keputusan gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
+  const decide = useReviewChangeRequest({
+    requestId: request.id,
+    backTo: PENGAJUAN,
+    approvedTitle: `Diteruskan ke ${counterpartRole} untuk konfirmasi`,
+    approvedDescription: `${counterpart} mengonfirmasi di aplikasi. Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)} setelah ia setuju.`,
+    rejectedDescription: `${requester} sudah diberi tahu bahwa jadwal tetap.`,
   })
 
   const scope =

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { isAfter, startOfDay } from "date-fns"
 import { useNavigate, useParams } from "react-router"
 
@@ -18,19 +18,17 @@ import {
   FieldDescription,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import {
-  decideStopRequest,
   isStopRequestNotFoundError,
   stopPeriod,
   stopRequestQuery,
 } from "@/features/jadwal-les/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { isAlreadyProcessedError } from "@/features/verifikasi/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { useDecideStopRequest } from "@/features/jadwal-les/hooks"
+import { getErrorMessage } from "@/lib/api"
 import { formatDateLong, formatDateTime, formatTimeSlot } from "@/lib/format"
-import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
+import type { StopRequestDetail } from "@/types/jadwal-les"
 import { WEEKDAYS } from "@/lib/constants"
 
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
@@ -146,47 +144,15 @@ function RequestBody({
 }
 
 function DecisionForm({ request }: { request: StopRequestDetail }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [note, setNote] = React.useState("")
   const stopsLater =
     request.type === "berhenti" &&
     isAfter(startOfDay(request.effectiveFrom), startOfDay(new Date()))
 
-  const decide = useMutation({
-    mutationFn: (decision: StopDecision["decision"]) =>
-      decideStopRequest(request.id, { decision, note }),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
-      toast.success(
-        updated.status === "disetujui"
-          ? "Pengajuan disetujui"
-          : "Pengajuan ditolak",
-        {
-          description:
-            updated.status === "disetujui"
-              ? "Sesi terkait dibatalkan. Wali dan tutor sudah diberi tahu."
-              : "Wali sudah diberi tahu bahwa les tetap berjalan.",
-        }
-      )
-      navigate(PENGAJUAN, { replace: true })
-    },
-    onError: (error) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.jadwalLes.stopRequestAll,
-      })
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pengajuan sudah diputuskan", {
-          description: "Status terbaru ditampilkan.",
-        })
-        return
-      }
-      toast.error("Keputusan gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
+  const decide = useDecideStopRequest({
+    requestId: request.id,
+    note,
+    backTo: PENGAJUAN,
   })
 
   const impact =
