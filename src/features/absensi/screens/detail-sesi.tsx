@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
@@ -7,52 +7,21 @@ import {
   StatusBadge,
   Button,
   DataState,
-  toast,
 } from "@/components"
-import {
-  approveSession,
-  isAlreadyProcessedError,
-  isNotFoundError,
-  sessionQuery,
-} from "@/features/absensi/api"
+import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
 import type { AttendanceSession } from "@/types/absensi"
 import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
+import { useApproveSession } from "@/features/absensi/hooks"
 import { formatSessionTitle } from "@/features/absensi/lib"
-import { getErrorMessage, queryKeys } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 function DetailSesi() {
   const { sessionId = "" } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const query = useQuery(sessionQuery(sessionId))
   const session = query.data
 
-  const approve = useMutation({
-    mutationFn: () => approveSession(sessionId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(sessionQuery(sessionId).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.list })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      navigate(`/wali/absensi/${sessionId}/ulasan`, { replace: true })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Presensi sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.absensi.all })
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.dashboard.all,
-        })
-        return
-      }
-      toast.error("Kehadiran gagal disetujui", {
-        description: getErrorMessage(error),
-      })
-    },
-  })
+  const approve = useApproveSession(sessionId)
 
   const footer =
     session?.status === "belum_divalidasi" ? (
