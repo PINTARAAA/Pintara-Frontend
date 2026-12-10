@@ -1,4 +1,3 @@
-import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -26,7 +25,7 @@ import {
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { isNotFoundError, tutorSessionQuery } from "@/features/presensi/api"
-import { useSubmitClarification } from "@/features/presensi/hooks"
+import { useClarificationForm } from "@/features/presensi/hooks"
 import type { CorrectionSummary, TutorSession } from "@/types/presensi"
 import {
   describeChanges,
@@ -370,10 +369,8 @@ function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
 const CLARIFICATION_MAX = 500
 
 function ClarificationForm({ sessionId }: { sessionId: string }) {
-  const [message, setMessage] = React.useState("")
-  const [error, setError] = React.useState<string | null>(null)
-
-  const send = useSubmitClarification(sessionId, message)
+  const { message, error, send, changeMessage, submit } =
+    useClarificationForm(sessionId)
 
   return (
     <Card size="compact">
@@ -391,11 +388,7 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
           className="flex flex-col gap-ns-m"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!message.trim()) {
-              setError("Tuliskan klarifikasi Anda.")
-              return
-            }
-            send.mutate()
+            submit()
           }}
         >
           <Field>
@@ -408,10 +401,7 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
               maxLength={CLARIFICATION_MAX}
               placeholder="Contoh: Sesi berjalan sesuai jadwal; siswa hadir sejak 16.00."
               aria-invalid={error ? true : undefined}
-              onChange={(e) => {
-                setMessage(e.target.value)
-                setError(null)
-              }}
+              onChange={(e) => changeMessage(e.target.value)}
             />
             {error ? (
               <FieldError counter={`${message.length}/${CLARIFICATION_MAX}`}>
