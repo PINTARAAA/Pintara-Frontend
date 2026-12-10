@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import { Link as RouterLink } from "react-router"
 
+import { useActiveSection, useSmoothScroll } from "@/features/landing/hooks"
 import pintaraLogo from "@/assets/pintara-logo-transparent.png"
 import { Badge, Button, Link as TextLink } from "@/components"
 import {
@@ -50,6 +51,8 @@ const NAV = [
   { id: "faq", label: "FAQ", icon: CircleHelpIcon },
   { id: "konsultasi", label: "Konsultasi", icon: MessageCircleIcon },
 ] as const
+
+const NAV_IDS = NAV.map((item) => item.id)
 
 const FEATURES = [
   {
@@ -238,25 +241,6 @@ function ConsultationButton({
       <ArrowRightIcon aria-hidden="true" />
     </Button>
   )
-}
-
-function useActiveSection() {
-  const [active, setActive] = React.useState<string>(NAV[0].id)
-  React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((e) => e.isIntersecting)
-        if (visible) setActive(visible.target.id)
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    )
-    for (const item of NAV) {
-      const el = document.getElementById(item.id)
-      if (el) observer.observe(el)
-    }
-    return () => observer.disconnect()
-  }, [])
-  return active
 }
 
 function Navbar({ activeId }: { activeId: string }) {
@@ -930,15 +914,8 @@ function Footer() {
 }
 
 function Landing() {
-  const activeId = useActiveSection()
-
-  React.useEffect(() => {
-    const root = document.documentElement
-    root.style.scrollBehavior = "smooth"
-    return () => {
-      root.style.scrollBehavior = ""
-    }
-  }, [])
+  const activeId = useActiveSection(NAV_IDS)
+  useSmoothScroll()
 
   return (
     <div className="flex min-h-dvh flex-col bg-grayscale-surface-default">
