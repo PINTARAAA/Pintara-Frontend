@@ -28,7 +28,7 @@ import {
   isHonorNotFoundError,
   tutorHonorQuery,
 } from "@/features/keuangan/api"
-import { useConfirmHonor } from "@/features/keuangan/hooks"
+import { useHonorReport } from "@/features/keuangan/hooks"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
 import {
@@ -332,21 +332,19 @@ function HonorConfirmationCard({
   perspective: Perspective
 }) {
   const isTutor = perspective === "tutor"
-  const [reporting, setReporting] = React.useState(false)
-  const [note, setNote] = React.useState("")
-  const [error, setError] = React.useState<string | null>(null)
   const confirmation = honor.confirmation ?? null
   const paid = (honor.paidAmount ?? honor.payment?.amount ?? 0) > 0
 
-  const confirm = useConfirmHonor({
-    monthParam,
+  const {
+    reporting,
     note,
-    onConfirmed: () => {
-      setReporting(false)
-      setNote("")
-    },
-    onNoteError: setError,
-  })
+    error,
+    confirm,
+    startReporting,
+    cancelReporting,
+    changeNote,
+    submitReport,
+  } = useHonorReport(monthParam)
 
   if (!isTutor && !confirmation) {
     return (
@@ -411,7 +409,7 @@ function HonorConfirmationCard({
               size="sm"
               variant="secondary"
               disabled={confirm.isPending}
-              onClick={() => setReporting(true)}
+              onClick={startReporting}
             >
               Ada Selisih
             </Button>
@@ -425,11 +423,7 @@ function HonorConfirmationCard({
             className="flex w-full flex-col gap-ns-m"
             onSubmit={(e) => {
               e.preventDefault()
-              if (!note.trim()) {
-                setError("Jelaskan selisih atau alasan honor belum diterima.")
-                return
-              }
-              confirm.mutate(false)
+              submitReport()
             }}
           >
             <Field>
@@ -442,10 +436,7 @@ function HonorConfirmationCard({
                 maxLength={NOTE_MAX}
                 placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
                 aria-invalid={error ? true : undefined}
-                onChange={(e) => {
-                  setNote(e.target.value)
-                  setError(null)
-                }}
+                onChange={(e) => changeNote(e.target.value)}
               />
               {error ? (
                 <FieldError counter={`${note.length}/${NOTE_MAX}`}>
@@ -462,10 +453,7 @@ function HonorConfirmationCard({
                 type="button"
                 size="sm"
                 variant="secondary"
-                onClick={() => {
-                  setReporting(false)
-                  setError(null)
-                }}
+                onClick={cancelReporting}
               >
                 Batal
               </Button>
