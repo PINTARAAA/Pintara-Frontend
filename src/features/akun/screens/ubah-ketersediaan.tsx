@@ -1,14 +1,6 @@
 import type * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
-import {
-  Controller,
-  useForm,
-  type Control,
-  type FieldPath,
-} from "react-hook-form"
-import { z } from "zod"
+import { useQuery } from "@tanstack/react-query"
+import { Controller, type Control, type FieldPath } from "react-hook-form"
 
 import {
   AlertBanner,
@@ -20,42 +12,12 @@ import {
   FieldError,
   FieldLabel,
   TimePicker,
-  toast,
 } from "@/components"
-import {
-  scheduleConflictsOf,
-  tutorAccountQuery,
-  updateAvailability,
-} from "@/features/akun/api"
+import { tutorAccountQuery } from "@/features/akun/api"
+import { useAvailabilityForm } from "@/features/akun/hooks"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
-import type { ScheduleConflict, TutorAvailability } from "@/types/akun"
+import type { TutorAvailability } from "@/types/akun"
 import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
-
-const minutes = (t: string) => {
-  const [h, m] = t.split(".").map(Number)
-  return h * 60 + m
-}
-
-const availabilitySchema = z
-  .object({
-    days: z.array(z.string()).min(1, "Pilih minimal satu hari."),
-    availableFrom: z.string().min(1, "Pilih jam mulai."),
-    availableUntil: z.string().min(1, "Pilih jam selesai."),
-    subjects: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
-    levels: z.array(z.string()).min(1, "Pilih minimal satu jenjang."),
-  })
-  .refine(
-    (v) =>
-      !v.availableFrom ||
-      !v.availableUntil ||
-      minutes(v.availableUntil) > minutes(v.availableFrom),
-    {
-      path: ["availableUntil"],
-      message: "Jam selesai harus setelah jam mulai.",
-    }
-  )
 
 function UbahKetersediaan() {
   const query = useQuery(tutorAccountQuery())
@@ -85,56 +47,9 @@ function UbahKetersediaan() {
 }
 
 function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
-  const goBack = useGoBack("/tutor/akun")
-  const queryClient = useQueryClient()
-  const [conflicts, setConflicts] = useState<ScheduleConflict[] | null>(null)
-  const form = useForm<TutorAvailability>({
-    resolver: zodResolver(availabilitySchema),
-    mode: "onTouched",
-    defaultValues: initial,
-  })
-  const { control, formState, setError } = form
-  const { errors, isDirty } = formState
-
-  const save = useMutation({
-    mutationFn: updateAvailability,
-    networkMode: "always",
-    onSuccess: (account) => {
-      queryClient.setQueryData(["akun", "tutor"], account)
-      toast.success("Ketersediaan diperbarui", {
-        description: "Pengelola LBB mendapat pemberitahuan perubahan ini.",
-      })
-      goBack()
-    },
-    onError: (error) => {
-      const schedules = scheduleConflictsOf(error)
-      if (schedules) {
-        setConflicts(schedules)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      if (isApiError(error) && error.hasFieldErrors) {
-        for (const [field, message] of Object.entries(error.fieldErrors)) {
-          if (field in initial) {
-            setError(field as keyof TutorAvailability, { message })
-          }
-        }
-        return
-      }
-      toast.error("Ketersediaan gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = form.handleSubmit((values) => {
-    if (!isDirty) {
-      goBack()
-      return
-    }
-    setConflicts(null)
-    save.mutate(values)
-  })
+  const { form, save, submit, conflicts, goBack } = useAvailabilityForm(initial)
+  const { control, formState } = form
+  const { errors } = formState
 
   return (
     <DetailScreen

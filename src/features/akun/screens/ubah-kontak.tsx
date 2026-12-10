@@ -1,7 +1,4 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { useQuery } from "@tanstack/react-query"
 
 import {
   DetailScreen,
@@ -13,39 +10,13 @@ import {
   FieldLabel,
   Input,
   PhoneInput,
-  toast,
 } from "@/components"
-import {
-  isDuplicateEmail,
-  tutorAccountQuery,
-  updateTutorAccount,
-  updateWaliAccount,
-  waliAccountQuery,
-} from "@/features/akun/api"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
-import { formatPhone, isValidPhone } from "@/lib/format"
+import { tutorAccountQuery, waliAccountQuery } from "@/features/akun/api"
+import { useContactForm, type ContactRole } from "@/features/akun/hooks"
+import { formatPhone } from "@/lib/format"
 import type { AccountContactInput } from "@/types/akun"
 
-const contactSchema = z.object({
-  whatsapp: z
-    .string()
-    .trim()
-    .min(1, "No. WhatsApp wajib diisi.")
-    .refine(
-      isValidPhone,
-      "Format No. WhatsApp tidak valid. Contoh: 0812-3456-7890"
-    ),
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email wajib diisi.")
-    .email("Format email tidak valid. Contoh: nama@email.com"),
-})
-
-type Role = "wali" | "tutor"
-
-function UbahKontak({ role }: { role: Role }) {
+function UbahKontak({ role }: { role: ContactRole }) {
   const wali = useQuery({ ...waliAccountQuery(), enabled: role === "wali" })
   const tutor = useQuery({ ...tutorAccountQuery(), enabled: role === "tutor" })
   const query = role === "wali" ? wali : tutor
@@ -82,59 +53,12 @@ function ContactForm({
   role,
   initial,
 }: {
-  role: Role
+  role: ContactRole
   initial: AccountContactInput
 }) {
-  const goBack = useGoBack(`/${role}/akun`)
-  const queryClient = useQueryClient()
-  const form = useForm<AccountContactInput>({
-    resolver: zodResolver(contactSchema),
-    mode: "onTouched",
-    defaultValues: initial,
-  })
-  const { register, formState, setError } = form
-  const { errors, isDirty } = formState
-
-  const save = useMutation({
-    mutationFn: (values: AccountContactInput): Promise<unknown> =>
-      role === "wali" ? updateWaliAccount(values) : updateTutorAccount(values),
-    networkMode: "always",
-    onSuccess: (account) => {
-      queryClient.setQueryData(["akun", role], account)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
-      toast.success("Kontak diperbarui")
-      goBack()
-    },
-    onError: (error) => {
-      if (isDuplicateEmail(error)) {
-        setError(
-          "email",
-          { message: "Email sudah dipakai akun lain. Gunakan email berbeda." },
-          { shouldFocus: true }
-        )
-        return
-      }
-      if (isApiError(error) && error.hasFieldErrors) {
-        for (const [field, message] of Object.entries(error.fieldErrors)) {
-          if (field === "whatsapp" || field === "email") {
-            setError(field, { message })
-          }
-        }
-        return
-      }
-      toast.error("Kontak gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = form.handleSubmit((values) => {
-    if (!isDirty) {
-      goBack()
-      return
-    }
-    save.mutate(values)
-  })
+  const { form, save, submit, goBack } = useContactForm(role, initial)
+  const { register, formState } = form
+  const { errors } = formState
 
   return (
     <DetailScreen
