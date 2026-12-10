@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import {
   CalendarClockIcon,
   CircleXIcon,
@@ -22,7 +22,6 @@ import {
   DataState,
   ListItem,
   RadioGroup,
-  toast,
   TutorCandidate,
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
@@ -31,12 +30,11 @@ import {
   joinAnd,
   matchingCandidatesQuery,
   MAX_DISTANCE_KM,
-  selectTutor,
 } from "@/features/pencocokan/api"
 import type { Candidate, MatchingCandidates } from "@/types/pencocokan"
+import { useSelectTutor } from "@/features/pencocokan/hooks"
 import {
   gradeLabel,
-  isAlreadyProcessedError,
   isNotFoundError,
   needsTutor,
 } from "@/features/verifikasi/api"
@@ -46,7 +44,7 @@ import {
   formatShortAddress,
 } from "@/features/verifikasi/lib"
 import { useExpandable } from "@/hooks"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
 import { firstName, formatDateTime, toWhatsAppUrl } from "@/lib/format"
 
 const LES = "/pengelola/les"
@@ -120,8 +118,6 @@ function CandidatePicker({
     candidate: Candidate
   }) => void
 }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const showPartial = params.get("sebagian") === "1"
   const { registration, candidates, fullMatches } = data
@@ -136,35 +132,10 @@ function CandidatePicker({
       ? [...list.visible, selected]
       : list.visible
 
-  const save = useMutation({
-    mutationFn: (candidate: Candidate) =>
-      selectTutor(registration.id, candidate.tutorId).then((updated) => ({
-        registration: updated,
-        candidate,
-      })),
-    networkMode: "always",
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      onSaved(result)
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Siswa sudah punya tutor", {
-          description: "Pencocokan ini sudah disimpan sebelumnya.",
-        })
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.pencocokan.all,
-        })
-        navigate(PENCOCOKAN, { replace: true })
-        return
-      }
-      toast.error("Pilihan tutor gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
+  const save = useSelectTutor({
+    registrationId: registration.id,
+    backTo: PENCOCOKAN,
+    onSaved,
   })
 
   if (fullMatches === 0 && !showPartial) {
