@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 
 import {
@@ -17,23 +17,23 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import {
   changeRequestQuery,
   confirmChangeRequest,
   confirmTutorChangeRequest,
-  isChangeConflictError,
   isNotFoundError,
   tutorChangeRequestQuery,
 } from "@/features/jadwal/api"
-import { getErrorMessage, isApiError, queryKeys } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
+import { useConfirmChangeRequest } from "@/features/jadwal/hooks"
 import {
   ChangeProgressCard,
   ChangeSummaryCard,
 } from "@/features/jadwal/components"
 import {
   awaitsConfirmationFrom,
+  capitalize,
   changeStatusLabelFor,
   formatChangeTitle,
 } from "@/features/jadwal/lib"
@@ -156,7 +156,6 @@ function ConfirmationPanel({
   request: ChangeRequest
   config: ScreenConfig
 }) {
-  const queryClient = useQueryClient()
   const noteRef = React.useRef<HTMLTextAreaElement>(null)
   const [note, setNote] = React.useState("")
   const [noteMissing, setNoteMissing] = React.useState(false)
@@ -165,39 +164,11 @@ function ConfirmationPanel({
   const queryKey = config.query(request.id).queryKey
   const counter = `${note.length}/${NOTE_MAX}`
 
-  const confirm = useMutation({
-    mutationFn: (approved: boolean) =>
+  const confirm = useConfirmChangeRequest({
+    request,
+    queryKey,
+    confirm: (approved) =>
       config.confirm(request.id, { approved, note: note.trim() }),
-    networkMode: "always",
-    onSuccess: (updated, approved) => {
-      queryClient.setQueryData(queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwal.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifikasi.all })
-      toast.success(approved ? "Perubahan disetujui" : "Perubahan ditolak", {
-        description: approved
-          ? `Jadwal baru berlaku: ${formatChangeTitle(updated)}. ${capitalize(initiator)} sudah diberi tahu.`
-          : `Jadwal lama tetap berlaku. ${capitalize(initiator)} sudah diberi tahu.`,
-      })
-    },
-    onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey })
-      if (isChangeConflictError(error)) {
-        toast.error("Jadwal baru bentrok", {
-          description:
-            "Jam itu sudah terisi jadwal lain. Tolak pengajuan ini dan tuliskan jam lain di catatan.",
-        })
-        return
-      }
-      if (isApiError(error) && error.serverCode === "already_processed") {
-        toast.error("Pengajuan sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        return
-      }
-      toast.error("Konfirmasi gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
   })
 
   const reject = () => {
@@ -280,9 +251,6 @@ function ConfirmationPanel({
     </Card>
   )
 }
-
-const capitalize = (text: string) =>
-  text.charAt(0).toUpperCase() + text.slice(1)
 
 function DetailPengajuan() {
   return <ChangeRequestScreen config={WALI} />

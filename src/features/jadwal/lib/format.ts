@@ -10,6 +10,9 @@ import type {
 } from "@/types/jadwal"
 import { WEEKDAYS } from "@/lib/constants"
 
+export const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
+
 const dayMonth = (date: Date) => format(date, "d MMM", { locale: localeId })
 
 export function formatScope(
