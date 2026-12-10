@@ -26,7 +26,7 @@ import {
   tutorChangeRequestQuery,
 } from "@/features/jadwal/api"
 import { getErrorMessage } from "@/lib/api"
-import { useConfirmChangeRequest } from "@/features/jadwal/hooks"
+import { useConfirmationForm } from "@/features/jadwal/hooks"
 import {
   ChangeProgressCard,
   ChangeSummaryCard,
@@ -156,29 +156,17 @@ function ConfirmationPanel({
   request: ChangeRequest
   config: ScreenConfig
 }) {
-  const noteRef = React.useRef<HTMLTextAreaElement>(null)
-  const [note, setNote] = React.useState("")
-  const [noteMissing, setNoteMissing] = React.useState(false)
   const [confirmApprove, setConfirmApprove] = React.useState(false)
-  const initiator = request.initiatedByRole
-  const queryKey = config.query(request.id).queryKey
-  const counter = `${note.length}/${NOTE_MAX}`
-
-  const confirm = useConfirmChangeRequest({
-    request,
-    queryKey,
-    confirm: (approved) =>
-      config.confirm(request.id, { approved, note: note.trim() }),
-  })
-
-  const reject = () => {
-    if (!note.trim()) {
-      setNoteMissing(true)
-      noteRef.current?.focus()
-      return
-    }
-    confirm.mutate(false)
-  }
+  const {
+    noteRef,
+    note,
+    noteMissing,
+    initiator,
+    counter,
+    confirm,
+    reject,
+    changeNote,
+  } = useConfirmationForm(request, config, NOTE_MAX)
 
   return (
     <Card size="compact" className="w-full text-left">
@@ -203,10 +191,7 @@ function ConfirmationPanel({
             placeholder="Contoh: Jam itu saya ada jadwal lain, bagaimana kalau 16.00?"
             aria-invalid={noteMissing ? true : undefined}
             aria-describedby={noteMissing ? "confirm-note-error" : undefined}
-            onChange={(e) => {
-              setNote(e.target.value)
-              if (e.target.value.trim()) setNoteMissing(false)
-            }}
+            onChange={(e) => changeNote(e.target.value)}
           />
           {noteMissing ? (
             <FieldError id="confirm-note-error" counter={counter}>
