@@ -28,7 +28,7 @@ import { InfoCard } from "@/features/data-master/components"
 import { consultationsQuery } from "@/features/konsultasi/api"
 import {
   useCreateConsultationAccount,
-  useSaveConsultationNote,
+  useNoteForm,
   useUpdateConsultationStatus,
 } from "@/features/konsultasi/hooks"
 import { getErrorMessage } from "@/lib/api"
@@ -288,15 +288,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
 }
 
 function NoteForm({ consultation: c }: { consultation: Consultation }) {
-  const saved = c.note ?? ""
-  const [note, setNote] = React.useState(saved)
-  const [synced, setSynced] = React.useState(saved)
-  if (saved !== synced) {
-    setSynced(saved)
-    setNote(saved)
-  }
-
-  const save = useSaveConsultationNote(c.id, note)
+  const { saved, note, setNote, save } = useNoteForm(c)
 
   return (
     <section className="flex flex-col gap-ns-m">
