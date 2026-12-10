@@ -1,11 +1,6 @@
 import * as React from "react"
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type UseQueryOptions,
-} from "@tanstack/react-query"
-import { format, isBefore, startOfDay, addDays } from "date-fns"
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query"
+import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
@@ -32,18 +27,14 @@ import {
   SelectTrigger,
   SelectValue,
   TimePicker,
-  toast,
 } from "@/components"
-import { useGoBack } from "@/hooks"
+import { useScheduleForm } from "@/features/jadwal-les/hooks"
 import {
   DAYS,
   formatRange,
   formatSessions,
   pairDraftQuery,
-  saveSchedule,
   scheduleDraftQuery,
-  scheduleConflictOf,
-  SESSION_MINUTES,
   suggestFreeSlot,
 } from "@/features/jadwal-les/api"
 import type {
@@ -53,8 +44,8 @@ import type {
   ScheduleSession,
 } from "@/types/jadwal-les"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { getErrorMessage, queryKeys } from "@/lib/api"
-import { addMinutesToTime, firstName } from "@/lib/format"
+import { getErrorMessage } from "@/lib/api"
+import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
 const JADWAL_AKTIF = "/pengelola/les/jadwal"
@@ -115,8 +106,6 @@ function AturJadwal() {
   )
 }
 
-type Errors = Partial<Record<string, string>>
-
 function ScheduleForm({
   draft,
   onSaved,
@@ -124,73 +113,18 @@ function ScheduleForm({
   draft: ScheduleDraft
   onSaved: (pair: Pair) => void
 }) {
-  const queryClient = useQueryClient()
-  const goBack = useGoBack()
-  const [sessions, setSessions] = React.useState<ScheduleSession[]>(
-    draft.sessions
-  )
-  const [effectiveFrom, setEffectiveFrom] = React.useState<Date | null>(
-    draft.effectiveFrom
-  )
-  const [errors, setErrors] = React.useState<Errors>({})
-  const [conflict, setConflict] = React.useState<Conflict | null>(null)
-  const tomorrow = addDays(startOfDay(new Date()), 1)
-
-  const update = (index: number, patch: Partial<ScheduleSession>) => {
-    setSessions((list) =>
-      list.map((s, i) => {
-        if (i !== index) return s
-        const next = { ...s, ...patch }
-        if (patch.start)
-          next.end = addMinutesToTime(patch.start, SESSION_MINUTES)
-        return next
-      })
-    )
-    if (conflict?.index === index) setConflict(null)
-    setErrors((e) => ({ ...e, [`${index}`]: undefined }))
-  }
-
-  const validate = () => {
-    const next: Errors = {}
-    sessions.forEach((s, i) => {
-      if (!s.subject || !s.day || !s.start || !s.end) {
-        next[`${i}`] = "Lengkapi mata pelajaran, hari, dan jam."
-      } else if (s.end <= s.start) {
-        next[`${i}`] = "Jam selesai harus setelah jam mulai."
-      }
-    })
-    if (!effectiveFrom) next.effective = "Pilih tanggal mulai berlaku."
-    else if (isBefore(effectiveFrom, tomorrow))
-      next.effective = "Mulai berlaku paling cepat besok."
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  const save = useMutation({
-    mutationFn: () =>
-      saveSchedule({
-        draft,
-        sessions,
-        effectiveFrom: effectiveFrom ?? tomorrow,
-      }),
-    networkMode: "always",
-    onSuccess: (pair) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jadwalLes.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      onSaved(pair)
-    },
-    onError: (error) => {
-      const found = scheduleConflictOf(error)
-      if (found) {
-        setConflict(found)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      toast.error("Jadwal gagal disimpan", {
-        description: `${getErrorMessage(error)} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
+  const {
+    sessions,
+    effectiveFrom,
+    chooseEffectiveFrom,
+    errors,
+    conflict,
+    tomorrow,
+    update,
+    validate,
+    save,
+    goBack,
+  } = useScheduleForm({ draft, onSaved })
 
   return (
     <DetailScreen
@@ -266,10 +200,7 @@ function ScheduleForm({
           <DatePicker
             id="effective-from"
             value={effectiveFrom}
-            onValueChange={(d) => {
-              setEffectiveFrom(d)
-              setErrors((e) => ({ ...e, effective: undefined }))
-            }}
+            onValueChange={chooseEffectiveFrom}
             invalid={!!errors.effective}
             calendarProps={{ disabled: { before: tomorrow } }}
           />
