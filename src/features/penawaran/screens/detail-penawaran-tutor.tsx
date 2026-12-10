@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -19,21 +19,16 @@ import {
   DataState,
   Timeline,
   TimelineItem,
-  toast,
 } from "@/components"
-import {
-  acceptTutorOffer,
-  declineLabel,
-  offerErrorCode,
-  tutorOfferQuery,
-} from "@/features/penawaran/api"
+import { declineLabel, tutorOfferQuery } from "@/features/penawaran/api"
 import {
   OfferSummaryCard,
   ResultOfferCard,
 } from "@/features/penawaran/components"
+import { useAcceptTutorOffer } from "@/features/penawaran/hooks"
 import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import type { Offer } from "@/types/penawaran"
 
@@ -44,34 +39,14 @@ const stampLong = (date: Date) =>
 function DetailPenawaranTutor() {
   const { offerId = "" } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const query = useQuery(tutorOfferQuery(offerId))
   const offer = query.data
   const [accepted, setAccepted] = React.useState<Offer | null>(null)
 
-  const accept = useMutation({
-    mutationFn: () => acceptTutorOffer(offerId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(tutorOfferQuery(offerId).queryKey, updated)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.penawaran.tutorList,
-      })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      setAccepted(updated)
-    },
-    onError: (error) => {
-      if (offerErrorCode(error) === "already_answered") {
-        toast.error("Penawaran sudah dijawab", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void query.refetch()
-        return
-      }
-      toast.error("Jawaban gagal dikirim", {
-        description: getErrorMessage(error),
-      })
-    },
+  const accept = useAcceptTutorOffer({
+    offerId,
+    onAccepted: setAccepted,
+    onAlreadyAnswered: () => void query.refetch(),
   })
 
   if (accepted) {

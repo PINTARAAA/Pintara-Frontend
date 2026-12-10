@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { Navigate, useNavigate, useParams } from "react-router"
 
 import {
@@ -11,20 +11,17 @@ import {
   FieldDescription,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import {
   alreadySentOfferId,
-  chooseAnotherTutor,
   offerDraftQuery,
   offerErrorCode,
-  offerQuery,
-  sendOffer,
 } from "@/features/penawaran/api"
 import type { OfferDraft } from "@/types/penawaran"
 import { OfferSummaryCard } from "@/features/penawaran/components"
+import { useChooseAnotherTutor, useSendOffer } from "@/features/penawaran/hooks"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
 
@@ -83,68 +80,17 @@ function BuatPenawaran() {
 }
 
 function OfferForm({ draft }: { draft: OfferDraft }) {
-  const navigate = useNavigate()
   const goBack = useGoBack()
-  const queryClient = useQueryClient()
   const [message, setMessage] = React.useState("")
   const [unavailable, setUnavailable] = React.useState<string | null>(null)
 
-  const send = useMutation({
-    mutationFn: () => sendOffer(draft.registrationId, message),
-    networkMode: "always",
-    onSuccess: (offer) => {
-      queryClient.setQueryData(offerQuery(offer.id).queryKey, offer)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      toast.success("Penawaran terkirim", {
-        description: `Notifikasi terkirim ke ${offer.tutor.shortName}.`,
-      })
-      navigate(`${LES}/penawaran/${offer.id}`, { replace: true })
-    },
-    onError: (error) => {
-      if (offerErrorCode(error) === "tutor_unavailable") {
-        setUnavailable(draft.takenSlot ?? draft.schedule)
-        return
-      }
-      toast.error("Penawaran gagal dikirim", {
-        description: `${getErrorMessage(error)} Pesan Anda tetap tersimpan.`,
-      })
-    },
+  const send = useSendOffer({
+    registrationId: draft.registrationId,
+    message,
+    onUnavailable: () => setUnavailable(draft.takenSlot ?? draft.schedule),
   })
 
-  const pickAnother = useMutation({
-    mutationFn: () => chooseAnotherTutor(draft.registrationId),
-    networkMode: "always",
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.pencocokan.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.penawaran.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.verifikasi.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      navigate(`${LES}/pencocokan/${draft.registrationId}`, { replace: true })
-    },
-    onError: (error) => {
-      const sentOfferId = alreadySentOfferId(error)
-      if (sentOfferId) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.penawaran.all,
-        })
-        navigate(`${LES}/penawaran/${sentOfferId}`, { replace: true })
-        return
-      }
-      if (offerErrorCode(error) === "no_match") {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.pencocokan.all,
-        })
-        navigate(`${LES}/pencocokan/${draft.registrationId}`, {
-          replace: true,
-        })
-        return
-      }
-      toast.error("Gagal kembali ke kandidat", {
-        description: getErrorMessage(error),
-      })
-    },
-  })
+  const pickAnother = useChooseAnotherTutor(draft.registrationId)
 
   return (
     <DetailScreen
