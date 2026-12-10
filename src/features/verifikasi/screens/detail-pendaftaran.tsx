@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { EllipsisIcon, MessageCircleIcon, PencilIcon } from "lucide-react"
@@ -19,18 +19,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  toast,
   TopAppBarButton,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
   needsTutor,
-  isAlreadyProcessedError,
   isNotFoundError,
   registrationQuery,
-  verifyRegistration,
 } from "@/features/verifikasi/api"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { useVerifyRegistration } from "@/features/verifikasi/hooks"
+import { getErrorMessage } from "@/lib/api"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 import { firstName, toWhatsAppUrl } from "@/lib/format"
 import {
@@ -47,43 +45,14 @@ const stamp = (date: Date) =>
 function DetailPendaftaran() {
   const { registrationId = "" } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const query = useQuery(registrationQuery(registrationId))
   const registration = query.data
   const [confirmOpen, setConfirmOpen] = React.useState(false)
 
-  const verify = useMutation({
-    mutationFn: () => verifyRegistration(registrationId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(
-        registrationQuery(registrationId).queryKey,
-        updated
-      )
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.verifikasi.listAll,
-      })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      toast.success("Pendaftaran terverifikasi", {
-        description: `Data siswa dibuat. Notifikasi terkirim ke ${updated.parent.name}.`,
-      })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pendaftaran sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void query.refetch()
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.verifikasi.listAll,
-        })
-      } else {
-        toast.error("Verifikasi gagal", {
-          description: getErrorMessage(error),
-        })
-      }
-    },
-  })
+  const verify = useVerifyRegistration(
+    registrationId,
+    () => void query.refetch()
+  )
 
   return (
     <DetailScreen
