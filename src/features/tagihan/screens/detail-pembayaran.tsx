@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { DownloadIcon } from "lucide-react"
@@ -13,10 +13,10 @@ import {
   Button,
   Card,
   DataState,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
+import { useDownloadReceipt } from "@/features/tagihan/hooks"
 import {
   isNotFoundError,
   paymentResultQuery,
@@ -25,7 +25,6 @@ import {
 } from "@/features/tagihan/api"
 import {
   PAYMENT_STATUS,
-  downloadReceipt,
   formatPeriod,
   isFundsCapturedFailure,
 } from "@/features/tagihan/lib"
@@ -43,14 +42,7 @@ function DetailPembayaran() {
   const navigate = useNavigate()
   const query = useQuery(paymentResultQuery(trxId))
   const result = query.data
-  const receipt = useMutation({
-    mutationFn: () => downloadReceipt(result!),
-    onError: () =>
-      toast.error("Kuitansi gagal dibuat", {
-        description: "Periksa koneksi Anda, lalu coba lagi.",
-        action: { label: "Coba lagi", onClick: () => receipt.mutate() },
-      }),
-  })
+  const receipt = useDownloadReceipt(result)
 
   return (
     <DetailScreen
