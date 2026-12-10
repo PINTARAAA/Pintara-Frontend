@@ -1,9 +1,7 @@
 import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { useQuery } from "@tanstack/react-query"
+import { Controller } from "react-hook-form"
 import { useNavigate, useParams } from "react-router"
-import { z } from "zod"
 
 import {
   DetailScreen,
@@ -19,41 +17,17 @@ import {
   RadioGroup,
   RadioGroupItem,
   Textarea,
-  toast,
 } from "@/components"
-import {
-  declineTutorOffer,
-  offerErrorCode,
-  tutorOfferQuery,
-} from "@/features/penawaran/api"
+import { tutorOfferQuery } from "@/features/penawaran/api"
+import { useTutorDeclineForm } from "@/features/penawaran/hooks"
+import { NOTE_MAX } from "@/features/penawaran/schemas"
 import { ResultOfferCard } from "@/features/penawaran/components"
 import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage, queryKeys } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
-import type { DeclineReason, Offer } from "@/types/penawaran"
+import type { Offer } from "@/types/penawaran"
 import { DECLINE_REASONS } from "@/features/penawaran/lib"
-
-const NOTE_MAX = 500
-const REASON_VALUES = DECLINE_REASONS.map((r) => r.value) as [
-  DeclineReason,
-  ...DeclineReason[],
-]
-
-const schema = z
-  .object({
-    reason: z.enum(REASON_VALUES, { error: "Pilih alasan Anda menolak." }),
-    note: z
-      .string()
-      .trim()
-      .max(NOTE_MAX, `Catatan maksimal ${NOTE_MAX} karakter.`),
-  })
-  .refine((v) => v.reason !== "lainnya" || v.note.length > 0, {
-    path: ["note"],
-    message: "Jelaskan alasannya bila memilih Lainnya.",
-  })
-type DeclineForm = z.infer<typeof schema>
 
 function TolakPenawaranTutor() {
   const { offerId = "" } = useParams()
@@ -111,45 +85,12 @@ function DeclineFormScreen({
   offer: Offer
   onSent: (offer: Offer) => void
 }) {
-  const navigate = useNavigate()
-  const goBack = useGoBack(`${PENAWARAN_TUTOR}/${offer.id}`)
-  const queryClient = useQueryClient()
-  const form = useForm<DeclineForm>({
-    resolver: zodResolver(schema),
-    mode: "onTouched",
-    defaultValues: { note: "" },
-  })
+  const { form, note, reason, send, goBack } = useTutorDeclineForm(
+    offer.id,
+    `${PENAWARAN_TUTOR}/${offer.id}`,
+    onSent
+  )
   const { errors } = form.formState
-  const note = useWatch({ control: form.control, name: "note" }) ?? ""
-  const reason = useWatch({ control: form.control, name: "reason" })
-
-  const send = useMutation({
-    mutationFn: (values: DeclineForm) => declineTutorOffer(offer.id, values),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(tutorOfferQuery(offer.id).queryKey, updated)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.penawaran.tutorList,
-      })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
-      onSent(updated)
-    },
-    onError: (error) => {
-      if (offerErrorCode(error) === "already_answered") {
-        toast.error("Penawaran sudah dijawab", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.penawaran.tutorAll,
-        })
-        navigate(`${PENAWARAN_TUTOR}/${offer.id}`, { replace: true })
-        return
-      }
-      toast.error("Penolakan gagal dikirim", {
-        description: `${getErrorMessage(error)} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
 
   return (
     <DetailScreen
