@@ -1,4 +1,3 @@
-import * as React from "react"
 import { UserPlusIcon } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
@@ -28,7 +27,7 @@ import {
   isRegistrationNotFoundError,
   registrationStatusQuery,
 } from "@/features/pendaftaran/api"
-import { useAnswerScheduleProposal } from "@/features/pendaftaran/hooks"
+import { useScheduleProposalAnswer } from "@/features/pendaftaran/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type {
   RegistrationLbbContact,
@@ -169,16 +168,10 @@ function ProposalCard({
   queryId?: string
 }) {
   const proposal = registration.scheduleProposal!
-  const [declining, setDeclining] = React.useState(false)
-  const [note, setNote] = React.useState("")
   const schedule = formatRequestedSchedule(proposal.days, proposal.startTime)
 
-  const answer = useAnswerScheduleProposal({
-    registrationId: registration.id,
-    queryId,
-    note,
-    onAnswered: () => setDeclining(false),
-  })
+  const { declining, note, setNote, answer, startDeclining, cancelDeclining } =
+    useScheduleProposalAnswer(registration.id, queryId)
 
   if (proposal.status !== "menunggu") {
     return (
@@ -246,7 +239,7 @@ function ProposalCard({
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => setDeclining(false)}
+                onClick={cancelDeclining}
               >
                 Batal
               </Button>
@@ -266,7 +259,7 @@ function ProposalCard({
               variant="secondary"
               size="sm"
               disabled={answer.isPending}
-              onClick={() => setDeclining(true)}
+              onClick={startDeclining}
             >
               Tolak
             </Button>
