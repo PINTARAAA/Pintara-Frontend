@@ -1,33 +1,30 @@
 import { ClipboardCheckIcon } from "lucide-react"
-import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { Link, useSearchParams } from "react-router"
+import * as React from "react"
+import { useSearchParams } from "react-router"
 
 import {
-  Link as TextLink,
   DetailScreen,
   DataState,
   FilterBar,
-  ListItem,
   StackedProgressBar,
+  Tabs,
+  TabsContent,
+  TabsCount,
+  TabsList,
+  TabsTrigger,
 } from "@/components"
-import {
-  DashboardList,
-  DashboardSection,
-  ExpandableList,
-} from "@/features/dashboard/components"
 import { attendanceStatusQuery } from "@/features/presensi/api"
+import { StatusTable, type StatusRow } from "@/features/presensi/components"
 import { getErrorMessage } from "@/lib/api"
-import type { AttendanceStatusOverview, TutorSession } from "@/types/presensi"
-import { sessionTitle } from "@/features/presensi/lib"
-import { formatDayMonth, formatWeekdayDate, parseMonth } from "@/lib/format"
+import type { AttendanceStatusOverview } from "@/types/presensi"
+import { parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 const monthKey = (d: Date) => format(d, "yyyy-MM")
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
-const VERIFIED_PREVIEW = 2
 
 function StatusPresensi() {
   const [params, setParams] = useSearchParams()
@@ -109,27 +106,37 @@ function StatusPresensi() {
 }
 
 function StatusContent({ data }: { data: AttendanceStatusOverview }) {
-  const [showAllVerified, setShowAllVerified] = React.useState(false)
   const collected = data.total - data.notCollected.length
-  const verified = showAllVerified
-    ? data.verified
-    : data.verified.slice(0, VERIFIED_PREVIEW)
+  const attention: StatusRow[] = [
+    ...data.disputed.map((session) => ({
+      session,
+      status: "keberatan" as const,
+    })),
+    ...data.notCollected.map((session) => ({
+      session,
+      status: "belum_dikumpulkan" as const,
+    })),
+    ...data.waiting.map((session) => ({
+      session,
+      status: "belum_divalidasi" as const,
+    })),
+  ]
 
-  const detailLink = (s: TutorSession) => (
-    <Link to={`/tutor/presensi/status/${s.id}`} />
+  const [tab, setTab] = React.useState(
+    attention.length > 0 ? "perhatian" : "terverifikasi"
   )
 
   return (
-    <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px] wide:grid-rows-[auto_1fr]">
+    <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
       <section
         aria-label="Ringkasan presensi"
-        className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l wide:col-start-2 wide:row-start-1"
+        className="flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l lg:px-ns-2xl lg:py-ns-xl"
       >
-        <div className="flex flex-col gap-ns-s leading-normal">
-          <p className="text-body font-bold text-grayscale-text-title">
+        <div className="flex flex-col gap-ns-xs leading-normal lg:flex-row lg:items-baseline lg:justify-between lg:gap-ns-l">
+          <p className="text-body font-bold text-grayscale-text-title lg:text-headline">
             {collected} dari {data.total} presensi terkumpul
           </p>
-          <p className="text-caption text-grayscale-text-caption">
+          <p className="text-caption text-grayscale-text-caption lg:text-subtitle">
             {data.verified.length} sudah masuk perhitungan honor
           </p>
         </div>
@@ -153,111 +160,59 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
         />
       </section>
 
-      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1">
-        {data.disputed.length > 0 && (
-          <DashboardSection title="Dikeberatan wali">
-            <ExpandableList
-              key={monthKey(data.month)}
-              items={data.disputed}
-              renderItem={(s) => (
-                <ListItem
-                  key={s.id}
-                  title={sessionTitle(s)}
-                  description={`${formatWeekdayDate(s.start)} · "${shorten(s.record?.objection?.reason ?? "")}"`}
-                  chevron
-                  render={detailLink(s)}
-                />
-              )}
-            />
-          </DashboardSection>
-        )}
-
-        {data.waiting.length > 0 && (
-          <DashboardSection title="Menunggu validasi wali">
-            <ExpandableList
-              key={monthKey(data.month)}
-              items={data.waiting}
-              renderItem={(s) => (
-                <ListItem
-                  key={s.id}
-                  title={sessionTitle(s)}
-                  description={
-                    s.record?.held === false
-                      ? `${formatWeekdayDate(s.start)} · tidak terlaksana`
-                      : `${formatWeekdayDate(s.start)} · diisi ${formatDayMonth(s.record!.submittedAt)}, ${format(s.record!.submittedAt, "HH.mm")}`
-                  }
-                  chevron
-                  render={detailLink(s)}
-                />
-              )}
-            />
-          </DashboardSection>
-        )}
-
-        {data.notCollected.length > 0 && (
-          <DashboardSection title="Belum dikumpulkan">
-            <ExpandableList
-              key={monthKey(data.month)}
-              items={data.notCollected}
-              renderItem={(s) => (
-                <ListItem
-                  key={s.id}
-                  title={sessionTitle(s)}
-                  description={`${formatWeekdayDate(s.start)} · isi sekarang`}
-                  chevron
-                  render={<Link to={`/tutor/presensi/${s.id}`} />}
-                />
-              )}
-            />
-          </DashboardSection>
-        )}
-      </div>
-
-      {data.verified.length > 0 && (
-        <section className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-2">
-          <div className="flex items-center justify-between gap-ns-s">
-            <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
-              Terverifikasi
-            </h2>
-            {data.verified.length > VERIFIED_PREVIEW && (
-              <TextLink
-                size="sm"
-                chevron={!showAllVerified}
-                className="-my-ns-s -mr-ns-2xs"
-                render={<button type="button" />}
-                aria-expanded={showAllVerified}
-                onClick={() => setShowAllVerified((v) => !v)}
-              >
-                {showAllVerified
-                  ? "Tampilkan lebih sedikit"
-                  : `Lihat semua ${data.verified.length}`}
-              </TextLink>
+      <Tabs value={tab} onValueChange={(value) => setTab(value as string)}>
+        <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-100">
+          <TabsTrigger value="perhatian">
+            Perlu perhatian
+            {attention.length > 0 && <TabsCount>{attention.length}</TabsCount>}
+          </TabsTrigger>
+          <TabsTrigger value="terverifikasi">
+            Terverifikasi
+            {data.verified.length > 0 && (
+              <TabsCount>{data.verified.length}</TabsCount>
             )}
-          </div>
-          <DashboardList>
-            {verified.map((s) => (
-              <ListItem
-                key={s.id}
-                title={sessionTitle(s)}
-                description={formatWeekdayDate(s.start)}
-                render={detailLink(s)}
-              />
-            ))}
-          </DashboardList>
-        </section>
-      )}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="perhatian" className="flex flex-col">
+          {attention.length > 0 ? (
+            <StatusTable
+              key={monthKey(data.month)}
+              rows={attention}
+              description="Presensi yang masih perlu ditindaklanjuti: isi yang belum dikumpulkan dan lihat keberatan wali. Pilih tanggal untuk melihat rincian."
+            />
+          ) : (
+            <DataState
+              state="empty"
+              icon={<ClipboardCheckIcon />}
+              title="Tidak ada yang perlu diperhatikan"
+              description="Semua presensi bulan ini sudah terkumpul dan tidak ada keberatan."
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="terverifikasi" className="flex flex-col">
+          {data.verified.length > 0 ? (
+            <StatusTable
+              key={monthKey(data.month)}
+              description="Presensi yang sudah divalidasi wali dan masuk perhitungan honor bulan ini."
+              rows={data.verified.map((session) => ({
+                session,
+                status: "sudah_divalidasi" as const,
+              }))}
+            />
+          ) : (
+            <DataState
+              state="empty"
+              icon={<ClipboardCheckIcon />}
+              title="Belum ada presensi terverifikasi"
+              description="Presensi yang sudah divalidasi wali akan muncul di sini."
+            />
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   )
-}
-
-function shorten(text: string, words = 5) {
-  const parts = text.replace(/[.”"]+$/, "").split(/\s+/)
-  return parts.length > words
-    ? `${parts
-        .slice(0, words)
-        .join(" ")
-        .replace(/[,;:]$/, "")}…`
-    : parts.join(" ")
 }
 
 export { StatusPresensi }

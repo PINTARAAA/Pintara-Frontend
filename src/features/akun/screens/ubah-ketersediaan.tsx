@@ -9,6 +9,7 @@ import {
   Checkbox,
   DataState,
   Field,
+  FieldDescription,
   FieldError,
   FieldLabel,
   TimePicker,
@@ -63,6 +64,8 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
       title="Ubah Ketersediaan"
       backLabel="Akun"
       desktopHeader="page"
+      desktopWidth="wide"
+      desktopActions="none"
       surface="default"
       className="gap-ns-2xl"
       footer={
@@ -98,7 +101,7 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
                 </span>
                 {[s.subject, s.studentName]
                   .filter(Boolean)
-                  .map((part) => ` · ${part}`)
+                  .map((part) => `, ${part}`)
                   .join("")}
               </li>
             ))}
@@ -113,90 +116,110 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
           e.preventDefault()
           void submit()
         }}
-        className="flex flex-col gap-ns-2xl lg:max-w-[40rem]"
+        className="flex flex-col gap-ns-2xl"
       >
-        <Section title="Waktu mengajar">
-          <CheckboxGroup
-            control={control}
-            name="days"
-            title="Hari tersedia *"
-            options={DAY_OPTIONS}
-            error={errors.days?.message}
-          />
-          <div className="grid grid-cols-2 gap-ns-m">
-            <Controller
+        <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-stretch">
+          <Section title="Waktu mengajar">
+            <CheckboxGroup
               control={control}
-              name="availableFrom"
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel htmlFor="availableFrom" required>
-                    Jam mulai
-                  </FieldLabel>
-                  <TimePicker
-                    id="availableFrom"
-                    start="07.00"
-                    end="20.00"
-                    value={field.value || null}
-                    onValueChange={(v) => {
-                      field.onChange(v ?? "")
-                      field.onBlur()
-                    }}
-                    invalid={!!errors.availableFrom}
-                  />
-                  {errors.availableFrom && (
-                    <FieldError>{errors.availableFrom.message}</FieldError>
-                  )}
-                </Field>
-              )}
+              name="days"
+              title="Hari tersedia *"
+              options={DAY_OPTIONS}
+              error={errors.days?.message}
             />
-            <Controller
+            <div className="grid grid-cols-2 gap-ns-m">
+              <Controller
+                control={control}
+                name="availableFrom"
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel htmlFor="availableFrom" required>
+                      Jam mulai
+                    </FieldLabel>
+                    <TimePicker
+                      id="availableFrom"
+                      start="07.00"
+                      end="20.00"
+                      value={field.value || null}
+                      onValueChange={(v) => {
+                        field.onChange(v ?? "")
+                        field.onBlur()
+                      }}
+                      helper={null}
+                      invalid={!!errors.availableFrom}
+                    />
+                    {errors.availableFrom && (
+                      <FieldError>{errors.availableFrom.message}</FieldError>
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={control}
+                name="availableUntil"
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel htmlFor="availableUntil" required>
+                      Jam selesai
+                    </FieldLabel>
+                    <TimePicker
+                      id="availableUntil"
+                      start="08.30"
+                      end="21.30"
+                      value={field.value || null}
+                      onValueChange={(v) => {
+                        field.onChange(v ?? "")
+                        field.onBlur()
+                      }}
+                      helper={null}
+                      invalid={!!errors.availableUntil}
+                    />
+                    {errors.availableUntil && (
+                      <FieldError>{errors.availableUntil.message}</FieldError>
+                    )}
+                  </Field>
+                )}
+              />
+              <div className="col-span-2">
+                <FieldDescription>
+                  Ketik 4 angka, mis. 0905 jadi 09.05.
+                </FieldDescription>
+              </div>
+            </div>
+          </Section>
+
+          <Section title="Yang diajar">
+            <CheckboxGroup
               control={control}
-              name="availableUntil"
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel htmlFor="availableUntil" required>
-                    Jam selesai
-                  </FieldLabel>
-                  <TimePicker
-                    id="availableUntil"
-                    start="08.30"
-                    end="21.30"
-                    value={field.value || null}
-                    onValueChange={(v) => {
-                      field.onChange(v ?? "")
-                      field.onBlur()
-                    }}
-                    invalid={!!errors.availableUntil}
-                  />
-                  {errors.availableUntil && (
-                    <FieldError>{errors.availableUntil.message}</FieldError>
-                  )}
-                </Field>
-              )}
+              name="subjectIds"
+              title="Mata pelajaran *"
+              options={subjectOptions}
+              error={errors.subjectIds?.message}
             />
-          </div>
-        </Section>
+            <CheckboxGroup
+              control={control}
+              name="levels"
+              title="Jenjang *"
+              options={LEVEL_OPTIONS}
+              error={errors.levels?.message}
+            />
+          </Section>
+        </div>
 
-        <Section title="Yang diajar">
-          <CheckboxGroup
-            control={control}
-            name="subjectIds"
-            title="Mata pelajaran *"
-            options={subjectOptions}
-            error={errors.subjectIds?.message}
-          />
-          <CheckboxGroup
-            control={control}
-            name="levels"
-            title="Jenjang *"
-            options={LEVEL_OPTIONS}
-            error={errors.levels?.message}
-          />
-        </Section>
+        <AlertBanner
+          status="info"
+          title="Honor tidak berubah lewat form ini"
+          description="Honor per sesi tetap diatur Pengelola LBB lewat jenis sesi."
+        />
 
-        <p className="text-caption leading-normal text-grayscale-text-caption">
-          Honor per sesi tetap diatur Pengelola LBB lewat jenis sesi.
-        </p>
+        <div className="hidden justify-end gap-ns-m border-t border-grayscale-border-default pt-ns-l lg:flex">
+          <Button variant="secondary" onClick={() => goBack()}>
+            Batal
+          </Button>
+          <Button onClick={submit} disabled={save.isPending}>
+            {save.isPending ? "Menyimpan…" : "Simpan Perubahan"}
+          </Button>
+        </div>
       </form>
     </DetailScreen>
   )
@@ -210,7 +233,7 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="flex flex-col gap-ns-l">
+    <section className="flex flex-col gap-ns-l lg:rounded-(--comp-radius-md) lg:border lg:border-grayscale-border-default lg:p-ns-2xl">
       <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>

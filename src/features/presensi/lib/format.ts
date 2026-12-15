@@ -5,7 +5,7 @@ import type { CorrectionChanges, TutorSession } from "@/types/presensi"
 import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 
 export const sessionTitle = (s: Pick<TutorSession, "subject" | "student">) =>
-  `${s.subject} · ${s.student.name}`
+  `${s.subject}, ${s.student.name}`
 
 export const monthName = (date: Date) =>
   format(date, "MMMM", { locale: localeId })
@@ -13,11 +13,15 @@ export const monthName = (date: Date) =>
 export const formatLongDate = (date: Date) =>
   format(date, "EEEE, d MMM yyyy", { locale: localeId })
 
-export function formatToFill(session: TutorSession, now = new Date()) {
+export function overdueDays(session: TutorSession, now = new Date()) {
+  return Math.max(0, differenceInCalendarDays(now, session.start))
+}
+
+export function formatToFill(session: TutorSession) {
   const range = formatTimeRange(session.start, session.end)
-  if (isToday(session.start)) return `Hari ini · ${range}`
-  const late = differenceInCalendarDays(now, session.start)
-  return `${formatWeekdayDate(session.start)} · ${range} · terlewat ${late} hari`
+  return isToday(session.start)
+    ? `Hari ini, ${range}`
+    : `${formatWeekdayDate(session.start)}, ${range}`
 }
 
 const CHANGE_LABEL: Record<keyof CorrectionChanges, string> = {

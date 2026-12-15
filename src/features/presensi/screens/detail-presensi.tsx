@@ -53,6 +53,17 @@ function DetailPresensi() {
     <DetailScreen
       title="Detail Presensi"
       desktopHeader="page"
+      desktopTitle={session && sessionTitle(session)}
+      desktopDescription={
+        session &&
+        record && (
+          <span className="flex flex-wrap items-center gap-x-ns-m gap-y-ns-xs">
+            {formatLongDate(session.start)},{" "}
+            {formatTimeRange(session.start, session.end)}
+            <StatusBadge category="presensi" status={record.validation} />
+          </span>
+        )
+      }
       backLabel="Status Presensi"
       backTo="/tutor/presensi/status"
       desktopWidth="wide"
@@ -129,11 +140,11 @@ function DetailPresensi() {
       ) : session && record ? (
         <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
           <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
-            <Card size="compact">
+            <Card size="compact" className="lg:hidden">
               <CardHeader>
                 <CardTitle>{sessionTitle(session)}</CardTitle>
                 <p className="text-caption leading-normal text-grayscale-text-caption">
-                  {formatLongDate(session.start)} ·{" "}
+                  {formatLongDate(session.start)},{" "}
                   {formatTimeRange(session.start, session.end)}
                 </p>
               </CardHeader>
@@ -148,7 +159,7 @@ function DetailPresensi() {
                   <CardTitle>Keberatan dari wali</CardTitle>
                   <CardDescription>
                     {session.student.parentSalutation}{" "}
-                    {session.student.parentName} · {stamp(record.objection.at)}
+                    {session.student.parentName}, {stamp(record.objection.at)}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -156,6 +167,8 @@ function DetailPresensi() {
                 </CardContent>
               </Card>
             )}
+
+            <FilledDataCard session={session} />
 
             {record.validation === "keberatan" &&
               (record.clarification ? (
@@ -181,15 +194,6 @@ function DetailPresensi() {
             )}
 
             <ProgressCard session={session} className="lg:hidden" />
-            <FilledDataCard session={session} />
-
-            {record.validation === "keberatan" && !record.clarification && (
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                Pengelola LBB akan meninjau keberatan ini. Kirim klarifikasi
-                bila data Anda sudah benar, atau ajukan koreksi bila ada yang
-                keliru.
-              </p>
-            )}
           </div>
           <ProgressCard session={session} className="hidden lg:flex" />
         </div>
@@ -340,7 +344,7 @@ function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
         <CardDescription>
           Diajukan {stamp(correction.submittedAt)}
           {correction.decidedAt &&
-            ` · diputuskan ${stamp(correction.decidedAt)}`}
+            `, diputuskan ${stamp(correction.decidedAt)}`}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-ns-m">
@@ -377,8 +381,9 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
       <CardHeader>
         <CardTitle>Beri klarifikasi</CardTitle>
         <CardDescription>
-          Jelaskan versi Anda kepada Pengelola LBB. Klarifikasi hanya bisa
-          dikirim sekali.
+          Pengelola LBB akan meninjau keberatan ini. Jelaskan versi Anda bila
+          data sudah benar, atau ajukan koreksi bila ada yang keliru.
+          Klarifikasi hanya bisa dikirim sekali.
         </CardDescription>
       </CardHeader>
       <CardContent>

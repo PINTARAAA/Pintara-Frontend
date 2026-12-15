@@ -25,6 +25,14 @@ const ICONS: Record<NotificationKind, React.ReactNode> = {
   les: <CalendarIcon />,
 }
 
+const KIND_LABELS: Record<NotificationKind, string> = {
+  validasi: "Validasi",
+  tagihan: "Tagihan",
+  jadwal: "Jadwal",
+  pembayaran: "Pembayaran",
+  les: "Les",
+}
+
 function NotifikasiWali() {
   const query = useQuery(notificationsQuery())
   const targetOf = useNotificationTarget("wali")
@@ -33,6 +41,7 @@ function NotifikasiWali() {
       query={query}
       queryKey={notificationsQuery().queryKey}
       icons={ICONS}
+      kindLabels={KIND_LABELS}
       markRead={markRead}
       markAllRead={markAllRead}
       emptyDescription="Kabar soal jadwal, absensi, dan tagihan akan muncul di sini."

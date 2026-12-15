@@ -1,11 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { isToday } from "date-fns"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, ChevronRightIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
-import { TabScreen, DataState, FilterBar, ListItem } from "@/components"
+import { TabScreen, DataState, FilterBar } from "@/components"
+import { WeekStrip } from "@/features/jadwal/components"
 import {
-  DashboardList,
+  AgendaDate,
   DashboardSection,
   NotificationButton,
 } from "@/features/dashboard/components"
@@ -13,15 +14,10 @@ import {
 import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorScheduleQuery } from "@/features/jadwal/api"
 import { getErrorMessage } from "@/lib/api"
-import type { TutorScheduleDay } from "@/types/jadwal"
-import { formatWeekRange, joinDays } from "@/features/jadwal/lib"
-import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
+import type { TutorSchedule, TutorScheduleDay } from "@/types/jadwal"
+import { formatWeekRange } from "@/features/jadwal/lib"
+import { formatTimeRange } from "@/lib/format"
 import { cn } from "@/lib/styles"
-
-const dayTitle = (date: Date) =>
-  isToday(date)
-    ? `Hari ini · ${formatWeekdayDate(date)}`
-    : formatWeekdayDate(date)
 
 function JadwalTutor() {
   const [params, setParams] = useSearchParams()
@@ -63,7 +59,6 @@ function JadwalTutor() {
       title="Jadwal"
       action={<NotificationButton to="/tutor/notifikasi" unread={unread} />}
       desktopHeader="page"
-      desktopHeaderActions={weekPill()}
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat jadwal…" />
@@ -78,55 +73,119 @@ function JadwalTutor() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "flex flex-col gap-ns-2xl transition-opacity lg:max-w-190",
+            "flex flex-col transition-opacity",
             query.isPlaceholderData && "opacity-60"
           )}
         >
-          <div className="lg:hidden">{weekPill()}</div>
-
-          {data.days.length > 0 ? (
-            <>
-              <div className="flex flex-col gap-ns-2xl">
-                {data.days.map((day) => (
-                  <DaySection key={day.date.getTime()} day={day} />
-                ))}
-              </div>
-              {data.freeDays.length > 0 && (
-                <p className="text-caption leading-normal text-grayscale-text-caption">
-                  Tidak ada les pada {joinDays(data.freeDays)}.
-                </p>
-              )}
-            </>
-          ) : (
-            <DataState
-              state="empty"
-              icon={<CalendarIcon />}
-              title="Tidak ada les minggu ini"
-              description="Jadwal les akan tampil setelah diatur oleh Pengelola LBB."
-            />
-          )}
+          <DashboardSection
+            title="Sesi mengajar"
+            headingClassName="text-headline"
+            headerAction={weekPill()}
+          >
+            {data.days.length > 0 ? (
+              <>
+                <div className="hidden lg:block">
+                  <WeekStrip data={data} />
+                </div>
+                <div className="lg:hidden">
+                  <WeekList data={data} />
+                </div>
+              </>
+            ) : (
+              <DataState
+                state="empty"
+                icon={<CalendarIcon />}
+                title="Tidak ada les minggu ini"
+                description="Jadwal les akan tampil setelah diatur oleh Pengelola LBB."
+              />
+            )}
+          </DashboardSection>
         </div>
       ) : null}
     </TabScreen>
   )
 }
 
-function DaySection({ day }: { day: TutorScheduleDay }) {
+function WeekList({ data }: { data: TutorSchedule }) {
+  if (data.days.every((day) => day.sessions.length === 0)) {
+    return (
+      <DataState
+        state="empty"
+        icon={<CalendarIcon />}
+        title="Tidak ada les minggu ini"
+        description="Jadwal les akan tampil setelah diatur oleh Pengelola LBB."
+      />
+    )
+  }
   return (
-    <DashboardSection title={dayTitle(day.date)}>
-      <DashboardList>
-        {day.sessions.map((session) => (
-          <ListItem
-            key={session.id}
-            icon={<CalendarIcon />}
-            title={`${session.subject} · ${session.student.name}`}
-            description={`${formatTimeRange(session.start, session.end)} · ${session.shortAddress}`}
-            chevron
-            render={<Link to={`/tutor/jadwal/${session.id}`} />}
-          />
-        ))}
-      </DashboardList>
-    </DashboardSection>
+    <ul className="flex flex-col gap-ns-s">
+      {data.days.flatMap((day) =>
+        day.sessions.map((session) => (
+          <SessionRow key={session.id} session={session} />
+        ))
+      )}
+    </ul>
+  )
+}
+
+function SessionRow({
+  session,
+}: {
+  session: TutorScheduleDay["sessions"][number]
+}) {
+  const today = isToday(session.start)
+  return (
+    <li>
+      <Link
+        to={`/tutor/jadwal/${session.id}`}
+        className={cn(
+          "flex items-center gap-ns-l rounded-(--comp-radius-lg) border px-ns-l py-ns-m outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter",
+          today
+            ? "border-transparent bg-primary-surface-subtitle"
+            : "border-grayscale-border-default hover:bg-grayscale-surface-subtitle"
+        )}
+      >
+        <AgendaDate
+          date={session.start}
+          className={cn(
+            "h-14 w-12",
+            today
+              ? "bg-grayscale-surface-default"
+              : "bg-grayscale-surface-subtitle"
+          )}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs leading-normal">
+          <span className="flex flex-wrap items-center gap-x-ns-s">
+            <span className="text-body font-bold text-grayscale-text-title sm:text-headline">
+              {session.subject}
+            </span>
+            {today && (
+              <span className="rounded-full bg-primary-surface-default px-2.5 py-[3px] text-caption leading-normal font-bold text-primary-text-label">
+                Hari ini
+              </span>
+            )}
+          </span>
+          <span className="text-subtitle font-medium text-grayscale-text-title sm:hidden">
+            {formatTimeRange(session.start, session.end)}
+          </span>
+          <span className="flex min-w-0 items-baseline gap-ns-m text-subtitle">
+            <span className="shrink-0 text-grayscale-text-title">
+              {session.student.name}
+            </span>
+            <span className="truncate text-caption text-grayscale-text-caption">
+              {session.shortAddress}
+            </span>
+          </span>
+        </div>
+        <span className="shrink-0 text-body font-bold text-grayscale-text-title max-sm:hidden">
+          {formatTimeRange(session.start, session.end)}
+        </span>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="size-5 shrink-0 text-grayscale-text-caption"
+        />
+      </Link>
+    </li>
   )
 }
 

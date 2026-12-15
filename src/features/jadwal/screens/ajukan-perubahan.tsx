@@ -32,6 +32,7 @@ import {
   submitScheduleChange,
 } from "@/features/jadwal/api"
 import { useChangeForm } from "@/features/jadwal/hooks"
+import { CHANGE_REASONS } from "@/features/jadwal/lib"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type { ChangeRequest, RoutineDetail } from "@/types/jadwal"
@@ -162,6 +163,7 @@ export function ChangeForm({
   backLabel?: string
 }) {
   const otherParty = audience === "wali" ? "tutor" : "wali"
+  const quickReasons: readonly string[] = CHANGE_REASONS[audience]
   const goBack = useGoBack()
   const {
     form,
@@ -216,12 +218,25 @@ export function ChangeForm({
         </Button>
       }
     >
-      <div className="contents lg:grid lg:items-start lg:gap-ns-4xl wide:grid-cols-[minmax(0,1fr)_21.25rem]">
+      <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:grid-rows-[auto_1fr] wide:gap-x-ns-4xl">
+        <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal wide:col-start-2 wide:row-start-1">
+          <p className="text-caption text-grayscale-text-caption">
+            Jadwal saat ini
+          </p>
+          <p className="text-subtitle font-bold text-grayscale-text-title">
+            {routine.subject}
+          </p>
+          <p className="text-subtitle text-grayscale-text-subtitle">
+            {currentDay},{" "}
+            {formatTimeSlot(routine.startTime, routine.durationMinutes)}
+          </p>
+        </div>
+
         <form
           noValidate
           aria-label="Formulir pengajuan perubahan jadwal"
           onSubmit={(e) => e.preventDefault()}
-          className="contents lg:flex lg:flex-col lg:gap-ns-2xl"
+          className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1"
         >
           {attempted && missing.length > 0 && (
             <AlertBanner
@@ -230,16 +245,6 @@ export function ChangeForm({
               description={bannerDescription}
             />
           )}
-
-          <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-            <p className="text-caption text-grayscale-text-caption">
-              Jadwal saat ini
-            </p>
-            <p className="text-subtitle font-bold text-grayscale-text-title">
-              {routine.subject}, {currentDay} pukul{" "}
-              {formatTimeSlot(routine.startTime, routine.durationMinutes)}
-            </p>
-          </div>
 
           <FormGroup
             title="Berlaku untuk *"
@@ -357,6 +362,31 @@ export function ChangeForm({
             <FieldLabel htmlFor="reason" required>
               Alasan perubahan
             </FieldLabel>
+            {quickReasons.length > 0 && (
+              <div
+                role="group"
+                aria-label="Pilihan alasan cepat"
+                className="flex flex-wrap gap-ns-xs"
+              >
+                {quickReasons.map((text) => (
+                  <button
+                    key={text}
+                    type="button"
+                    onClick={() => {
+                      const current = reason.trim()
+                      form.setValue(
+                        "reason",
+                        current ? `${current}. ${text}` : text,
+                        { shouldDirty: true, shouldValidate: true }
+                      )
+                    }}
+                    className="rounded-full border border-grayscale-border-default bg-grayscale-surface-default px-ns-m py-ns-2xs text-caption leading-normal text-grayscale-text-body transition-colors hover:bg-primary-surface-subtitle"
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            )}
             <Textarea
               id="reason"
               maxLength={REASON_MAX}
@@ -394,6 +424,7 @@ export function ChangeForm({
         </form>
 
         <AlertBanner
+          className="wide:col-start-2 wide:row-start-2"
           status="info"
           title="Belum langsung berlaku"
           description={`Jadwal lama tetap berjalan sampai Pengelola LBB dan ${otherParty} menyetujui perubahan.`}

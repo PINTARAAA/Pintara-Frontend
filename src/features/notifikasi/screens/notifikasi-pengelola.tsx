@@ -36,6 +36,20 @@ const ICONS: Record<PengelolaNotificationKind, React.ReactNode> = {
   honor: <HandCoinsIcon />,
 }
 
+const KIND_LABELS: Record<PengelolaNotificationKind, string> = {
+  pendaftaran: "Pendaftaran",
+  "perubahan-jadwal": "Perubahan jadwal",
+  "notifikasi-gagal": "Notifikasi gagal",
+  keberatan: "Keberatan",
+  penawaran: "Penawaran",
+  pembayaran: "Pembayaran",
+  tagihan: "Tagihan",
+  presensi: "Presensi",
+  ulasan: "Ulasan",
+  akun: "Akun",
+  honor: "Honor",
+}
+
 function NotifikasiPengelola() {
   const query = useQuery(pengelolaNotificationsQuery())
   return (
@@ -43,6 +57,7 @@ function NotifikasiPengelola() {
       query={query}
       queryKey={pengelolaNotificationsQuery().queryKey}
       icons={ICONS}
+      kindLabels={KIND_LABELS}
       markRead={markPengelolaRead}
       markAllRead={markAllPengelolaRead}
       emptyDescription="Pendaftaran baru, pengajuan jadwal, dan keberatan presensi akan muncul di sini."

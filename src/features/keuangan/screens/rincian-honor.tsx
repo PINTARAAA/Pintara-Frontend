@@ -1,4 +1,3 @@
-import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -14,7 +13,20 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
   Button,
   Card,
   CardContent,
@@ -28,15 +40,12 @@ import {
   isHonorNotFoundError,
   tutorHonorQuery,
 } from "@/features/keuangan/api"
+import { HonorSessionTable } from "@/features/keuangan/components"
 import { useHonorReport } from "@/features/keuangan/hooks"
+import { DashboardSection } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
-import {
-  firstName,
-  formatWeekdayDate,
-  formatRupiah,
-  formatDate,
-} from "@/lib/format"
+import { formatRupiah, formatDate } from "@/lib/format"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
@@ -54,7 +63,6 @@ function RincianHonor({
     isTutor ? tutorHonorQuery(month) : honorDetailQuery(month, tutorId)
   )
   const honor = query.data
-  const [showSessions, setShowSessions] = React.useState(false)
   const backTo = isTutor ? "/tutor/honor" : "/pengelola/keuangan"
 
   return (
@@ -113,7 +121,7 @@ function RincianHonor({
               <h2 className="text-subtitle font-bold text-grayscale-text-title">
                 {isTutor
                   ? monthLabel(honor.month)
-                  : `${honor.name} · ${monthLabel(honor.month)}`}
+                  : `${honor.name}, ${monthLabel(honor.month)}`}
               </h2>
               <StatusBadge category="pembayaran" status={honor.status} />
             </div>
@@ -122,7 +130,7 @@ function RincianHonor({
             </p>
           </section>
 
-          <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="contents lg:grid lg:items-stretch lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
             <Card size="compact">
               <CardHeader className="gap-ns-2xs">
                 <CardTitle>Perhitungan</CardTitle>
@@ -131,122 +139,132 @@ function RincianHonor({
                 </p>
               </CardHeader>
               <CardContent className="flex flex-col gap-ns-m">
-                <dl className="flex flex-col gap-ns-m">
-                  {honor.lines.map((line, i) => (
-                    <SummaryRow
-                      key={`${line.subject}-${line.rate}-${i}`}
-                      align="between"
-                      label={`${line.subject} · ${line.sessions} sesi × ${formatRupiah(line.rate)}`}
-                    >
-                      {formatRupiah(line.amount)}
-                    </SummaryRow>
-                  ))}
-                </dl>
-                <div
-                  aria-hidden="true"
-                  className="h-px bg-grayscale-border-disabled"
-                />
-                <div className="flex items-center justify-between gap-ns-m leading-normal">
-                  <span className="text-subtitle font-bold text-grayscale-text-title">
-                    Total honor
-                  </span>
-                  <span className="text-body font-bold text-grayscale-text-title">
-                    {formatRupiah(honor.total)}
-                  </span>
+                <div className="flex flex-col gap-ns-m sm:hidden">
+                  <dl className="flex flex-col gap-ns-m">
+                    {honor.lines.map((line, i) => (
+                      <SummaryRow
+                        key={`${line.subject}-${line.rate}-${i}`}
+                        align="between"
+                        label={`${line.subject}, ${line.sessions} sesi dengan tarif ${formatRupiah(line.rate)}`}
+                      >
+                        {formatRupiah(line.amount)}
+                      </SummaryRow>
+                    ))}
+                  </dl>
+                  <div
+                    aria-hidden="true"
+                    className="h-px bg-grayscale-border-disabled"
+                  />
+                  <div className="flex items-center justify-between gap-ns-m leading-normal">
+                    <span className="text-subtitle font-bold text-grayscale-text-title">
+                      Total honor
+                    </span>
+                    <span className="text-body font-bold text-grayscale-text-title">
+                      {formatRupiah(honor.total)}
+                    </span>
+                  </div>
                 </div>
-
-                {honor.sessionList && honor.sessionList.length > 0 && (
-                  <>
-                    <TextLink
-                      size="sm"
-                      chevron={!showSessions}
-                      className="-ml-ns-2xs"
-                      render={<button type="button" />}
-                      aria-expanded={showSessions}
-                      onClick={() => setShowSessions((v) => !v)}
-                    >
-                      {showSessions
-                        ? "Sembunyikan sesi"
-                        : `Lihat ${honor.sessionList.length} sesi`}
-                    </TextLink>
-                    {showSessions && (
-                      <ul className="flex flex-col gap-ns-s text-caption leading-normal text-grayscale-text-body">
-                        {honor.sessionList
-                          .slice()
-                          .sort((a, b) => a.start.getTime() - b.start.getTime())
-                          .map((s) => (
-                            <li
-                              key={s.id}
-                              className="flex justify-between gap-ns-m"
-                            >
-                              <span>
-                                {formatWeekdayDate(s.start)} · {s.subject} ·{" "}
-                                {firstName(s.student.name)}
-                              </span>
-                              <span className="shrink-0 text-grayscale-text-caption">
-                                {s.record?.actualStart}–{s.record?.actualEnd}
-                              </span>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
-                  </>
-                )}
+                <div className="hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Mata pelajaran</TableHead>
+                        <TableHead className="text-right">Sesi</TableHead>
+                        <TableHead className="text-right">Tarif</TableHead>
+                        <TableHead className="text-right">Jumlah</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {honor.lines.map((line, i) => (
+                        <TableRow key={`${line.subject}-${line.rate}-${i}`}>
+                          <TableCell>{line.subject}</TableCell>
+                          <TableCell className="text-right">
+                            {line.sessions}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {formatRupiah(line.rate)}
+                          </TableCell>
+                          <TableCell className="text-right font-bold text-grayscale-text-title">
+                            {formatRupiah(line.amount)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                    <TableFooter>
+                      <TableRow>
+                        <TableCell colSpan={3}>Total honor</TableCell>
+                        <TableCell className="text-right text-grayscale-text-title">
+                          {formatRupiah(honor.total)}
+                        </TableCell>
+                      </TableRow>
+                    </TableFooter>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
 
-            {honor.payments && honor.payments.length > 0 ? (
-              <PaymentHistory honor={honor} />
-            ) : honor.payment ? (
-              <Card size="compact">
-                <CardHeader>
-                  <CardTitle>Pembayaran</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <dl className="flex flex-col gap-ns-m">
-                    <SummaryRow label="Nominal" align="between">
-                      {formatRupiah(honor.payment.amount)}
-                    </SummaryRow>
-                    <SummaryRow label="Metode" align="between">
-                      {METHOD_LABEL[honor.payment.method]}
-                    </SummaryRow>
-                    <SummaryRow label="Tanggal" align="between">
-                      {formatDate(honor.payment.paidAt)}
-                    </SummaryRow>
-                    <SummaryRow label="Bukti" align="between">
-                      <span className="break-all">
-                        {honor.payment.proof.name}
-                      </span>
-                    </SummaryRow>
-                  </dl>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card size="compact">
-                <CardHeader>
-                  <CardTitle>Pengambilan honor</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <dl className="flex flex-col gap-ns-m">
-                    <SummaryRow label="Metode biasa" align="between">
-                      {METHOD_LABEL[honor.method]}
-                    </SummaryRow>
-                    {honor.methodNote && (
-                      <SummaryRow label="Catatan" align="between">
-                        {honor.methodNote}
+            <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl lg:[&>:last-child]:flex-1">
+              {honor.payments && honor.payments.length > 0 ? (
+                <PaymentHistory honor={honor} />
+              ) : honor.payment ? (
+                <Card size="compact">
+                  <CardHeader>
+                    <CardTitle>Pembayaran</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <dl className="flex flex-col gap-ns-m">
+                      <SummaryRow label="Nominal" align="between">
+                        {formatRupiah(honor.payment.amount)}
                       </SummaryRow>
-                    )}
-                  </dl>
-                </CardContent>
-              </Card>
-            )}
+                      <SummaryRow label="Metode" align="between">
+                        {METHOD_LABEL[honor.payment.method]}
+                      </SummaryRow>
+                      <SummaryRow label="Tanggal" align="between">
+                        {formatDate(honor.payment.paidAt)}
+                      </SummaryRow>
+                      <SummaryRow label="Bukti" align="between">
+                        <span className="break-all">
+                          {honor.payment.proof.name}
+                        </span>
+                      </SummaryRow>
+                    </dl>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card size="compact">
+                  <CardHeader>
+                    <CardTitle>Pengambilan honor</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <dl className="flex flex-col gap-ns-m">
+                      <SummaryRow label="Metode biasa" align="between">
+                        {METHOD_LABEL[honor.method]}
+                      </SummaryRow>
+                      {honor.methodNote && (
+                        <SummaryRow label="Catatan" align="between">
+                          {honor.methodNote}
+                        </SummaryRow>
+                      )}
+                    </dl>
+                  </CardContent>
+                </Card>
+              )}
+              <HonorConfirmationCard
+                honor={honor}
+                monthParam={month}
+                perspective={perspective}
+              />
+            </div>
           </div>
 
-          <HonorConfirmationCard
-            honor={honor}
-            monthParam={month}
-            perspective={perspective}
-          />
+          {honor.sessionList && honor.sessionList.length > 0 && (
+            <DashboardSection
+              title="Rincian sesi"
+              description={`${honor.sessionList.length} sesi dengan presensi final di ${monthLabel(honor.month)}.`}
+            >
+              <HonorSessionTable sessions={honor.sessionList} />
+            </DashboardSection>
+          )}
         </>
       ) : null}
     </DetailScreen>
@@ -283,8 +301,8 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
             <li key={p.id} className="flex flex-col gap-ns-2xs">
               <div className="flex items-start justify-between gap-ns-m">
                 <span className="text-caption text-grayscale-text-body">
-                  {payments.length > 1 && `Cicilan ${i + 1} · `}
-                  {formatDate(p.paidAt)} · {METHOD_LABEL[p.method]}
+                  {payments.length > 1 && `Cicilan ${i + 1}, `}
+                  {formatDate(p.paidAt)}, {METHOD_LABEL[p.method]}
                 </span>
                 <span className="shrink-0 text-caption font-bold text-grayscale-text-title">
                   {formatRupiah(p.amount)}
@@ -390,7 +408,7 @@ function HonorConfirmationCard({
           </p>
         )}
 
-        {isTutor && paid && !reporting && (
+        {isTutor && paid && (
           <div className="flex flex-wrap gap-ns-m">
             <ConfirmDialog
               title="Konfirmasi honor diterima?"
@@ -416,52 +434,65 @@ function HonorConfirmationCard({
           </div>
         )}
 
-        {isTutor && reporting && (
-          <form
-            noValidate
-            aria-label="Formulir laporan selisih honor"
-            className="flex w-full flex-col gap-ns-m"
-            onSubmit={(e) => {
-              e.preventDefault()
-              submitReport()
-            }}
+        {isTutor && (
+          <Dialog
+            open={reporting}
+            onOpenChange={(open) => !open && cancelReporting()}
           >
-            <Field>
-              <FieldLabel htmlFor="honor-note" required>
-                Catatan selisih
-              </FieldLabel>
-              <Textarea
-                id="honor-note"
-                value={note}
-                maxLength={NOTE_MAX}
-                placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
-                aria-invalid={error ? true : undefined}
-                onChange={(e) => changeNote(e.target.value)}
-              />
-              {error ? (
-                <FieldError counter={`${note.length}/${NOTE_MAX}`}>
-                  {error}
-                </FieldError>
-              ) : (
-                <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
-                  Dikirim ke Pengelola LBB.
-                </FieldDescription>
-              )}
-            </Field>
-            <div className="flex justify-end gap-ns-m">
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={cancelReporting}
+            <DialogContent>
+              <form
+                noValidate
+                aria-label="Formulir laporan selisih honor"
+                className="grid gap-ns-2xl"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  submitReport()
+                }}
               >
-                Batal
-              </Button>
-              <Button type="submit" size="sm" disabled={confirm.isPending}>
-                {confirm.isPending ? "Mengirim…" : "Kirim Laporan"}
-              </Button>
-            </div>
-          </form>
+                <DialogHeader>
+                  <DialogTitle>Laporkan selisih honor</DialogTitle>
+                  <DialogDescription>
+                    Jelaskan selisih antara honor {monthLabel(honor.month)} yang
+                    tercatat dan yang Anda terima.
+                  </DialogDescription>
+                </DialogHeader>
+                <Field>
+                  <FieldLabel htmlFor="honor-note" required>
+                    Catatan selisih
+                  </FieldLabel>
+                  <Textarea
+                    id="honor-note"
+                    value={note}
+                    maxLength={NOTE_MAX}
+                    placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
+                    aria-invalid={error ? true : undefined}
+                    onChange={(e) => changeNote(e.target.value)}
+                  />
+                  {error ? (
+                    <FieldError counter={`${note.length}/${NOTE_MAX}`}>
+                      {error}
+                    </FieldError>
+                  ) : (
+                    <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
+                      Dikirim ke Pengelola LBB.
+                    </FieldDescription>
+                  )}
+                </Field>
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={cancelReporting}
+                  >
+                    Batal
+                  </Button>
+                  <Button type="submit" disabled={confirm.isPending}>
+                    {confirm.isPending ? "Mengirim…" : "Kirim Laporan"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         )}
       </CardContent>
     </Card>
