@@ -1,3 +1,4 @@
+import * as React from "react"
 import FullCalendar from "@fullcalendar/react"
 import timeGridPlugin from "@fullcalendar/timegrid"
 import idLocale from "@fullcalendar/core/locales/id"
@@ -10,6 +11,18 @@ import { cn } from "@/lib/styles"
 import type { TutorSchedule } from "@/types/jadwal"
 
 import "@/features/jadwal/components/week-calendar.css"
+
+const ACCENTS = [
+  "var(--color-primary-border-default)",
+  "var(--color-success)",
+  "var(--color-info)",
+]
+
+function accentFor(subject: string) {
+  let hash = 0
+  for (const char of subject) hash = (hash * 31 + char.charCodeAt(0)) % 997
+  return ACCENTS[hash % ACCENTS.length]
+}
 
 const hourOf = (date: Date) => date.getHours() + date.getMinutes() / 60
 const toTime = (hour: number) => `${String(hour).padStart(2, "0")}:00:00`
@@ -70,15 +83,23 @@ function WeekCalendar({ data }: { data: TutorSchedule }) {
           extendedProps: { student: session.student.name },
         }))}
         eventContent={({ event }) => (
-          <span className="flex min-w-0 flex-col gap-ns-3xs leading-normal">
-            <span className="truncate text-subtitle font-bold text-grayscale-text-title">
-              {event.title}
-            </span>
-            <span className="truncate text-caption text-grayscale-text-title">
-              {event.extendedProps.student}
-            </span>
-            <span className="truncate text-caption text-grayscale-text-subtitle">
+          <span
+            className="session-card"
+            style={
+              { "--accent": accentFor(event.title) } as React.CSSProperties
+            }
+          >
+            <span className="session-card-head">
+              <span aria-hidden="true" className="session-card-tick" />
               {formatTimeRange(event.start!, event.end!)}
+            </span>
+            <span className="session-card-body">
+              <span className="truncate text-subtitle font-bold text-grayscale-text-title">
+                {event.title}
+              </span>
+              <span className="truncate text-caption text-grayscale-text-subtitle">
+                {event.extendedProps.student}
+              </span>
             </span>
           </span>
         )}
