@@ -134,7 +134,7 @@ function CorrectionForm({
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="notes">Catatan</FieldLabel>
+                <FieldLabel htmlFor="notes">Catatan pembelajaran</FieldLabel>
                 <Textarea
                   id="notes"
                   value={values.notes}
@@ -144,7 +144,7 @@ function CorrectionForm({
                 <FieldDescription
                   counter={`${values.notes.length}/${TEXT_MAX}`}
                 >
-                  Opsional.
+                  Opsional. Dapat dibaca wali murid.
                 </FieldDescription>
               </Field>
             </>
