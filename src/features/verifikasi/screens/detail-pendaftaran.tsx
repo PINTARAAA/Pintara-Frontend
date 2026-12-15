@@ -11,8 +11,6 @@ import {
   StatusBadge,
   Button,
   Card,
-  CardContent,
-  CardHeader,
   CardTitle,
   DataState,
   DropdownMenu,
@@ -21,6 +19,7 @@ import {
   DropdownMenuTrigger,
   TopAppBarButton,
 } from "@/components"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
   needsTutor,
@@ -203,52 +202,48 @@ function RegistrationDetails({
   registration: PengelolaRegistration
 }) {
   const row = "w-[104px]"
+  const rejectionReason = REJECT_REASONS.find(
+    (x) => x.value === r.rejection?.reason
+  )?.label
   return (
     <>
-      <section
-        aria-label="Ringkasan pendaftaran"
-        className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
-      >
-        <h2 className="text-body font-bold text-grayscale-text-title">
-          {r.student.name}
-        </h2>
-        <p className="text-caption text-grayscale-text-caption">
-          {formatSubmitted(r)}
-        </p>
-        <StatusBadge category="pendaftaran" status={r.status} />
-      </section>
+      <Card size="compact" className="gap-ns-l">
+        <div className="flex flex-col gap-ns-s">
+          <div className="flex items-start justify-between gap-ns-m">
+            <CardTitle>{r.student.name}</CardTitle>
+            <div className="shrink-0">
+              <StatusBadge category="pendaftaran" status={r.status} />
+            </div>
+          </div>
+          <p className="text-caption leading-normal text-grayscale-text-caption">
+            {formatSubmitted(r)}
+          </p>
+        </div>
 
-      {r.status === "ditolak" && r.rejection && (
-        <Card size="compact">
-          <CardHeader>
-            <CardTitle>Penolakan</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-ns-m">
-              <SummaryRow label="Alasan" labelClassName={row}>
-                {
-                  REJECT_REASONS.find((x) => x.value === r.rejection?.reason)
-                    ?.label
-                }
-              </SummaryRow>
-              <SummaryRow label="Pesan ke wali" labelClassName={row}>
-                <span className="font-normal">{r.rejection.message}</span>
-              </SummaryRow>
-              <SummaryRow label="Ditolak" labelClassName={row}>
-                {stamp(r.rejection.at)}
-              </SummaryRow>
-            </dl>
-          </CardContent>
-        </Card>
-      )}
+        {r.status === "ditolak" && r.rejection && (
+          <>
+            <CardSectionDivider />
+            <CardSection title="Penolakan">
+              <dl className="flex flex-col gap-ns-s">
+                <SummaryRow label="Alasan" labelClassName={row}>
+                  {rejectionReason}
+                </SummaryRow>
+                <SummaryRow label="Pesan ke wali" labelClassName={row}>
+                  <span className="font-normal">{r.rejection.message}</span>
+                </SummaryRow>
+                <SummaryRow label="Ditolak" labelClassName={row}>
+                  {stamp(r.rejection.at)}
+                </SummaryRow>
+              </dl>
+            </CardSection>
+          </>
+        )}
 
-      <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3">
-        <Card size="compact">
-          <CardHeader>
-            <CardTitle>Data Siswa</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-ns-m">
+        <CardSectionDivider />
+
+        <div className="grid gap-ns-l lg:grid-cols-3 lg:gap-ns-2xl">
+          <CardSection title="Data siswa">
+            <dl className="flex flex-col gap-ns-s">
               <SummaryRow label="Nama" labelClassName={row}>
                 {r.student.name}
               </SummaryRow>
@@ -262,15 +257,10 @@ function RegistrationDetails({
                 {r.student.address}
               </SummaryRow>
             </dl>
-          </CardContent>
-        </Card>
+          </CardSection>
 
-        <Card size="compact">
-          <CardHeader>
-            <CardTitle>Data Wali</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-ns-m">
+          <CardSection title="Data wali">
+            <dl className="flex flex-col gap-ns-s">
               <SummaryRow label="Nama" labelClassName={row}>
                 {r.parent.name}
               </SummaryRow>
@@ -281,15 +271,10 @@ function RegistrationDetails({
                 <span className="break-all">{r.parent.email}</span>
               </SummaryRow>
             </dl>
-          </CardContent>
-        </Card>
+          </CardSection>
 
-        <Card size="compact">
-          <CardHeader>
-            <CardTitle>Kebutuhan Belajar</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-ns-m">
+          <CardSection title="Kebutuhan belajar">
+            <dl className="flex flex-col gap-ns-s">
               <SummaryRow label="Mata pelajaran" labelClassName={row}>
                 {r.needs.subjects.join(", ")}
               </SummaryRow>
@@ -305,9 +290,9 @@ function RegistrationDetails({
                 </SummaryRow>
               )}
             </dl>
-          </CardContent>
-        </Card>
-      </div>
+          </CardSection>
+        </div>
+      </Card>
 
       {r.status === "terverifikasi" && r.verifiedAt && (
         <p className="text-caption leading-normal text-grayscale-text-caption">
