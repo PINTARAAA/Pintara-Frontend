@@ -68,7 +68,7 @@ function CorrectionForm({
           {sessionTitle(session)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          {formatLongDate(session.start)} · Jadwal{" "}
+          {formatLongDate(session.start)}, jadwal{" "}
           {formatTimeRange(session.start, session.end)}
         </p>
       </div>
