@@ -347,9 +347,14 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
         (selectedId ? (
           <PaymentPanel key={selectedId} id={selectedId} />
         ) : (
-          <p className="rounded-(--comp-radius-md) border border-dashed border-grayscale-border-default px-ns-l py-ns-3xl text-center text-subtitle leading-normal text-grayscale-text-caption">
-            Pilih salah satu pembayaran untuk melihat detailnya.
-          </p>
+          <section className="flex flex-col gap-ns-m">
+            <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
+              Detail pembayaran
+            </h2>
+            <p className="rounded-(--comp-radius-md) border border-dashed border-grayscale-border-default px-ns-l py-ns-3xl text-center text-subtitle leading-normal text-grayscale-text-caption">
+              Pilih salah satu pembayaran untuk melihat detailnya.
+            </p>
+          </section>
         ))}
     </div>
   )
