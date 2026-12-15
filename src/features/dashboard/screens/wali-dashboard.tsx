@@ -278,30 +278,20 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
           title="Riwayat sesi"
           headingClassName="text-headline"
           action={{ label: "Lihat semua", to: "/wali/riwayat" }}
-          className="gap-ns-l"
+          className="gap-ns-s"
         >
           {data.history.length > 0 ? (
             <ul>
               {data.history.map((item) => (
-                <li
+                <AsideRow
                   key={item.id}
-                  className="border-b border-grayscale-border-default last:border-b-0"
-                >
-                  <Link
-                    to="/wali/riwayat"
-                    className="group flex flex-col items-start gap-ns-s py-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
-                  >
-                    <span className="flex flex-col gap-ns-2xs">
-                      <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
-                        {item.subject} · {formatShortWeekdayDate(item.date)}
-                      </span>
-                      <span className="text-subtitle text-grayscale-text-subtitle">
-                        {item.topic}
-                      </span>
-                    </span>
+                  to="/wali/riwayat"
+                  title={`${item.subject} · ${formatShortWeekdayDate(item.date)}`}
+                  description={item.topic}
+                  badge={
                     <StatusBadge category="presensi" status={item.status} />
-                  </Link>
-                </li>
+                  }
+                />
               ))}
             </ul>
           ) : (
@@ -315,6 +305,37 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
         </DashboardSection>
       </aside>
     </div>
+  )
+}
+
+function AsideRow({
+  to,
+  title,
+  description,
+  badge,
+}: {
+  to: string
+  title: string
+  description: string
+  badge: React.ReactNode
+}) {
+  return (
+    <li className="border-b border-grayscale-border-default last:border-b-0">
+      <Link
+        to={to}
+        className="group flex flex-col gap-ns-2xs py-ns-m leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+      >
+        <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
+          {title}
+        </span>
+        <span className="flex items-start justify-between gap-ns-s">
+          <span className="min-w-0 text-subtitle text-grayscale-text-subtitle">
+            {description}
+          </span>
+          <span className="shrink-0">{badge}</span>
+        </span>
+      </Link>
+    </li>
   )
 }
 
@@ -372,7 +393,7 @@ function Registrations({ variant }: { variant: "list" | "rows" }) {
     <DashboardSection
       title={title}
       headingClassName={variant === "rows" ? "text-headline" : undefined}
-      className={variant === "rows" ? "gap-ns-l" : undefined}
+      className={variant === "rows" ? "gap-ns-s" : undefined}
     >
       {variant === "list" ? (
         <ExpandableList
@@ -393,25 +414,15 @@ function Registrations({ variant }: { variant: "list" | "rows" }) {
         <>
           <ul>
             {list.visible.map((row) => (
-              <li
+              <AsideRow
                 key={row.registration.id}
-                className="border-b border-grayscale-border-default last:border-b-0"
-              >
-                <Link
-                  to={to(row.registration)}
-                  className="group flex flex-col items-start gap-ns-s py-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
-                >
-                  <span className="flex flex-col gap-ns-2xs">
-                    <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
-                      {row.registration.studentName}
-                    </span>
-                    <span className="text-subtitle text-grayscale-text-subtitle">
-                      {row.description}
-                    </span>
-                  </span>
+                to={to(row.registration)}
+                title={row.registration.studentName}
+                description={row.description}
+                badge={
                   <StatusBadge category="pendaftaran" status={row.badge} />
-                </Link>
-              </li>
+                }
+              />
             ))}
           </ul>
           {list.hidden > 0 && (
