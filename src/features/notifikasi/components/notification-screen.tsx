@@ -140,103 +140,111 @@ function NotificationScreen<Kind extends string>({
   const hasUnread = !!data && data.unread.length > 0
   const isEmpty = !!data && data.unread.length + data.read.length === 0
 
+  const showTabs = !!data && !isEmpty
+
   return (
-    <DetailScreen
-      title="Notifikasi"
-      className="gap-ns-2xl"
-      {...(desktopPage && {
-        backLabel: null,
-        desktopHeader: "page" as const,
-        desktopWidth: "wide" as const,
-        ...(isEmpty && { className: "gap-ns-2xl lg:flex-1" }),
-        desktopHeaderActions: hasUnread ? (
-          <Button
-            variant="tertiary"
-            size="sm"
-            onClick={() => readAll.mutate()}
-            disabled={readAll.isPending}
-          >
-            Tandai semua dibaca
-          </Button>
-        ) : undefined,
-      })}
-      action={
-        hasUnread ? (
-          <TopAppBarButton
-            variant="plain"
-            label="Tandai semua dibaca"
-            className={desktopPage ? "lg:hidden" : undefined}
-            onClick={() => readAll.mutate()}
-            disabled={readAll.isPending}
-          >
-            <CheckIcon />
-          </TopAppBarButton>
-        ) : undefined
-      }
+    <Tabs
+      value={tab ?? (hasUnread ? "belum-dibaca" : "semua")}
+      onValueChange={(value) => setTab(value as "belum-dibaca" | "semua")}
+      className="contents"
     >
-      {query.isPending ? (
-        <DataState state="loading" loadingLabel="Memuat notifikasi…" />
-      ) : query.isError ? (
-        <DataState
-          state="error"
-          title="Notifikasi gagal dimuat"
-          description="Periksa koneksi Anda, lalu coba lagi."
-          action={{ label: "Coba lagi", onClick: () => query.refetch() }}
-        />
-      ) : data && !isEmpty ? (
-        <Tabs
-          value={tab ?? (hasUnread ? "belum-dibaca" : "semua")}
-          onValueChange={(value) => setTab(value as "belum-dibaca" | "semua")}
-        >
-          <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-100">
-            <TabsTrigger value="belum-dibaca">
-              Belum dibaca
-              {hasUnread && <TabsCount>{data.unread.length}</TabsCount>}
-            </TabsTrigger>
-            <TabsTrigger value="semua">Semua</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="belum-dibaca" className="pt-ns-2xl">
-            {hasUnread ? (
-              <DashboardList>{data.unread.map(renderRow)}</DashboardList>
-            ) : (
-              <DataState
-                state="empty"
-                icon={<CheckIcon />}
-                title="Semua notifikasi sudah dibaca"
-                description="Notifikasi baru akan muncul di sini."
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="semua" className="pt-ns-2xl">
-            <div className="flex flex-col gap-ns-xs">
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                {data.unread.length + data.read.length} notifikasi, termasuk
-                yang sudah dibaca.
-              </p>
-              <NotificationTable
-                items={[...data.unread, ...data.read].sort(
-                  (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-                )}
-                kindLabels={kindLabels}
-                onOpen={(n) => void open(n)}
-                renderListItem={renderRow}
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
-      ) : (
-        <div className="flex flex-1 flex-col justify-center">
+      <DetailScreen
+        title="Notifikasi"
+        subheader={
+          showTabs ? (
+            <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-100">
+              <TabsTrigger value="belum-dibaca">
+                Belum dibaca
+                {hasUnread && <TabsCount>{data.unread.length}</TabsCount>}
+              </TabsTrigger>
+              <TabsTrigger value="semua">Semua</TabsTrigger>
+            </TabsList>
+          ) : undefined
+        }
+        className="gap-ns-2xl"
+        {...(desktopPage && {
+          backLabel: null,
+          desktopHeader: "page" as const,
+          desktopWidth: "wide" as const,
+          ...(isEmpty && { className: "gap-ns-2xl lg:flex-1" }),
+          desktopHeaderActions: hasUnread ? (
+            <Button
+              variant="tertiary"
+              size="sm"
+              onClick={() => readAll.mutate()}
+              disabled={readAll.isPending}
+            >
+              Tandai semua dibaca
+            </Button>
+          ) : undefined,
+        })}
+        action={
+          hasUnread ? (
+            <TopAppBarButton
+              variant="plain"
+              label="Tandai semua dibaca"
+              className={desktopPage ? "lg:hidden" : undefined}
+              onClick={() => readAll.mutate()}
+              disabled={readAll.isPending}
+            >
+              <CheckIcon />
+            </TopAppBarButton>
+          ) : undefined
+        }
+      >
+        {query.isPending ? (
+          <DataState state="loading" loadingLabel="Memuat notifikasi…" />
+        ) : query.isError ? (
           <DataState
-            state="empty"
-            icon={<BellIcon />}
-            title="Belum ada notifikasi"
-            description={emptyDescription}
+            state="error"
+            title="Notifikasi gagal dimuat"
+            description="Periksa koneksi Anda, lalu coba lagi."
+            action={{ label: "Coba lagi", onClick: () => query.refetch() }}
           />
-        </div>
-      )}
-    </DetailScreen>
+        ) : data && !isEmpty ? (
+          <>
+            <TabsContent value="belum-dibaca" className="flex flex-col">
+              {hasUnread ? (
+                <DashboardList>{data.unread.map(renderRow)}</DashboardList>
+              ) : (
+                <DataState
+                  state="empty"
+                  icon={<CheckIcon />}
+                  title="Semua notifikasi sudah dibaca"
+                  description="Notifikasi baru akan muncul di sini."
+                />
+              )}
+            </TabsContent>
+
+            <TabsContent value="semua" className="flex flex-col">
+              <div className="flex flex-col gap-ns-xs">
+                <p className="text-caption leading-normal text-grayscale-text-caption">
+                  {data.unread.length + data.read.length} notifikasi, termasuk
+                  yang sudah dibaca.
+                </p>
+                <NotificationTable
+                  items={[...data.unread, ...data.read].sort(
+                    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+                  )}
+                  kindLabels={kindLabels}
+                  onOpen={(n) => void open(n)}
+                  renderListItem={renderRow}
+                />
+              </div>
+            </TabsContent>
+          </>
+        ) : (
+          <div className="flex flex-1 flex-col justify-center">
+            <DataState
+              state="empty"
+              icon={<BellIcon />}
+              title="Belum ada notifikasi"
+              description={emptyDescription}
+            />
+          </div>
+        )}
+      </DetailScreen>
+    </Tabs>
   )
 }
 

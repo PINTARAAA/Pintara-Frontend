@@ -174,7 +174,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="perhatian" className="pt-ns-l">
+        <TabsContent value="perhatian" className="flex flex-col">
           {attention.length > 0 ? (
             <StatusTable
               key={monthKey(data.month)}
@@ -191,7 +191,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
           )}
         </TabsContent>
 
-        <TabsContent value="terverifikasi" className="pt-ns-l">
+        <TabsContent value="terverifikasi" className="flex flex-col">
           {data.verified.length > 0 ? (
             <StatusTable
               key={monthKey(data.month)}
