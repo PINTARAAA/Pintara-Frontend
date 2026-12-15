@@ -149,7 +149,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         />
       )}
 
-      <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+      <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-ns-xl lg:gap-y-ns-l xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-ns-4xl">
         <aside className="order-first flex flex-col gap-ns-l lg:sticky lg:top-ns-l lg:order-last">
           <dl className="grid gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m sm:grid-cols-[1fr_1.6fr_1fr] lg:grid-cols-2">
             <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
