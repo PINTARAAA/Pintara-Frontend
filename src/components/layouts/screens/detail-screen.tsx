@@ -8,6 +8,7 @@ import { cn } from "@/lib/styles"
 const WIDTHS = {
   default: "lg:[--content-max:48rem]",
   form: "lg:[--content-max:45rem]",
+  medium: "lg:[--content-max:64rem]",
   wide: "lg:[--content-max:100%]",
   full: "lg:[--content-max:100%]",
 }

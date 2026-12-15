@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
-import { format } from "date-fns"
+import { format, isPast } from "date-fns"
 import { id as localeId } from "date-fns/locale"
+import { BookOpenIcon } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
@@ -12,8 +13,16 @@ import {
   CardHeader,
   CardTitle,
   DataState,
+  ListItem,
+  StatusBadge,
 } from "@/components"
-import { InitialsAvatar } from "@/features/dashboard/components"
+import { lessonHistoryQuery } from "@/features/absensi/api"
+import {
+  DashboardList,
+  DashboardSection,
+  EmptyNote,
+  InitialsAvatar,
+} from "@/features/dashboard/components"
 import { initialsOf } from "@/features/data-master/api"
 import { SummaryItem } from "@/features/jadwal/components"
 import {
@@ -27,8 +36,14 @@ import {
   formatStopPeriod,
 } from "@/features/jadwal/lib"
 import { getErrorMessage } from "@/lib/api"
-import { formatDate, formatTimeSlot } from "@/lib/format"
+import {
+  formatDate,
+  formatShortWeekdayDate,
+  formatTimeSlot,
+} from "@/lib/format"
 import { WEEKDAYS } from "@/lib/constants"
+
+const RECENT_SESSIONS = 3
 
 function DetailJadwal() {
   const { routineId = "" } = useParams()
@@ -36,6 +51,16 @@ function DetailJadwal() {
   const query = useQuery(routineQuery(routineId))
   const routine = query.data
   const stops = useQuery(stopRequestsQuery(routine?.studentId ?? ""))
+  const history = useQuery({
+    ...lessonHistoryQuery(routine?.studentId),
+    enabled: !!routine,
+  })
+  const recentSessions = (history.data?.sessions ?? [])
+    .filter(
+      (session) => session.subject === routine?.subject && isPast(session.end)
+    )
+    .sort((a, b) => b.start.getTime() - a.start.getTime())
+    .slice(0, RECENT_SESSIONS)
   const pendingStop = stops.data?.find(
     (r) =>
       r.status === "menunggu" && r.routines.some((x) => x.id === routine?.id)
@@ -47,7 +72,7 @@ function DetailJadwal() {
       desktopHeader="page"
       backLabel="Jadwal Les"
       backTo="/wali/jadwal"
-      desktopWidth="wide"
+      desktopWidth="medium"
       desktopActions="header"
       desktopTitle={
         routine && `${routine.subject}, setiap ${WEEKDAYS[routine.weekday]}`
@@ -158,6 +183,43 @@ function DetailJadwal() {
                 </dl>
               </CardContent>
             </Card>
+
+            <DashboardSection
+              title="Sesi terbaru"
+              action={{ label: "Lihat semua", to: "/wali/riwayat" }}
+            >
+              {recentSessions.length > 0 ? (
+                <DashboardList>
+                  {recentSessions.map((session) => (
+                    <ListItem
+                      key={session.id}
+                      title={formatShortWeekdayDate(session.start)}
+                      description={
+                        session.cancelReason
+                          ? `Tidak terlaksana: ${session.cancelReason}`
+                          : session.topic
+                      }
+                      badge={
+                        session.cancelReason ? undefined : (
+                          <StatusBadge
+                            category="presensi"
+                            status={session.status}
+                          />
+                        )
+                      }
+                      render={<Link to={`/wali/riwayat/${session.id}`} />}
+                    />
+                  ))}
+                </DashboardList>
+              ) : (
+                <EmptyNote
+                  variant="plain"
+                  icon={<BookOpenIcon />}
+                  title="Belum ada sesi bulan ini"
+                  description="Sesi yang sudah berlangsung akan tampil di sini."
+                />
+              )}
+            </DashboardSection>
           </div>
 
           <div className="contents wide:flex wide:flex-col wide:gap-ns-l">
