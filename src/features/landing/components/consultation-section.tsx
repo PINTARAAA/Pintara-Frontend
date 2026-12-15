@@ -22,16 +22,12 @@ import {
   Textarea,
 } from "@/components"
 import { useConsultationForm, useRevealOnMount } from "@/features/landing/hooks"
+import { useSubjectOptions } from "@/features/master-data"
 import { MESSAGE_MAX } from "@/features/landing/schemas/consultation-schema"
 import { FormGroup } from "@/features/pendaftaran/components"
 import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import {
-  DISTRICTS,
-  LEVEL_GRADES,
-  LEVELS,
-  TUTOR_SUBJECTS,
-} from "@/lib/constants"
+import { DISTRICTS, LEVEL_GRADES, LEVELS } from "@/lib/constants"
 
 const NEXT_STEPS = [
   "Pengelola LBB menghubungi Anda lewat WhatsApp untuk membahas kebutuhan belajar anak.",
@@ -136,6 +132,7 @@ function ConsultationForm({
 }) {
   const { form, errors, isSubmitting, message, onSubmit } =
     useConsultationForm(onSent)
+  const { options: subjectOptions } = useSubjectOptions()
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-ns-2xl">
@@ -291,21 +288,24 @@ function ConsultationForm({
         >
           <Controller
             control={form.control}
-            name="subjects"
+            name="subjectIds"
             render={({ field }) => (
               <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
-                {TUTOR_SUBJECTS.map((subject) => (
+                {subjectOptions.map((subject) => (
                   <Checkbox
-                    key={subject}
-                    label={subject}
-                    checked={field.value.includes(subject)}
+                    key={subject.value}
+                    label={subject.label}
+                    checked={field.value.includes(subject.value)}
                     onCheckedChange={(checked) =>
                       field.onChange(
                         checked
-                          ? TUTOR_SUBJECTS.filter(
-                              (s) => s === subject || field.value.includes(s)
-                            )
-                          : field.value.filter((s) => s !== subject)
+                          ? subjectOptions
+                              .map((o) => o.value)
+                              .filter(
+                                (v) =>
+                                  v === subject.value || field.value.includes(v)
+                              )
+                          : field.value.filter((v) => v !== subject.value)
                       )
                     }
                   />

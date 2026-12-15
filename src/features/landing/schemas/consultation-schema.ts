@@ -22,7 +22,7 @@ export const consultationSchema = z.object({
       "Format email tidak valid. Contoh: nama@email.com"
     ),
   studentLevel: z.string(),
-  subjects: z.array(z.string()),
+  subjectIds: z.array(z.string()),
   district: z.string(),
   message: z
     .string()

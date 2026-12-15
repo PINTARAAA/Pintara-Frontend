@@ -1,11 +1,5 @@
 import type { Level } from "@/types/data-master"
 
-export const TUTOR_SUBJECTS = [
-  "Matematika",
-  "IPA",
-  "Fisika",
-  "Bahasa Inggris",
-] as const
 export const LEVELS: Level[] = ["SD", "SMP", "SMA"]
 export const DAYS = [
   "Senin",
@@ -29,8 +23,6 @@ export const LEVEL_GRADES: Record<Level, string> = {
   SMP: "kelas 7–9",
   SMA: "kelas 10–12",
 }
-
-export const STUDENT_SUBJECTS = TUTOR_SUBJECTS
 
 /** Nama hari menurut indeks `Date.getDay()` (0 = Minggu). */
 export const WEEKDAYS = [

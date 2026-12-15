@@ -13,7 +13,7 @@ const EMPTY: ConsultationInput = {
   whatsapp: "",
   email: "",
   studentLevel: "",
-  subjects: [],
+  subjectIds: [],
   district: "",
   message: "",
 }
@@ -35,7 +35,8 @@ function useConsultationForm(
         whatsapp: values.whatsapp.trim(),
         email: values.email.trim() || undefined,
         studentLevel: values.studentLevel || undefined,
-        subjects: values.subjects.length > 0 ? values.subjects : undefined,
+        subjectIds:
+          values.subjectIds.length > 0 ? values.subjectIds : undefined,
         district: values.district || undefined,
         message: values.message.trim() || undefined,
       })

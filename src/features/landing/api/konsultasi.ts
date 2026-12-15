@@ -5,7 +5,7 @@ export type ConsultationRequest = {
   whatsapp: string
   email?: string
   studentLevel?: string
-  subjects?: string[]
+  subjectIds?: string[]
   district?: string
   message?: string
 }
