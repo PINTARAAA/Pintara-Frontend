@@ -36,7 +36,10 @@ export function openEventStream({
   onStatusChange,
 }: StreamOptions): () => void {
   const controller = new AbortController()
-  const url = new URL("/events", import.meta.env.VITE_API_URL ?? window.location.origin)
+  const url = new URL(
+    "/events",
+    import.meta.env.VITE_API_URL ?? window.location.origin
+  )
   let backoff = 1_000
   let stopped = false
 
@@ -53,7 +56,8 @@ export function openEventStream({
           signal: controller.signal,
         })
         if (response.status === 401) break
-        if (!response.ok || !response.body) throw new Error(`SSE ${response.status}`)
+        if (!response.ok || !response.body)
+          throw new Error(`SSE ${response.status}`)
 
         onStatusChange?.(true)
         backoff = 1_000

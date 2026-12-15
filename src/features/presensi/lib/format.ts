@@ -7,6 +7,9 @@ import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 export const sessionTitle = (s: Pick<TutorSession, "subject" | "student">) =>
   `${s.subject} · ${s.student.name}`
 
+export const monthName = (date: Date) =>
+  format(date, "MMMM", { locale: localeId })
+
 export const formatLongDate = (date: Date) =>
   format(date, "EEEE, d MMM yyyy", { locale: localeId })
 
@@ -16,7 +19,6 @@ export function formatToFill(session: TutorSession, now = new Date()) {
   const late = differenceInCalendarDays(now, session.start)
   return `${formatWeekdayDate(session.start)} · ${range} · terlewat ${late} hari`
 }
-
 
 const CHANGE_LABEL: Record<keyof CorrectionChanges, string> = {
   held: "Status sesi",

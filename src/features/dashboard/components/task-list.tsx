@@ -8,7 +8,6 @@ import type { DashboardTask } from "@/types/dashboard"
 import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-
 function TaskList({
   tasks,
   columns = 1,
@@ -27,8 +26,12 @@ function TaskList({
           <CircleCheckIcon className="size-5" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-ns-2xs leading-normal">
-          <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">{emptyTitle}</p>
-          <p className="text-caption leading-normal text-grayscale-text-caption">{emptyDescription}</p>
+          <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">
+            {emptyTitle}
+          </p>
+          <p className="text-caption leading-normal text-grayscale-text-caption">
+            {emptyDescription}
+          </p>
         </div>
       </div>
     )
@@ -38,7 +41,7 @@ function TaskList({
     <DashboardList
       className={cn(
         columns === 2 &&
-          "lg:grid lg:grid-cols-2 lg:[&>li:nth-last-child(2):nth-child(odd)]:after:hidden lg:[&>li:nth-child(odd)]:border-r lg:[&>li:nth-child(odd)]:border-grayscale-border-disabled"
+          "lg:grid lg:grid-cols-2 lg:[&>li:nth-child(odd)]:border-r lg:[&>li:nth-child(odd)]:border-grayscale-border-disabled lg:[&>li:nth-last-child(2):nth-child(odd)]:after:hidden"
       )}
     >
       {tasks.map((task) => {

@@ -1,5 +1,4 @@
-import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { startOfDay } from "date-fns"
 import { useNavigate, useParams } from "react-router"
 
@@ -16,22 +15,15 @@ import {
   RadioGroup,
   RadioGroupItem,
   Textarea,
-  toast,
 } from "@/components"
-import {
-  isNotFoundError,
-  isRoutineInactiveError,
-  isStopRequestPendingError,
-  routineQuery,
-  submitStopRequest,
-} from "@/features/jadwal/api"
+import { isNotFoundError, routineQuery } from "@/features/jadwal/api"
+import { useStopForm } from "@/features/jadwal/hooks"
 import { FormGroup, SummaryRow } from "@/features/pendaftaran/components"
-import { useGoBack } from "@/hooks"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { getErrorMessage, isApiError } from "@/lib/api"
-import { formatDateLong } from "@/lib/format"
+import { getErrorMessage } from "@/lib/api"
+import { formatDateLong, formatTimeSlot } from "@/lib/format"
 import type { RoutineDetail } from "@/types/jadwal"
 import type { StopRequestType } from "@/types/jadwal-les"
+import { WEEKDAYS } from "@/lib/constants"
 
 const REASON_MAX = 500
 
@@ -88,98 +80,25 @@ function AjukanBerhenti() {
   )
 }
 
-type Errors = Partial<
-  Record<"type" | "effectiveFrom" | "until" | "reason", string>
->
-
 function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
-  const goBack = useGoBack(back)
-  const queryClient = useQueryClient()
   const today = startOfDay(new Date())
-
-  const [type, setType] = React.useState<StopRequestType | null>(null)
-  const [effectiveFrom, setEffectiveFrom] = React.useState<Date | null>(null)
-  const [until, setUntil] = React.useState<Date | null>(null)
-  const [reason, setReason] = React.useState("")
-  const [errors, setErrors] = React.useState<Errors>({})
-  const [pending, setPending] = React.useState<{ requestId?: string } | null>(
-    null,
-  )
   const navigate = useNavigate()
-
-  const clear = (field: keyof Errors) =>
-    setErrors((prev) => ({ ...prev, [field]: undefined }))
-
-  const send = useMutation({
-    mutationFn: () =>
-      submitStopRequest(routine.id, {
-        type: type!,
-        effectiveFrom: effectiveFrom!,
-        until,
-        reason,
-      }),
-    networkMode: "always",
-    onSuccess: (request) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
-      toast.success(
-        request.type === "berhenti"
-          ? "Pengajuan berhenti terkirim"
-          : "Pengajuan cuti terkirim",
-        {
-          description:
-            "Pengelola LBB akan meninjaunya. Jadwal tetap berjalan sampai disetujui.",
-        },
-      )
-      goBack()
-    },
-    onError: (error) => {
-      if (isStopRequestPendingError(error)) {
-        const details = isApiError(error)
-          ? (error.details as { requestId?: string } | undefined)
-          : undefined
-        setPending({ requestId: details?.requestId })
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      if (isRoutineInactiveError(error)) {
-        void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
-        toast.warning("Jadwal sudah tidak aktif", {
-          description: "Les ini sudah selesai, jadi tidak perlu diajukan lagi.",
-        })
-        goBack()
-        return
-      }
-      if (isApiError(error) && error.hasFieldErrors) {
-        const next: Errors = {}
-        for (const field of ["effectiveFrom", "until", "reason"] as const) {
-          if (error.fieldErrors[field]) next[field] = error.fieldErrors[field]
-        }
-        setErrors(next)
-        return
-      }
-      toast.error("Pengajuan gagal dikirim", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = () => {
-    const next: Errors = {}
-    if (!type) next.type = "Pilih berhenti atau cuti."
-    if (!effectiveFrom) {
-      next.effectiveFrom =
-        type === "cuti" ? "Pilih tanggal mulai cuti." : "Pilih tanggal berlaku."
-    }
-    if (type === "cuti") {
-      if (!until) next.until = "Pilih tanggal selesai cuti."
-      else if (effectiveFrom && until < effectiveFrom) {
-        next.until = "Tanggal selesai harus setelah tanggal mulai."
-      }
-    }
-    if (!reason.trim()) next.reason = "Tulis alasan pengajuan."
-    setErrors(next)
-    if (Object.keys(next).length === 0) send.mutate()
-  }
+  const {
+    type,
+    setType,
+    effectiveFrom,
+    setEffectiveFrom,
+    until,
+    setUntil,
+    reason,
+    setReason,
+    errors,
+    clear,
+    pending,
+    send,
+    submit,
+    goBack,
+  } = useStopForm(routine, back)
 
   return (
     <DetailScreen
@@ -222,7 +141,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         />
       )}
 
-      <dl className="gap-ns-m bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md)">
+      <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
         <SummaryRow label="Siswa">{routine.studentName}</SummaryRow>
         <SummaryRow label="Jadwal">
           {routine.subject} · {WEEKDAYS[routine.weekday]},{" "}
@@ -238,7 +157,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           e.preventDefault()
           submit()
         }}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <FormGroup
           title={<span className="text-subtitle">Jenis pengajuan *</span>}
@@ -275,7 +194,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           )}
         </FormGroup>
 
-        <div className="gap-ns-m grid lg:grid-cols-2">
+        <div className="grid gap-ns-m lg:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="effectiveFrom" required>
               {type === "cuti" ? "Mulai cuti" : "Berlaku mulai"}
@@ -318,7 +237,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         </div>
 
         {type && effectiveFrom && (type === "berhenti" || until) && (
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             {type === "berhenti"
               ? `Sesi mulai ${formatDateLong(effectiveFrom)} dibatalkan setelah disetujui.`
               : `Sesi ${formatDateLong(effectiveFrom)} – ${formatDateLong(until!)} dibatalkan setelah disetujui.`}

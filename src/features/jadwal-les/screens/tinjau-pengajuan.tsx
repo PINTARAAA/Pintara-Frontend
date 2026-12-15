@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -14,23 +14,18 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-  toast,
 } from "@/components"
 import {
   changeReviewQuery,
   formatRange,
-  reviewChangeRequest,
-  scheduleConflictOf,
   suggestFreeSlot,
 } from "@/features/jadwal-les/api"
 import type { ChangeReview } from "@/types/jadwal-les"
 import type { ChangeRole } from "@/types/jadwal"
 import { CHANGE_STATUS_LABEL, counterpartOf } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  isAlreadyProcessedError,
-  isNotFoundError,
-} from "@/features/verifikasi/api"
+import { isNotFoundError } from "@/features/verifikasi/api"
+import { useReviewChangeRequest } from "@/features/jadwal-les/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 
@@ -114,8 +109,6 @@ function decidedDescription({ request }: ChangeReview) {
 }
 
 function ReviewForm({ review }: { review: ChangeReview }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { request, fromSession, toSession, conflict } = review
   const tutorShort = request.tutor.shortName
   const student = firstName(request.studentName)
@@ -125,47 +118,12 @@ function ReviewForm({ review }: { review: ChangeReview }) {
   const counterpartRole = counterpartOf(request)
   const counterpart = partyOf(request, counterpartRole)
 
-  const decide = useMutation({
-    mutationFn: (approved: boolean) =>
-      reviewChangeRequest(request.id, approved),
-    networkMode: "always",
-    onSuccess: (_, approved) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      toast.success(
-        approved
-          ? `Diteruskan ke ${counterpartRole} untuk konfirmasi`
-          : "Pengajuan ditolak",
-        {
-          description: approved
-            ? `${counterpart} mengonfirmasi di aplikasi. Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)} setelah ia setuju.`
-            : `${requester} sudah diberi tahu bahwa jadwal tetap.`,
-        }
-      )
-      navigate(PENGAJUAN, { replace: true })
-    },
-    onError: (error) => {
-      if (scheduleConflictOf(error)) {
-        toast.error("Jadwal baru bentrok", {
-          description:
-            "Ada jadwal lain yang baru tersimpan. Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-        return
-      }
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pengajuan sudah diputuskan", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-        navigate(PENGAJUAN, { replace: true })
-        return
-      }
-      toast.error("Keputusan gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
+  const decide = useReviewChangeRequest({
+    requestId: request.id,
+    backTo: PENGAJUAN,
+    approvedTitle: `Diteruskan ke ${counterpartRole} untuk konfirmasi`,
+    approvedDescription: `${counterpart} mengonfirmasi di aplikasi. Jadwal ${request.subject} ${student} pindah ke ${toSession.day}, ${formatRange(toSession)} setelah ia setuju.`,
+    rejectedDescription: `${requester} sudah diberi tahu bahwa jadwal tetap.`,
   })
 
   const scope =
@@ -201,8 +159,8 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {request.studentName} × {request.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -210,13 +168,13 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         </p>
       </div>
 
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_420px]">
         <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader>
             <CardTitle>Perubahan</CardTitle>
           </CardHeader>
-          <CardContent className="gap-ns-m flex flex-col">
-            <dl className="gap-ns-m flex flex-col">
+          <CardContent className="flex flex-col gap-ns-m">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Dari" labelClassName="w-[104px]">
                 {fromSession.day}, {formatRange(fromSession)} ({request.subject}
                 )
@@ -228,7 +186,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
                 {scope}
               </SummaryRow>
             </dl>
-            <p className="text-subtitle text-grayscale-text-body leading-normal">
+            <p className="text-subtitle leading-normal text-grayscale-text-body">
               “{request.reason}”
             </p>
           </CardContent>

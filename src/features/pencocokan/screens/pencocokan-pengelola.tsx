@@ -13,8 +13,8 @@ import {
 } from "@/components"
 import { LesSubnav } from "@/features/les/components"
 import { matchingQueueQuery } from "@/features/pencocokan/api"
-import { LEVELS } from "@/lib/data/data-master"
 import { formatDaysAgo } from "@/lib/format"
+import { LEVELS } from "@/lib/constants"
 
 const pencocokanColumn = createDataTableColumnHelper<Row>()
 
@@ -97,7 +97,7 @@ function PencocokanPengelola() {
       subheader={<LesSubnav />}
       desktopSubheader="hidden"
     >
-      <p className="text-caption text-grayscale-text-caption leading-normal">
+      <p className="text-caption leading-normal text-grayscale-text-caption">
         Siswa terverifikasi yang belum punya tutor
       </p>
       <DataTable

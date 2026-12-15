@@ -2,7 +2,11 @@ import * as React from "react"
 
 import { cn } from "@/lib/styles"
 
-function AppFrame({ className, children, ...props }: React.ComponentProps<"div">) {
+function AppFrame({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div className="min-h-dvh bg-grayscale-surface-disabled">
       <div

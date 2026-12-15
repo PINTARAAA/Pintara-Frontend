@@ -41,7 +41,7 @@ function ListItem({
         "data-slot": "list-item",
         className: cn(
           "relative flex w-full items-center gap-ns-m bg-grayscale-surface-default px-ns-l py-ns-m text-left outline-none",
-          "[a&]:transition-colors [a&]:hover:bg-grayscale-surface-subtitle [button&]:transition-colors [button&]:hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset",
+          "focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset [a&]:transition-colors [a&]:hover:bg-grayscale-surface-subtitle [button&]:transition-colors [button&]:hover:bg-grayscale-surface-subtitle",
           className
         ),
         children: (

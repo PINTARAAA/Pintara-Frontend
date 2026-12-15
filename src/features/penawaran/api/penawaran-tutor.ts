@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type { DeclineInput, Offer, TutorOfferList } from "@/types/penawaran"
 
 export async function getTutorOffers(): Promise<TutorOfferList> {
@@ -10,7 +10,7 @@ export async function getTutorOffers(): Promise<TutorOfferList> {
 
 export const tutorOffersQuery = () =>
   queryOptions({
-    queryKey: ["penawaran", "tutor", "daftar"],
+    queryKey: queryKeys.penawaran.tutorList,
     queryFn: getTutorOffers,
   })
 
@@ -23,7 +23,7 @@ export async function getTutorOffer(id: string): Promise<Offer> {
 
 export const tutorOfferQuery = (id: string) =>
   queryOptions({
-    queryKey: ["penawaran", "tutor", "detail", id],
+    queryKey: queryKeys.penawaran.tutorDetail(id),
     queryFn: () => getTutorOffer(id),
   })
 

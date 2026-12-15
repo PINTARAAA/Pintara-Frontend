@@ -1,8 +1,5 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useForm, useWatch } from "react-hook-form"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
-import { z } from "zod"
 
 import {
   DetailScreen,
@@ -13,31 +10,15 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
-import {
-  isAlreadyProcessedError,
-  isNotFoundError,
-  sessionQuery,
-  submitObjection,
-} from "@/features/absensi/api"
+import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
 import { NotesCard } from "@/features/absensi/components"
 import type { AttendanceSession } from "@/types/absensi"
+import { useObjectionForm } from "@/features/absensi/hooks"
 import { formatSessionTitle } from "@/features/absensi/lib"
+import { REASON_MAX } from "@/features/absensi/schemas"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
-
-const REASON_MAX = 500
-
-const schema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, "Alasan keberatan wajib diisi.")
-    .max(REASON_MAX, `Alasan maksimal ${REASON_MAX} karakter.`),
-})
-type ObjectionInput = z.infer<typeof schema>
 
 function AjukanKeberatan() {
   const { sessionId = "" } = useParams()
@@ -82,45 +63,9 @@ function AjukanKeberatan() {
 }
 
 function ObjectionForm({ session }: { session: AttendanceSession }) {
-  const navigate = useNavigate()
   const goBack = useGoBack()
-  const queryClient = useQueryClient()
-  const form = useForm<ObjectionInput>({
-    resolver: zodResolver(schema),
-    mode: "onTouched",
-    defaultValues: { reason: "" },
-  })
+  const { form, reason, submit, onSubmit } = useObjectionForm(session.id)
   const { errors } = form.formState
-  const reason = useWatch({ control: form.control, name: "reason" })
-
-  const submit = useMutation({
-    mutationFn: (values: ObjectionInput) =>
-      submitObjection(session.id, values.reason),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(sessionQuery(session.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      toast.success("Keberatan terkirim", {
-        description: "Pengelola LBB akan meninjau dan mengabari Anda.",
-      })
-      navigate(`/wali/absensi/${session.id}`, { replace: true })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Presensi sudah diproses", {
-          description: "Keberatan tidak bisa diajukan lagi. Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
-        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-        navigate(`/wali/absensi/${session.id}`, { replace: true })
-        return
-      }
-      toast.error("Keberatan gagal dikirim", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Data Anda tetap tersimpan di formulir.`,
-      })
-    },
-  })
 
   const counter = `${reason.length}/${REASON_MAX}`
 
@@ -129,10 +74,7 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
       <Button variant="secondary" onClick={() => goBack()}>
         Batal
       </Button>
-      <Button
-        onClick={form.handleSubmit((values) => submit.mutate(values))}
-        disabled={submit.isPending}
-      >
+      <Button onClick={onSubmit} disabled={submit.isPending}>
         {submit.isPending ? "Mengirim…" : "Kirim Keberatan"}
       </Button>
     </>

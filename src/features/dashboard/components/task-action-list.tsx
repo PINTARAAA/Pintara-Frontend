@@ -28,13 +28,23 @@ function TaskActionList({
 
   if (tasks.length === 0) {
     return (
-      <div className={cn("flex items-center gap-ns-l border-t py-ns-l", divider, className)}>
+      <div
+        className={cn(
+          "flex items-center gap-ns-l border-t py-ns-l",
+          divider,
+          className
+        )}
+      >
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-subtle text-success">
           <CircleCheckIcon className="size-5" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-ns-s leading-normal">
-          <p className="text-body font-bold text-grayscale-text-title">{emptyTitle}</p>
-          <p className="text-subtitle text-grayscale-text-subtitle">{emptyDescription}</p>
+          <p className="text-body font-bold text-grayscale-text-title">
+            {emptyTitle}
+          </p>
+          <p className="text-subtitle text-grayscale-text-subtitle">
+            {emptyDescription}
+          </p>
         </div>
       </div>
     )
@@ -49,7 +59,7 @@ function TaskActionList({
       {sorted.map((task) => {
         const Icon = TASK_ICONS[task.icon]
         const value =
-          task.amount != null ? formatRupiah(task.amount) : task.count ?? null
+          task.amount != null ? formatRupiah(task.amount) : (task.count ?? null)
         return (
           <li
             key={task.id}
@@ -79,13 +89,17 @@ function TaskActionList({
                 roomy ? "gap-ns-2xs" : "gap-ns-s"
               )}
             >
-              <p className="text-body font-bold text-grayscale-text-title">{task.title}</p>
+              <p className="text-body font-bold text-grayscale-text-title">
+                {task.title}
+              </p>
               <p className="text-subtitle text-grayscale-text-subtitle">
                 {task.description}
                 {task.highlight && (
                   <>
                     {" · "}
-                    <strong className="font-bold text-grayscale-text-negative">{task.highlight}</strong>
+                    <strong className="font-bold text-grayscale-text-negative">
+                      {task.highlight}
+                    </strong>
                   </>
                 )}
               </p>

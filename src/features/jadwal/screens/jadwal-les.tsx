@@ -19,7 +19,7 @@ import {
 } from "@/features/dashboard/components"
 
 import { waliDashboardQuery } from "@/features/dashboard/api"
-import { useUnreadNotifications } from "@/features/notifikasi/api"
+import { useUnreadNotifications } from "@/features/notifikasi/hooks"
 
 import {
   isRecentStopRequest,
@@ -32,7 +32,6 @@ import {
   rejectedRegistrationsQuery,
 } from "@/features/pendaftaran/api"
 import { getErrorMessage } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import {
   changeStatusLabelFor,
   formatChangeTitle,
@@ -40,14 +39,16 @@ import {
   STOP_STATUS_LABEL,
 } from "@/features/jadwal/lib"
 import {
-  formatDateRange,
   firstName,
+  formatDateRange,
   formatDayMonth,
   formatTimeRange,
+  formatTimeSlot,
   formatWeekdayDate,
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import type { Registration } from "@/types/pendaftaran"
+import { WEEKDAYS } from "@/lib/constants"
 
 function JadwalLes() {
   const unreadNotifications = useUnreadNotifications()
@@ -69,9 +70,7 @@ function JadwalLes() {
   })
   const stops = useQuery(stopRequestsQuery(data?.activeStudentId ?? ""))
   const weekEmpty =
-    data != null &&
-    data.routines.length > 0 &&
-    data.week.sessions.length === 0
+    data != null && data.routines.length > 0 && data.week.sessions.length === 0
   const nextQuery = useQuery({
     ...waliDashboardQuery(data?.activeStudentId),
     enabled: weekEmpty,
@@ -81,7 +80,7 @@ function JadwalLes() {
     : (nextQuery.data?.nextSession ?? null)
   const recentStops = (stops.data ?? []).filter((r) => isRecentStopRequest(r))
   const activeStudent = data?.students.find(
-    (student) => student.id === data.activeStudentId,
+    (student) => student.id === data.activeStudentId
   )
   const studentName = activeStudent?.name.trim().toLowerCase()
   const ownedBy = (registration: Registration) =>
@@ -129,7 +128,7 @@ function JadwalLes() {
           aria-busy={query.isPlaceholderData}
           className={cn(
             "flex flex-col gap-ns-2xl transition-opacity",
-            query.isPlaceholderData && "opacity-60",
+            query.isPlaceholderData && "opacity-60"
           )}
         >
           <div className="lg:hidden">
@@ -150,7 +149,7 @@ function JadwalLes() {
               registration={studentRegistration}
             />
           ) : (
-            <div className="flex flex-col gap-ns-2xl lg:grid wide:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-ns-4xl">
+            <div className="flex flex-col gap-ns-2xl lg:grid lg:items-start lg:gap-ns-4xl wide:grid-cols-[minmax(0,1fr)_25rem]">
               <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
                 {data.pendingRequests.length + recentStops.length > 0 && (
                   <DashboardSection title="Pengajuan">
@@ -187,7 +186,7 @@ function JadwalLes() {
                   title="Minggu ini"
                   description={formatDateRange(
                     data.week.from,
-                    subDays(data.week.to, 1),
+                    subDays(data.week.to, 1)
                   )}
                 >
                   {data.week.sessions.length > 0 ? (

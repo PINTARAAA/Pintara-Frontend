@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { format } from "date-fns"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   AttendanceOverview,
   AttendanceSession,
@@ -15,7 +15,7 @@ export async function getAttendance(): Promise<AttendanceOverview> {
 
 export const attendanceQuery = () =>
   queryOptions({
-    queryKey: ["absensi", "daftar"],
+    queryKey: queryKeys.absensi.list,
     queryFn: getAttendance,
   })
 
@@ -34,7 +34,7 @@ export async function getLessonHistory(
 
 export const lessonHistoryQuery = (studentId?: string, month?: Date) =>
   queryOptions({
-    queryKey: ["absensi", "riwayat-les", studentId ?? "default", month?.getTime() ?? "now"],
+    queryKey: queryKeys.absensi.lessonHistory(studentId, month),
     queryFn: () => getLessonHistory(studentId, month),
   })
 
@@ -53,7 +53,7 @@ export async function getSession(id: string): Promise<AttendanceSession> {
 
 export const sessionQuery = (id: string) =>
   queryOptions({
-    queryKey: ["absensi", "sesi", id],
+    queryKey: queryKeys.absensi.session(id),
     queryFn: () => getSession(id),
   })
 

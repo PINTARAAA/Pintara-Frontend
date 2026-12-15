@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   Channel,
   NotificationSetting,
@@ -15,7 +15,9 @@ export const CHANNEL_LABEL: Record<Channel, string> = {
 
 export const TEMPLATE_MAX = 500
 
-export function describeTiming(s: Pick<NotificationSetting, "timing" | "channel">) {
+export function describeTiming(
+  s: Pick<NotificationSetting, "timing" | "channel">
+) {
   const t = s.timing
   if (t.kind === "sebelum_sesi")
     return `${t.hoursBefore >= 24 ? `${t.hoursBefore / 24} hari` : `${t.hoursBefore} jam`} sebelum sesi · ${CHANNEL_LABEL[s.channel]}`
@@ -25,17 +27,27 @@ export function describeTiming(s: Pick<NotificationSetting, "timing" | "channel"
 }
 
 export const describeSetting = (s: NotificationSetting) =>
-  [s.recipient, s.group === "pengingat" ? describeTiming(s) : s.trigger].join(" · ")
+  [s.recipient, s.group === "pengingat" ? describeTiming(s) : s.trigger].join(
+    " · "
+  )
 
 export function unknownVariables(template: string, allowed: string[]) {
   const used = [...template.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1].trim())
   return [...new Set(used.filter((v) => !allowed.includes(v)))]
 }
 
-export const fillTemplate = (template: string, sample: Record<string, string>) =>
-  template.replace(/\{([^{}]*)\}/g, (match, name: string) => sample[name.trim()] ?? match)
+export const fillTemplate = (
+  template: string,
+  sample: Record<string, string>
+) =>
+  template.replace(
+    /\{([^{}]*)\}/g,
+    (match, name: string) => sample[name.trim()] ?? match
+  )
 
-export async function getNotificationSettings(): Promise<NotificationSetting[]> {
+export async function getNotificationSettings(): Promise<
+  NotificationSetting[]
+> {
   const { data } = await httpClient.get<NotificationSetting[]>(
     "/pengelola/pengaturan-notifikasi"
   )
@@ -44,14 +56,16 @@ export async function getNotificationSettings(): Promise<NotificationSetting[]> 
 
 export const notificationSettingsQuery = () =>
   queryOptions({
-    queryKey: ["pengaturan-notifikasi"],
+    queryKey: queryKeys.pengaturanNotifikasi.list,
     queryFn: getNotificationSettings,
   })
 
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
 
-export async function getNotificationSetting(id: string): Promise<NotificationSetting> {
+export async function getNotificationSetting(
+  id: string
+): Promise<NotificationSetting> {
   const { data } = await httpClient.get<NotificationSetting>(
     `/pengelola/pengaturan-notifikasi/${encodeURIComponent(id)}`
   )
@@ -60,7 +74,7 @@ export async function getNotificationSetting(id: string): Promise<NotificationSe
 
 export const notificationSettingQuery = (id: string) =>
   queryOptions({
-    queryKey: ["pengaturan-notifikasi", id],
+    queryKey: queryKeys.pengaturanNotifikasi.detail(id),
     queryFn: () => getNotificationSetting(id),
   })
 
@@ -79,7 +93,8 @@ export function invalidTemplateVariables(error: unknown): string[] | null {
   if (!isApiError(error) || error.code !== "validation") return null
   const variables = (error.details as { variables?: unknown } | undefined)
     ?.variables
-  return Array.isArray(variables) && variables.every((v) => typeof v === "string")
+  return Array.isArray(variables) &&
+    variables.every((v) => typeof v === "string")
     ? variables
     : null
 }

@@ -14,14 +14,14 @@ import {
   uploadTutorPhoto,
 } from "@/features/data-master/api"
 import { ProfilePhotoButton } from "@/features/akun/components"
-import { SERVICE_RADIUS_KM } from "@/lib/data/data-master"
 import {
   InfoCard,
   ProfileHeader,
   ProfileMenu,
   StatusToggle,
 } from "@/features/data-master/components"
-import { formatRupiah } from "@/lib/format"
+import { queryKeys } from "@/lib/api"
+import { SERVICE_RADIUS_KM } from "@/lib/constants"
 
 const shortName = (name: string) => name.split(" ").slice(0, 2).join(" ")
 
@@ -114,16 +114,16 @@ function ProfilTutor() {
                 }
                 onChanged={() =>
                   queryClient.invalidateQueries({
-                    queryKey: ["data-master", "tutor"],
+                    queryKey: queryKeys.dataMaster.tutorAll,
                   })
                 }
-                className="text-subtitle size-14"
+                className="size-14 text-subtitle"
               />
             }
             caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })} · ${tutor.activeStudents} siswa aktif`}
             status={tutor.status}
           />
-          <div className="lg:gap-ns-2xl contents lg:grid lg:grid-cols-2">
+          <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
             <InfoCard
               title="Kontak"
               rows={[
@@ -150,20 +150,7 @@ function ProfilTutor() {
                 ],
               ]}
             />
-            <InfoCard
-              title="Honor"
-              rows={[
-                [
-                  "Tarif per sesi",
-                  tutor.rate === null ? (
-                    <span className="text-grayscale-text-negative">Belum diatur</span>
-                  ) : (
-                    formatRupiah(tutor.rate)
-                  ),
-                ],
-                ["Pengambilan", tutor.pickup],
-              ]}
-            />
+            <InfoCard title="Honor" rows={[["Pengambilan", tutor.pickup]]} />
           </div>
         </>
       ) : null}

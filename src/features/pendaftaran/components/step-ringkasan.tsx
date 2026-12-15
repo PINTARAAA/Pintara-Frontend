@@ -1,16 +1,25 @@
+import { useQuery } from "@tanstack/react-query"
 import { useFormContext } from "react-hook-form"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components"
+import { sessionTypesQuery, subjectsQuery } from "@/features/master-data"
 import { SummaryRow } from "@/features/pendaftaran/components/form-group"
 import {
   FREQUENCY_OPTIONS,
-  SESSION_MINUTES,
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
+import { formatRupiah } from "@/lib/format"
 
 function StepRingkasan({ showIntro = true }: { showIntro?: boolean }) {
   const values = useFormContext<PendaftaranInput>().getValues()
   const frequency = FREQUENCY_OPTIONS.find((f) => f.value === values.frequency)
+  const subjects = useQuery(subjectsQuery()).data ?? []
+  const sessionType = (useQuery(sessionTypesQuery()).data ?? []).find(
+    (type) => type.id === values.sessionTypeId
+  )
+  const subjectNames = values.subjectIds
+    .map((id) => subjects.find((subject) => subject.id === id)?.name)
+    .filter((name): name is string => Boolean(name))
 
   const sections: { title: string; rows: [string, string][] }[] = [
     {
@@ -32,7 +41,13 @@ function StepRingkasan({ showIntro = true }: { showIntro?: boolean }) {
     {
       title: "Kebutuhan Belajar",
       rows: [
-        ["Mata pelajaran", values.subjects.join(", ")],
+        ["Mata pelajaran", subjectNames.join(", ")],
+        [
+          "Jenis sesi",
+          sessionType
+            ? `${sessionType.name} · ${formatRupiah(sessionType.pricePerSession)}/sesi`
+            : "-",
+        ],
         ["Frekuensi", frequency?.label ?? "-"],
         ["Catatan", values.notes.trim() || "-"],
       ],
@@ -41,7 +56,12 @@ function StepRingkasan({ showIntro = true }: { showIntro?: boolean }) {
       title: "Jadwal Belajar",
       rows: [
         ["Hari", values.days.join(", ")],
-        ["Jam mulai", `${values.startTime} (${SESSION_MINUTES} menit)`],
+        [
+          "Jam mulai",
+          sessionType
+            ? `${values.startTime} (${sessionType.durationMinutes} menit)`
+            : values.startTime,
+        ],
       ],
     },
   ]

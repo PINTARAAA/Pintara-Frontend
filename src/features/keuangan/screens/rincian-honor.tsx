@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -14,7 +14,6 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
-  toast,
   StatusBadge,
   Button,
   Card,
@@ -24,14 +23,12 @@ import {
   DataState,
 } from "@/components"
 import {
-  confirmTutorHonor,
   honorDetailQuery,
-  isNotPaidError,
   METHOD_LABEL,
   isHonorNotFoundError,
   tutorHonorQuery,
 } from "@/features/keuangan/api"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { useHonorReport } from "@/features/keuangan/hooks"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
 import {
@@ -45,7 +42,11 @@ const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
 type Perspective = "pengelola" | "tutor"
 
-function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective }) {
+function RincianHonor({
+  perspective = "pengelola",
+}: {
+  perspective?: Perspective
+}) {
   const { month = "", tutorId = "" } = useParams()
   const navigate = useNavigate()
   const isTutor = perspective === "tutor"
@@ -106,32 +107,34 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
         <>
           <section
             aria-label="Ringkasan honor"
-            className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"
+            className="flex flex-col gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
           >
-            <div className="gap-ns-m flex items-start justify-between">
-              <h2 className="text-subtitle text-grayscale-text-title font-bold">
-                {isTutor ? monthLabel(honor.month) : `${honor.name} · ${monthLabel(honor.month)}`}
+            <div className="flex items-start justify-between gap-ns-m">
+              <h2 className="text-subtitle font-bold text-grayscale-text-title">
+                {isTutor
+                  ? monthLabel(honor.month)
+                  : `${honor.name} · ${monthLabel(honor.month)}`}
               </h2>
               <StatusBadge category="pembayaran" status={honor.status} />
             </div>
-            <p className="text-h3 text-grayscale-text-title font-bold">
+            <p className="text-h3 font-bold text-grayscale-text-title">
               {formatRupiah(honor.total)}
             </p>
           </section>
 
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-ns-2xl">
+          <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
             <Card size="compact">
               <CardHeader className="gap-ns-2xs">
                 <CardTitle>Perhitungan</CardTitle>
-                <p className="text-caption text-primary-text-primary leading-normal">
+                <p className="text-caption leading-normal text-primary-text-primary">
                   Dari {honor.sessions} presensi terverifikasi final
                 </p>
               </CardHeader>
-              <CardContent className="gap-ns-m flex flex-col">
-                <dl className="gap-ns-m flex flex-col">
-                  {honor.lines.map((line) => (
+              <CardContent className="flex flex-col gap-ns-m">
+                <dl className="flex flex-col gap-ns-m">
+                  {honor.lines.map((line, i) => (
                     <SummaryRow
-                      key={line.subject}
+                      key={`${line.subject}-${line.rate}-${i}`}
                       align="between"
                       label={`${line.subject} · ${line.sessions} sesi × ${formatRupiah(line.rate)}`}
                     >
@@ -141,13 +144,13 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
                 </dl>
                 <div
                   aria-hidden="true"
-                  className="bg-grayscale-border-disabled h-px"
+                  className="h-px bg-grayscale-border-disabled"
                 />
-                <div className="gap-ns-m flex items-center justify-between leading-normal">
-                  <span className="text-subtitle text-grayscale-text-title font-bold">
+                <div className="flex items-center justify-between gap-ns-m leading-normal">
+                  <span className="text-subtitle font-bold text-grayscale-text-title">
                     Total honor
                   </span>
-                  <span className="text-body text-grayscale-text-title font-bold">
+                  <span className="text-body font-bold text-grayscale-text-title">
                     {formatRupiah(honor.total)}
                   </span>
                 </div>
@@ -167,20 +170,20 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
                         : `Lihat ${honor.sessionList.length} sesi`}
                     </TextLink>
                     {showSessions && (
-                      <ul className="gap-ns-s text-caption text-grayscale-text-body flex flex-col leading-normal">
+                      <ul className="flex flex-col gap-ns-s text-caption leading-normal text-grayscale-text-body">
                         {honor.sessionList
                           .slice()
                           .sort((a, b) => a.start.getTime() - b.start.getTime())
                           .map((s) => (
                             <li
                               key={s.id}
-                              className="gap-ns-m flex justify-between"
+                              className="flex justify-between gap-ns-m"
                             >
                               <span>
                                 {formatWeekdayDate(s.start)} · {s.subject} ·{" "}
                                 {firstName(s.student.name)}
                               </span>
-                              <span className="text-grayscale-text-caption shrink-0">
+                              <span className="shrink-0 text-grayscale-text-caption">
                                 {s.record?.actualStart}–{s.record?.actualEnd}
                               </span>
                             </li>
@@ -200,7 +203,7 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
                   <CardTitle>Pembayaran</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <dl className="gap-ns-m flex flex-col">
+                  <dl className="flex flex-col gap-ns-m">
                     <SummaryRow label="Nominal" align="between">
                       {formatRupiah(honor.payment.amount)}
                     </SummaryRow>
@@ -224,7 +227,7 @@ function RincianHonor({ perspective = "pengelola" }: { perspective?: Perspective
                   <CardTitle>Pengambilan honor</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <dl className="gap-ns-m flex flex-col">
+                  <dl className="flex flex-col gap-ns-m">
                     <SummaryRow label="Metode biasa" align="between">
                       {METHOD_LABEL[honor.method]}
                     </SummaryRow>
@@ -260,8 +263,8 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
       <CardHeader>
         <CardTitle>Pembayaran</CardTitle>
       </CardHeader>
-      <CardContent className="gap-ns-m flex flex-col">
-        <dl className="gap-ns-m flex flex-col">
+      <CardContent className="flex flex-col gap-ns-m">
+        <dl className="flex flex-col gap-ns-m">
           <SummaryRow label="Sudah dibayar" align="between">
             {formatRupiah(paid)}
           </SummaryRow>
@@ -271,19 +274,19 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
             </SummaryRow>
           )}
         </dl>
-        <div aria-hidden="true" className="bg-grayscale-border-disabled h-px" />
+        <div aria-hidden="true" className="h-px bg-grayscale-border-disabled" />
         <ol
           aria-label="Riwayat pembayaran"
-          className="gap-ns-l flex flex-col leading-normal"
+          className="flex flex-col gap-ns-l leading-normal"
         >
           {payments.map((p, i) => (
-            <li key={p.id} className="gap-ns-2xs flex flex-col">
-              <div className="gap-ns-m flex items-start justify-between">
+            <li key={p.id} className="flex flex-col gap-ns-2xs">
+              <div className="flex items-start justify-between gap-ns-m">
                 <span className="text-caption text-grayscale-text-body">
                   {payments.length > 1 && `Cicilan ${i + 1} · `}
                   {formatDate(p.paidAt)} · {METHOD_LABEL[p.method]}
                 </span>
-                <span className="text-caption text-grayscale-text-title shrink-0 font-bold">
+                <span className="shrink-0 text-caption font-bold text-grayscale-text-title">
                   {formatRupiah(p.amount)}
                 </span>
               </div>
@@ -303,7 +306,7 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
                 </TextLink>
               ) : (
                 p.proof.name && (
-                  <span className="text-caption text-grayscale-text-caption break-all">
+                  <span className="text-caption break-all text-grayscale-text-caption">
                     Bukti: {p.proof.name}
                   </span>
                 )
@@ -329,44 +332,23 @@ function HonorConfirmationCard({
   perspective: Perspective
 }) {
   const isTutor = perspective === "tutor"
-  const queryClient = useQueryClient()
-  const [reporting, setReporting] = React.useState(false)
-  const [note, setNote] = React.useState("")
-  const [error, setError] = React.useState<string | null>(null)
   const confirmation = honor.confirmation ?? null
   const paid = (honor.paidAmount ?? honor.payment?.amount ?? 0) > 0
 
-  const confirm = useMutation({
-    mutationFn: (received: boolean) =>
-      confirmTutorHonor(monthParam, { received, note: received ? undefined : note }),
-    networkMode: "always",
-    onSuccess: (updated, received) => {
-      queryClient.setQueryData(tutorHonorQuery(monthParam).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["honor", "tutor", "daftar"] })
-      setReporting(false)
-      setNote("")
-      toast.success(received ? "Honor dikonfirmasi diterima" : "Laporan selisih terkirim", {
-        description: received ? undefined : "Pengelola LBB akan menindaklanjuti laporan Anda.",
-      })
-    },
-    onError: (err) => {
-      if (isNotPaidError(err)) {
-        toast.warning("Honor belum dibayarkan", {
-          description: "Konfirmasi bisa dilakukan setelah Pengelola LBB mencatat pembayaran.",
-        })
-        return
-      }
-      if (isApiError(err) && err.fieldErrors.note) {
-        setError(err.fieldErrors.note)
-        return
-      }
-      toast.error("Konfirmasi gagal dikirim", { description: getErrorMessage(err) })
-    },
-  })
+  const {
+    reporting,
+    note,
+    error,
+    confirm,
+    startReporting,
+    cancelReporting,
+    changeNote,
+    submitReport,
+  } = useHonorReport(monthParam)
 
   if (!isTutor && !confirmation) {
     return (
-      <p className="text-caption text-grayscale-text-caption leading-normal">
+      <p className="text-caption leading-normal text-grayscale-text-caption">
         Tutor belum mengonfirmasi penerimaan honor ini.
       </p>
     )
@@ -375,15 +357,17 @@ function HonorConfirmationCard({
   return (
     <Card size="compact">
       <CardHeader>
-        <CardTitle>{isTutor ? "Konfirmasi penerimaan" : "Konfirmasi tutor"}</CardTitle>
+        <CardTitle>
+          {isTutor ? "Konfirmasi penerimaan" : "Konfirmasi tutor"}
+        </CardTitle>
       </CardHeader>
-      <CardContent className="gap-ns-m flex flex-col items-start">
+      <CardContent className="flex flex-col items-start gap-ns-m">
         {confirmation ? (
           <>
             <Badge tone={confirmation.received ? "success" : "warning"}>
               {confirmation.received ? "Sudah diterima" : "Ada selisih"}
             </Badge>
-            <dl className="gap-ns-m flex w-full flex-col">
+            <dl className="flex w-full flex-col gap-ns-m">
               <SummaryRow label="Dikonfirmasi" align="between">
                 {stamp(confirmation.confirmedAt)}
               </SummaryRow>
@@ -395,19 +379,19 @@ function HonorConfirmationCard({
             </dl>
           </>
         ) : isTutor && !paid ? (
-          <p className="text-subtitle text-grayscale-text-body leading-normal">
+          <p className="text-subtitle leading-normal text-grayscale-text-body">
             Konfirmasi bisa dilakukan setelah Pengelola LBB mencatat pembayaran
             honor ini.
           </p>
         ) : (
-          <p className="text-subtitle text-grayscale-text-body leading-normal">
+          <p className="text-subtitle leading-normal text-grayscale-text-body">
             Sudah menerima honor bulan ini? Konfirmasi agar Pengelola LBB tahu
             pembayarannya sampai.
           </p>
         )}
 
         {isTutor && paid && !reporting && (
-          <div className="gap-ns-m flex flex-wrap">
+          <div className="flex flex-wrap gap-ns-m">
             <ConfirmDialog
               title="Konfirmasi honor diterima?"
               description={`Anda menyatakan sudah menerima ${formatRupiah(honor.paidAmount ?? 0)} untuk ${monthLabel(honor.month)}.`}
@@ -415,7 +399,9 @@ function HonorConfirmationCard({
               onConfirm={() => confirm.mutateAsync(true).then(() => undefined)}
               trigger={
                 <Button size="sm" disabled={confirm.isPending}>
-                  {confirmation?.received ? "Konfirmasi ulang" : "Sudah Diterima"}
+                  {confirmation?.received
+                    ? "Konfirmasi ulang"
+                    : "Sudah Diterima"}
                 </Button>
               }
             />
@@ -423,7 +409,7 @@ function HonorConfirmationCard({
               size="sm"
               variant="secondary"
               disabled={confirm.isPending}
-              onClick={() => setReporting(true)}
+              onClick={startReporting}
             >
               Ada Selisih
             </Button>
@@ -434,14 +420,10 @@ function HonorConfirmationCard({
           <form
             noValidate
             aria-label="Formulir laporan selisih honor"
-            className="gap-ns-m flex w-full flex-col"
+            className="flex w-full flex-col gap-ns-m"
             onSubmit={(e) => {
               e.preventDefault()
-              if (!note.trim()) {
-                setError("Jelaskan selisih atau alasan honor belum diterima.")
-                return
-              }
-              confirm.mutate(false)
+              submitReport()
             }}
           >
             <Field>
@@ -454,28 +436,24 @@ function HonorConfirmationCard({
                 maxLength={NOTE_MAX}
                 placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
                 aria-invalid={error ? true : undefined}
-                onChange={(e) => {
-                  setNote(e.target.value)
-                  setError(null)
-                }}
+                onChange={(e) => changeNote(e.target.value)}
               />
               {error ? (
-                <FieldError counter={`${note.length}/${NOTE_MAX}`}>{error}</FieldError>
+                <FieldError counter={`${note.length}/${NOTE_MAX}`}>
+                  {error}
+                </FieldError>
               ) : (
                 <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
                   Dikirim ke Pengelola LBB.
                 </FieldDescription>
               )}
             </Field>
-            <div className="gap-ns-m flex justify-end">
+            <div className="flex justify-end gap-ns-m">
               <Button
                 type="button"
                 size="sm"
                 variant="secondary"
-                onClick={() => {
-                  setReporting(false)
-                  setError(null)
-                }}
+                onClick={cancelReporting}
               >
                 Batal
               </Button>
@@ -490,4 +468,6 @@ function HonorConfirmationCard({
   )
 }
 
-export { RincianHonor }
+const RincianHonorTutor = () => <RincianHonor perspective="tutor" />
+
+export { RincianHonor, RincianHonorTutor }

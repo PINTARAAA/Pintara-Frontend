@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import { differenceInCalendarDays, startOfDay } from "date-fns"
 
-import { httpClient, isApiError, resolveFileUrl } from "@/lib/api"
+import { httpClient, isApiError, queryKeys, resolveFileUrl } from "@/lib/api"
 import type {
   Bill,
   BillsOverview,
@@ -28,7 +28,7 @@ export async function getBills(): Promise<BillsOverview> {
 }
 
 export const billsQuery = () =>
-  queryOptions({ queryKey: ["tagihan", "daftar"], queryFn: getBills })
+  queryOptions({ queryKey: queryKeys.tagihan.list, queryFn: getBills })
 
 export async function getPayments(): Promise<Payment[]> {
   const { data } = await httpClient.get<Payment[]>("/wali/pembayaran")
@@ -36,7 +36,7 @@ export async function getPayments(): Promise<Payment[]> {
 }
 
 export const paymentsQuery = () =>
-  queryOptions({ queryKey: ["tagihan", "pembayaran"], queryFn: getPayments })
+  queryOptions({ queryKey: queryKeys.tagihan.payments, queryFn: getPayments })
 
 export const isNotFoundError = (error: unknown) =>
   isApiError(error) && error.code === "not_found"
@@ -63,7 +63,10 @@ export async function getBill(id: string): Promise<Bill> {
 }
 
 export const billQuery = (id: string) =>
-  queryOptions({ queryKey: ["tagihan", "detail", id], queryFn: () => getBill(id) })
+  queryOptions({
+    queryKey: queryKeys.tagihan.detail(id),
+    queryFn: () => getBill(id),
+  })
 
 export async function createPayment(
   billId: string,
@@ -72,7 +75,10 @@ export async function createPayment(
 ): Promise<PaymentResult> {
   const { data } = await httpClient.post<PaymentResult>(
     `/wali/tagihan/${encodeURIComponent(billId)}/bayar`,
-    { nominal: amount, ...(options.simulateFailure && { simulateFailure: true }) }
+    {
+      nominal: amount,
+      ...(options.simulateFailure && { simulateFailure: true }),
+    }
   )
   return data
 }
@@ -102,6 +108,6 @@ export async function getPaymentReceipt(trxId: string): Promise<ReceiptFile> {
 
 export const paymentResultQuery = (trxId: string) =>
   queryOptions({
-    queryKey: ["tagihan", "hasil", trxId],
+    queryKey: queryKeys.tagihan.paymentResult(trxId),
     queryFn: () => getPaymentResult(trxId),
   })

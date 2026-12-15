@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   LogFilter,
   LogList,
@@ -32,13 +32,21 @@ const ROLE_LABEL: Record<Recipient["role"], string> = {
   pengelola: "pengelola",
 }
 
-export const recipientLabel = (r: Recipient) => `${r.name} (${ROLE_LABEL[r.role]})`
-export const channelContact = (log: Pick<NotificationLog, "channel" | "recipients">) =>
+export const recipientLabel = (r: Recipient) =>
+  `${r.name} (${ROLE_LABEL[r.role]})`
+export const channelContact = (
+  log: Pick<NotificationLog, "channel" | "recipients">
+) =>
   log.recipients.length === 1 && log.channel !== "aplikasi"
     ? `${CHANNEL_LABEL[log.channel]} · ${log.recipients[0].contact}`
     : CHANNEL_LABEL[log.channel]
 
-export const PERIODS: Period[] = ["hari-ini", "7-hari", "bulan-ini", "bulan-lalu"]
+export const PERIODS: Period[] = [
+  "hari-ini",
+  "7-hari",
+  "bulan-ini",
+  "bulan-lalu",
+]
 
 const logParams = (filter: LogFilter) => ({
   ...(filter.status && { status: filter.status }),
@@ -47,15 +55,18 @@ const logParams = (filter: LogFilter) => ({
 })
 
 export async function getNotificationLogs(filter: LogFilter): Promise<LogList> {
-  const { data } = await httpClient.get<LogList>("/pengelola/riwayat-notifikasi", {
-    params: logParams(filter),
-  })
+  const { data } = await httpClient.get<LogList>(
+    "/pengelola/riwayat-notifikasi",
+    {
+      params: logParams(filter),
+    }
+  )
   return data
 }
 
 export const notificationLogsQuery = (filter: LogFilter) =>
   queryOptions({
-    queryKey: ["riwayat-notifikasi", "daftar", filter],
+    queryKey: queryKeys.riwayatNotifikasi.list(filter),
     queryFn: () => getNotificationLogs(filter),
   })
 
@@ -71,7 +82,7 @@ export async function getNotificationLog(id: string): Promise<NotificationLog> {
 
 export const notificationLogQuery = (id: string) =>
   queryOptions({
-    queryKey: ["riwayat-notifikasi", "detail", id],
+    queryKey: queryKeys.riwayatNotifikasi.detail(id),
     queryFn: () => getNotificationLog(id),
   })
 
@@ -91,9 +102,12 @@ export function resendFailureReason(error: unknown): string | null {
 export async function resendAllFailed(
   filter: LogFilter
 ): Promise<{ sent: string[]; stillFailed: number }> {
-  const { data } = await httpClient.post<{ sent: string[]; stillFailed: number }>(
-    "/pengelola/riwayat-notifikasi/kirim-ulang",
-    { ...(filter.kind && { jenis: filter.kind }), periode: filter.period }
-  )
+  const { data } = await httpClient.post<{
+    sent: string[]
+    stillFailed: number
+  }>("/pengelola/riwayat-notifikasi/kirim-ulang", {
+    ...(filter.kind && { jenis: filter.kind }),
+    periode: filter.period,
+  })
   return data
 }

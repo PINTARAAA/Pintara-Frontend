@@ -21,17 +21,25 @@ function DashboardSection({
 }) {
   const headingId = React.useId()
   return (
-    <section aria-labelledby={headingId} className={cn("flex flex-col gap-ns-m", className)}>
+    <section
+      aria-labelledby={headingId}
+      className={cn("flex flex-col gap-ns-m", className)}
+    >
       <div className="flex items-center justify-between gap-ns-s">
         <div className="flex flex-col gap-ns-2xs leading-normal">
           <h2
             id={headingId}
-            className={cn("text-body font-bold text-grayscale-text-title", headingClassName)}
+            className={cn(
+              "text-body font-bold text-grayscale-text-title",
+              headingClassName
+            )}
           >
             {title}
           </h2>
           {description != null && (
-            <p className="text-caption text-grayscale-text-caption">{description}</p>
+            <p className="text-caption text-grayscale-text-caption">
+              {description}
+            </p>
           )}
         </div>
         {action && (
@@ -50,7 +58,10 @@ function DashboardSection({
   )
 }
 
-function DashboardList({ className, ...props }: React.ComponentProps<typeof List>) {
+function DashboardList({
+  className,
+  ...props
+}: React.ComponentProps<typeof List>) {
   return (
     <List
       className={cn(

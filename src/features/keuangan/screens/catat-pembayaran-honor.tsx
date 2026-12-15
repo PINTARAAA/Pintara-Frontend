@@ -1,6 +1,6 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { format, isAfter, startOfDay } from "date-fns"
+import { useQuery } from "@tanstack/react-query"
+import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
@@ -22,40 +22,23 @@ import {
   FieldError,
   FieldLabel,
   FileUpload,
-  type UploadStatus,
   Input,
   RadioGroup,
   RadioGroupItem,
-  toast,
 } from "@/components"
 import {
   honorDetailQuery,
   METHOD_LABEL,
   isHonorNotFoundError,
-  recordHonorPayment,
 } from "@/features/keuangan/api"
+import { useHonorPaymentForm } from "@/features/keuangan/hooks"
 import type { HonorDetail, HonorPaymentMethod } from "@/types/keuangan"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { DOC_ACCEPT, validateDocumentation } from "@/features/presensi/api"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
+import { DOC_ACCEPT } from "@/features/presensi/api"
 import { formatRupiah, formatDate } from "@/lib/format"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
-
-type DocState = {
-  file: File | null
-  status: UploadStatus
-  progress: number
-  error: string | null
-}
-const EMPTY_DOC: DocState = {
-  file: null,
-  status: "idle",
-  progress: 0,
-  error: null,
-}
 
 function CatatPembayaranHonor() {
   const { month = "", tutorId = "" } = useParams()
@@ -98,8 +81,6 @@ function CatatPembayaranHonor() {
   )
 }
 
-type Errors = Partial<Record<"date" | "amount" | "file", string>>
-
 function PaymentForm({
   honor,
   onSaved,
@@ -107,74 +88,23 @@ function PaymentForm({
   honor: HonorDetail
   onSaved: (honor: HonorDetail) => void
 }) {
-  const { month = "", tutorId = "" } = useParams()
-  const queryClient = useQueryClient()
-  const goBack = useGoBack()
-  const remaining = honor.total - (honor.payment?.amount ?? 0)
-
-  const [method, setMethod] = React.useState<HonorPaymentMethod>(honor.method)
-  const [paidAt, setPaidAt] = React.useState<Date | null>(new Date())
-  const [amount, setAmount] = React.useState(remaining)
-  const [doc, setDoc] = React.useState<DocState>(EMPTY_DOC)
-  const [errors, setErrors] = React.useState<Errors>({})
-
-  const clear = (key: keyof Errors) =>
-    setErrors((e) => ({ ...e, [key]: undefined }))
-
-  const selectFile = (file: File) => {
-    const invalid = validateDocumentation(file)
-    if (invalid) {
-      setDoc({ file, status: "error", progress: 0, error: invalid })
-      return
-    }
-    clear("file")
-    setDoc({ file, status: "success", progress: 100, error: null })
-  }
-
-  const validate = () => {
-    const next: Errors = {}
-    if (!paidAt) next.date = "Pilih tanggal pembayaran."
-    else if (isAfter(startOfDay(paidAt), startOfDay(new Date())))
-      next.date = "Tanggal pembayaran tidak boleh di masa depan."
-    if (amount <= 0) next.amount = "Nominal dibayar wajib diisi."
-    else if (amount > remaining)
-      next.amount = `Nominal melebihi sisa honor ${formatRupiah(remaining)}.`
-    if (doc.status === "idle") next.file = "Unggah bukti pembayaran."
-    else if (doc.status === "uploading")
-      next.file = "Tunggu hingga file selesai diunggah."
-    else if (doc.status === "error") next.file = doc.error ?? "Unggahan gagal."
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  const save = useMutation({
-    mutationFn: (proof: File) => {
-      setDoc((d) => ({ ...d, status: "uploading", progress: 0 }))
-      return recordHonorPayment(
-        month,
-        tutorId,
-        {
-          method,
-          paidAt: paidAt ?? new Date(),
-          amount: amount + (honor.payment?.amount ?? 0),
-          proof,
-        },
-        (progress) => setDoc((d) => ({ ...d, progress }))
-      )
-    },
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["honor"] })
-      void queryClient.invalidateQueries({ queryKey: ["laporan-keuangan"] })
-      onSaved(updated)
-    },
-    onError: (error) => {
-      setDoc((d) => ({ ...d, status: "success", progress: 100 }))
-      toast.error("Pembayaran gagal dicatat", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
+  const {
+    remaining,
+    method,
+    setMethod,
+    paidAt,
+    setPaidAt,
+    amount,
+    setAmount,
+    doc,
+    errors,
+    clear,
+    selectFile,
+    removeFile,
+    validate,
+    save,
+    goBack,
+  } = useHonorPaymentForm(honor, onSaved)
 
   return (
     <DetailScreen
@@ -204,11 +134,11 @@ function PaymentForm({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-caption text-grayscale-text-caption">
           {honor.name} · {monthLabel(honor.month)}
         </p>
-        <p className="text-body text-grayscale-text-title font-bold">
+        <p className="text-body font-bold text-grayscale-text-title">
           {honor.payment ? "Sisa honor" : "Total honor"}{" "}
           {formatRupiah(remaining)}
         </p>
@@ -218,12 +148,13 @@ function PaymentForm({
         noValidate
         aria-label="Formulir pembayaran honor"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
       >
         <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
-          <fieldset className="gap-ns-m flex flex-col">
-            <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
-              Metode pengambilan <span className="text-grayscale-text-negative">*</span>
+          <fieldset className="flex flex-col gap-ns-m">
+            <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
+              Metode pengambilan{" "}
+              <span className="text-grayscale-text-negative">*</span>
             </legend>
             <RadioGroup
               value={method}
@@ -296,7 +227,7 @@ function PaymentForm({
             progress={doc.progress}
             error={doc.status === "error" ? doc.error : errors.file}
             onSelect={selectFile}
-            onRemove={() => setDoc(EMPTY_DOC)}
+            onRemove={removeFile}
           />
 
           <AlertBanner
@@ -340,7 +271,7 @@ function PaymentSaved({ honor }: { honor: HonorDetail }) {
           <CardTitle>Rincian pembayaran</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="gap-ns-m flex flex-col">
+          <dl className="flex flex-col gap-ns-m">
             <SummaryRow label="Nominal" align="between">
               {formatRupiah(payment.amount)}
             </SummaryRow>

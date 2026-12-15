@@ -5,7 +5,13 @@ import {
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
 } from "lucide-react"
-import { NavLink, Outlet, useLocation, useMatch, useMatches } from "react-router"
+import {
+  NavLink,
+  Outlet,
+  useLocation,
+  useMatch,
+  useMatches,
+} from "react-router"
 
 import pintaraLogo from "@/assets/pintara-logo-transparent.png"
 import {
@@ -161,7 +167,7 @@ function SideGroupItem({ item, active }: { item: NavItem; active: boolean }) {
           aria-label={open ? "Tutup submenu" : "Buka submenu"}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="absolute top-1.5 right-1 flex size-6 items-center justify-center rounded-(--comp-radius-sm) text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="absolute top-1.5 right-1 flex size-6 items-center justify-center rounded-(--comp-radius-sm) text-sidebar-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <ChevronDownIcon
             aria-hidden="true"
@@ -255,9 +261,7 @@ function AppShell({
 
   const groups: SidebarNavGroup[] = sidebarGroups ?? [
     { items: sidebarItems },
-    ...(sidebarUtilityList.length
-      ? [{ items: sidebarUtilityList }]
-      : []),
+    ...(sidebarUtilityList.length ? [{ items: sidebarUtilityList }] : []),
   ]
 
   return (

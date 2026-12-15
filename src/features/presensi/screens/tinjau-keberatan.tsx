@@ -1,5 +1,4 @@
-import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -20,20 +19,14 @@ import {
   FieldLabel,
   Textarea,
   TimePicker,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  attendanceErrorCode,
-  isNotFoundError,
-  objectionQuery,
-  reviewObjection,
-  tutorShortName,
-} from "@/features/presensi/api"
+import { isNotFoundError, objectionQuery } from "@/features/presensi/api"
+import { useObjectionReviewForm } from "@/features/presensi/hooks"
 import type { TutorSession } from "@/types/presensi"
 
 import { formatLongDate } from "@/features/presensi/lib"
-import { getErrorMessage, resolveFileUrl } from "@/lib/api"
+import { resolveFileUrl } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 const BACK = "/pengelola/presensi"
@@ -90,71 +83,21 @@ function TinjauKeberatan() {
 }
 
 function ReviewForm({ session }: { session: TutorSession }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const record = session.record!
-  const tutorStart = record.actualStart ?? format(session.start, "HH.mm")
-  const tutorEnd = record.actualEnd ?? format(session.end, "HH.mm")
-
-  const [start, setStart] = React.useState<string | null>(tutorStart)
-  const [end, setEnd] = React.useState<string | null>(tutorEnd)
-  const [note, setNote] = React.useState("")
-  const [errors, setErrors] = React.useState<{ time?: string; note?: string }>(
-    {}
-  )
-  const changed = start !== tutorStart || end !== tutorEnd
-  const tutor = tutorShortName(session)
-
-  const save = useMutation({
-    mutationFn: (corrected: boolean) =>
-      reviewObjection(
-        session.id,
-        corrected
-          ? { corrected: true, actualStart: start!, actualEnd: end!, note }
-          : { corrected: false, note }
-      ),
-    networkMode: "always",
-    onSuccess: (_, corrected) => {
-      void queryClient.invalidateQueries({ queryKey: ["presensi"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      toast.success(
-        corrected ? "Koreksi tersimpan" : "Data tutor dipertahankan",
-        {
-          description:
-            "Hasil tinjauan terkirim ke tutor dan wali. Presensi siap diverifikasi final.",
-        }
-      )
-      navigate(BACK, { replace: true })
-    },
-    onError: (error) => {
-      if (attendanceErrorCode(error) === "already_filled") {
-        toast.error("Keberatan sudah ditinjau", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["presensi"] })
-        navigate(BACK, { replace: true })
-        return
-      }
-      toast.error("Hasil tinjauan gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = (corrected: boolean) => {
-    const next: typeof errors = {}
-    if (!note.trim()) next.note = "Catatan koreksi wajib diisi."
-    if (corrected) {
-      if (!start || !end) next.time = "Lengkapi jam mulai dan selesai."
-      else if (end <= start) next.time = "Jam selesai harus setelah jam mulai."
-      else if (!changed)
-        next.time =
-          "Ubah waktunya, atau pilih Sesuai Tutor bila data tutor benar."
-    }
-    setErrors(next)
-    if (Object.keys(next).length === 0) save.mutate(corrected)
-  }
+  const {
+    start,
+    end,
+    note,
+    errors,
+    tutor,
+    tutorStart,
+    tutorEnd,
+    save,
+    submit,
+    changeStart,
+    changeEnd,
+    changeNote,
+  } = useObjectionReviewForm(session, BACK)
 
   return (
     <DetailScreen
@@ -180,8 +123,8 @@ function ReviewForm({ session }: { session: TutorSession }) {
         </>
       }
     >
-      <div className="gap-ns-s bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col items-start rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {session.subject} · {session.student.name}
           {tutor && ` × ${tutor}`}
         </p>
@@ -192,17 +135,17 @@ function ReviewForm({ session }: { session: TutorSession }) {
         <StatusBadge category="presensi" status="keberatan" />
       </div>
 
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
         <Card size="compact" className="wide:col-start-1 wide:row-start-1">
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Keberatan wali</CardTitle>
-            <p className="text-caption text-grayscale-text-caption leading-normal">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
               {session.student.parentSalutation} {session.student.parentName}
               {record.objection && ` · ${stamp(record.objection.at)}`}
             </p>
           </CardHeader>
           <CardContent>
-            <p className="text-subtitle text-grayscale-text-body leading-normal">
+            <p className="text-subtitle leading-normal text-grayscale-text-body">
               “{record.objection?.reason}”
             </p>
           </CardContent>
@@ -211,12 +154,12 @@ function ReviewForm({ session }: { session: TutorSession }) {
         <Card size="compact" className="wide:col-start-1 wide:row-start-2">
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Data dari tutor</CardTitle>
-            <p className="text-caption text-grayscale-text-caption leading-normal">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
               Diisi {tutor ?? "tutor"} · {stamp(record.submittedAt)}
             </p>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Waktu" labelClassName="w-[104px]">
                 {tutorStart}–{tutorEnd}
               </SummaryRow>
@@ -245,8 +188,8 @@ function ReviewForm({ session }: { session: TutorSession }) {
                 )}
               </SummaryRow>
             </dl>
-            <div className="mt-ns-l gap-ns-2xs border-grayscale-border-default pt-ns-l flex flex-col border-t leading-normal">
-              <p className="text-subtitle text-grayscale-text-title font-bold">
+            <div className="mt-ns-l flex flex-col gap-ns-2xs border-t border-grayscale-border-default pt-ns-l leading-normal">
+              <p className="text-subtitle font-bold text-grayscale-text-title">
                 Klarifikasi tutor
               </p>
               {record.clarification ? (
@@ -254,7 +197,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   <p className="text-caption text-grayscale-text-caption">
                     {stamp(record.clarification.submittedAt)}
                   </p>
-                  <p className="text-subtitle text-grayscale-text-body whitespace-pre-wrap">
+                  <p className="text-subtitle whitespace-pre-wrap text-grayscale-text-body">
                     “{record.clarification.message}”
                   </p>
                 </>
@@ -271,16 +214,16 @@ function ReviewForm({ session }: { session: TutorSession }) {
           noValidate
           aria-label="Formulir tinjauan keberatan"
           onSubmit={(e) => e.preventDefault()}
-          className="gap-ns-l flex flex-col wide:col-start-2 wide:row-span-2 wide:row-start-1"
+          className="flex flex-col gap-ns-l wide:col-start-2 wide:row-span-2 wide:row-start-1"
         >
           <fieldset
-            className="gap-ns-m flex flex-col"
+            className="flex flex-col gap-ns-m"
             aria-describedby={errors.time ? "time-error" : undefined}
           >
-            <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+            <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
               Koreksi waktu pelaksanaan
             </legend>
-            <div className="gap-ns-m grid grid-cols-2">
+            <div className="grid grid-cols-2 gap-ns-m">
               <Field>
                 <FieldLabel htmlFor="koreksi-mulai">Mulai</FieldLabel>
                 <TimePicker
@@ -288,10 +231,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   start="07.00"
                   end="21.00"
                   value={start}
-                  onValueChange={(v) => {
-                    setStart(v)
-                    setErrors((e) => ({ ...e, time: undefined }))
-                  }}
+                  onValueChange={changeStart}
                   invalid={!!errors.time}
                 />
               </Field>
@@ -302,10 +242,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
                   start="07.15"
                   end="22.00"
                   value={end}
-                  onValueChange={(v) => {
-                    setEnd(v)
-                    setErrors((e) => ({ ...e, time: undefined }))
-                  }}
+                  onValueChange={changeEnd}
                   invalid={!!errors.time}
                 />
               </Field>
@@ -323,10 +260,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
               id="koreksi-catatan"
               maxLength={NOTE_MAX}
               value={note}
-              onChange={(e) => {
-                setNote(e.target.value)
-                setErrors((er) => ({ ...er, note: undefined }))
-              }}
+              onChange={(e) => changeNote(e.target.value)}
               placeholder={`Contoh: Sudah dikonfirmasi dengan ${tutor ?? "tutor"}…`}
               aria-invalid={errors.note ? true : undefined}
               aria-describedby={errors.note ? "note-error" : "note-help"}

@@ -53,11 +53,17 @@ export const shortMethod = (method: PaymentMethod) =>
 export const formatMonth = (date: Date) =>
   format(date, "MMMM", { locale: localeId })
 
-export function formatDue(bill: Pick<Bill, "dueDate">, variant: "short" | "long") {
+export function formatDue(
+  bill: Pick<Bill, "dueDate">,
+  variant: "short" | "long"
+) {
   const days = daysUntilDue(bill)
   const date =
-    variant === "short" ? formatDayMonth(bill.dueDate) : formatDate(bill.dueDate)
-  if (days < 0) return `Lewat jatuh tempo ${-days} hari (${formatDate(bill.dueDate)})`
+    variant === "short"
+      ? formatDayMonth(bill.dueDate)
+      : formatDate(bill.dueDate)
+  if (days < 0)
+    return `Lewat jatuh tempo ${-days} hari (${formatDate(bill.dueDate)})`
   if (days === 0) return `Jatuh tempo hari ini (${date})`
   return `Jatuh tempo ${date} · ${days} hari lagi`
 }

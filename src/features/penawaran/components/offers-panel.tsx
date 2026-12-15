@@ -64,10 +64,7 @@ const columns = penawaranColumn.columns([
       row.original.phase === "belum_dikirim" ? (
         <Badge tone="info">{PHASE_LABEL.belum_dikirim}</Badge>
       ) : (
-        <StatusBadge
-          category="penawaran_tutor"
-          status={row.original.phase}
-        />
+        <StatusBadge category="penawaran_tutor" status={row.original.phase} />
       ),
   }),
   penawaranColumn.accessor("when", { header: "Waktu" }),
@@ -97,7 +94,11 @@ function buildRows(data: OfferList): Row[] {
     href: `${LES}/penawaran/${o.id}`,
   })
 
-  return [...unsent, ...data.waiting.map(offerRow), ...data.history.map(offerRow)]
+  return [
+    ...unsent,
+    ...data.waiting.map(offerRow),
+    ...data.history.map(offerRow),
+  ]
 }
 
 function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {

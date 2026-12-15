@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { isAfter, startOfDay } from "date-fns"
 import { useNavigate, useParams } from "react-router"
 
@@ -18,20 +18,18 @@ import {
   FieldDescription,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import {
-  decideStopRequest,
   isStopRequestNotFoundError,
   stopPeriod,
   stopRequestQuery,
 } from "@/features/jadwal-les/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { isAlreadyProcessedError } from "@/features/verifikasi/api"
+import { useDecideStopRequest } from "@/features/jadwal-les/hooks"
 import { getErrorMessage } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { formatDateLong, formatDateTime } from "@/lib/format"
-import type { StopDecision, StopRequestDetail } from "@/types/jadwal-les"
+import { formatDateLong, formatDateTime, formatTimeSlot } from "@/lib/format"
+import type { StopRequestDetail } from "@/types/jadwal-les"
+import { WEEKDAYS } from "@/lib/constants"
 
 const PENGAJUAN = "/pengelola/les/jadwal/pengajuan"
 const NOTE_MAX = 500
@@ -95,8 +93,8 @@ function RequestBody({
   const badge = STATUS_BADGE[r.status]
   return (
     <>
-      <div className="gap-ns-s bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col items-start rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {r.studentName}
           {r.tutorName && ` × ${r.tutorName}`}
         </p>
@@ -112,7 +110,7 @@ function RequestBody({
             <CardTitle>Pengajuan</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Jenis">{TYPE_LABEL[r.type]}</SummaryRow>
               <SummaryRow label="Tanggal">{stopPeriod(r)}</SummaryRow>
               {r.routines.length > 0 && (
@@ -131,7 +129,9 @@ function RequestBody({
               )}
               <SummaryRow label="Alasan">{r.reason}</SummaryRow>
               {r.decidedAt && (
-                <SummaryRow label="Diputuskan">{formatDateTime(r.decidedAt)}</SummaryRow>
+                <SummaryRow label="Diputuskan">
+                  {formatDateTime(r.decidedAt)}
+                </SummaryRow>
               )}
               {r.note && <SummaryRow label="Catatan">{r.note}</SummaryRow>}
             </dl>
@@ -144,43 +144,15 @@ function RequestBody({
 }
 
 function DecisionForm({ request }: { request: StopRequestDetail }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [note, setNote] = React.useState("")
   const stopsLater =
     request.type === "berhenti" &&
     isAfter(startOfDay(request.effectiveFrom), startOfDay(new Date()))
 
-  const decide = useMutation({
-    mutationFn: (decision: StopDecision["decision"]) =>
-      decideStopRequest(request.id, { decision, note }),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      toast.success(
-        updated.status === "disetujui" ? "Pengajuan disetujui" : "Pengajuan ditolak",
-        {
-          description:
-            updated.status === "disetujui"
-              ? "Sesi terkait dibatalkan. Wali dan tutor sudah diberi tahu."
-              : "Wali sudah diberi tahu bahwa les tetap berjalan.",
-        }
-      )
-      navigate(PENGAJUAN, { replace: true })
-    },
-    onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les", "berhenti"] })
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pengajuan sudah diputuskan", {
-          description: "Status terbaru ditampilkan.",
-        })
-        return
-      }
-      toast.error("Keputusan gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
+  const decide = useDecideStopRequest({
+    requestId: request.id,
+    note,
+    backTo: PENGAJUAN,
   })
 
   const impact =
@@ -218,10 +190,12 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
             }
             description={impact}
             confirmLabel="Setujui"
-            onConfirm={() => decide.mutateAsync("setujui").then(
+            onConfirm={() =>
+              decide.mutateAsync("setujui").then(
                 () => undefined,
                 () => undefined
-              )}
+              )
+            }
             trigger={
               <Button disabled={decide.isPending}>
                 {decide.isPending ? "Menyimpan…" : "Setujui"}
@@ -232,7 +206,11 @@ function DecisionForm({ request }: { request: StopRequestDetail }) {
       }
     >
       <RequestBody request={request}>
-        <AlertBanner status="info" title="Bila disetujui" description={impact} />
+        <AlertBanner
+          status="info"
+          title="Bila disetujui"
+          description={impact}
+        />
         <Field>
           <FieldLabel htmlFor="note">Catatan untuk wali</FieldLabel>
           <Textarea

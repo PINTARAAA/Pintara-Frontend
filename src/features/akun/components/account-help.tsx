@@ -257,9 +257,4 @@ function SidebarUserMenu({ logoutDescription }: { logoutDescription: string }) {
   )
 }
 
-export {
-  AccountHelp,
-  LogoutItem,
-  SecuritySection,
-  SidebarUserMenu,
-}
+export { AccountHelp, LogoutItem, SecuritySection, SidebarUserMenu }

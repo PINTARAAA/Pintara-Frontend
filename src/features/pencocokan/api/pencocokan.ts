@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type { MatchingCandidates } from "@/types/pencocokan"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
@@ -20,7 +20,7 @@ export async function getMatchingQueue(): Promise<PengelolaRegistration[]> {
 
 export const matchingQueueQuery = () =>
   queryOptions({
-    queryKey: ["pencocokan", "antrean"],
+    queryKey: queryKeys.pencocokan.queue,
     queryFn: getMatchingQueue,
   })
 
@@ -35,7 +35,7 @@ export async function getMatchingCandidates(
 
 export const matchingCandidatesQuery = (id: string) =>
   queryOptions({
-    queryKey: ["pencocokan", "kandidat", id],
+    queryKey: queryKeys.pencocokan.candidates(id),
     queryFn: () => getMatchingCandidates(id),
   })
 

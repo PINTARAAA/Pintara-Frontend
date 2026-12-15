@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useQueryClient } from "@tanstack/react-query"
 import { CameraIcon } from "lucide-react"
 
 import {
@@ -9,17 +9,16 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  toast,
 } from "@/components"
 import {
   AVATAR_ACCEPT,
   deleteAvatar,
   uploadAvatar,
-  validateAvatarFile,
   type AvatarUploadResult,
 } from "@/features/akun/api/foto"
+import { useProfilePhoto } from "@/features/akun/hooks"
 import { InitialsAvatar } from "@/features/dashboard/components"
-import { getErrorMessage } from "@/lib/api"
+import { queryKeys } from "@/lib/api"
 import { cn } from "@/lib/styles"
 
 function ProfilePhotoButton({
@@ -43,65 +42,10 @@ function ProfilePhotoButton({
   className?: string
 }) {
   const inputRef = React.useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = React.useState<string | null>(null)
-  const [progress, setProgress] = React.useState(0)
   const [confirmRemove, setConfirmRemove] = React.useState(false)
-
-  React.useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview)
-    },
-    [preview]
+  const { preview, progress, removeMutation, busy, pickFile } = useProfilePhoto(
+    { upload, remove, onChanged }
   )
-
-  const uploadMutation = useMutation({
-    mutationFn: (file: File) => upload(file, setProgress),
-    onMutate: (file) => {
-      setProgress(0)
-      setPreview(URL.createObjectURL(file))
-    },
-    onSuccess: () => {
-      toast.success("Foto profil diperbarui")
-      onChanged()
-    },
-    onError: (error) =>
-      toast.error("Foto gagal diunggah", {
-        description: getErrorMessage(
-          error,
-          "Periksa koneksi Anda, lalu coba lagi."
-        ),
-      }),
-    onSettled: () => setPreview(null),
-  })
-
-  const removeMutation = useMutation({
-    mutationFn: () => remove!(),
-    onSuccess: () => {
-      toast.success("Foto profil dihapus")
-      onChanged()
-    },
-    onError: (error) =>
-      toast.error("Foto gagal dihapus", {
-        description: getErrorMessage(
-          error,
-          "Periksa koneksi Anda, lalu coba lagi."
-        ),
-      }),
-  })
-
-  const busy = uploadMutation.isPending || removeMutation.isPending
-
-  const pickFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    event.target.value = ""
-    if (!file) return
-    const invalid = validateAvatarFile(file)
-    if (invalid) {
-      toast.error("Foto tidak dapat dipakai", { description: invalid })
-      return
-    }
-    uploadMutation.mutate(file)
-  }
 
   return (
     <>
@@ -201,9 +145,11 @@ function OwnProfilePhoto({
       upload={uploadAvatar}
       remove={deleteAvatar}
       onChanged={() => {
-        void queryClient.invalidateQueries({ queryKey: ["akun"] })
-        void queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
-        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.akun.all })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.dashboard.all,
+        })
       }}
       className={className}
     />

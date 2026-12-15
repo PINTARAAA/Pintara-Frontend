@@ -1,5 +1,4 @@
-import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 
 import {
@@ -13,19 +12,13 @@ import {
   FieldLabel,
   Textarea,
   TimePicker,
-  toast,
 } from "@/components"
 import { FormGroup, SummaryRow } from "@/features/pendaftaran/components"
-import {
-  joinAnd,
-  matchingCandidatesQuery,
-  proposalConflictMessage,
-  proposeSchedule,
-} from "@/features/pencocokan/api"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
-import { DAYS } from "@/lib/data/data-master"
+import { joinAnd, matchingCandidatesQuery } from "@/features/pencocokan/api"
+import { useProposalForm } from "@/features/pencocokan/hooks"
+import { getErrorMessage } from "@/lib/api"
 import type { PengelolaRegistration } from "@/types/verifikasi"
+import { DAYS } from "@/lib/constants"
 
 const NOTE_MAX = 300
 
@@ -71,8 +64,6 @@ function UsulkanJadwal() {
   )
 }
 
-type Errors = Partial<Record<"days" | "startTime", string>>
-
 function ProposalForm({
   registration: r,
   back,
@@ -80,49 +71,21 @@ function ProposalForm({
   registration: PengelolaRegistration
   back: string
 }) {
-  const goBack = useGoBack(back)
-  const queryClient = useQueryClient()
-  const [days, setDays] = React.useState<string[]>([])
-  const [startTime, setStartTime] = React.useState("")
-  const [note, setNote] = React.useState("")
-  const [errors, setErrors] = React.useState<Errors>({})
+  const {
+    days,
+    startTime,
+    note,
+    setNote,
+    errors,
+    toggleDay,
+    chooseStartTime,
+    send,
+    submit,
+    goBack,
+  } = useProposalForm(r, back)
 
-  const send = useMutation({
-    mutationFn: () => proposeSchedule(r.id, { days, startTime, note }),
-    networkMode: "always",
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
-      toast.success("Usulan jadwal terkirim", {
-        description: `${r.parent.salutation} ${r.parent.name} mendapat notifikasi untuk menerima atau menolak.`,
-      })
-      goBack()
-    },
-    onError: (error) => {
-      const conflict = proposalConflictMessage(error)
-      if (conflict) {
-        void queryClient.invalidateQueries({ queryKey: ["pencocokan", "kandidat", r.id] })
-        toast.warning("Usulan tidak bisa dikirim", { description: conflict })
-        return
-      }
-      if (isApiError(error) && error.fieldErrors.days) {
-        setErrors({ days: error.fieldErrors.days })
-        return
-      }
-      toast.error("Usulan gagal dikirim", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = () => {
-    const next: Errors = {}
-    if (days.length === 0) next.days = "Pilih minimal satu hari."
-    if (!startTime) next.startTime = "Pilih jam mulai."
-    setErrors(next)
-    if (Object.keys(next).length === 0) send.mutate()
-  }
-
-  const declined = r.scheduleProposal?.status === "ditolak" ? r.scheduleProposal : null
+  const declined =
+    r.scheduleProposal?.status === "ditolak" ? r.scheduleProposal : null
 
   return (
     <DetailScreen
@@ -148,7 +111,7 @@ function ProposalForm({
         </>
       }
     >
-      <dl className="gap-ns-m bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md)">
+      <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
         <SummaryRow label="Siswa">
           {r.student.name} · {r.student.grade}
         </SummaryRow>
@@ -170,31 +133,26 @@ function ProposalForm({
           e.preventDefault()
           submit()
         }}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <FormGroup
           title={<span className="text-subtitle">Hari usulan *</span>}
           aria-describedby={errors.days ? "days-error" : undefined}
         >
-          <div className="gap-x-ns-l grid grid-cols-2 *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
+          <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {DAYS.map((day) => (
               <Checkbox
                 key={day}
                 label={day}
                 checked={days.includes(day)}
                 aria-invalid={errors.days ? true : undefined}
-                onCheckedChange={(checked) => {
-                  setDays((prev) =>
-                    checked
-                      ? DAYS.filter((d) => d === day || prev.includes(d))
-                      : prev.filter((d) => d !== day)
-                  )
-                  setErrors((prev) => ({ ...prev, days: undefined }))
-                }}
+                onCheckedChange={(checked) => toggleDay(day, checked)}
               />
             ))}
           </div>
-          {errors.days && <FieldError id="days-error">{errors.days}</FieldError>}
+          {errors.days && (
+            <FieldError id="days-error">{errors.days}</FieldError>
+          )}
         </FormGroup>
 
         <Field>
@@ -207,10 +165,7 @@ function ProposalForm({
             end="20.00"
             value={startTime || null}
             invalid={!!errors.startTime}
-            onValueChange={(v) => {
-              setStartTime(v ?? "")
-              setErrors((prev) => ({ ...prev, startTime: undefined }))
-            }}
+            onValueChange={chooseStartTime}
           />
           {errors.startTime && <FieldError>{errors.startTime}</FieldError>}
         </Field>

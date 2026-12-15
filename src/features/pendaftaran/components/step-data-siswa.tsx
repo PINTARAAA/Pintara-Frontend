@@ -1,5 +1,5 @@
 import type * as React from "react"
-import { Controller, useFormContext } from "react-hook-form"
+import { Controller, useFormContext, useWatch } from "react-hook-form"
 
 import {
   Field,
@@ -10,6 +10,7 @@ import {
   OptionSelect,
   PhoneInput,
 } from "@/components"
+import { AddressLocationField } from "@/features/lokasi"
 import { FormGroup } from "@/features/pendaftaran/components/form-group"
 import {
   GRADE_OPTIONS,
@@ -28,7 +29,10 @@ function StepDataSiswa({
   parentDescription?: string
   parentExtra?: React.ReactNode
 } = {}) {
-  const { register, control, formState } = useFormContext<PendaftaranInput>()
+  const { register, control, formState, setValue } =
+    useFormContext<PendaftaranInput>()
+  const lat = useWatch({ control, name: "lat" })
+  const lng = useWatch({ control, name: "lng" })
   const { errors } = formState
 
   const invalid = (name: keyof PendaftaranInput) =>
@@ -43,10 +47,7 @@ function StepDataSiswa({
 
   return (
     <>
-      <FormGroup
-        title="Data Wali"
-        description={parentDescription}
-      >
+      <FormGroup title="Data Wali" description={parentDescription}>
         <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="parentName" required>
@@ -134,16 +135,37 @@ function StepDataSiswa({
           <FieldLabel htmlFor="address" required>
             Alamat les
           </FieldLabel>
-          <Input
-            id="address"
-            autoComplete="street-address"
-            placeholder="Masukkan alamat lengkap"
-            {...invalid("address")}
-            {...register("address")}
+          <Controller
+            control={control}
+            name="address"
+            render={({ field }) => (
+              <AddressLocationField
+                id="address"
+                address={field.value}
+                onAddressChange={field.onChange}
+                onBlur={field.onBlur}
+                coordinates={lat != null && lng != null ? { lat, lng } : null}
+                onLocationPick={(location) => {
+                  setValue("lat", location.lat, { shouldDirty: true })
+                  setValue("lng", location.lng, { shouldDirty: true })
+                  if (location.address) field.onChange(location.address)
+                }}
+                onLocationClear={() => {
+                  setValue("lat", undefined, { shouldDirty: true })
+                  setValue("lng", undefined, { shouldDirty: true })
+                }}
+                inputProps={{
+                  ref: field.ref,
+                  placeholder: "Ketik alamat lengkap atau pilih di peta",
+                  ...invalid("address"),
+                }}
+              />
+            )}
           />
           {error("address") ?? (
             <FieldDescription>
-              Alamat tempat les berlangsung, untuk mencocokkan jarak tutor.
+              Tempat les berlangsung (rumah siswa). Dipakai untuk mencocokkan
+              jarak tutor.
             </FieldDescription>
           )}
         </Field>

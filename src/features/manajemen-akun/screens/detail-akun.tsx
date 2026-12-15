@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import {
@@ -21,7 +21,6 @@ import {
   Sheet,
   SheetContent,
   SheetTitle,
-  toast,
 } from "@/components"
 import { DashboardList, ExpandableList } from "@/features/dashboard/components"
 import { initialsOf } from "@/features/data-master/api"
@@ -30,12 +29,13 @@ import {
   accountQuery,
   isNotFoundError,
   linkableStudentsQuery,
-  linkStudents,
-  resetPassword,
   ROLE_LABEL,
-  setAccountStatus,
 } from "@/features/manajemen-akun/api"
-import { showCredentialToast } from "@/features/manajemen-akun/lib"
+import {
+  useLinkStudents,
+  useResetPassword,
+  useToggleAccountStatus,
+} from "@/features/manajemen-akun/hooks"
 import type { AccountDetail } from "@/types/manajemen-akun"
 import { getErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/styles"
@@ -87,49 +87,13 @@ function DetailAkun() {
 }
 
 function AccountBody({ account }: { account: AccountDetail }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [resetOpen, setResetOpen] = React.useState(false)
   const [statusOpen, setStatusOpen] = React.useState(false)
   const [linkOpen, setLinkOpen] = React.useState(false)
   const active = account.status === "aktif"
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
 
-  const reset = useMutation({
-    mutationFn: () => resetPassword(account.id),
-    networkMode: "always",
-    onSuccess: ({ credentialDelivery }) =>
-      showCredentialToast("Password direset", credentialDelivery, navigate),
-    onError: (error) =>
-      toast.error("Password gagal direset", {
-        description: getErrorMessage(error),
-      }),
-  })
-
-  const status = useMutation({
-    mutationFn: () =>
-      setAccountStatus(account.id, active ? "nonaktif" : "aktif"),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void invalidate()
-      toast.success(
-        updated.status === "aktif"
-          ? "Akun aktif kembali"
-          : "Akun dinonaktifkan",
-        {
-          description:
-            updated.status === "aktif"
-              ? `${updated.name} bisa login lagi.`
-              : `${updated.name} tidak bisa login sampai akun diaktifkan kembali.`,
-        }
-      )
-    },
-    onError: (error) =>
-      toast.error("Status akun gagal diubah", {
-        description: getErrorMessage(error),
-      }),
-  })
+  const reset = useResetPassword(account.id)
+  const status = useToggleAccountStatus(account.id, active)
 
   return (
     <>
@@ -140,8 +104,8 @@ function AccountBody({ account }: { account: AccountDetail }) {
         status={account.status}
       />
 
-      <div className="lg:gap-x-ns-3xl contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-        <div className="lg:gap-ns-2xl contents wide:col-start-1 wide:row-start-1 lg:flex lg:flex-col">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-start-1">
           <InfoCard
             title="Data akun"
             rows={[
@@ -153,9 +117,9 @@ function AccountBody({ account }: { account: AccountDetail }) {
           />
 
           {account.role === "wali" && (
-            <section className="gap-ns-m flex flex-col">
-              <div className="gap-ns-s flex items-center justify-between">
-                <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+            <section className="flex flex-col gap-ns-m">
+              <div className="flex items-center justify-between gap-ns-s">
+                <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
                   Siswa tertaut
                 </h2>
                 <Button
@@ -182,7 +146,7 @@ function AccountBody({ account }: { account: AccountDetail }) {
                   )}
                 />
               ) : (
-                <p className="border-grayscale-border-default bg-grayscale-surface-default p-ns-l text-subtitle text-grayscale-text-caption rounded-(--comp-radius-md) border leading-normal">
+                <p className="rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l text-subtitle leading-normal text-grayscale-text-caption">
                   Belum ada siswa tertaut. Wali hanya bisa melihat data siswa
                   yang ditautkan ke akunnya.
                 </p>
@@ -191,8 +155,8 @@ function AccountBody({ account }: { account: AccountDetail }) {
           )}
         </div>
 
-        <section className="gap-ns-m flex flex-col wide:col-start-2 wide:row-start-1">
-          <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+        <section className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-1">
+          <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
             Tindakan
           </h2>
           <DashboardList>
@@ -288,7 +252,6 @@ function LinkStudentsSheet({
   onOpenChange: (open: boolean) => void
   account: AccountDetail
 }) {
-  const queryClient = useQueryClient()
   const students = useQuery({ ...linkableStudentsQuery(), enabled: open })
   const [selected, setSelected] = React.useState<string[]>(account.studentIds)
 
@@ -297,20 +260,10 @@ function LinkStudentsSheet({
     onOpenChange(next)
   }
 
-  const save = useMutation({
-    mutationFn: () => linkStudents(account.id, selected),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
-      toast.success("Siswa tertaut diperbarui", {
-        description: `${updated.students.length} siswa tertaut ke akun ${updated.name}.`,
-      })
-      onOpenChange(false)
-    },
-    onError: (error) =>
-      toast.error("Siswa gagal ditautkan", {
-        description: getErrorMessage(error),
-      }),
+  const save = useLinkStudents({
+    accountId: account.id,
+    selected,
+    onSaved: () => onOpenChange(false),
   })
 
   const options = (students.data ?? [])
@@ -327,14 +280,14 @@ function LinkStudentsSheet({
         side="bottom"
         showCloseButton={false}
         className={cn(
-          "gap-ns-l px-ns-l pt-ns-m sm:max-w-md max-h-[85dvh] rounded-t-2xl pb-[max(var(--spacing-ns-2xl),env(safe-area-inset-bottom))] sm:mx-auto",
-          "lg:p-ns-2xl lg:mx-0 lg:w-120 lg:max-w-[calc(100%-2rem)] lg:rounded-2xl lg:border",
+          "max-h-[85dvh] gap-ns-l rounded-t-2xl px-ns-l pt-ns-m pb-[max(var(--spacing-ns-2xl),env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-md",
+          "lg:mx-0 lg:w-120 lg:max-w-[calc(100%-2rem)] lg:rounded-2xl lg:border lg:p-ns-2xl",
           "lg:data-[side=bottom]:top-1/2 lg:data-[side=bottom]:right-auto lg:data-[side=bottom]:bottom-auto lg:data-[side=bottom]:left-1/2 lg:data-[side=bottom]:-translate-x-1/2 lg:data-[side=bottom]:-translate-y-1/2"
         )}
       >
         <span
           aria-hidden="true"
-          className="bg-grayscale-border-disabled mx-auto h-1 w-10 shrink-0 rounded-full lg:hidden"
+          className="mx-auto h-1 w-10 shrink-0 rounded-full bg-grayscale-border-disabled lg:hidden"
         />
         <SheetTitle className="text-headline">Tautkan siswa</SheetTitle>
         {students.isPending ? (
@@ -347,7 +300,7 @@ function LinkStudentsSheet({
             action={{ label: "Coba lagi", onClick: () => students.refetch() }}
           />
         ) : (
-          <div className="-mx-ns-l px-ns-l min-h-0 flex-1 overflow-y-auto">
+          <div className="-mx-ns-l min-h-0 flex-1 overflow-y-auto px-ns-l">
             <fieldset className="flex flex-col">
               <legend className="sr-only">Pilih siswa</legend>
               {options.map((s) => (
@@ -368,7 +321,7 @@ function LinkStudentsSheet({
             </fieldset>
           </div>
         )}
-        <div className="gap-ns-m pt-ns-s flex *:flex-1">
+        <div className="flex gap-ns-m pt-ns-s *:flex-1">
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Batal
           </Button>

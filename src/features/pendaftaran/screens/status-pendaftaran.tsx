@@ -1,6 +1,5 @@
-import * as React from "react"
 import { UserPlusIcon } from "lucide-react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useSearchParams } from "react-router"
@@ -23,15 +22,12 @@ import {
   Textarea,
   Timeline,
   TimelineItem,
-  toast,
 } from "@/components"
 import {
-  acceptScheduleProposal,
-  declineScheduleProposal,
-  isProposalAnsweredError,
   isRegistrationNotFoundError,
   registrationStatusQuery,
 } from "@/features/pendaftaran/api"
+import { useScheduleProposalAnswer } from "@/features/pendaftaran/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type {
   RegistrationLbbContact,
@@ -137,7 +133,7 @@ function StatusPendaftaran() {
             contact={query.data.contact}
             onOpenSchedule={() => navigate("/wali/jadwal")}
           />
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
+          <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr]">
             <StudentCard
               registration={registration}
               className="wide:col-start-2 wide:row-start-1"
@@ -172,38 +168,10 @@ function ProposalCard({
   queryId?: string
 }) {
   const proposal = registration.scheduleProposal!
-  const queryClient = useQueryClient()
-  const [declining, setDeclining] = React.useState(false)
-  const [note, setNote] = React.useState("")
   const schedule = formatRequestedSchedule(proposal.days, proposal.startTime)
 
-  const answer = useMutation({
-    mutationFn: (accept: boolean) =>
-      accept
-        ? acceptScheduleProposal(registration.id)
-        : declineScheduleProposal(registration.id, note),
-    networkMode: "always",
-    onSuccess: (result, accept) => {
-      queryClient.setQueryData(registrationStatusQuery(queryId).queryKey, result)
-      void queryClient.invalidateQueries({ queryKey: ["pendaftaran"] })
-      setDeclining(false)
-      toast.success(accept ? "Usulan jadwal diterima" : "Usulan jadwal ditolak", {
-        description: accept
-          ? "Pengelola LBB akan mencarikan tutor untuk jadwal baru ini."
-          : "Pengelola LBB akan menghubungi Anda untuk pilihan lain.",
-      })
-    },
-    onError: (error) => {
-      if (isProposalAnsweredError(error)) {
-        void queryClient.invalidateQueries({ queryKey: ["pendaftaran", "status"] })
-        toast.warning("Usulan sudah dijawab", {
-          description: "Status terbaru sedang dimuat.",
-        })
-        return
-      }
-      toast.error("Jawaban gagal dikirim", { description: getErrorMessage(error) })
-    },
-  })
+  const { declining, note, setNote, answer, startDeclining, cancelDeclining } =
+    useScheduleProposalAnswer(registration.id, queryId)
 
   if (proposal.status !== "menunggu") {
     return (
@@ -224,7 +192,7 @@ function ProposalCard({
   }
 
   return (
-    <Card size="compact" className="border-warning border">
+    <Card size="compact" className="border border-warning">
       <CardHeader>
         <CardTitle>Usulan jadwal dari Pengelola LBB</CardTitle>
         <CardDescription>
@@ -232,20 +200,22 @@ function ProposalCard({
           {formatDateTime(proposal.proposedAt)}.
         </CardDescription>
       </CardHeader>
-      <CardContent className="gap-ns-m flex flex-col">
-        <dl className="gap-ns-m flex flex-col">
+      <CardContent className="flex flex-col gap-ns-m">
+        <dl className="flex flex-col gap-ns-m">
           <SummaryRow label="Jadwal usulan">{schedule}</SummaryRow>
           <SummaryRow label="Jadwal awal">
             {formatRequestedSchedule(registration.days, registration.startTime)}
           </SummaryRow>
-          {proposal.note && <SummaryRow label="Catatan">{proposal.note}</SummaryRow>}
+          {proposal.note && (
+            <SummaryRow label="Catatan">{proposal.note}</SummaryRow>
+          )}
         </dl>
 
         {declining ? (
           <form
             noValidate
             aria-label="Formulir tolak usulan jadwal"
-            className="gap-ns-m flex flex-col"
+            className="flex flex-col gap-ns-m"
             onSubmit={(e) => {
               e.preventDefault()
               answer.mutate(false)
@@ -264,27 +234,32 @@ function ProposalCard({
                 Opsional. Membantu pengelola mencari jadwal lain.
               </FieldDescription>
             </Field>
-            <div className="gap-ns-m flex justify-end">
+            <div className="flex justify-end gap-ns-m">
               <Button
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => setDeclining(false)}
+                onClick={cancelDeclining}
               >
                 Batal
               </Button>
-              <Button type="submit" size="sm" variant="destructive" disabled={answer.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                variant="destructive"
+                disabled={answer.isPending}
+              >
                 {answer.isPending ? "Mengirim…" : "Tolak Usulan"}
               </Button>
             </div>
           </form>
         ) : (
-          <div className="gap-ns-m flex flex-wrap justify-end">
+          <div className="flex flex-wrap justify-end gap-ns-m">
             <Button
               variant="secondary"
               size="sm"
               disabled={answer.isPending}
-              onClick={() => setDeclining(true)}
+              onClick={startDeclining}
             >
               Tolak
             </Button>

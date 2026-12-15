@@ -5,6 +5,7 @@ import {
   getAccessToken,
   httpClient,
   isApiError,
+  queryKeys,
 } from "@/lib/api"
 import type { AuthUser, Role } from "@/types/auth"
 
@@ -44,7 +45,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
 export const sessionQuery = () =>
   queryOptions({
-    queryKey: ["auth", "me"],
+    queryKey: queryKeys.auth.me,
     queryFn: getCurrentUser,
     staleTime: Infinity,
     retry: false,

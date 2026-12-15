@@ -120,7 +120,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
   )
 
   return (
-    <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl">
+    <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px] wide:grid-rows-[auto_1fr]">
       <section
         aria-label="Ringkasan presensi"
         className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l wide:col-start-2 wide:row-start-1"
@@ -153,7 +153,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
         />
       </section>
 
-      <div className="contents wide:col-start-1 wide:row-span-2 wide:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
+      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1">
         {data.disputed.length > 0 && (
           <DashboardSection title="Dikeberatan wali">
             <ExpandableList

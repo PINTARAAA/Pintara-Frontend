@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type { AccountStatus } from "@/types/data-master"
 import type {
   AccountDetail,
@@ -48,7 +48,7 @@ export async function getAccounts(
 
 export const accountsQuery = (role: AccountRole, query: string) =>
   queryOptions({
-    queryKey: ["manajemen-akun", "daftar", role, query.trim()],
+    queryKey: queryKeys.manajemenAkun.list(role, query),
     queryFn: () => getAccounts(role, query),
   })
 
@@ -59,18 +59,20 @@ export async function getAccount(id: string): Promise<AccountDetail> {
 
 export const accountQuery = (id: string) =>
   queryOptions({
-    queryKey: ["manajemen-akun", "detail", id],
+    queryKey: queryKeys.manajemenAkun.detail(id),
     queryFn: () => getAccount(id),
   })
 
 export async function getLinkableStudents(): Promise<LinkedStudent[]> {
-  const { data } = await httpClient.get<LinkedStudent[]>("/pengelola/akun/siswa")
+  const { data } = await httpClient.get<LinkedStudent[]>(
+    "/pengelola/akun/siswa"
+  )
   return data
 }
 
 export const linkableStudentsQuery = () =>
   queryOptions({
-    queryKey: ["manajemen-akun", "siswa"],
+    queryKey: queryKeys.manajemenAkun.linkableStudents,
     queryFn: getLinkableStudents,
   })
 
@@ -87,10 +89,9 @@ export async function saveAccount(
   }
   const { data } = id
     ? await httpClient.put<AccountDetail>(`/pengelola/akun/${id}`, body)
-    : await httpClient.post<AccountDetail & { credentialDelivery?: CredentialDelivery }>(
-        "/pengelola/akun",
-        body
-      )
+    : await httpClient.post<
+        AccountDetail & { credentialDelivery?: CredentialDelivery }
+      >("/pengelola/akun", body)
   return data
 }
 

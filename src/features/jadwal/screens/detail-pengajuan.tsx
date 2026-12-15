@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 
 import {
@@ -17,23 +17,23 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import {
   changeRequestQuery,
   confirmChangeRequest,
   confirmTutorChangeRequest,
-  isChangeConflictError,
   isNotFoundError,
   tutorChangeRequestQuery,
 } from "@/features/jadwal/api"
-import { getErrorMessage, isApiError } from "@/lib/api"
+import { getErrorMessage } from "@/lib/api"
+import { useConfirmationForm } from "@/features/jadwal/hooks"
 import {
   ChangeProgressCard,
   ChangeSummaryCard,
 } from "@/features/jadwal/components"
 import {
   awaitsConfirmationFrom,
+  capitalize,
   changeStatusLabelFor,
   formatChangeTitle,
 } from "@/features/jadwal/lib"
@@ -51,7 +51,10 @@ type ScreenConfig = {
   backTo: string
   backLabel: string
   query: typeof changeRequestQuery
-  confirm: (id: string, input: ChangeConfirmationInput) => Promise<ChangeRequest>
+  confirm: (
+    id: string,
+    input: ChangeConfirmationInput
+  ) => Promise<ChangeRequest>
 }
 
 const WALI: ScreenConfig = {
@@ -117,7 +120,7 @@ function ChangeRequestScreen({ config }: { config: ScreenConfig }) {
           {needsConfirmation && (
             <ConfirmationPanel request={request} config={config} />
           )}
-          <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
+          <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr]">
             <ChangeSummaryCard
               request={request}
               className="wide:col-start-2 wide:row-start-1"
@@ -153,58 +156,17 @@ function ConfirmationPanel({
   request: ChangeRequest
   config: ScreenConfig
 }) {
-  const queryClient = useQueryClient()
-  const noteRef = React.useRef<HTMLTextAreaElement>(null)
-  const [note, setNote] = React.useState("")
-  const [noteMissing, setNoteMissing] = React.useState(false)
   const [confirmApprove, setConfirmApprove] = React.useState(false)
-  const initiator = request.initiatedByRole
-  const queryKey = config.query(request.id).queryKey
-  const counter = `${note.length}/${NOTE_MAX}`
-
-  const confirm = useMutation({
-    mutationFn: (approved: boolean) =>
-      config.confirm(request.id, { approved, note: note.trim() }),
-    networkMode: "always",
-    onSuccess: (updated, approved) => {
-      queryClient.setQueryData(queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["jadwal"] })
-      void queryClient.invalidateQueries({ queryKey: ["notifikasi"] })
-      toast.success(approved ? "Perubahan disetujui" : "Perubahan ditolak", {
-        description: approved
-          ? `Jadwal baru berlaku: ${formatChangeTitle(updated)}. ${capitalize(initiator)} sudah diberi tahu.`
-          : `Jadwal lama tetap berlaku. ${capitalize(initiator)} sudah diberi tahu.`,
-      })
-    },
-    onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey })
-      if (isChangeConflictError(error)) {
-        toast.error("Jadwal baru bentrok", {
-          description:
-            "Jam itu sudah terisi jadwal lain. Tolak pengajuan ini dan tuliskan jam lain di catatan.",
-        })
-        return
-      }
-      if (isApiError(error) && error.serverCode === "already_processed") {
-        toast.error("Pengajuan sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        return
-      }
-      toast.error("Konfirmasi gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
-  })
-
-  const reject = () => {
-    if (!note.trim()) {
-      setNoteMissing(true)
-      noteRef.current?.focus()
-      return
-    }
-    confirm.mutate(false)
-  }
+  const {
+    noteRef,
+    note,
+    noteMissing,
+    initiator,
+    counter,
+    confirm,
+    reject,
+    changeNote,
+  } = useConfirmationForm(request, config, NOTE_MAX)
 
   return (
     <Card size="compact" className="w-full text-left">
@@ -218,7 +180,9 @@ function ConfirmationPanel({
           description="Pengelola LBB sudah menyetujui. Jadwal baru berlaku setelah Anda setuju; bila ditolak, jadwal lama tetap berjalan."
         />
         <Field>
-          <FieldLabel htmlFor="confirm-note">Catatan untuk {initiator}</FieldLabel>
+          <FieldLabel htmlFor="confirm-note">
+            Catatan untuk {initiator}
+          </FieldLabel>
           <Textarea
             ref={noteRef}
             id="confirm-note"
@@ -227,10 +191,7 @@ function ConfirmationPanel({
             placeholder="Contoh: Jam itu saya ada jadwal lain, bagaimana kalau 16.00?"
             aria-invalid={noteMissing ? true : undefined}
             aria-describedby={noteMissing ? "confirm-note-error" : undefined}
-            onChange={(e) => {
-              setNote(e.target.value)
-              if (e.target.value.trim()) setNoteMissing(false)
-            }}
+            onChange={(e) => changeNote(e.target.value)}
           />
           {noteMissing ? (
             <FieldError id="confirm-note-error" counter={counter}>
@@ -275,8 +236,6 @@ function ConfirmationPanel({
     </Card>
   )
 }
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 function DetailPengajuan() {
   return <ChangeRequestScreen config={WALI} />

@@ -1,5 +1,4 @@
-import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -15,18 +14,12 @@ import {
   FieldLabel,
   Rating,
   Textarea,
-  toast,
 } from "@/components"
-import {
-  isAlreadyProcessedError,
-  isNotFoundError,
-  sessionQuery,
-  submitReview,
-} from "@/features/absensi/api"
+import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
+import { useReviewForm } from "@/features/absensi/hooks"
 import type { AttendanceSession } from "@/types/absensi"
 import { formatSessionTitle, RATING_LABELS } from "@/features/absensi/lib"
 import { InitialsAvatar } from "@/features/dashboard/components"
-import { getErrorMessage } from "@/lib/api"
 
 const COMMENT_MAX = 500
 
@@ -79,44 +72,15 @@ function BeriUlasan() {
 
 function ReviewForm({ session }: { session: AttendanceSession }) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const [rating, setRating] = React.useState(0)
-  const [comment, setComment] = React.useState("")
-  const [ratingError, setRatingError] = React.useState(false)
-
-  const submit = useMutation({
-    mutationFn: () => submitReview(session.id, { rating, comment }),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(sessionQuery(session.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
-      toast.success("Ulasan terkirim", {
-        description: "Terima kasih atas masukan Anda.",
-      })
-      navigate("/wali/absensi", { replace: true })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Ulasan tidak bisa dikirim", {
-          description: `${getErrorMessage(error).replace(/\.?$/, ".")} Status terbaru ditampilkan.`,
-        })
-        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
-        navigate(`/wali/absensi/${session.id}`, { replace: true })
-        return
-      }
-      toast.error("Ulasan gagal dikirim", {
-        description: getErrorMessage(error),
-      })
-    },
-  })
-
-  const handleSubmit = () => {
-    if (rating === 0) {
-      setRatingError(true)
-      return
-    }
-    submit.mutate()
-  }
+  const {
+    rating,
+    comment,
+    setComment,
+    ratingError,
+    chooseRating,
+    submit,
+    handleSubmit,
+  } = useReviewForm(session.id)
 
   const day = format(session.start, "d MMM", { locale: localeId })
 
@@ -166,10 +130,7 @@ function ReviewForm({ session }: { session: AttendanceSession }) {
           </p>
           <Rating
             value={rating}
-            onValueChange={(n) => {
-              setRating(n)
-              setRatingError(false)
-            }}
+            onValueChange={chooseRating}
             labels={RATING_LABELS}
             invalid={ratingError}
             aria-label="Rating sesi"

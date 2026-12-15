@@ -15,7 +15,8 @@ const toneClass: Record<StatusTone, string> = {
   warning: "bg-warning-subtle [--badge-dot:var(--color-warning)]",
   error: "bg-error-subtle [--badge-dot:var(--color-error)]",
   info: "bg-info-subtle [--badge-dot:var(--color-info)]",
-  neutral: "bg-grayscale-surface-disabled [--badge-dot:var(--color-neutral-800)]",
+  neutral:
+    "bg-grayscale-surface-disabled [--badge-dot:var(--color-neutral-800)]",
 }
 
 function Badge({

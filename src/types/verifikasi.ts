@@ -1,4 +1,5 @@
 import type { Level } from "@/types/data-master"
+import type { SessionTypeSummary } from "@/types/master-data"
 import type { ScheduleProposal } from "@/types/pendaftaran"
 
 export type { Level }
@@ -18,6 +19,10 @@ export type PengelolaRegistration = {
     level: Level
     school: string
     address: string
+    district?: string
+    city?: string
+    lat?: number | null
+    lng?: number | null
   }
   parent: {
     name: string
@@ -26,7 +31,9 @@ export type PengelolaRegistration = {
     email: string
   }
   needs: {
+    subjectIds: string[]
     subjects: string[]
+    sessionType: SessionTypeSummary
     perWeek: number
     days: string[]
     startTime: string

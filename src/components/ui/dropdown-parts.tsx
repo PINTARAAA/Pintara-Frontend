@@ -5,7 +5,13 @@ import { cn } from "@/lib/styles"
 
 export type { DropdownOption } from "@/components/ui/dropdown-utils"
 
-export function HighlightMatch({ text, query }: { text: string; query: string }) {
+export function HighlightMatch({
+  text,
+  query,
+}: {
+  text: string
+  query: string
+}) {
   const q = query.trim()
   const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1
   if (i < 0) return <>{text}</>
@@ -46,8 +52,15 @@ export function DropdownSearch({
         className
       )}
     >
-      <SearchIcon aria-hidden="true" className="size-4.5 shrink-0 text-grayscale-text-subtitle" />
-      {inputRender ? React.cloneElement(inputRender, inputProps) : <input {...inputProps} />}
+      <SearchIcon
+        aria-hidden="true"
+        className="size-4.5 shrink-0 text-grayscale-text-subtitle"
+      />
+      {inputRender ? (
+        React.cloneElement(inputRender, inputProps)
+      ) : (
+        <input {...inputProps} />
+      )}
       {value && (
         <button
           type="button"
@@ -97,10 +110,16 @@ export function DropdownEmpty({
   return (
     <div
       data-slot="dropdown-empty"
-      className={cn("flex flex-col items-center gap-ns-s px-ns-l py-ns-xl text-center leading-normal", className)}
+      className={cn(
+        "flex flex-col items-center gap-ns-s px-ns-l py-ns-xl text-center leading-normal",
+        className
+      )}
     >
       <span className="flex size-10 items-center justify-center rounded-full bg-grayscale-surface-subtitle">
-        <SearchIcon aria-hidden="true" className="size-5 text-grayscale-text-body" />
+        <SearchIcon
+          aria-hidden="true"
+          className="size-5 text-grayscale-text-body"
+        />
       </span>
       <p className="text-subtitle font-bold text-grayscale-text-title">
         Tidak ada hasil untuk “{query.trim()}”

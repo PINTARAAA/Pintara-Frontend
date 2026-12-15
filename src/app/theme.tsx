@@ -9,8 +9,7 @@ function readTheme(): Theme {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === "light" || stored === "dark") return stored
-  } catch {
-  }
+  } catch {}
   return "system"
 }
 
@@ -46,8 +45,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       if (next === "system") localStorage.removeItem(STORAGE_KEY)
       else localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-    }
+    } catch {}
     setThemeState(next)
   }, [])
 

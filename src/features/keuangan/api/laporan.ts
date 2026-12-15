@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { addMonths, startOfMonth, subMonths } from "date-fns"
 
 import { monthKey } from "@/features/keuangan/api/honor"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type { BillStatus } from "@/types/tagihan"
 import type {
   FinanceSummary,
@@ -36,8 +36,7 @@ export function pendingGatewayPayment(bill: Pick<StudentBill, "payments">) {
   return (
     bill.payments.find(
       (p) =>
-        p.status === "menunggu" &&
-        (!p.expiresAt || p.expiresAt.getTime() > now)
+        p.status === "menunggu" && (!p.expiresAt || p.expiresAt.getTime() > now)
     ) ?? null
   )
 }
@@ -65,7 +64,7 @@ export async function getFinanceSummary(month?: Date): Promise<FinanceSummary> {
 
 export const financeSummaryQuery = (month?: Date) =>
   queryOptions({
-    queryKey: ["laporan-keuangan", "ringkasan", month ? monthKey(month) : "now"],
+    queryKey: queryKeys.laporanKeuangan.summary(month),
     queryFn: () => getFinanceSummary(month),
   })
 
@@ -78,7 +77,7 @@ export async function getStudentBills(month?: Date): Promise<StudentBillList> {
 
 export const studentBillsQuery = (month?: Date) =>
   queryOptions({
-    queryKey: ["laporan-keuangan", "tagihan", month ? monthKey(month) : "now"],
+    queryKey: queryKeys.laporanKeuangan.bills(month),
     queryFn: () => getStudentBills(month),
   })
 
@@ -94,7 +93,7 @@ export async function getStudentBill(id: string): Promise<StudentBill> {
 
 export const studentBillQuery = (id: string) =>
   queryOptions({
-    queryKey: ["laporan-keuangan", "tagihan-detail", id],
+    queryKey: queryKeys.laporanKeuangan.bill(id),
     queryFn: () => getStudentBill(id),
     refetchInterval: (query) =>
       query.state.data && pendingGatewayPayment(query.state.data)

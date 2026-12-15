@@ -17,8 +17,7 @@ declare global {
 }
 
 const CLIENT_KEY = import.meta.env.VITE_MIDTRANS_CLIENT_KEY as
-  | string
-  | undefined
+  string | undefined
 const IS_PRODUCTION = import.meta.env.VITE_MIDTRANS_IS_PRODUCTION === "true"
 const SNAP_URL = IS_PRODUCTION
   ? "https://app.midtrans.com/snap/snap.js"
@@ -48,8 +47,7 @@ function loadSnap() {
 export function closeMidtransPopup() {
   try {
     window.snap?.hide?.()
-  } catch {
-  }
+  } catch {}
 }
 
 function openHosted(paymentUrl: string) {
@@ -74,8 +72,7 @@ export async function openMidtransPayment({
           onClose: () => resolve("close"),
         })
       )
-    } catch {
-    }
+    } catch {}
   }
   if (paymentUrl) {
     openHosted(paymentUrl)

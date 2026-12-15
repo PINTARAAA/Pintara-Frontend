@@ -19,16 +19,16 @@ export const tutorSchema = z
       "Format email tidak valid. Contoh: nama@email.com"
     ),
     education: required("Pendidikan terakhir & jurusan wajib diisi."),
-    subjects: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
+    subjectIds: z
+      .array(z.string())
+      .min(1, "Pilih minimal satu mata pelajaran."),
     levels: z.array(z.string()).min(1, "Pilih minimal satu jenjang."),
     days: z.array(z.string()).min(1, "Pilih minimal satu hari."),
     from: z.string().min(1, "Pilih jam mulai."),
     until: z.string().min(1, "Pilih jam selesai."),
     address: required("Alamat domisili wajib diisi."),
-    rate: z
-      .number({ error: "Tarif per sesi wajib diisi." })
-      .min(1, "Tarif per sesi wajib diisi.")
-      .max(1_000_000, "Tarif per sesi maksimal Rp1.000.000."),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
   })
   .refine(
     (v) => !v.from || !v.until || minutes(v.until) - minutes(v.from) >= 90,
@@ -45,11 +45,12 @@ export const EMPTY_TUTOR: TutorFormInput = {
   phone: "",
   email: "",
   education: "",
-  subjects: [],
+  subjectIds: [],
   levels: [],
   days: [],
   from: "",
   until: "",
   address: "",
-  rate: 0,
+  lat: undefined,
+  lng: undefined,
 }

@@ -1,10 +1,9 @@
-import * as React from "react"
 import { SearchIcon } from "lucide-react"
 
 import { FilterBar, Input } from "@/components"
-import { DISTRICTS } from "@/lib/data/data-master"
 import type { MasterFilter } from "@/types/data-master"
-import { ALL } from "@/features/data-master/hooks"
+import { ALL, useDebouncedSearch } from "@/features/data-master/hooks"
+import { DISTRICTS } from "@/lib/constants"
 
 type FilterKey = "mapel" | "lokasi" | "status"
 
@@ -20,7 +19,7 @@ function MasterFilters({
   onChange: (patch: Partial<Record<"q" | FilterKey, string>>) => void
 }) {
   return (
-    <div className="gap-ns-m lg:gap-ns-l flex flex-col wide:flex-row wide:items-center">
+    <div className="flex flex-col gap-ns-m lg:gap-ns-l wide:flex-row wide:items-center">
       <SearchField
         label={searchLabel}
         value={filter.query ?? ""}
@@ -63,7 +62,9 @@ function MasterFilters({
             ],
           },
         ]}
-        onChange={(patch) => onChange(patch as Partial<Record<FilterKey, string>>)}
+        onChange={(patch) =>
+          onChange(patch as Partial<Record<FilterKey, string>>)
+        }
       />
     </div>
   )
@@ -78,20 +79,7 @@ function SearchField({
   value: string
   onCommit: (value: string) => void
 }) {
-  const [draft, setDraft] = React.useState(value)
-  const commit = React.useEffectEvent((next: string) => onCommit(next))
-
-  const [synced, setSynced] = React.useState(value)
-  if (value !== synced) {
-    setSynced(value)
-    setDraft(value)
-  }
-
-  React.useEffect(() => {
-    if (draft.trim() === value.trim()) return
-    const timer = window.setTimeout(() => commit(draft), 300)
-    return () => window.clearTimeout(timer)
-  }, [draft, value])
+  const { draft, setDraft } = useDebouncedSearch(value, onCommit)
 
   return (
     <div className="relative wide:w-90 wide:shrink-0">
@@ -105,7 +93,7 @@ function SearchField({
       />
       <SearchIcon
         aria-hidden="true"
-        className="right-ns-l text-grayscale-text-body pointer-events-none absolute top-1/2 size-5 -translate-y-1/2"
+        className="pointer-events-none absolute top-1/2 right-ns-l size-5 -translate-y-1/2 text-grayscale-text-body"
       />
     </div>
   )

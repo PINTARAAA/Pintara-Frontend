@@ -1,7 +1,9 @@
+import type { SessionTypeSummary } from "@/types/master-data"
 import type { ChangeRequestForReview } from "@/types/jadwal"
 import type { Offer } from "@/types/penawaran"
 
 export type ScheduleSession = {
+  subjectId: string
   subject: string
   day: string
   start: string
@@ -13,7 +15,9 @@ export type Pair = {
   student: { name: string; grade: string; level: string }
   parentName: string
   tutor: { id: string; name: string; shortName: string }
+  subjectIds: string[]
   subjects: string[]
+  sessionType: SessionTypeSummary
   sessions: ScheduleSession[]
   effectiveFrom: Date
   offerId?: string
@@ -31,7 +35,9 @@ export type ScheduleDraft = {
   student: Pair["student"]
   parentName: string
   tutor: Pair["tutor"]
+  subjectIds: string[]
   subjects: string[]
+  sessionType: SessionTypeSummary
   requested?: string
   sessions: ScheduleSession[]
   effectiveFrom: Date

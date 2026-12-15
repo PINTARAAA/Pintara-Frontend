@@ -24,10 +24,9 @@ import {
   NotificationButton,
 } from "@/features/dashboard/components"
 
-import { useTutorUnreadNotifications } from "@/features/notifikasi/api"
+import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorOffersQuery } from "@/features/penawaran/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { formatRupiah } from "@/lib/format"
 
 function AkunTutor() {
   const query = useQuery(tutorAccountQuery())
@@ -52,7 +51,7 @@ function AkunTutor() {
           action={{ label: "Coba lagi", onClick: () => query.refetch() }}
         />
       ) : account ? (
-        <div className="grid gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl">
+        <div className="grid gap-ns-2xl lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
           <div className="flex flex-col gap-ns-2xl">
             <AccountProfile
               name={account.name}
@@ -119,15 +118,13 @@ function AkunTutor() {
                     <SummaryRow label="Hari" labelClassName="w-[104px]">
                       {account.teaching.availability}
                     </SummaryRow>
-                    <SummaryRow label="Tarif" labelClassName="w-[104px]">
-                      {formatRupiah(account.teaching.rate)} per sesi
-                    </SummaryRow>
                   </dl>
                 </CardContent>
               </Card>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Tarif per sesi dikelola Pengelola LBB. Perubahan ketersediaan
-                dikirim ke Pengelola sebagai pemberitahuan.
+                Honor per sesi mengikuti jenis sesi yang ditetapkan Pengelola
+                LBB. Perubahan ketersediaan dikirim ke Pengelola sebagai
+                pemberitahuan.
               </p>
             </DashboardSection>
 

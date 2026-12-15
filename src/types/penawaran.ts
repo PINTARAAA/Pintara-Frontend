@@ -1,3 +1,4 @@
+import type { SessionTypeSummary } from "@/types/master-data"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
 export type OfferStatus = "menunggu_konfirmasi" | "diterima" | "ditolak"
@@ -9,11 +10,12 @@ export type OfferSummary = {
   registrationId: string
   student: { name: string; grade: string; level: string }
   tutor: { id: string; name: string; shortName: string }
+  subjectIds: string[]
   subjects: string[]
+  sessionType: SessionTypeSummary
   schedule: string
   location: string
   distanceKm: number
-  rate: number
 }
 
 export type Offer = OfferSummary & {

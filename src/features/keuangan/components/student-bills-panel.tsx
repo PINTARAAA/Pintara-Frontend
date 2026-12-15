@@ -92,7 +92,7 @@ function StudentBillsPanel({
     <div
       aria-busy={query.isPlaceholderData}
       className={cn(
-        "gap-ns-2xl flex flex-col transition-opacity",
+        "flex flex-col gap-ns-2xl transition-opacity",
         query.isPlaceholderData && "opacity-60",
         className
       )}
@@ -200,13 +200,13 @@ function BillList({
   )
 
   return (
-    <div className="gap-ns-2xl flex flex-col">
+    <div className="flex flex-col gap-ns-2xl">
       <section
         aria-label="Ringkasan tagihan"
-        className="gap-ns-m border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col rounded-(--comp-radius-md) border leading-normal"
+        className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
       >
-        <div className="gap-ns-s flex flex-col">
-          <p className="text-body text-grayscale-text-title font-bold">
+        <div className="flex flex-col gap-ns-s">
+          <p className="text-body font-bold text-grayscale-text-title">
             {formatRupiahCompact(data.paid)} dari{" "}
             {formatRupiahCompact(data.total)} terbayar
           </p>
@@ -231,30 +231,30 @@ function BillList({
             },
           ]}
         />
-        <ul className="gap-x-ns-l gap-y-ns-s text-caption text-grayscale-text-body flex flex-wrap">
-          <li className="gap-ns-xs inline-flex items-center">
+        <ul className="flex flex-wrap gap-x-ns-l gap-y-ns-s text-caption text-grayscale-text-body">
+          <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
-              className="bg-success size-2 rounded-full"
+              className="size-2 rounded-full bg-success"
             />
             Lunas · {data.paidOff.length}
           </li>
-          <li className="gap-ns-xs inline-flex items-center">
+          <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
-              className="bg-warning size-2 rounded-full"
+              className="size-2 rounded-full bg-warning"
             />
             Sebagian · {data.partial.length}
           </li>
-          <li className="gap-ns-xs inline-flex items-center">
+          <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
-              className="bg-grayscale-surface-disabled ring-grayscale-border-default size-2 rounded-full ring-1 ring-inset"
+              className="size-2 rounded-full bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
             />
             Belum bayar · {data.unpaid.length}
           </li>
         </ul>
-        <div className="gap-ns-s border-grayscale-border-disabled pt-ns-m flex flex-wrap items-center justify-between border-t">
+        <div className="flex flex-wrap items-center justify-between gap-ns-s border-t border-grayscale-border-disabled pt-ns-m">
           <p className="text-caption text-grayscale-text-caption">
             {data.generatedAt
               ? `Diterbitkan ${formatDateTime(data.generatedAt)}`
@@ -305,14 +305,10 @@ function BillList({
             icon={<UserIcon />}
             title={r.studentName}
             description={`${r.sessions} sesi · jatuh tempo ${formatDayMonth(r.dueDate)}`}
-            badge={
-              <StatusBadge category="pembayaran" status={r.status} />
-            }
+            badge={<StatusBadge category="pembayaran" status={r.status} />}
             trailingText={formatRupiah(r.remaining)}
             chevron
-            render={
-              <Link to={`/pengelola/laporan-keuangan/tagihan/${r.id}`} />
-            }
+            render={<Link to={`/pengelola/laporan-keuangan/tagihan/${r.id}`} />}
           />
         )}
       />

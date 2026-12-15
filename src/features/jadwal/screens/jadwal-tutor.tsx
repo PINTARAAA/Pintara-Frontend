@@ -1,37 +1,37 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { isToday } from "date-fns";
-import { CalendarIcon } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { isToday } from "date-fns"
+import { CalendarIcon } from "lucide-react"
+import { Link, useSearchParams } from "react-router"
 
-import { TabScreen, DataState, FilterBar, ListItem } from "@/components";
+import { TabScreen, DataState, FilterBar, ListItem } from "@/components"
 import {
   DashboardList,
   DashboardSection,
   NotificationButton,
-} from "@/features/dashboard/components";
+} from "@/features/dashboard/components"
 
-import { useTutorUnreadNotifications } from "@/features/notifikasi/api";
-import { tutorScheduleQuery } from "@/features/jadwal/api";
-import { getErrorMessage } from "@/lib/api";
-import type { TutorScheduleDay } from "@/types/jadwal";
-import { formatWeekRange, joinDays } from "@/features/jadwal/lib";
-import { formatTimeRange, formatWeekdayDate } from "@/lib/format";
-import { cn } from "@/lib/styles";
+import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
+import { tutorScheduleQuery } from "@/features/jadwal/api"
+import { getErrorMessage } from "@/lib/api"
+import type { TutorScheduleDay } from "@/types/jadwal"
+import { formatWeekRange, joinDays } from "@/features/jadwal/lib"
+import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
+import { cn } from "@/lib/styles"
 
 const dayTitle = (date: Date) =>
   isToday(date)
     ? `Hari ini · ${formatWeekdayDate(date)}`
-    : formatWeekdayDate(date);
+    : formatWeekdayDate(date)
 
 function JadwalTutor() {
-  const [params, setParams] = useSearchParams();
-  const week = Number(params.get("minggu") ?? 0);
+  const [params, setParams] = useSearchParams()
+  const week = Number(params.get("minggu") ?? 0)
   const query = useQuery({
     ...tutorScheduleQuery(week),
     placeholderData: keepPreviousData,
-  });
-  const data = query.data;
-  const unread = useTutorUnreadNotifications();
+  })
+  const data = query.data
+  const unread = useTutorUnreadNotifications()
 
   const weekPill = () =>
     data && (
@@ -56,7 +56,7 @@ function JadwalTutor() {
           })
         }
       />
-    );
+    )
 
   return (
     <TabScreen
@@ -79,7 +79,7 @@ function JadwalTutor() {
           aria-busy={query.isPlaceholderData}
           className={cn(
             "flex flex-col gap-ns-2xl transition-opacity lg:max-w-190",
-            query.isPlaceholderData && "opacity-60",
+            query.isPlaceholderData && "opacity-60"
           )}
         >
           <div className="lg:hidden">{weekPill()}</div>
@@ -108,7 +108,7 @@ function JadwalTutor() {
         </div>
       ) : null}
     </TabScreen>
-  );
+  )
 }
 
 function DaySection({ day }: { day: TutorScheduleDay }) {
@@ -127,7 +127,7 @@ function DaySection({ day }: { day: TutorScheduleDay }) {
         ))}
       </DashboardList>
     </DashboardSection>
-  );
+  )
 }
 
-export { JadwalTutor };
+export { JadwalTutor }

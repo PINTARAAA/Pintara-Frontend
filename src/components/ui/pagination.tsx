@@ -1,19 +1,19 @@
-import * as React from "react";
+import * as React from "react"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   MoreHorizontalIcon,
-} from "lucide-react";
+} from "lucide-react"
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/styles";
+} from "@/components/ui/select"
+import { cn } from "@/lib/styles"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -24,7 +24,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
       className={cn("flex", className)}
       {...props}
     />
-  );
+  )
 }
 
 function PaginationContent({
@@ -37,16 +37,16 @@ function PaginationContent({
       className={cn("flex items-center gap-ns-2xs", className)}
       {...props}
     />
-  );
+  )
 }
 
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="pagination-item" {...props} />;
+  return <li data-slot="pagination-item" {...props} />
 }
 
 type PaginationLinkProps = {
-  isActive?: boolean;
-} & React.ComponentProps<"a">;
+  isActive?: boolean
+} & React.ComponentProps<"a">
 
 function PaginationLink({
   className,
@@ -68,7 +68,7 @@ function PaginationLink({
         />
       }
     />
-  );
+  )
 }
 
 function PaginationPrevious({
@@ -92,7 +92,7 @@ function PaginationPrevious({
     >
       {text}
     </Button>
-  );
+  )
 }
 
 function PaginationNext({
@@ -116,7 +116,7 @@ function PaginationNext({
     >
       {text}
     </Button>
-  );
+  )
 }
 
 function PaginationEllipsis({
@@ -129,28 +129,28 @@ function PaginationEllipsis({
       data-slot="pagination-ellipsis"
       className={cn(
         "flex size-9 items-center justify-center text-primary-text-link [&_svg:not([class*='size-'])]:size-5",
-        className,
+        className
       )}
       {...props}
     >
       <MoreHorizontalIcon />
       <span className="sr-only">Halaman lainnya</span>
     </span>
-  );
+  )
 }
 
 function getPageItems(page: number, pageCount: number, siblings = 1) {
-  const pages = new Set<number>([1, pageCount]);
+  const pages = new Set<number>([1, pageCount])
   for (let p = page - siblings; p <= page + siblings; p++) {
-    if (p >= 1 && p <= pageCount) pages.add(p);
+    if (p >= 1 && p <= pageCount) pages.add(p)
   }
-  const sorted = [...pages].sort((a, b) => a - b);
-  const items: (number | "ellipsis")[] = [];
+  const sorted = [...pages].sort((a, b) => a - b)
+  const items: (number | "ellipsis")[] = []
   sorted.forEach((p, i) => {
-    if (i > 0 && p - sorted[i - 1] > 1) items.push("ellipsis");
-    items.push(p);
-  });
-  return items;
+    if (i > 0 && p - sorted[i - 1] > 1) items.push("ellipsis")
+    items.push(p)
+  })
+  return items
 }
 
 function PaginationBar({
@@ -165,16 +165,16 @@ function PaginationBar({
   summary,
   className,
 }: {
-  page: number;
-  pageCount: number;
-  onPageChange: (page: number) => void;
-  pageSize?: number;
-  pageSizeOptions?: number[];
-  onPageSizeChange?: (size: number) => void;
-  totalItems?: number;
-  itemLabel?: string;
-  summary?: React.ReactNode;
-  className?: string;
+  page: number
+  pageCount: number
+  onPageChange: (page: number) => void
+  pageSize?: number
+  pageSizeOptions?: number[]
+  onPageSizeChange?: (size: number) => void
+  totalItems?: number
+  itemLabel?: string
+  summary?: React.ReactNode
+  className?: string
 }) {
   const defaultSummary =
     totalItems != null && pageSize != null
@@ -182,16 +182,16 @@ function PaginationBar({
         ? `Tidak ada ${itemLabel}`
         : `Menampilkan ${(page - 1) * pageSize + 1}–${Math.min(
             page * pageSize,
-            totalItems,
+            totalItems
           )} dari ${totalItems} ${itemLabel}`
-      : null;
+      : null
 
   return (
     <div
       data-slot="pagination-bar"
       className={cn(
-        "flex flex-col gap-ns-m  sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-ns-2xl",
-        className,
+        "flex flex-col gap-ns-m sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-ns-2xl",
+        className
       )}
     >
       <p className="order-1 w-full text-center text-subtitle text-grayscale-text-caption sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:text-left">
@@ -261,7 +261,7 @@ function PaginationBar({
                       {item}
                     </Button>
                   </PaginationItem>
-                ),
+                )
               )}
               {page < pageCount && (
                 <PaginationItem>
@@ -285,7 +285,7 @@ function PaginationBar({
         </div>
       )}
     </div>
-  );
+  )
 }
 
 export {
@@ -297,4 +297,4 @@ export {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-};
+}

@@ -33,11 +33,7 @@ function StudentSwitcher({
   const active = students.find((s) => s.id === value) ?? students[0]
   const content = (
     <>
-      <InitialsAvatar
-        initials={active.initials}
-        size="sm"
-        className="size-6"
-      />
+      <InitialsAvatar initials={active.initials} size="sm" className="size-6" />
       <span className="text-grayscale-text-subtitle">Anak</span>
       <span className="min-w-0 truncate font-bold text-grayscale-text-title">
         {active.name} · {active.grade}

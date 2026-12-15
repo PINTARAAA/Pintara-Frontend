@@ -143,7 +143,7 @@ function SessionRow({
           to={`/wali/riwayat/${session.id}`}
           className={cn(
             row,
-            "outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset"
+            "transition-colors outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset"
           )}
         >
           {content}

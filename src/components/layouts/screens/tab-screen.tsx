@@ -30,14 +30,14 @@ function TabScreen({
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col [--gutter:var(--spacing-ns-l)] [--gutter-end:var(--spacing-ns-l)] lg:[--gutter:var(--spacing-ns-4xl)] lg:[--gutter-end:var(--spacing-ns-4xl)]",
+        "flex flex-1 flex-col [--gutter-end:var(--spacing-ns-l)] [--gutter:var(--spacing-ns-l)] lg:[--gutter-end:var(--spacing-ns-4xl)] lg:[--gutter:var(--spacing-ns-4xl)]",
         page && "lg:bg-grayscale-surface-default"
       )}
     >
       <div className={cn("sticky top-0 z-10", page && "lg:static")}>
         {page && (
           <PageHeader
-            className="hidden pl-(--gutter) pr-(--gutter-end) pt-ns-3xl lg:flex"
+            className="hidden pt-ns-3xl pr-(--gutter-end) pl-(--gutter) lg:flex"
             title={desktopTitle ?? title}
             subtitle={subtitle}
             actions={desktopHeaderActions}
@@ -48,14 +48,14 @@ function TabScreen({
           subtitle={subtitle}
           action={action}
           className={cn(
-            "pl-(--gutter) pr-(--gutter-end) lg:py-ns-l",
+            "pr-(--gutter-end) pl-(--gutter) lg:py-ns-l",
             page && "lg:hidden"
           )}
         />
         {subheader != null && (
           <div
             className={cn(
-              "bg-grayscale-surface-default pl-(--gutter) pr-(--gutter-end) pt-ns-s",
+              "bg-grayscale-surface-default pt-ns-s pr-(--gutter-end) pl-(--gutter)",
               page && "lg:pt-ns-2xl"
             )}
           >
@@ -65,7 +65,7 @@ function TabScreen({
       </div>
       <main
         className={cn(
-          "flex flex-1 flex-col gap-ns-2xl pl-(--gutter) pr-(--gutter-end) pt-ns-l pb-ns-2xl lg:pt-ns-2xl lg:pb-ns-3xl",
+          "flex flex-1 flex-col gap-ns-2xl pt-ns-l pr-(--gutter-end) pb-ns-2xl pl-(--gutter) lg:pt-ns-2xl lg:pb-ns-3xl",
           page && "lg:pt-ns-3xl",
           className
         )}

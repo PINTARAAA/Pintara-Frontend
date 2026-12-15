@@ -36,7 +36,9 @@ function StackedProgressBar({
   const remainder = max - sum
   const summary = [
     ...segments.map((s) => `${s.label} ${s.value}`),
-    ...(remainderLabel && remainder > 0 ? [`${remainderLabel} ${remainder}`] : []),
+    ...(remainderLabel && remainder > 0
+      ? [`${remainderLabel} ${remainder}`]
+      : []),
   ].join(", ")
 
   return (
@@ -54,7 +56,10 @@ function StackedProgressBar({
           s.value > 0 ? (
             <span
               key={s.label}
-              className={cn("h-full min-w-1 shrink-0", segmentColor[s.tone ?? "primary"])}
+              className={cn(
+                "h-full min-w-1 shrink-0",
+                segmentColor[s.tone ?? "primary"]
+              )}
               style={{ width: `${(s.value / max) * 100}%` }}
             />
           ) : null
@@ -66,7 +71,10 @@ function StackedProgressBar({
             <li key={s.label} className="inline-flex items-center gap-ns-xs">
               <span
                 aria-hidden="true"
-                className={cn("size-2 rounded-full", segmentColor[s.tone ?? "primary"])}
+                className={cn(
+                  "size-2 rounded-full",
+                  segmentColor[s.tone ?? "primary"]
+                )}
               />
               {s.label} · {s.value}
             </li>

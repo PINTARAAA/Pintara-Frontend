@@ -52,7 +52,7 @@ function PenawaranTutor() {
           description="Penawaran mengajar dari pengelola akan muncul di sini. Anda akan diberi tahu saat ada penawaran baru."
         />
       ) : (
-        <div className="gap-ns-2xl lg:gap-ns-4xl grid lg:items-start wide:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="grid gap-ns-2xl lg:items-start lg:gap-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
           <DashboardSection title="Menunggu jawaban Anda">
             {query.data.waiting.length > 0 ? (
               <ExpandableList
@@ -69,7 +69,7 @@ function PenawaranTutor() {
                 )}
               />
             ) : (
-              <p className="text-caption text-grayscale-text-caption leading-normal">
+              <p className="text-caption leading-normal text-grayscale-text-caption">
                 Tidak ada penawaran yang menunggu jawaban Anda.
               </p>
             )}

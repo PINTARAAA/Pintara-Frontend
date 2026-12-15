@@ -1,14 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { ChevronRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
-import { DataState, Switch, toast } from "@/components"
+import { DataState, Switch } from "@/components"
 import {
   describeSetting,
   notificationSettingsQuery,
-  saveNotificationSetting,
 } from "@/features/pengaturan-notifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { useToggleNotificationSetting } from "@/features/pengaturan-notifikasi/hooks"
 import { cn } from "@/lib/styles"
 import type { NotificationSetting } from "@/types/pengaturan-notifikasi"
 
@@ -31,7 +30,7 @@ function NotificationSettingsPanel({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cn("gap-ns-2xl flex flex-col", className)}>
+    <div className={cn("flex flex-col gap-ns-2xl", className)}>
       <SettingGroup
         title="Notifikasi"
         description="Dikirim terjadwal oleh sistem. Ketuk untuk mengubah waktu dan template."
@@ -56,16 +55,16 @@ function SettingGroup({
   items: NotificationSetting[]
 }) {
   return (
-    <section className="gap-ns-m flex flex-col">
-      <div className="gap-ns-2xs flex flex-col">
-        <h3 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-m">
+      <div className="flex flex-col gap-ns-2xs">
+        <h3 className="text-body leading-normal font-bold text-grayscale-text-title">
           {title}
         </h3>
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           {description}
         </p>
       </div>
-      <ul className="border-grayscale-border-default bg-grayscale-surface-default flex flex-col overflow-hidden rounded-(--comp-radius-md) border">
+      <ul className="flex flex-col overflow-hidden rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default">
         {items.map((s) => (
           <SettingRow key={s.id} setting={s} />
         ))}
@@ -75,41 +74,17 @@ function SettingGroup({
 }
 
 function SettingRow({ setting: s }: { setting: NotificationSetting }) {
-  const queryClient = useQueryClient()
-  const key = notificationSettingsQuery().queryKey
   const to = `/pengelola/pengaturan-notifikasi/${s.id}`
 
-  const toggle = useMutation({
-    mutationFn: (enabled: boolean) => saveNotificationSetting(s.id, { enabled }),
-    networkMode: "always",
-    onMutate: async (enabled) => {
-      await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData(key)
-      queryClient.setQueryData(key, (list) =>
-        list?.map((item) => (item.id === s.id ? { ...item, enabled } : item))
-      )
-      return { previous }
-    },
-    onSuccess: (updated) =>
-      toast.success(
-        `${updated.title} ${updated.enabled ? "diaktifkan" : "dinonaktifkan"}`
-      ),
-    onError: (error, __, context) => {
-      queryClient.setQueryData(key, context?.previous)
-      toast.error("Pengaturan gagal disimpan", {
-        description: getErrorMessage(error),
-      })
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["pengaturan-notifikasi"] }),
-  })
+  const toggle = useToggleNotificationSetting(s.id)
 
   return (
-    <li className="border-grayscale-border-disabled hover:bg-grayscale-surface-subtitle relative flex items-center transition-colors not-last:border-b">
+    <li className="relative flex items-center border-grayscale-border-disabled transition-colors not-last:border-b hover:bg-grayscale-surface-subtitle">
       <Link
         to={to}
-        className="gap-ns-2xs py-ns-m pl-ns-l pr-ns-m focus-visible:ring-primary-border-lighter flex min-w-0 flex-1 flex-col leading-normal outline-none focus-visible:ring-2 focus-visible:ring-inset"
+        className="flex min-w-0 flex-1 flex-col gap-ns-2xs py-ns-m pr-ns-m pl-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset"
       >
-        <span className="text-subtitle leading-normal text-grayscale-text-title font-bold">
+        <span className="text-subtitle leading-normal font-bold text-grayscale-text-title">
           {s.title}
         </span>
         <span className="text-caption leading-normal text-grayscale-text-caption">
@@ -126,7 +101,7 @@ function SettingRow({ setting: s }: { setting: NotificationSetting }) {
         to={to}
         tabIndex={-1}
         aria-hidden="true"
-        className="py-ns-m pr-ns-l pl-ns-m text-grayscale-text-title self-stretch flex items-center"
+        className="flex items-center self-stretch py-ns-m pr-ns-l pl-ns-m text-grayscale-text-title"
       >
         <ChevronRightIcon className="size-5" />
       </Link>

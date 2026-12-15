@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
 export const fieldControlVariants = cva(
-  "w-full min-w-0 border border-grayscale-border-default bg-grayscale-surface-default font-normal text-grayscale-text-body transition-colors outline-none placeholder:text-grayscale-text-subtitle hover:border-grayscale-border-darker focus-visible:border-primary-border-default focus-visible:ring-1 focus-visible:ring-primary-border-default focus-visible:ring-inset aria-invalid:border-error aria-invalid:focus-visible:ring-error disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-grayscale-border-disabled disabled:bg-grayscale-surface-disabled",
+  "w-full min-w-0 border border-grayscale-border-default bg-grayscale-surface-default font-normal text-grayscale-text-body transition-colors outline-none placeholder:text-grayscale-text-subtitle hover:border-grayscale-border-darker focus-visible:border-primary-border-default focus-visible:ring-1 focus-visible:ring-primary-border-default focus-visible:ring-inset disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-grayscale-border-disabled disabled:bg-grayscale-surface-disabled aria-invalid:border-error aria-invalid:focus-visible:ring-error",
   {
     variants: {
       size: {

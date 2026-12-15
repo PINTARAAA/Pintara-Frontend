@@ -1,12 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import {
-  DAYS,
-  LEVEL_GRADES,
-  LEVELS,
-} from "@/lib/data/data-master"
 import { putAvatar, type AvatarUploadResult } from "@/features/akun/api/foto"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   AccountStatus,
   Level,
@@ -18,6 +13,7 @@ import type {
   TutorRow,
 } from "@/types/data-master"
 import type { CredentialDelivery } from "@/types/manajemen-akun"
+import { DAYS, LEVEL_GRADES, LEVELS } from "@/lib/constants"
 
 function joinOrdered(values: readonly string[], order: readonly string[]) {
   const sorted = [...values].sort((a, b) => order.indexOf(a) - order.indexOf(b))
@@ -58,7 +54,9 @@ const filterParams = (filter: MasterFilter) => {
   }
 }
 
-export async function getTutors(filter: MasterFilter = {}): Promise<TutorRow[]> {
+export async function getTutors(
+  filter: MasterFilter = {}
+): Promise<TutorRow[]> {
   const { data } = await httpClient.get<TutorRow[]>("/pengelola/tutor", {
     params: filterParams(filter),
   })
@@ -67,7 +65,7 @@ export async function getTutors(filter: MasterFilter = {}): Promise<TutorRow[]> 
 
 export const tutorsQuery = (filter: MasterFilter) =>
   queryOptions({
-    queryKey: ["data-master", "tutor", "daftar", filter],
+    queryKey: queryKeys.dataMaster.tutors(filter),
     queryFn: () => getTutors(filter),
   })
 
@@ -83,7 +81,7 @@ export async function getTutor(id: string): Promise<Tutor> {
 
 export const tutorQuery = (id: string) =>
   queryOptions({
-    queryKey: ["data-master", "tutor", "detail", id],
+    queryKey: queryKeys.dataMaster.tutor(id),
     queryFn: () => getTutor(id),
   })
 
@@ -118,11 +116,13 @@ export async function saveTutor(
 ): Promise<Tutor & { credentialDelivery?: CredentialDelivery }> {
   const body = tutorBody(input)
   const { data } = id
-    ? await httpClient.put<Tutor>(`/pengelola/tutor/${encodeURIComponent(id)}`, body)
-    : await httpClient.post<Tutor & { credentialDelivery?: CredentialDelivery }>(
-        "/pengelola/tutor",
+    ? await httpClient.put<Tutor>(
+        `/pengelola/tutor/${encodeURIComponent(id)}`,
         body
       )
+    : await httpClient.post<
+        Tutor & { credentialDelivery?: CredentialDelivery }
+      >("/pengelola/tutor", body)
   return data
 }
 
@@ -155,7 +155,7 @@ export async function getStudents(
 
 export const studentsQuery = (filter: MasterFilter) =>
   queryOptions({
-    queryKey: ["data-master", "siswa", "daftar", filter],
+    queryKey: queryKeys.dataMaster.students(filter),
     queryFn: () => getStudents(filter),
   })
 
@@ -168,9 +168,20 @@ export async function getStudent(id: string): Promise<Student> {
 
 export const studentQuery = (id: string) =>
   queryOptions({
-    queryKey: ["data-master", "siswa", "detail", id],
+    queryKey: queryKeys.dataMaster.student(id),
     queryFn: () => getStudent(id),
   })
+
+export async function updateStudentLocation(
+  id: string,
+  input: { address: string; lat?: number; lng?: number }
+): Promise<Student> {
+  const { data } = await httpClient.patch<Student>(
+    `/pengelola/siswa/${encodeURIComponent(id)}/lokasi`,
+    { address: input.address.trim(), lat: input.lat, lng: input.lng }
+  )
+  return data
+}
 
 export async function setStudentStatus(
   id: string,

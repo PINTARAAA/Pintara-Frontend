@@ -6,7 +6,12 @@ import { ClockIcon, InfoIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { FieldDescription, FieldError } from "@/components/ui/field"
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+} from "@/components/ui/sheet"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks"
 import { cn, fieldControlVariants, fieldHeight } from "@/lib/styles"
 
@@ -22,7 +27,9 @@ function parseTime(value: string | null | undefined) {
 
 function maskTime(raw: string) {
   const digits = raw.replace(/\D/g, "").slice(0, 4)
-  return digits.length <= 2 ? digits : `${digits.slice(0, 2)}.${digits.slice(2)}`
+  return digits.length <= 2
+    ? digits
+    : `${digits.slice(0, 2)}.${digits.slice(2)}`
 }
 
 const INVALID_MESSAGE = "Waktu tidak valid. Gunakan format 00.00–23.59."
@@ -128,7 +135,11 @@ function TimePicker({
   }
 
   const isInvalid = invalid || typedInvalid
-  const describedBy = typedInvalid ? `${helperId}-error` : helper != null && !invalid ? helperId : undefined
+  const describedBy = typedInvalid
+    ? `${helperId}-error`
+    : helper != null && !invalid
+      ? helperId
+      : undefined
 
   const field = (
     <div
@@ -139,7 +150,8 @@ function TimePicker({
         fieldControlVariants(),
         fieldHeight.default,
         "flex items-center gap-(--comp-gap-md) pr-ns-s focus-within:border-primary-border-default focus-within:ring-1 focus-within:ring-primary-border-default focus-within:ring-inset has-aria-invalid:border-error has-aria-invalid:focus-within:ring-error data-disabled:pointer-events-none data-disabled:border-grayscale-border-disabled data-disabled:bg-grayscale-surface-disabled",
-        open && "border-primary-border-default ring-1 ring-primary-border-default ring-inset",
+        open &&
+          "border-primary-border-default ring-1 ring-primary-border-default ring-inset",
         className
       )}
     >
@@ -189,7 +201,8 @@ function TimePicker({
       {typedInvalid ? (
         <FieldError id={`${helperId}-error`}>{INVALID_MESSAGE}</FieldError>
       ) : (
-        helper != null && !invalid && <FieldDescription id={helperId}>{helper}</FieldDescription>
+        helper != null &&
+        !invalid && <FieldDescription id={helperId}>{helper}</FieldDescription>
       )}
     </>
   )
@@ -200,7 +213,12 @@ function TimePicker({
         <PopoverPrimitive.Root open={open} onOpenChange={openPanel}>
           {field}
           <PopoverPrimitive.Portal>
-            <PopoverPrimitive.Positioner anchor={fieldRef} sideOffset={4} align="start" className="isolate z-50">
+            <PopoverPrimitive.Positioner
+              anchor={fieldRef}
+              sideOffset={4}
+              align="start"
+              className="isolate z-50"
+            >
               <PopoverPrimitive.Popup
                 data-slot="popover-content"
                 className="w-[clamp(280px,var(--anchor-width),400px)] origin-(--transform-origin) rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-m shadow-[0_8px_12px_rgba(13,38,102,0.12)] outline-hidden duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
@@ -274,11 +292,16 @@ function TimePanel({
   showHeader?: boolean
 }) {
   const current = parseTime(value)
-  const [localHour, setLocalHour] = React.useState<number | null>(current?.h ?? null)
+  const [localHour, setLocalHour] = React.useState<number | null>(
+    current?.h ?? null
+  )
   const hour = draft ? draft.h : localHour
   const minute = draft ? draft.m : (current?.m ?? null)
   const hours = hourRange(start, end)
-  const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step)
+  const minutes = Array.from(
+    { length: Math.ceil(60 / step) },
+    (_, i) => i * step
+  )
 
   const pickHour = (h: number) => {
     if (onDraftChange) onDraftChange({ h, m: draft?.m ?? null })
@@ -291,11 +314,18 @@ function TimePanel({
   }
 
   return (
-    <div data-slot="time-panel" className="flex flex-col gap-ns-m leading-normal">
+    <div
+      data-slot="time-panel"
+      className="flex flex-col gap-ns-m leading-normal"
+    >
       {showHeader && (
         <div className="flex items-center justify-between">
-          <p className="text-subtitle font-bold text-grayscale-text-title">Pilih waktu</p>
-          <p className="text-caption text-grayscale-text-subtitle">WIB · 24 jam</p>
+          <p className="text-subtitle font-bold text-grayscale-text-title">
+            Pilih waktu
+          </p>
+          <p className="text-caption text-grayscale-text-subtitle">
+            WIB · 24 jam
+          </p>
         </div>
       )}
       <ChipGroup label="Jam" columns={5}>
@@ -336,11 +366,23 @@ function ChipGroup({
 }) {
   const labelId = React.useId()
   return (
-    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-ns-s">
-      <p id={labelId} className="text-caption font-bold text-grayscale-text-subtitle">
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex flex-col gap-ns-s"
+    >
+      <p
+        id={labelId}
+        className="text-caption font-bold text-grayscale-text-subtitle"
+      >
         {label}
       </p>
-      <div className={cn("grid gap-ns-2xs", columns === 5 ? "grid-cols-5" : "grid-cols-6")}>
+      <div
+        className={cn(
+          "grid gap-ns-2xs",
+          columns === 5 ? "grid-cols-5" : "grid-cols-6"
+        )}
+      >
         {children}
       </div>
     </div>
@@ -355,7 +397,7 @@ function TimeChip({
     <button
       type="button"
       aria-pressed={selected}
-      className="flex h-10 min-w-0 items-center justify-center rounded-(--comp-radius-sm) bg-grayscale-surface-subtitle text-body text-grayscale-text-body outline-none hover:bg-grayscale-surface-disabled hover:text-grayscale-text-title focus-visible:ring-2 focus-visible:ring-primary-border-lighter aria-pressed:bg-primary-surface-default aria-pressed:font-bold aria-pressed:text-primary-text-label disabled:pointer-events-none disabled:bg-grayscale-surface-disabled disabled:text-grayscale-text-disabled"
+      className="flex h-10 min-w-0 items-center justify-center rounded-(--comp-radius-sm) bg-grayscale-surface-subtitle text-body text-grayscale-text-body outline-none hover:bg-grayscale-surface-disabled hover:text-grayscale-text-title focus-visible:ring-2 focus-visible:ring-primary-border-lighter disabled:pointer-events-none disabled:bg-grayscale-surface-disabled disabled:text-grayscale-text-disabled aria-pressed:bg-primary-surface-default aria-pressed:font-bold aria-pressed:text-primary-text-label"
       {...props}
     />
   )
@@ -381,7 +423,10 @@ function TimeSheet({
   onSave: (value: string) => void
 }) {
   const current = parseTime(value)
-  const [draft, setDraft] = React.useState<{ h: number | null; m: number | null }>({
+  const [draft, setDraft] = React.useState<{
+    h: number | null
+    m: number | null
+  }>({
     h: current?.h ?? null,
     m: current?.m ?? null,
   })
@@ -403,7 +448,10 @@ function TimeSheet({
         initialFocus={closeRef}
         className="max-h-[85dvh] gap-0 rounded-t-[20px] border-t-0 shadow-[0_-8px_32px_0_rgba(5,20,64,0.16)]"
       >
-        <div aria-hidden="true" className="flex shrink-0 justify-center pt-ns-s pb-ns-2xs">
+        <div
+          aria-hidden="true"
+          className="flex shrink-0 justify-center pt-ns-s pb-ns-2xs"
+        >
           <span className="h-1 w-9 rounded-[2px] bg-neutral-600" />
         </div>
         <div className="flex shrink-0 items-center pr-ns-s pl-ns-l">

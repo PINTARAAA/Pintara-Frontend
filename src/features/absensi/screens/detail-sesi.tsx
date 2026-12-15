@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { Link, useNavigate, useParams } from "react-router"
 
 import {
@@ -7,50 +7,21 @@ import {
   StatusBadge,
   Button,
   DataState,
-  toast,
 } from "@/components"
-import {
-  approveSession,
-  isAlreadyProcessedError,
-  isNotFoundError,
-  sessionQuery,
-} from "@/features/absensi/api"
+import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
 import type { AttendanceSession } from "@/types/absensi"
 import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
+import { useApproveSession } from "@/features/absensi/hooks"
 import { formatSessionTitle } from "@/features/absensi/lib"
-import { getErrorMessage } from "@/lib/api"
 import { formatTimeRange } from "@/lib/format"
 
 function DetailSesi() {
   const { sessionId = "" } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const query = useQuery(sessionQuery(sessionId))
   const session = query.data
 
-  const approve = useMutation({
-    mutationFn: () => approveSession(sessionId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(sessionQuery(sessionId).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["absensi", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      navigate(`/wali/absensi/${sessionId}/ulasan`, { replace: true })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Presensi sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["absensi"] })
-        void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-        return
-      }
-      toast.error("Kehadiran gagal disetujui", {
-        description: getErrorMessage(error),
-      })
-    },
-  })
+  const approve = useApproveSession(sessionId)
 
   const footer =
     session?.status === "belum_divalidasi" ? (
@@ -120,7 +91,7 @@ function DetailSesi() {
           <div
             className={
               session.review
-                ? "contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl"
+                ? "contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem]"
                 : "contents"
             }
           >

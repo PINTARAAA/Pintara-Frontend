@@ -1,5 +1,4 @@
 import * as React from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { EllipsisIcon } from "lucide-react"
 import { useNavigate } from "react-router"
 
@@ -16,14 +15,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  toast,
   TopAppBarButton,
 } from "@/components"
-import { activeSchedulesOf } from "@/features/data-master/api"
+import { useChangeAccountStatus } from "@/features/data-master/hooks"
 import type { AccountStatus } from "@/types/data-master"
 import { InitialsAvatar } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { getErrorMessage } from "@/lib/api"
 
 function ProfileHeader({
   name,
@@ -43,17 +40,19 @@ function ProfileHeader({
   return (
     <section
       aria-label="Identitas"
-      className="gap-ns-l border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex items-center rounded-(--comp-radius-md) border leading-normal"
+      className="flex items-center gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
     >
       {avatarSlot ?? (
         <InitialsAvatar
           initials={initials}
           src={avatarUrl}
-          className="text-subtitle size-14"
+          className="size-14 text-subtitle"
         />
       )}
-      <div className="gap-ns-2xs flex min-w-0 flex-col items-start">
-        <h2 className="text-body text-grayscale-text-title font-bold">{name}</h2>
+      <div className="flex min-w-0 flex-col items-start gap-ns-2xs">
+        <h2 className="text-body font-bold text-grayscale-text-title">
+          {name}
+        </h2>
         <p className="text-caption text-grayscale-text-caption">{caption}</p>
         <StatusBadge category="akun" status={status} className="mt-ns-2xs" />
       </div>
@@ -77,7 +76,7 @@ function InfoCard({
       </CardHeader>
       <CardContent>
         {rows && (
-          <dl className="gap-ns-m flex flex-col">
+          <dl className="flex flex-col gap-ns-m">
             {rows.map(([label, value]) => (
               <SummaryRow key={label} label={label}>
                 {value}
@@ -138,29 +137,14 @@ function StatusToggle({
   onChange: (status: AccountStatus) => Promise<unknown>
 }) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [confirmOpen, setConfirmOpen] = React.useState(false)
   const [blocked, setBlocked] = React.useState<number | null>(null)
 
-  const mutation = useMutation({
-    mutationFn: onChange,
-    networkMode: "always",
-    onSuccess: (_, next) => {
-      void queryClient.invalidateQueries({ queryKey })
-      toast.success(
-        next === "nonaktif"
-          ? `${shortName} dinonaktifkan`
-          : `${shortName} aktif kembali`
-      )
-    },
-    onError: (error) => {
-      const schedules = activeSchedulesOf(error)
-      if (schedules !== null) setBlocked(schedules)
-      else
-        toast.error("Status gagal diubah", {
-          description: getErrorMessage(error),
-        })
-    },
+  const mutation = useChangeAccountStatus({
+    queryKey,
+    shortName,
+    change: onChange,
+    onBlocked: setBlocked,
   })
 
   if (status === "nonaktif") {

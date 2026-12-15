@@ -38,7 +38,7 @@ import {
 } from "@/features/pendaftaran/api"
 import type { Registration } from "@/types/pendaftaran"
 
-import { useUnreadNotifications } from "@/features/notifikasi/api"
+import { useUnreadNotifications } from "@/features/notifikasi/hooks"
 import { useExpandable } from "@/hooks"
 
 import {
@@ -68,7 +68,9 @@ function WaliDashboard() {
       subtitle={formatGreeting()}
       title={
         data?.parent.name ??
-        (query.isError ? (session?.name ?? "Beranda") : (
+        (query.isError ? (
+          (session?.name ?? "Beranda")
+        ) : (
           <Skeleton className="h-6 w-48" />
         ))
       }
@@ -241,7 +243,7 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
   const taskCount = data.tasks.length
 
   return (
-    <div className="hidden flex-1 content-start gap-12 lg:grid wide:content-normal wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:gap-ns-4xl">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:content-normal wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
         <DashboardSection
           title={
@@ -499,7 +501,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
         <li key={item.id}>
           <Link
             to={routineLink(item.routineId)}
-            className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) px-ns-xl py-ns-m outline-none transition-colors hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+            className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) px-ns-xl py-ns-m transition-colors outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
           >
             <AgendaDate
               date={item.start}

@@ -19,8 +19,7 @@ const FINAL = new Set([
   "failure",
 ])
 
-const time = () =>
-  new Date().toLocaleTimeString("id-ID", { hour12: false })
+const time = () => new Date().toLocaleTimeString("id-ID", { hour12: false })
 const log = (message: string) => console.log(`[${time()}] ${message}`)
 
 function fail(message: string): never {
@@ -44,7 +43,7 @@ const serverKey = env.MIDTRANS_SERVER_KEY
 const isProduction = env.MIDTRANS_IS_PRODUCTION === "true"
 
 if (env.PAYMENT_PROVIDER !== "midtrans")
-  fail("PAYMENT_PROVIDER di .env BE bukan \"midtrans\"")
+  fail('PAYMENT_PROVIDER di .env BE bukan "midtrans"')
 if (!serverKey) fail("MIDTRANS_SERVER_KEY di .env BE kosong")
 if (isProduction || env.NODE_ENV === "production")
   fail("relay hanya untuk sandbox/pengembangan, bukan produksi")
@@ -98,7 +97,9 @@ async function forward(orderId: string, status: Record<string, unknown>) {
     gross_amount: String(status.gross_amount ?? ""),
   }
   const signature = createHash("sha512")
-    .update(`${body.order_id}${body.status_code}${body.gross_amount}${serverKey}`)
+    .update(
+      `${body.order_id}${body.status_code}${body.gross_amount}${serverKey}`
+    )
     .digest("hex")
   const response = await fetch(`${backendUrl}/publik/pembayaran/midtrans`, {
     method: "POST",

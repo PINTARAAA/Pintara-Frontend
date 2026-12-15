@@ -1,9 +1,8 @@
 import type * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import {
   Controller,
-  useForm,
+  useWatch,
   type Control,
   type FieldPath,
 } from "react-hook-form"
@@ -20,43 +19,21 @@ import {
   FieldLabel,
   Input,
   TimePicker,
-  toast,
   PhoneInput,
 } from "@/components"
-import {
-  isDuplicateEmailError,
-  isNotFoundError,
-  saveTutor,
-  tutorQuery,
-} from "@/features/data-master/api"
-import { useGoBack } from "@/hooks"
-import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
-import type { Level, Tutor } from "@/types/data-master"
-import {
-  EMPTY_TUTOR,
-  tutorSchema,
-  type TutorFormInput,
-} from "@/features/data-master/schemas"
-import { showCredentialToast } from "@/features/manajemen-akun/lib"
+import { isNotFoundError, tutorQuery } from "@/features/data-master/api"
+import { useTutorForm } from "@/features/data-master/hooks"
+import type { Tutor } from "@/types/data-master"
+import type { TutorFormInput } from "@/features/data-master/schemas"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { getErrorMessage } from "@/lib/api"
-import { formatPhone, formatRupiah } from "@/lib/format"
+import { AddressLocationField } from "@/features/lokasi"
+import { useSubjectOptions } from "@/features/master-data"
+import { DAYS, LEVELS } from "@/lib/constants"
 
-const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
-
-const toForm = (t: Tutor): TutorFormInput => ({
-  name: t.name.replace(/^Kak\s+/, ""),
-  phone: formatPhone(t.phone),
-  email: t.email,
-  education: t.education,
-  subjects: t.subjects,
-  levels: t.levels,
-  days: t.days,
-  from: t.from,
-  until: t.until,
-  address: t.address,
-  rate: t.rate ?? 0,
-})
+const toOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: value }))
+const LEVEL_OPTIONS = toOptions(LEVELS)
+const DAY_OPTIONS = toOptions(DAYS)
 
 function FormTutor() {
   const { tutorId } = useParams()
@@ -97,44 +74,12 @@ function FormTutor() {
 }
 
 function TutorForm({ tutor }: { tutor?: Tutor }) {
-  const navigate = useNavigate()
-  const goBack = useGoBack()
-  const queryClient = useQueryClient()
-  const form = useForm<TutorFormInput>({
-    resolver: zodResolver(tutorSchema),
-    mode: "onTouched",
-    defaultValues: tutor ? toForm(tutor) : EMPTY_TUTOR,
-  })
-  const { register, control, formState, setError } = form
+  const { form, save, submit, goBack } = useTutorForm(tutor)
+  const { register, control, formState, setValue } = form
   const { errors } = formState
-
-  const save = useMutation({
-    mutationFn: (values: TutorFormInput) =>
-      saveTutor({ ...values, levels: values.levels as Level[] }, tutor?.id),
-    networkMode: "always",
-    onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ["data-master", "tutor"] })
-      if (tutor) toast.success("Profil tutor diperbarui")
-      else showCredentialToast("Tutor ditambahkan", saved.credentialDelivery, navigate)
-      if (tutor) goBack()
-      else navigate(`/pengelola/tutor/${saved.id}`, { replace: true })
-    },
-    onError: (error) => {
-      if (isDuplicateEmailError(error)) {
-        setError(
-          "email",
-          { message: "Email sudah dipakai akun lain. Gunakan email berbeda." },
-          { shouldFocus: true }
-        )
-      } else {
-        toast.error("Tutor gagal disimpan", {
-          description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-        })
-      }
-    },
-  })
-
-  const submit = form.handleSubmit((values) => save.mutate(values))
+  const lat = useWatch({ control, name: "lat" })
+  const lng = useWatch({ control, name: "lng" })
+  const { options: subjectOptions } = useSubjectOptions()
 
   return (
     <DetailScreen
@@ -170,9 +115,9 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-2xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12"
       >
-        <div className="lg:gap-ns-2xl contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col">
+        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
           <Section title="Identitas">
             <Field>
               <FieldLabel htmlFor="name" required>
@@ -250,31 +195,31 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
             </Field>
             <CheckboxGroup
               control={control}
-              name="subjects"
+              name="subjectIds"
               title="Mata pelajaran *"
-              options={TUTOR_SUBJECTS}
-              error={errors.subjects?.message}
+              options={subjectOptions}
+              error={errors.subjectIds?.message}
             />
             <CheckboxGroup
               control={control}
               name="levels"
               title="Jenjang *"
-              options={LEVELS}
+              options={LEVEL_OPTIONS}
               error={errors.levels?.message}
             />
           </Section>
         </div>
 
-        <div className="lg:gap-ns-2xl contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col">
+        <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
           <Section title="Ketersediaan & lokasi">
             <CheckboxGroup
               control={control}
               name="days"
               title="Hari tersedia *"
-              options={DAYS}
+              options={DAY_OPTIONS}
               error={errors.days?.message}
             />
-            <div className="gap-ns-m grid grid-cols-2">
+            <div className="grid grid-cols-2 gap-ns-m">
               <Controller
                 control={control}
                 name="from"
@@ -330,15 +275,37 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
               <FieldLabel htmlFor="address" required>
                 Alamat domisili
               </FieldLabel>
-              <Input
-                id="address"
-                placeholder="Masukkan alamat"
-                autoComplete="street-address"
-                aria-invalid={errors.address ? true : undefined}
-                aria-describedby={
-                  errors.address ? "address-error" : "address-help"
-                }
-                {...register("address")}
+              <Controller
+                control={control}
+                name="address"
+                render={({ field }) => (
+                  <AddressLocationField
+                    id="address"
+                    address={field.value}
+                    onAddressChange={field.onChange}
+                    onBlur={field.onBlur}
+                    coordinates={
+                      lat != null && lng != null ? { lat, lng } : null
+                    }
+                    onLocationPick={(location) => {
+                      setValue("lat", location.lat, { shouldDirty: true })
+                      setValue("lng", location.lng, { shouldDirty: true })
+                      if (location.address) field.onChange(location.address)
+                    }}
+                    onLocationClear={() => {
+                      setValue("lat", undefined, { shouldDirty: true })
+                      setValue("lng", undefined, { shouldDirty: true })
+                    }}
+                    inputProps={{
+                      ref: field.ref,
+                      placeholder: "Ketik alamat atau pilih di peta",
+                      "aria-invalid": errors.address ? true : undefined,
+                      "aria-describedby": errors.address
+                        ? "address-error"
+                        : "address-help",
+                    }}
+                  />
+                )}
               />
               {errors.address ? (
                 <FieldError id="address-error">
@@ -350,41 +317,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
                 </FieldDescription>
               )}
             </Field>
-          </Section>
-
-          <Section title="Honor">
-            <Controller
-              control={control}
-              name="rate"
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel htmlFor="rate" required>
-                    Tarif per sesi
-                  </FieldLabel>
-                  <Input
-                    id="rate"
-                    ref={field.ref}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="Contoh: Rp60.000"
-                    value={field.value > 0 ? formatRupiah(field.value) : ""}
-                    onChange={(e) => field.onChange(digitsOnly(e.target.value))}
-                    onBlur={field.onBlur}
-                    aria-invalid={errors.rate ? true : undefined}
-                    aria-describedby={errors.rate ? "rate-error" : "rate-help"}
-                  />
-                  {errors.rate ? (
-                    <FieldError id="rate-error">
-                      {errors.rate.message}
-                    </FieldError>
-                  ) : (
-                    <FieldDescription id="rate-help">
-                      Wajib diisi agar tutor ikut dalam rekap honor.
-                    </FieldDescription>
-                  )}
-                </Field>
-              )}
-            />
           </Section>
         </div>
       </form>
@@ -400,8 +332,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="gap-ns-l flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-l">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}
@@ -417,9 +349,9 @@ function CheckboxGroup({
   error,
 }: {
   control: Control<TutorFormInput>
-  name: Extract<FieldPath<TutorFormInput>, "subjects" | "levels" | "days">
+  name: Extract<FieldPath<TutorFormInput>, "subjectIds" | "levels" | "days">
   title: string
-  options: readonly string[]
+  options: readonly { value: string; label: string }[]
   error?: string
 }) {
   const errorId = `${name}-error`
@@ -432,21 +364,23 @@ function CheckboxGroup({
         control={control}
         name={name}
         render={({ field }) => (
-          <div className="gap-x-ns-l lg:gap-x-ns-2xl grid grid-cols-2 *:min-h-12 lg:flex lg:flex-wrap lg:*:min-h-10">
+          <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
-                key={option}
-                label={option}
+                key={option.value}
+                label={option.label}
                 ref={i === 0 ? field.ref : undefined}
-                checked={field.value.includes(option)}
+                checked={field.value.includes(option.value)}
                 aria-invalid={error ? true : undefined}
                 onCheckedChange={(checked) => {
                   field.onChange(
                     checked
-                      ? options.filter(
-                          (o) => o === option || field.value.includes(o)
-                        )
-                      : field.value.filter((o) => o !== option)
+                      ? options
+                          .map((o) => o.value)
+                          .filter(
+                            (v) => v === option.value || field.value.includes(v)
+                          )
+                      : field.value.filter((v) => v !== option.value)
                   )
                   field.onBlur()
                 }}

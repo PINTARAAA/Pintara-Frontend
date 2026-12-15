@@ -21,7 +21,7 @@ function LesSubnav() {
       onValueChange={(value) => navigate(value as string)}
       className="contents lg:hidden"
     >
-      <TabsList className="border-grayscale-border-default -mb-ns-m w-full border-b *:-mb-px">
+      <TabsList className="-mb-ns-m w-full border-b border-grayscale-border-default *:-mb-px">
         {ITEMS.map((item) => (
           <TabsTrigger key={item.value} value={item.value}>
             {item.label}

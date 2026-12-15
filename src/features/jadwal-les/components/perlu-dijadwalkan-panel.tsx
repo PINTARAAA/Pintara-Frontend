@@ -84,9 +84,7 @@ function PerluDijadwalkanPanel({
           state="empty"
           icon={needle ? <SearchIcon /> : <UsersIcon />}
           title={
-            needle
-              ? "Penawaran tidak ditemukan"
-              : "Semua sudah dijadwalkan"
+            needle ? "Penawaran tidak ditemukan" : "Semua sudah dijadwalkan"
           }
           description={
             needle

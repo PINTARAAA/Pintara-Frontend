@@ -1,8 +1,6 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Controller, useForm, useWatch } from "react-hook-form"
-import { useNavigate, useParams, useSearchParams } from "react-router"
-import { z } from "zod"
+import { useQuery } from "@tanstack/react-query"
+import { Controller } from "react-hook-form"
+import { useNavigate, useParams } from "react-router"
 
 import {
   DetailScreen,
@@ -15,37 +13,18 @@ import {
   RadioGroup,
   RadioGroupItem,
   Textarea,
-  toast,
 } from "@/components"
 import {
   canReject,
   gradeLabel,
-  isAlreadyProcessedError,
   isNotFoundError,
   registrationQuery,
-  rejectRegistration,
 } from "@/features/verifikasi/api"
-import { useGoBack } from "@/hooks"
+import { useRejectForm } from "@/features/verifikasi/hooks"
 import { getErrorMessage } from "@/lib/api"
-import { REJECT_REASONS } from "@/lib/data/verifikasi"
+import { REJECT_REASONS } from "@/features/verifikasi/lib"
+import { MESSAGE_MAX } from "@/features/verifikasi/schemas"
 import type { PengelolaRegistration, RejectReason } from "@/types/verifikasi"
-import { rejectionTemplate } from "@/features/verifikasi/lib"
-
-const MESSAGE_MAX = 500
-const REASON_VALUES = REJECT_REASONS.map((r) => r.value) as [
-  RejectReason,
-  ...RejectReason[],
-]
-
-const schema = z.object({
-  reason: z.enum(REASON_VALUES, { error: "Pilih alasan penolakan." }),
-  message: z
-    .string()
-    .trim()
-    .min(1, "Pesan untuk wali wajib diisi.")
-    .max(MESSAGE_MAX, `Pesan maksimal ${MESSAGE_MAX} karakter.`),
-})
-type RejectForm = z.infer<typeof schema>
 
 function TolakPendaftaran() {
   const { registrationId = "" } = useParams()
@@ -98,72 +77,9 @@ function RejectFormScreen({
 }: {
   registration: PengelolaRegistration
 }) {
-  const navigate = useNavigate()
-  const goBack = useGoBack()
-  const queryClient = useQueryClient()
-  const [params] = useSearchParams()
-  const initialReason = REASON_VALUES.find((r) => r === params.get("alasan"))
-  const form = useForm<RejectForm>({
-    resolver: zodResolver(schema),
-    mode: "onTouched",
-    defaultValues: {
-      reason: initialReason,
-      message: initialReason
-        ? rejectionTemplate(initialReason, registration)
-        : "",
-    },
-  })
+  const { form, message, changeReason, submit, goBack } =
+    useRejectForm(registration)
   const { errors } = form.formState
-  const message = useWatch({ control: form.control, name: "message" }) ?? ""
-  const detailPath = `/pengelola/pendaftaran/${registration.id}`
-
-  const changeReason = (
-    next: RejectReason,
-    previous: RejectReason | undefined
-  ) => {
-    const current = form.getValues("message").trim()
-    const untouched =
-      !current ||
-      (previous && current === rejectionTemplate(previous, registration))
-    if (untouched) {
-      form.setValue("message", rejectionTemplate(next, registration), {
-        shouldValidate: form.formState.isSubmitted,
-      })
-    }
-  }
-
-  const submit = useMutation({
-    mutationFn: (values: RejectForm) =>
-      rejectRegistration(registration.id, values),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(
-        registrationQuery(registration.id).queryKey,
-        updated
-      )
-      void queryClient.invalidateQueries({
-        queryKey: ["verifikasi", "daftar"],
-      })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      toast.success("Pendaftaran ditolak", {
-        description: `Pesan penolakan terkirim ke ${updated.parent.name}.`,
-      })
-      navigate(detailPath, { replace: true })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pendaftaran sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
-        navigate(detailPath, { replace: true })
-        return
-      }
-      toast.error("Penolakan gagal dikirim", {
-        description: `${getErrorMessage(error)} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
 
   const counter = `${message.length}/${MESSAGE_MAX}`
 
@@ -190,8 +106,8 @@ function RejectFormScreen({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {registration.student.name} · {gradeLabel(registration.student)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -204,15 +120,16 @@ function RejectFormScreen({
         noValidate
         aria-label="Formulir penolakan pendaftaran"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <fieldset
-          className="gap-ns-m flex flex-col"
+          className="flex flex-col gap-ns-m"
           aria-invalid={errors.reason ? true : undefined}
           aria-describedby={errors.reason ? "reason-error" : undefined}
         >
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
-            Alasan penolakan <span className="text-grayscale-text-negative">*</span>
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
+            Alasan penolakan{" "}
+            <span className="text-grayscale-text-negative">*</span>
           </legend>
           <Controller
             control={form.control}

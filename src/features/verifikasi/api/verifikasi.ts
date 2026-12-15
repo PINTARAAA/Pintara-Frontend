@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import type { RegistrationEditInput } from "@/features/verifikasi/schemas"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   Level,
   PengelolaRegistration,
@@ -53,13 +53,7 @@ export const registrationsQuery = (filter: {
   level?: Level
 }) =>
   queryOptions({
-    queryKey: [
-      "verifikasi",
-      "daftar",
-      filter.status ?? "semua",
-      filter.query ?? "",
-      filter.level ?? "semua",
-    ],
+    queryKey: queryKeys.verifikasi.list(filter),
     queryFn: () => getRegistrations(filter),
   })
 
@@ -74,7 +68,7 @@ export async function getRegistration(
 
 export const registrationQuery = (id: string) =>
   queryOptions({
-    queryKey: ["verifikasi", "detail", id],
+    queryKey: queryKeys.verifikasi.detail(id),
     queryFn: () => getRegistration(id),
   })
 
@@ -98,10 +92,13 @@ export async function updateRegistration(
       grade: input.grade,
       school: input.school.trim(),
       address: input.address.trim(),
+      lat: input.lat,
+      lng: input.lng,
       parentName: input.parentName.trim(),
       parentSalutation: input.parentSalutation,
       parentPhone: input.parentPhone.trim(),
-      subjects: input.subjects,
+      subjectIds: input.subjectIds,
+      sessionTypeId: input.sessionTypeId,
       days: input.days,
       startTime: input.startTime,
       frequency: input.frequency,

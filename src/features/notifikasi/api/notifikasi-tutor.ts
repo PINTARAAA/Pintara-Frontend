@@ -1,6 +1,6 @@
-import { queryOptions, useQuery } from "@tanstack/react-query"
+import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type {
   NotificationList,
   TutorNotificationKind,
@@ -9,25 +9,19 @@ import type {
 export async function getTutorNotifications(): Promise<
   NotificationList<TutorNotificationKind>
 > {
-  const { data } = await httpClient.get<NotificationList<TutorNotificationKind>>(
-    "/tutor/notifikasi"
-  )
+  const { data } =
+    await httpClient.get<NotificationList<TutorNotificationKind>>(
+      "/tutor/notifikasi"
+    )
   return data
 }
 
 export const tutorNotificationsQuery = () =>
   queryOptions({
-    queryKey: ["notifikasi", "tutor"],
+    queryKey: queryKeys.notifikasi.tutor,
     queryFn: getTutorNotifications,
     staleTime: 0,
   })
-
-export function useTutorUnreadNotifications() {
-  return useQuery({
-    ...tutorNotificationsQuery(),
-    select: (d) => d.unread.length,
-  }).data
-}
 
 export async function markTutorRead(id: string) {
   await httpClient.post(`/tutor/notifikasi/${id}/dibaca`)

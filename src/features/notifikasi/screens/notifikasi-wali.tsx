@@ -13,10 +13,8 @@ import {
   markRead,
   notificationsQuery,
 } from "@/features/notifikasi/api"
-import {
-  NotificationScreen,
-  useNotificationTarget,
-} from "@/features/notifikasi/components"
+import { NotificationScreen } from "@/features/notifikasi/components"
+import { useNotificationTarget } from "@/features/notifikasi/hooks"
 import type { NotificationKind } from "@/types/notifikasi"
 
 const ICONS: Record<NotificationKind, React.ReactNode> = {

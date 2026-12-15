@@ -1,14 +1,6 @@
 import type * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
-import {
-  Controller,
-  useForm,
-  type Control,
-  type FieldPath,
-} from "react-hook-form"
-import { z } from "zod"
+import { useQuery } from "@tanstack/react-query"
+import { Controller, type Control, type FieldPath } from "react-hook-form"
 
 import {
   AlertBanner,
@@ -20,39 +12,18 @@ import {
   FieldError,
   FieldLabel,
   TimePicker,
-  toast,
 } from "@/components"
-import {
-  scheduleConflictsOf,
-  tutorAccountQuery,
-  updateAvailability,
-} from "@/features/akun/api"
+import { tutorAccountQuery } from "@/features/akun/api"
+import { useAvailabilityForm } from "@/features/akun/hooks"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
-import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
-import type { ScheduleConflict, TutorAvailability } from "@/types/akun"
+import { useSubjectOptions } from "@/features/master-data"
+import type { TutorAvailability, TutorAvailabilityInput } from "@/types/akun"
+import { DAYS, LEVELS } from "@/lib/constants"
 
-const minutes = (t: string) => {
-  const [h, m] = t.split(".").map(Number)
-  return h * 60 + m
-}
-
-const availabilitySchema = z
-  .object({
-    days: z.array(z.string()).min(1, "Pilih minimal satu hari."),
-    availableFrom: z.string().min(1, "Pilih jam mulai."),
-    availableUntil: z.string().min(1, "Pilih jam selesai."),
-    subjects: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
-    levels: z.array(z.string()).min(1, "Pilih minimal satu jenjang."),
-  })
-  .refine(
-    (v) =>
-      !v.availableFrom ||
-      !v.availableUntil ||
-      minutes(v.availableUntil) > minutes(v.availableFrom),
-    { path: ["availableUntil"], message: "Jam selesai harus setelah jam mulai." }
-  )
+const toOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: value }))
+const LEVEL_OPTIONS = toOptions(LEVELS)
+const DAY_OPTIONS = toOptions(DAYS)
 
 function UbahKetersediaan() {
   const query = useQuery(tutorAccountQuery())
@@ -82,56 +53,10 @@ function UbahKetersediaan() {
 }
 
 function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
-  const goBack = useGoBack("/tutor/akun")
-  const queryClient = useQueryClient()
-  const [conflicts, setConflicts] = useState<ScheduleConflict[] | null>(null)
-  const form = useForm<TutorAvailability>({
-    resolver: zodResolver(availabilitySchema),
-    mode: "onTouched",
-    defaultValues: initial,
-  })
-  const { control, formState, setError } = form
-  const { errors, isDirty } = formState
-
-  const save = useMutation({
-    mutationFn: updateAvailability,
-    networkMode: "always",
-    onSuccess: (account) => {
-      queryClient.setQueryData(["akun", "tutor"], account)
-      toast.success("Ketersediaan diperbarui", {
-        description: "Pengelola LBB mendapat pemberitahuan perubahan ini.",
-      })
-      goBack()
-    },
-    onError: (error) => {
-      const schedules = scheduleConflictsOf(error)
-      if (schedules) {
-        setConflicts(schedules)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      if (isApiError(error) && error.hasFieldErrors) {
-        for (const [field, message] of Object.entries(error.fieldErrors)) {
-          if (field in initial) {
-            setError(field as keyof TutorAvailability, { message })
-          }
-        }
-        return
-      }
-      toast.error("Ketersediaan gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = form.handleSubmit((values) => {
-    if (!isDirty) {
-      goBack()
-      return
-    }
-    setConflicts(null)
-    save.mutate(values)
-  })
+  const { form, save, submit, conflicts, goBack } = useAvailabilityForm(initial)
+  const { options: subjectOptions } = useSubjectOptions()
+  const { control, formState } = form
+  const { errors } = formState
 
   return (
     <DetailScreen
@@ -156,19 +81,19 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
       }
     >
       {conflicts && (
-        <div className="gap-ns-m flex flex-col">
+        <div className="flex flex-col gap-ns-m">
           <AlertBanner
             status="error"
             title={`Bentrok dengan ${conflicts.length} jadwal les aktif`}
             description="Jadwal berikut berada di luar hari atau jam yang Anda pilih. Hubungi Pengelola LBB untuk memindahkannya lebih dulu, atau sesuaikan ketersediaan Anda."
           />
-          <ul className="gap-ns-s text-subtitle text-grayscale-text-body flex flex-col leading-normal">
+          <ul className="flex flex-col gap-ns-s text-subtitle leading-normal text-grayscale-text-body">
             {conflicts.map((s) => (
               <li
                 key={s.id}
-                className="border-grayscale-surface-default p-ns-m rounded-md border"
+                className="rounded-md border border-grayscale-surface-default p-ns-m"
               >
-                <span className="text-grayscale-text-title font-bold">
+                <span className="font-bold text-grayscale-text-title">
                   {s.day}, {s.startTime}–{s.endTime}
                 </span>
                 {[s.subject, s.studentName]
@@ -188,17 +113,17 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-2xl flex flex-col lg:max-w-[40rem]"
+        className="flex flex-col gap-ns-2xl lg:max-w-[40rem]"
       >
         <Section title="Waktu mengajar">
           <CheckboxGroup
             control={control}
             name="days"
             title="Hari tersedia *"
-            options={DAYS}
+            options={DAY_OPTIONS}
             error={errors.days?.message}
           />
-          <div className="gap-ns-m grid grid-cols-2">
+          <div className="grid grid-cols-2 gap-ns-m">
             <Controller
               control={control}
               name="availableFrom"
@@ -255,22 +180,22 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
         <Section title="Yang diajar">
           <CheckboxGroup
             control={control}
-            name="subjects"
+            name="subjectIds"
             title="Mata pelajaran *"
-            options={TUTOR_SUBJECTS}
-            error={errors.subjects?.message}
+            options={subjectOptions}
+            error={errors.subjectIds?.message}
           />
           <CheckboxGroup
             control={control}
             name="levels"
             title="Jenjang *"
-            options={LEVELS}
+            options={LEVEL_OPTIONS}
             error={errors.levels?.message}
           />
         </Section>
 
-        <p className="text-caption text-grayscale-text-caption leading-normal">
-          Tarif per sesi tetap diatur Pengelola LBB.
+        <p className="text-caption leading-normal text-grayscale-text-caption">
+          Honor per sesi tetap diatur Pengelola LBB lewat jenis sesi.
         </p>
       </form>
     </DetailScreen>
@@ -285,8 +210,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="gap-ns-l flex flex-col">
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className="flex flex-col gap-ns-l">
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}
@@ -301,10 +226,13 @@ function CheckboxGroup({
   options,
   error,
 }: {
-  control: Control<TutorAvailability>
-  name: Extract<FieldPath<TutorAvailability>, "subjects" | "levels" | "days">
+  control: Control<TutorAvailabilityInput>
+  name: Extract<
+    FieldPath<TutorAvailabilityInput>,
+    "subjectIds" | "levels" | "days"
+  >
   title: string
-  options: readonly string[]
+  options: readonly { value: string; label: string }[]
   error?: string
 }) {
   const errorId = `${name}-error`
@@ -317,21 +245,23 @@ function CheckboxGroup({
         control={control}
         name={name}
         render={({ field }) => (
-          <div className="gap-x-ns-l lg:gap-x-ns-2xl grid grid-cols-2 *:min-h-12 lg:flex lg:flex-wrap lg:*:min-h-10">
+          <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
-                key={option}
-                label={option}
+                key={option.value}
+                label={option.label}
                 ref={i === 0 ? field.ref : undefined}
-                checked={field.value.includes(option)}
+                checked={field.value.includes(option.value)}
                 aria-invalid={error ? true : undefined}
                 onCheckedChange={(checked) => {
                   field.onChange(
                     checked
-                      ? options.filter(
-                          (o) => o === option || field.value.includes(o)
-                        )
-                      : field.value.filter((o) => o !== option)
+                      ? options
+                          .map((o) => o.value)
+                          .filter(
+                            (v) => v === option.value || field.value.includes(v)
+                          )
+                      : field.value.filter((v) => v !== option.value)
                   )
                   field.onBlur()
                 }}

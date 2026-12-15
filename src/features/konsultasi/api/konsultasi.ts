@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   Consultation,
   ConsultationAccountResult,
@@ -15,29 +15,29 @@ export async function getConsultations(): Promise<Consultation[]> {
 
 export const consultationsQuery = () =>
   queryOptions({
-    queryKey: ["konsultasi", "daftar"],
+    queryKey: queryKeys.konsultasi.list,
     queryFn: getConsultations,
   })
 
 export async function updateConsultation(
   id: string,
-  input: ConsultationUpdate,
+  input: ConsultationUpdate
 ): Promise<Consultation> {
   const { data } = await httpClient.patch<Consultation>(
     `/pengelola/konsultasi/${encodeURIComponent(id)}`,
     {
       ...(input.status && { status: input.status }),
       ...(input.note !== undefined && { note: input.note.trim() }),
-    },
+    }
   )
   return data
 }
 
 export async function createConsultationAccount(
-  id: string,
+  id: string
 ): Promise<ConsultationAccountResult> {
   const { data } = await httpClient.post<ConsultationAccountResult>(
-    `/pengelola/konsultasi/${encodeURIComponent(id)}/akun`,
+    `/pengelola/konsultasi/${encodeURIComponent(id)}/akun`
   )
   return data
 }

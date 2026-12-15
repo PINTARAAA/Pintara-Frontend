@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useNavigate, useParams } from "react-router"
@@ -19,18 +19,13 @@ import {
   DataState,
   Timeline,
   TimelineItem,
-  toast,
 } from "@/components"
-import {
-  acceptTutorOffer,
-  declineLabel,
-  offerErrorCode,
-  tutorOfferQuery,
-} from "@/features/penawaran/api"
+import { declineLabel, tutorOfferQuery } from "@/features/penawaran/api"
 import {
   OfferSummaryCard,
   ResultOfferCard,
 } from "@/features/penawaran/components"
+import { useAcceptTutorOffer } from "@/features/penawaran/hooks"
 import { PENAWARAN_TUTOR } from "@/features/penawaran/screens/penawaran-tutor"
 import { isNotFoundError } from "@/features/verifikasi/api"
 import { getErrorMessage } from "@/lib/api"
@@ -44,34 +39,14 @@ const stampLong = (date: Date) =>
 function DetailPenawaranTutor() {
   const { offerId = "" } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const query = useQuery(tutorOfferQuery(offerId))
   const offer = query.data
   const [accepted, setAccepted] = React.useState<Offer | null>(null)
 
-  const accept = useMutation({
-    mutationFn: () => acceptTutorOffer(offerId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(tutorOfferQuery(offerId).queryKey, updated)
-      void queryClient.invalidateQueries({
-        queryKey: ["penawaran", "tutor", "daftar"],
-      })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      setAccepted(updated)
-    },
-    onError: (error) => {
-      if (offerErrorCode(error) === "already_answered") {
-        toast.error("Penawaran sudah dijawab", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void query.refetch()
-        return
-      }
-      toast.error("Jawaban gagal dikirim", {
-        description: getErrorMessage(error),
-      })
-    },
+  const accept = useAcceptTutorOffer({
+    offerId,
+    onAccepted: setAccepted,
+    onAlreadyAnswered: () => void query.refetch(),
   })
 
   if (accepted) {
@@ -130,9 +105,9 @@ function DetailPenawaranTutor() {
         <>
           <section
             aria-label="Status penawaran"
-            className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col items-start rounded-(--comp-radius-md) border leading-normal"
+            className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
           >
-            <h2 className="text-body text-grayscale-text-title font-bold">
+            <h2 className="text-body font-bold text-grayscale-text-title">
               {offer.student.name} · {offer.student.grade} {offer.student.level}
             </h2>
             <p className="text-caption text-grayscale-text-caption">

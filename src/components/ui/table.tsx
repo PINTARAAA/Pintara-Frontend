@@ -1,7 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDownIcon, ChevronUpIcon, ChevronsUpDownIcon } from "lucide-react"
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ChevronsUpDownIcon,
+} from "lucide-react"
 
 import { cn } from "@/lib/styles"
 
@@ -165,7 +169,10 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-ns-l text-caption text-grayscale-text-caption", className)}
+      className={cn(
+        "mt-ns-l text-caption text-grayscale-text-caption",
+        className
+      )}
       {...props}
     />
   )

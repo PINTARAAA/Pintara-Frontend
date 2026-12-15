@@ -24,7 +24,10 @@ export const scheduleChangeSchema = z.object({
 
 export type ScheduleChangeInput = z.infer<typeof scheduleChangeSchema>
 
-export function withCurrentSchedule(current: { day: string; startTime: string }) {
+export function withCurrentSchedule(current: {
+  day: string
+  startTime: string
+}) {
   return scheduleChangeSchema.superRefine((value, ctx) => {
     if (value.day === current.day && value.startTime === current.startTime) {
       ctx.addIssue({

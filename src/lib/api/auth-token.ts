@@ -11,13 +11,11 @@ export function getAccessToken(): string | null {
 export function setAccessToken(token: string) {
   try {
     localStorage.setItem(STORAGE_KEY, token)
-  } catch {
-  }
+  } catch {}
 }
 
 export function clearAccessToken() {
   try {
     localStorage.removeItem(STORAGE_KEY)
-  } catch {
-  }
+  } catch {}
 }

@@ -1,9 +1,7 @@
 import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { useQuery } from "@tanstack/react-query"
+import { Controller } from "react-hook-form"
 import { Link, useNavigate, useParams } from "react-router"
-import { z } from "zod"
 
 import {
   DetailScreen,
@@ -19,42 +17,18 @@ import {
   RadioGroup,
   RadioGroupItem,
   Textarea,
-  toast,
 } from "@/components"
-import {
-  offerErrorCode,
-  offerQuery,
-  recordDeclined,
-} from "@/features/penawaran/api"
-import { useGoBack } from "@/hooks"
-import { DECLINE_REASONS } from "@/lib/data/penawaran"
-import type { DeclineReason, Offer } from "@/types/penawaran"
+import { offerQuery } from "@/features/penawaran/api"
+import { useRecordDeclinedForm } from "@/features/penawaran/hooks"
+import { NOTE_MAX } from "@/features/penawaran/schemas"
+import type { Offer } from "@/types/penawaran"
 import { ResultOfferCard } from "@/features/penawaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { firstName } from "@/lib/format"
 import { isNotFoundError } from "@/features/verifikasi/api"
+import { DECLINE_REASONS } from "@/features/penawaran/lib"
 
 const LES = "/pengelola/les"
-const NOTE_MAX = 500
-const REASON_VALUES = DECLINE_REASONS.map((r) => r.value) as [
-  DeclineReason,
-  ...DeclineReason[],
-]
-
-const schema = z
-  .object({
-    reason: z.enum(REASON_VALUES, { error: "Pilih alasan tutor menolak." }),
-    note: z
-      .string()
-      .trim()
-      .max(NOTE_MAX, `Catatan maksimal ${NOTE_MAX} karakter.`),
-  })
-  .refine((v) => v.reason !== "lainnya" || v.note.length > 0, {
-    path: ["note"],
-    message: "Jelaskan alasannya bila memilih Lainnya.",
-  })
-type DeclineForm = z.infer<typeof schema>
-
 function CatatPenolakan() {
   const { offerId = "" } = useParams()
   const navigate = useNavigate()
@@ -95,7 +69,8 @@ function CatatPenolakan() {
           description="Penolakan hanya bisa dicatat untuk penawaran yang masih menunggu jawaban tutor."
           action={{
             label: "Kembali ke Penawaran",
-            onClick: () => navigate("/pengelola/les/penawaran", { replace: true }),
+            onClick: () =>
+              navigate("/pengelola/les/penawaran", { replace: true }),
           }}
         />
       )}
@@ -110,44 +85,12 @@ function DeclineFormScreen({
   offer: Offer
   onSaved: (offer: Offer) => void
 }) {
-  const navigate = useNavigate()
-  const goBack = useGoBack()
-  const queryClient = useQueryClient()
-  const form = useForm<DeclineForm>({
-    resolver: zodResolver(schema),
-    mode: "onTouched",
-    defaultValues: { note: "" },
-  })
+  const { form, note, reason, save, goBack } = useRecordDeclinedForm(
+    offer.id,
+    onSaved
+  )
   const { errors } = form.formState
-  const note = useWatch({ control: form.control, name: "note" }) ?? ""
-  const reason = useWatch({ control: form.control, name: "reason" })
   const student = firstName(offer.student.name)
-
-  const save = useMutation({
-    mutationFn: (values: DeclineForm) => recordDeclined(offer.id, values),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(offerQuery(offer.id).queryKey, updated)
-      void queryClient.invalidateQueries({ queryKey: ["penawaran", "daftar"] })
-      void queryClient.invalidateQueries({ queryKey: ["pencocokan"] })
-      void queryClient.invalidateQueries({ queryKey: ["verifikasi"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      onSaved(updated)
-    },
-    onError: (error) => {
-      if (offerErrorCode(error) === "already_answered") {
-        toast.error("Jawaban tutor sudah dicatat", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void queryClient.invalidateQueries({ queryKey: ["penawaran"] })
-        navigate(`${LES}/penawaran/${offer.id}`, { replace: true })
-        return
-      }
-      toast.error("Penolakan gagal disimpan", {
-        description: `${getErrorMessage(error)} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
 
   return (
     <DetailScreen
@@ -172,8 +115,8 @@ function DeclineFormScreen({
         </>
       }
     >
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {offer.student.name} × {offer.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -185,15 +128,16 @@ function DeclineFormScreen({
         noValidate
         aria-label="Formulir penolakan tutor"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl flex flex-col"
+        className="flex flex-col gap-ns-2xl"
       >
         <fieldset
-          className="gap-ns-m flex flex-col"
+          className="flex flex-col gap-ns-m"
           aria-invalid={errors.reason ? true : undefined}
           aria-describedby={errors.reason ? "reason-error" : undefined}
         >
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
-            Alasan tutor menolak <span className="text-grayscale-text-negative">*</span>
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
+            Alasan tutor menolak{" "}
+            <span className="text-grayscale-text-negative">*</span>
           </legend>
           <Controller
             control={form.control}
@@ -280,7 +224,9 @@ function DeclinedResult({ offer }: { offer: Offer }) {
           </Button>
           <Button
             variant="tertiary"
-            onClick={() => navigate("/pengelola/les/penawaran", { replace: true })}
+            onClick={() =>
+              navigate("/pengelola/les/penawaran", { replace: true })
+            }
           >
             Kembali ke Penawaran
           </Button>

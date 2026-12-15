@@ -1,10 +1,5 @@
 import { BellIcon, SearchIcon } from "lucide-react"
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format, subMonths } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useSearchParams } from "react-router"
@@ -16,7 +11,6 @@ import {
   DataState,
   FilterBar,
   ListItem,
-  toast,
 } from "@/components"
 import { ExpandableList } from "@/features/dashboard/components"
 import { CHANNEL_LABEL } from "@/features/pengaturan-notifikasi/api"
@@ -24,9 +18,8 @@ import {
   KIND_LABEL,
   notificationLogsQuery,
   PERIODS,
-  resendAllFailed,
 } from "@/features/riwayat-notifikasi/api"
-import { getErrorMessage } from "@/lib/api"
+import { useResendAllFailed } from "@/features/riwayat-notifikasi/hooks"
 import type {
   LogFilter,
   LogNotificationKind,
@@ -40,25 +33,30 @@ const KINDS = Object.keys(KIND_LABEL) as LogNotificationKind[]
 const time = (d: Date) => format(d, "HH.mm")
 
 function periodLabel(period: Period, now = new Date()) {
-  if (period === "hari-ini") return format(now, "d MMM yyyy", { locale: localeId })
+  if (period === "hari-ini")
+    return format(now, "d MMM yyyy", { locale: localeId })
   if (period === "7-hari") return "7 hari terakhir"
   return format(period === "bulan-ini" ? now : subMonths(now, 1), "MMMM yyyy", {
     locale: localeId,
   })
 }
 
-const names = (log: NotificationLog) => log.recipients.map((r) => r.name).join(", ")
+const names = (log: NotificationLog) =>
+  log.recipients.map((r) => r.name).join(", ")
 
 function RiwayatNotifikasi() {
-  const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const statusParam = params.get("status")
   const kindParam = params.get("jenis") as LogNotificationKind | null
   const periodParam = params.get("periode") as Period | null
   const filter: LogFilter = {
-    status: statusParam === "gagal" || statusParam === "terkirim" ? statusParam : undefined,
+    status:
+      statusParam === "gagal" || statusParam === "terkirim"
+        ? statusParam
+        : undefined,
     kind: kindParam && KINDS.includes(kindParam) ? kindParam : undefined,
-    period: periodParam && PERIODS.includes(periodParam) ? periodParam : "hari-ini",
+    period:
+      periodParam && PERIODS.includes(periodParam) ? periodParam : "hari-ini",
   }
   const query = useQuery({
     ...notificationLogsQuery(filter),
@@ -66,32 +64,13 @@ function RiwayatNotifikasi() {
   })
 
   const reset = () => setParams(new URLSearchParams(), { replace: true })
-  const filtered = !!(filter.status || filter.kind || filter.period !== "hari-ini")
+  const filtered = !!(
+    filter.status ||
+    filter.kind ||
+    filter.period !== "hari-ini"
+  )
 
-  const resendAll = useMutation({
-    mutationFn: () => resendAllFailed(filter),
-    networkMode: "always",
-    onSuccess: ({ sent, stillFailed }) => {
-      void queryClient.invalidateQueries({ queryKey: ["riwayat-notifikasi"] })
-      if (sent.length === 0) {
-        toast.error("Notifikasi masih gagal terkirim", {
-          description: "Kontak penerima tidak valid. Perbarui kontaknya lalu kirim ulang.",
-        })
-      } else {
-        toast.success(
-          sent.length === 1 ? "Notifikasi terkirim ulang" : `${sent.length} notifikasi terkirim ulang`,
-          {
-            description: [
-              `Status ke ${sent.join(", ")} diperbarui menjadi Terkirim.`,
-              ...(stillFailed > 0 ? [`${stillFailed} masih gagal karena kontak tidak valid.`] : []),
-            ].join(" "),
-          }
-        )
-      }
-    },
-    onError: (error) =>
-      toast.error("Kirim ulang gagal", { description: getErrorMessage(error) }),
-  })
+  const resendAll = useResendAllFailed(filter)
 
   const data = query.data
   const empty = data && data.failed.length === 0 && data.sent.length === 0
@@ -129,14 +108,18 @@ function RiwayatNotifikasi() {
           valueLabel: periodLabel(filter.period),
           options: PERIODS.map((p) => ({
             value: p,
-            label: p === "hari-ini" ? `Hari ini · ${periodLabel(p)}` : periodLabel(p),
+            label:
+              p === "hari-ini"
+                ? `Hari ini · ${periodLabel(p)}`
+                : periodLabel(p),
           })),
         },
       ]}
       onChange={(patch) => {
         const next = new URLSearchParams(params)
         for (const [key, value] of Object.entries(patch)) {
-          if (value && !(key === "periode" && value === "hari-ini")) next.set(key, value as string)
+          if (value && !(key === "periode" && value === "hari-ini"))
+            next.set(key, value as string)
           else next.delete(key)
         }
         setParams(next, { replace: true })
@@ -164,12 +147,14 @@ function RiwayatNotifikasi() {
           action={{ label: "Coba lagi", onClick: () => query.refetch() }}
         />
       ) : empty ? (
-        <div className="gap-ns-l flex flex-col items-center">
+        <div className="flex flex-col items-center gap-ns-l">
           <DataState
             state="empty"
             icon={filtered ? <SearchIcon /> : <BellIcon />}
             className="w-full"
-            title={filtered ? "Data log tidak ditemukan" : "Belum ada notifikasi"}
+            title={
+              filtered ? "Data log tidak ditemukan" : "Belum ada notifikasi"
+            }
             description={
               filtered
                 ? `Tidak ada notifikasi${filter.kind ? ` ${KIND_LABEL[filter.kind].toLowerCase()}` : ""}${filter.status ? ` yang ${filter.status === "gagal" ? "gagal" : "terkirim"}` : ""} ${filter.period === "7-hari" ? "dalam 7 hari terakhir" : `di ${periodLabel(filter.period)}`}.`
@@ -186,14 +171,14 @@ function RiwayatNotifikasi() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "gap-ns-2xl flex flex-col transition-opacity lg:max-w-3xl",
+            "flex flex-col gap-ns-2xl transition-opacity lg:max-w-3xl",
             query.isPlaceholderData && "opacity-60"
           )}
         >
           {data.failed.length > 0 && (
-            <section className="gap-ns-m flex flex-col">
-              <div className="gap-ns-s flex items-center justify-between">
-                <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+            <section className="flex flex-col gap-ns-m">
+              <div className="flex items-center justify-between gap-ns-s">
+                <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
                   Gagal terkirim · {data.failed.length}
                 </h2>
                 <Button
@@ -216,13 +201,17 @@ function RiwayatNotifikasi() {
                     description={[
                       `Ke ${names(l)}`,
                       CHANNEL_LABEL[l.channel],
-                      ...(filter.period === "hari-ini" ? [] : [formatDayMonth(l.sentAt)]),
+                      ...(filter.period === "hari-ini"
+                        ? []
+                        : [formatDayMonth(l.sentAt)]),
                       time(l.sentAt),
                       l.reasonShort ?? l.reason?.toLowerCase(),
                     ].join(" · ")}
                     chevron
                     badge={simulatedBadge(l)}
-                    render={<Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />}
+                    render={
+                      <Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />
+                    }
                   />
                 )}
               />
@@ -230,9 +219,11 @@ function RiwayatNotifikasi() {
           )}
 
           {data.sent.length > 0 && (
-            <section className="gap-ns-m flex flex-col">
-              <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
-                {filter.period === "hari-ini" ? "Terkirim hari ini" : `Terkirim · ${data.sent.length}`}
+            <section className="flex flex-col gap-ns-m">
+              <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
+                {filter.period === "hari-ini"
+                  ? "Terkirim hari ini"
+                  : `Terkirim · ${data.sent.length}`}
               </h2>
               <ExpandableList
                 key={params.toString()}
@@ -243,11 +234,17 @@ function RiwayatNotifikasi() {
                     title={KIND_LABEL[l.kind]}
                     description={[
                       `Ke ${names(l)}`,
-                      ...(filter.period === "hari-ini" ? [] : [formatDayMonth(l.resentAt ?? l.sentAt)]),
-                      l.resentAt ? `dikirim ulang ${time(l.resentAt)}` : time(l.sentAt),
+                      ...(filter.period === "hari-ini"
+                        ? []
+                        : [formatDayMonth(l.resentAt ?? l.sentAt)]),
+                      l.resentAt
+                        ? `dikirim ulang ${time(l.resentAt)}`
+                        : time(l.sentAt),
                     ].join(" · ")}
                     badge={simulatedBadge(l)}
-                    render={<Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />}
+                    render={
+                      <Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />
+                    }
                   />
                 )}
               />

@@ -19,8 +19,12 @@ function FeatureCard({
         {icon}
       </span>
       <div className="flex flex-col gap-ns-s">
-        <h3 className="text-headline font-bold text-grayscale-text-title">{title}</h3>
-        <p className="text-body leading-normal text-grayscale-text-subtitle">{description}</p>
+        <h3 className="text-headline font-bold text-grayscale-text-title">
+          {title}
+        </h3>
+        <p className="text-body leading-normal text-grayscale-text-subtitle">
+          {description}
+        </p>
       </div>
     </article>
   )
@@ -47,15 +51,32 @@ function Step({
         <span className="sr-only">Langkah {number}: </span>
         {title}
       </h3>
-      <p className="text-body leading-normal text-grayscale-text-subtitle">{description}</p>
+      <p className="text-body leading-normal text-grayscale-text-subtitle">
+        {description}
+      </p>
     </li>
   )
 }
 
-function CheckItem({ children, className }: { children: React.ReactNode; className?: string }) {
+function CheckItem({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
   return (
-    <li className={cn("flex items-start gap-ns-m text-body leading-normal text-grayscale-text-body", className)}>
-      <CircleCheckIcon aria-hidden="true" className="mt-px size-5 shrink-0 text-primary-text-link" strokeWidth={2} />
+    <li
+      className={cn(
+        "flex items-start gap-ns-m text-body leading-normal text-grayscale-text-body",
+        className
+      )}
+    >
+      <CircleCheckIcon
+        aria-hidden="true"
+        className="mt-px size-5 shrink-0 text-primary-text-link"
+        strokeWidth={2}
+      />
       <span className="min-w-0 flex-1">{children}</span>
     </li>
   )
@@ -111,11 +132,18 @@ function SectionHeader({
   className?: string
 }) {
   return (
-    <header className={cn("flex flex-col gap-ns-s lg:mx-auto lg:max-w-220 lg:items-center lg:gap-ns-l lg:text-center", className)}>
+    <header
+      className={cn(
+        "flex flex-col gap-ns-s lg:mx-auto lg:max-w-220 lg:items-center lg:gap-ns-l lg:text-center",
+        className
+      )}
+    >
       <p className="text-caption leading-normal font-bold tracking-[0.08em] text-primary-text-link uppercase lg:text-subtitle">
         {eyebrow}
       </p>
-      <h2 className="text-h4 font-bold text-grayscale-text-title lg:text-h2">{title}</h2>
+      <h2 className="text-h4 font-bold text-grayscale-text-title lg:text-h2">
+        {title}
+      </h2>
       {description != null && (
         <p className="text-[15px] leading-normal text-grayscale-text-subtitle lg:text-lg lg:leading-normal">
           {description}

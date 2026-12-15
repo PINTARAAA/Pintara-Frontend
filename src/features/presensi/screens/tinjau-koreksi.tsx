@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
@@ -17,22 +17,13 @@ import {
   FieldDescription,
   FieldLabel,
   Textarea,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  correctionQuery,
-  decideCorrection,
-  isNotFoundError,
-  presensiConflictMessage,
-} from "@/features/presensi/api"
+import { correctionQuery, isNotFoundError } from "@/features/presensi/api"
+import { useDecideCorrection } from "@/features/presensi/hooks"
 import { describeCurrent, formatLongDate } from "@/features/presensi/lib"
 import { useGoBack } from "@/hooks"
-import { getErrorMessage } from "@/lib/api"
-import type {
-  AttendanceCorrection,
-  CorrectionDecision,
-} from "@/types/presensi"
+import type { AttendanceCorrection } from "@/types/presensi"
 
 const BACK = "/pengelola/presensi"
 const NOTE_MAX = 500
@@ -58,7 +49,11 @@ function TinjauKoreksi() {
       desktopHeader="page"
       desktopWidth="wide"
       desktopActions="header"
-      footer={correction?.status === "menunggu" && <DecisionActions correction={correction} />}
+      footer={
+        correction?.status === "menunggu" && (
+          <DecisionActions correction={correction} />
+        )
+      }
     >
       {query.isPending ? (
         <DataState state="loading" loadingLabel="Memuat pengajuan koreksi…" />
@@ -98,8 +93,8 @@ function CorrectionBody({ correction }: { correction: AttendanceCorrection }) {
 
   return (
     <>
-      <div className="gap-ns-s bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col items-start rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {correction.subject} · {correction.studentName}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -109,16 +104,16 @@ function CorrectionBody({ correction }: { correction: AttendanceCorrection }) {
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
 
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-ns-4xl">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
         <Card size="compact">
           <CardHeader>
             <CardTitle>Perubahan yang diajukan</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               {rows.map(([label, current, next]) => (
                 <SummaryRow key={label} label={label}>
-                  <span className="gap-ns-2xs flex flex-col">
+                  <span className="flex flex-col gap-ns-2xs">
                     <span className="text-caption text-grayscale-text-caption line-through">
                       {current}
                     </span>
@@ -127,23 +122,27 @@ function CorrectionBody({ correction }: { correction: AttendanceCorrection }) {
                 </SummaryRow>
               ))}
             </dl>
-            <p className="mt-ns-m text-caption text-grayscale-text-caption leading-normal">
+            <p className="mt-ns-m text-caption leading-normal text-grayscale-text-caption">
               Coret = data saat ini; di bawahnya = yang diajukan tutor.
             </p>
           </CardContent>
         </Card>
 
-        <div className="gap-ns-2xl flex flex-col">
+        <div className="flex flex-col gap-ns-2xl">
           <Card size="compact">
             <CardHeader>
               <CardTitle>Alasan dari tutor</CardTitle>
             </CardHeader>
             <CardContent>
-              <dl className="gap-ns-m flex flex-col">
-                <SummaryRow label="Diajukan">{stamp(correction.submittedAt)}</SummaryRow>
+              <dl className="flex flex-col gap-ns-m">
+                <SummaryRow label="Diajukan">
+                  {stamp(correction.submittedAt)}
+                </SummaryRow>
                 <SummaryRow label="Alasan">{correction.reason}</SummaryRow>
                 {correction.decidedAt && (
-                  <SummaryRow label="Diputuskan">{stamp(correction.decidedAt)}</SummaryRow>
+                  <SummaryRow label="Diputuskan">
+                    {stamp(correction.decidedAt)}
+                  </SummaryRow>
                 )}
                 {correction.note && (
                   <SummaryRow label="Catatan">{correction.note}</SummaryRow>
@@ -176,32 +175,11 @@ function CorrectionBody({ correction }: { correction: AttendanceCorrection }) {
 function DecisionActions({ correction }: { correction: AttendanceCorrection }) {
   const { note } = React.useContext(NoteContext)
   const goBack = useGoBack(BACK)
-  const queryClient = useQueryClient()
 
-  const decide = useMutation({
-    mutationFn: (decision: CorrectionDecision["decision"]) =>
-      decideCorrection(correction.id, { decision, note }),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      void queryClient.invalidateQueries({ queryKey: ["presensi"] })
-      toast.success(
-        updated.status === "disetujui" ? "Koreksi disetujui" : "Koreksi ditolak",
-        {
-          description:
-            updated.status === "disetujui"
-              ? "Presensi diperbarui dan menunggu validasi ulang wali."
-              : "Tutor mendapat notifikasi keputusan ini.",
-        }
-      )
-      goBack()
-    },
-    onError: (error) => {
-      const conflict = presensiConflictMessage(error)
-      void queryClient.invalidateQueries({ queryKey: ["presensi", "koreksi"] })
-      toast.error("Keputusan gagal disimpan", {
-        description: conflict ?? getErrorMessage(error),
-      })
-    },
+  const decide = useDecideCorrection({
+    correctionId: correction.id,
+    note,
+    onDecided: goBack,
   })
 
   return (
@@ -213,7 +191,10 @@ function DecisionActions({ correction }: { correction: AttendanceCorrection }) {
       >
         Tolak
       </Button>
-      <Button disabled={decide.isPending} onClick={() => decide.mutate("setujui")}>
+      <Button
+        disabled={decide.isPending}
+        onClick={() => decide.mutate("setujui")}
+      >
         {decide.isPending ? "Menyimpan…" : "Setujui Koreksi"}
       </Button>
     </>

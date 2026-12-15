@@ -1,5 +1,4 @@
 import type { BillItem, BillStatus } from "@/types/tagihan"
-import type { Level } from "@/types/data-master"
 import type { TutorSession } from "@/types/presensi"
 
 export type HonorPaymentMethod = "tunai" | "transfer"
@@ -99,12 +98,7 @@ export type HonorPaymentInput = {
 }
 
 export type BillPaymentMethod =
-  | "QRIS"
-  | "VA BCA"
-  | "GoPay"
-  | "Tunai di LBB"
-  | "Transfer bank"
-  | "Midtrans"
+  "QRIS" | "VA BCA" | "GoPay" | "Tunai di LBB" | "Transfer bank" | "Midtrans"
 
 export type BillPayment = {
   id: string
@@ -201,13 +195,8 @@ export type ReportFile = {
   url: string
 }
 
-export type Tariff = {
-  level: Level
-  subject: string | null
-  pricePerSession: number
-}
-
-export type IssueSkipReason = "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi"
+export type IssueSkipReason =
+  "sudah_ada" | "tidak_ada_sesi" | "tarif_belum_diisi"
 
 export type IssueBillsResult = {
   month: string

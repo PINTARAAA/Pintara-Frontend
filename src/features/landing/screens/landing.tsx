@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import { Link as RouterLink } from "react-router"
 
+import { useActiveSection, useSmoothScroll } from "@/features/landing/hooks"
 import pintaraLogo from "@/assets/pintara-logo-transparent.png"
 import { Badge, Button, Link as TextLink } from "@/components"
 import {
@@ -50,6 +51,8 @@ const NAV = [
   { id: "faq", label: "FAQ", icon: CircleHelpIcon },
   { id: "konsultasi", label: "Konsultasi", icon: MessageCircleIcon },
 ] as const
+
+const NAV_IDS = NAV.map((item) => item.id)
 
 const FEATURES = [
   {
@@ -99,7 +102,10 @@ const ROLES = [
     benefits: [
       ["Daftarkan siswa & pantau status"],
       ["Lihat jadwal dan ajukan perubahan"],
-      ["Validasi presensi & beri ulasan tutor", "Validasi presensi & beri ulasan"],
+      [
+        "Validasi presensi & beri ulasan tutor",
+        "Validasi presensi & beri ulasan",
+      ],
       ["Bayar tagihan dan simpan riwayat", "Bayar tagihan & simpan riwayat"],
     ],
   },
@@ -183,13 +189,22 @@ const FAQ = [
 const altSection = "bg-neutral-200 dark:bg-grayscale-surface-subtitle"
 const sectionPad = "px-ns-xl py-14 lg:px-ns-4xl xl:px-30 lg:py-28"
 
-function Logo({ size = "md", tone = "primary" }: { size?: "sm" | "md"; tone?: "primary" | "inverse" }) {
+function Logo({
+  size = "md",
+  tone = "primary",
+}: {
+  size?: "sm" | "md"
+  tone?: "primary" | "inverse"
+}) {
   return (
     <span className="flex items-center gap-ns-s lg:gap-ns-m">
       <img
         src={pintaraLogo}
         alt=""
-        className={cn("shrink-0 object-cover", size === "sm" ? "size-8" : "size-8 lg:size-10")}
+        className={cn(
+          "shrink-0 object-cover",
+          size === "sm" ? "size-8" : "size-8 lg:size-10"
+        )}
       />
       <span
         className={cn(
@@ -228,37 +243,24 @@ function ConsultationButton({
   )
 }
 
-function useActiveSection() {
-  const [active, setActive] = React.useState<string>(NAV[0].id)
-  React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((e) => e.isIntersecting)
-        if (visible) setActive(visible.target.id)
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    )
-    for (const item of NAV) {
-      const el = document.getElementById(item.id)
-      if (el) observer.observe(el)
-    }
-    return () => observer.disconnect()
-  }, [])
-  return active
-}
-
 function Navbar({ activeId }: { activeId: string }) {
   const [menuOpen, setMenuOpen] = React.useState(false)
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-grayscale-border-disabled bg-grayscale-surface-default px-ns-xl py-ns-m lg:px-ns-4xl xl:px-30 lg:py-ns-xl">
-      <RouterLink to="/" aria-label="PINTARA, beranda" className="flex items-center rounded-(--comp-radius-sm) outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter">
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-grayscale-border-disabled bg-grayscale-surface-default px-ns-xl py-ns-m lg:px-ns-4xl lg:py-ns-xl xl:px-30">
+      <RouterLink
+        to="/"
+        aria-label="PINTARA, beranda"
+        className="flex items-center rounded-(--comp-radius-sm) outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+      >
         <span className="lg:hidden">
           <Logo />
         </span>
         <span className="hidden items-center gap-ns-m lg:flex">
           <img src={pintaraLogo} alt="" className="size-10 object-cover" />
           <span className="flex flex-col">
-            <span className="text-headline font-bold text-primary-text-link">PINTARA</span>
+            <span className="text-headline font-bold text-primary-text-link">
+              PINTARA
+            </span>
             <span className="text-caption leading-normal text-grayscale-text-subtitle">
               {LBB_CONTACT.name}
             </span>
@@ -279,7 +281,11 @@ function Navbar({ activeId }: { activeId: string }) {
       </nav>
 
       <div className="flex items-center gap-ns-s lg:gap-ns-m">
-        <Button variant="secondary" nativeButton={false} render={<RouterLink to="/masuk" />}>
+        <Button
+          variant="secondary"
+          nativeButton={false}
+          render={<RouterLink to="/masuk" />}
+        >
           Masuk
         </Button>
         <Button
@@ -303,7 +309,13 @@ function Navbar({ activeId }: { activeId: string }) {
   )
 }
 
-function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => void }) {
+function MobileMenu({
+  activeId,
+  onClose,
+}: {
+  activeId: string
+  onClose: () => void
+}) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Popup
@@ -321,7 +333,10 @@ function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => vo
           </DialogPrimitive.Close>
         </div>
         <div className="flex flex-1 flex-col justify-between overflow-y-auto px-ns-xl pt-ns-l pb-ns-3xl">
-          <nav aria-labelledby="landing-menu-label" className="flex flex-col gap-ns-s">
+          <nav
+            aria-labelledby="landing-menu-label"
+            className="flex flex-col gap-ns-s"
+          >
             <p
               id="landing-menu-label"
               className="text-caption leading-normal font-bold tracking-[0.08em] text-grayscale-text-subtitle"
@@ -340,12 +355,16 @@ function MobileMenu({ activeId, onClose }: { activeId: string; onClose: () => vo
                       aria-current={active ? "location" : undefined}
                       className={cn(
                         "flex items-center gap-ns-m rounded-(--comp-radius-md) px-ns-m py-ns-l text-body leading-normal font-bold text-grayscale-text-title outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter",
-                        active && "bg-primary-surface-subtitle text-primary-text-primary"
+                        active &&
+                          "bg-primary-surface-subtitle text-primary-text-primary"
                       )}
                     >
                       <Icon aria-hidden="true" className="size-5.5 shrink-0" />
                       <span className="flex-1">{item.label}</span>
-                      <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-grayscale-text-subtitle" />
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        className="size-5 shrink-0 text-grayscale-text-subtitle"
+                      />
                     </a>
                   </li>
                 )
@@ -384,12 +403,18 @@ function AppPreview({ className }: { className?: string }) {
       )}
     >
       <div className="flex flex-col gap-ns-2xs">
-        <p className="text-subtitle leading-normal text-grayscale-text-subtitle">Selamat sore,</p>
-        <p className="text-headline font-bold text-grayscale-text-title">Ibu Sari Wulandari</p>
+        <p className="text-subtitle leading-normal text-grayscale-text-subtitle">
+          Selamat sore,
+        </p>
+        <p className="text-headline font-bold text-grayscale-text-title">
+          Ibu Sari Wulandari
+        </p>
       </div>
       <div className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle p-ns-l">
         <div className="flex items-center justify-between gap-ns-s">
-          <p className="text-subtitle leading-normal font-bold text-grayscale-text-subtitle">Jadwal les hari ini</p>
+          <p className="text-subtitle leading-normal font-bold text-grayscale-text-subtitle">
+            Jadwal les hari ini
+          </p>
           <Badge tone="success">Sudah Divalidasi</Badge>
         </div>
         <div className="flex items-center gap-ns-m">
@@ -397,7 +422,9 @@ function AppPreview({ className }: { className?: string }) {
             <BookOpenIcon className="size-5.5" />
           </span>
           <div className="flex min-w-0 flex-col gap-ns-2xs leading-normal">
-            <p className="text-body font-bold text-grayscale-text-title">Matematika · Kelas 8 SMP</p>
+            <p className="text-body font-bold text-grayscale-text-title">
+              Matematika · Kelas 8 SMP
+            </p>
             <p className="text-subtitle text-grayscale-text-subtitle">
               16.00–17.30 · <span className="lg:hidden">Kak Dimas</span>
               <span className="hidden lg:inline">Tutor: Kak Dimas Pratama</span>
@@ -407,12 +434,16 @@ function AppPreview({ className }: { className?: string }) {
       </div>
       <div className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle p-ns-l">
         <div className="flex items-center justify-between gap-ns-s">
-          <p className="text-subtitle leading-normal font-bold text-grayscale-text-subtitle">Tagihan November</p>
+          <p className="text-subtitle leading-normal font-bold text-grayscale-text-subtitle">
+            Tagihan November
+          </p>
           <Badge tone="error">Belum Bayar</Badge>
         </div>
         <div className="flex items-center justify-between gap-ns-s">
           <div className="flex flex-col">
-            <p className="text-h4 font-bold text-grayscale-text-title">Rp600.000</p>
+            <p className="text-h4 font-bold text-grayscale-text-title">
+              Rp600.000
+            </p>
             <p className="text-caption leading-normal text-grayscale-text-subtitle">
               8 pertemuan · jatuh tempo 10 Des
             </p>
@@ -430,26 +461,37 @@ function Hero() {
       aria-labelledby="hero-title"
       className={cn(
         altSection,
-        "flex flex-col gap-ns-2xl px-ns-xl pt-ns-3xl pb-12 lg:flex-row lg:items-center lg:gap-16 lg:px-ns-4xl xl:px-30 lg:pt-24 lg:pb-26"
+        "flex flex-col gap-ns-2xl px-ns-xl pt-ns-3xl pb-12 lg:flex-row lg:items-center lg:gap-16 lg:px-ns-4xl lg:pt-24 lg:pb-26 xl:px-30"
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-ns-2xl lg:gap-ns-3xl xl:min-w-154">
         <p className="flex w-fit items-center gap-ns-s rounded-full bg-primary-surface-subtitle px-ns-m py-1.5 text-caption leading-normal font-bold text-primary-text-primary lg:px-3.5 lg:text-subtitle">
-          <GraduationCapIcon aria-hidden="true" className="size-3.5 lg:size-4" strokeWidth={2} />
+          <GraduationCapIcon
+            aria-hidden="true"
+            className="size-3.5 lg:size-4"
+            strokeWidth={2}
+          />
           <span className="lg:hidden">Sistem Informasi LBB Jelajah Ilmu</span>
-          <span className="hidden lg:inline">Sistem Informasi Manajemen LBB Jelajah Ilmu</span>
+          <span className="hidden lg:inline">
+            Sistem Informasi Manajemen LBB Jelajah Ilmu
+          </span>
         </p>
         <div className="flex flex-col gap-ns-m lg:gap-ns-l">
-          <h1 id="hero-title" className="text-h3 font-bold text-grayscale-text-title lg:text-h1">
+          <h1
+            id="hero-title"
+            className="text-h3 font-bold text-grayscale-text-title lg:text-h1"
+          >
             Les privat anak lebih tertata — dari pendaftaran sampai pembayaran.
           </h1>
           <p className="text-body leading-normal text-grayscale-text-subtitle lg:text-lg lg:leading-normal">
             <span className="lg:hidden">
-              Pantau jadwal, presensi, dan tagihan les dalam satu aplikasi — tanpa bolak-balik chat.
+              Pantau jadwal, presensi, dan tagihan les dalam satu aplikasi —
+              tanpa bolak-balik chat.
             </span>
             <span className="hidden lg:inline">
-              PINTARA menghubungkan wali murid, tutor, dan pengelola LBB dalam satu sistem. Pantau
-              jadwal, presensi, dan tagihan les tanpa perlu bolak-balik chat.
+              PINTARA menghubungkan wali murid, tutor, dan pengelola LBB dalam
+              satu sistem. Pantau jadwal, presensi, dan tagihan les tanpa perlu
+              bolak-balik chat.
             </span>
           </p>
         </div>
@@ -467,10 +509,12 @@ function Hero() {
             </Button>
           </div>
           <p className="text-center text-caption leading-normal text-grayscale-text-subtitle lg:text-left lg:text-subtitle">
-            <span className="lg:hidden">Akun dibuat oleh Pengelola LBB setelah konsultasi.</span>
+            <span className="lg:hidden">
+              Akun dibuat oleh Pengelola LBB setelah konsultasi.
+            </span>
             <span className="hidden lg:inline">
-              Akun PINTARA dibuat oleh Pengelola LBB setelah konsultasi. Sudah punya akun? Langsung
-              masuk.
+              Akun PINTARA dibuat oleh Pengelola LBB setelah konsultasi. Sudah
+              punya akun? Langsung masuk.
             </span>
           </p>
         </div>
@@ -481,24 +525,35 @@ function Hero() {
             <span className="hidden lg:inline">Tutor dicocokkan</span>
           </CheckItem>
           <CheckItem>
-            <span className="lg:hidden">Presensi tervalidasi oleh wali murid</span>
+            <span className="lg:hidden">
+              Presensi tervalidasi oleh wali murid
+            </span>
             <span className="hidden lg:inline">Presensi tervalidasi</span>
           </CheckItem>
           <CheckItem>
-            <span className="lg:hidden">Tagihan transparan, dihitung dari presensi</span>
+            <span className="lg:hidden">
+              Tagihan transparan, dihitung dari presensi
+            </span>
             <span className="hidden lg:inline">Tagihan transparan</span>
           </CheckItem>
         </ul>
       </div>
 
-      <div aria-hidden="true" className="relative hidden h-130 w-130 min-w-120 shrink xl:block">
+      <div
+        aria-hidden="true"
+        className="relative hidden h-130 w-130 min-w-120 shrink xl:block"
+      >
         <span className="absolute top-10 left-15 size-110 rounded-full bg-primary-100 dark:bg-primary-surface-lighter" />
         <AppPreview className="absolute top-12 left-10 w-110" />
         <div className="absolute top-105 left-0 flex items-center gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-disabled bg-grayscale-surface-default px-ns-l py-ns-m shadow-[0_12px_32px_rgba(13,38,102,0.12)]">
           <CircleCheckIcon className="size-6 text-success" strokeWidth={2} />
           <div className="flex flex-col leading-normal">
-            <p className="text-subtitle font-bold text-grayscale-text-title">Presensi tervalidasi</p>
-            <p className="text-caption text-grayscale-text-subtitle">Kak Dimas · Senin, 18 Nov</p>
+            <p className="text-subtitle font-bold text-grayscale-text-title">
+              Presensi tervalidasi
+            </p>
+            <p className="text-caption text-grayscale-text-subtitle">
+              Kak Dimas · Senin, 18 Nov
+            </p>
           </div>
         </div>
       </div>
@@ -508,18 +563,30 @@ function Hero() {
 
 function Features() {
   return (
-    <section id="fitur" aria-labelledby="fitur-title" className={cn(sectionPad, "flex scroll-mt-18 flex-col gap-ns-3xl bg-grayscale-surface-default lg:scroll-mt-22 lg:gap-14")}>
+    <section
+      id="fitur"
+      aria-labelledby="fitur-title"
+      className={cn(
+        sectionPad,
+        "flex scroll-mt-18 flex-col gap-ns-3xl bg-grayscale-surface-default lg:scroll-mt-22 lg:gap-14"
+      )}
+    >
       <SectionHeader
         eyebrow="Fitur utama"
-        title={<span id="fitur-title">Semua urusan les privat, dalam satu tempat</span>}
+        title={
+          <span id="fitur-title">
+            Semua urusan les privat, dalam satu tempat
+          </span>
+        }
         description={
           <>
             <span className="lg:hidden">
-              Setiap proses tercatat dan bisa dipantau oleh pihak yang berkepentingan.
+              Setiap proses tercatat dan bisa dipantau oleh pihak yang
+              berkepentingan.
             </span>
             <span className="hidden lg:inline">
-              Dari pendaftaran siswa hingga rekap honor tutor, setiap proses tercatat dan bisa
-              dipantau oleh pihak yang berkepentingan.
+              Dari pendaftaran siswa hingga rekap honor tutor, setiap proses
+              tercatat dan bisa dipantau oleh pihak yang berkepentingan.
             </span>
           </>
         }
@@ -535,20 +602,33 @@ function Features() {
 
 function Roles() {
   return (
-    <section id="untuk-siapa" aria-labelledby="untuk-siapa-title" className={cn(sectionPad, altSection, "flex scroll-mt-18 flex-col gap-ns-3xl lg:scroll-mt-22 lg:gap-14")}>
+    <section
+      id="untuk-siapa"
+      aria-labelledby="untuk-siapa-title"
+      className={cn(
+        sectionPad,
+        altSection,
+        "flex scroll-mt-18 flex-col gap-ns-3xl lg:scroll-mt-22 lg:gap-14"
+      )}
+    >
       <SectionHeader
         eyebrow="Untuk siapa"
         title={
           <span id="untuk-siapa-title">
             <span className="lg:hidden">Dirancang untuk tiga peran</span>
-            <span className="hidden lg:inline">Dirancang untuk tiga peran yang saling terhubung</span>
+            <span className="hidden lg:inline">
+              Dirancang untuk tiga peran yang saling terhubung
+            </span>
           </span>
         }
         description={
           <>
-            <span className="lg:hidden">Setiap peran melihat informasi yang relevan baginya.</span>
+            <span className="lg:hidden">
+              Setiap peran melihat informasi yang relevan baginya.
+            </span>
             <span className="hidden lg:inline">
-              Setiap peran melihat informasi yang relevan baginya — tidak lebih, tidak kurang.
+              Setiap peran melihat informasi yang relevan baginya — tidak lebih,
+              tidak kurang.
             </span>
           </>
         }
@@ -606,16 +686,25 @@ function Roles() {
 
 function HowItWorks() {
   return (
-    <section id="cara-kerja" aria-labelledby="cara-kerja-title" className={cn(sectionPad, "flex scroll-mt-18 flex-col gap-ns-3xl bg-grayscale-surface-default lg:scroll-mt-22 lg:gap-14")}>
+    <section
+      id="cara-kerja"
+      aria-labelledby="cara-kerja-title"
+      className={cn(
+        sectionPad,
+        "flex scroll-mt-18 flex-col gap-ns-3xl bg-grayscale-surface-default lg:scroll-mt-22 lg:gap-14"
+      )}
+    >
       <SectionHeader
         eyebrow="Cara kerja"
         title={<span id="cara-kerja-title">Mulai les dalam 4 langkah</span>}
         description={
           <>
-            <span className="lg:hidden">Anda selalu tahu apa yang terjadi selanjutnya.</span>
+            <span className="lg:hidden">
+              Anda selalu tahu apa yang terjadi selanjutnya.
+            </span>
             <span className="hidden lg:inline">
-              Proses yang jelas sejak hari pertama, jadi Anda selalu tahu apa yang terjadi
-              selanjutnya.
+              Proses yang jelas sejak hari pertama, jadi Anda selalu tahu apa
+              yang terjadi selanjutnya.
             </span>
           </>
         }
@@ -631,7 +720,15 @@ function HowItWorks() {
 
 function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className={cn(sectionPad, altSection, "flex scroll-mt-18 flex-col gap-ns-3xl lg:scroll-mt-22 lg:items-center lg:gap-12")}>
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      className={cn(
+        sectionPad,
+        altSection,
+        "flex scroll-mt-18 flex-col gap-ns-3xl lg:scroll-mt-22 lg:items-center lg:gap-12"
+      )}
+    >
       <SectionHeader
         eyebrow="FAQ"
         title={<span id="faq-title">Pertanyaan yang sering diajukan</span>}
@@ -666,11 +763,23 @@ function Faq() {
 
 function CallToAction() {
   return (
-    <section aria-labelledby="cta-title" className="bg-grayscale-surface-default px-ns-xl py-ns-4xl lg:px-ns-4xl xl:px-30 lg:py-24">
+    <section
+      aria-labelledby="cta-title"
+      className="bg-grayscale-surface-default px-ns-xl py-ns-4xl lg:px-ns-4xl lg:py-24 xl:px-30"
+    >
       <div className="relative flex flex-col gap-ns-xl overflow-hidden rounded-[20px] bg-primary-surface-default px-ns-2xl py-ns-3xl text-primary-text-label lg:flex-row lg:items-center lg:justify-between lg:rounded-[24px] lg:px-16 lg:py-14">
-        <span aria-hidden="true" className="absolute -top-20 left-50 size-50 rounded-full bg-neutral-white/10 lg:hidden" />
-        <span aria-hidden="true" className="absolute top-45 -left-15 hidden size-50 rounded-full bg-neutral-white/10 lg:block" />
-        <span aria-hidden="true" className="absolute -top-35 left-250 hidden size-80 rounded-full bg-neutral-white/10 lg:block" />
+        <span
+          aria-hidden="true"
+          className="absolute -top-20 left-50 size-50 rounded-full bg-neutral-white/10 lg:hidden"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute top-45 -left-15 hidden size-50 rounded-full bg-neutral-white/10 lg:block"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -top-35 left-250 hidden size-80 rounded-full bg-neutral-white/10 lg:block"
+        />
         <div className="relative flex flex-col gap-ns-xl lg:max-w-175 lg:gap-ns-m">
           <h2 id="cta-title" className="text-h4 font-bold lg:text-h2">
             Siap membuat les anak lebih tertata?
@@ -680,8 +789,8 @@ function CallToAction() {
               Konsultasikan kebutuhan belajar anak Anda dengan Pengelola LBB.
             </span>
             <span className="hidden lg:inline">
-              Konsultasikan kebutuhan belajar anak Anda. Pengelola LBB akan membantu dari
-              pendaftaran hingga tutor siap mengajar.
+              Konsultasikan kebutuhan belajar anak Anda. Pengelola LBB akan
+              membantu dari pendaftaran hingga tutor siap mengajar.
             </span>
           </p>
         </div>
@@ -708,28 +817,41 @@ function CallToAction() {
 
 function Footer() {
   const contacts = [
-    { icon: MessageCircleIcon, label: `WhatsApp ${LBB_CONTACT.whatsappDisplay}`, href: WHATSAPP_URL },
-    { icon: MailIcon, label: LBB_CONTACT.email, href: `mailto:${LBB_CONTACT.email}` },
+    {
+      icon: MessageCircleIcon,
+      label: `WhatsApp ${LBB_CONTACT.whatsappDisplay}`,
+      href: WHATSAPP_URL,
+    },
+    {
+      icon: MailIcon,
+      label: LBB_CONTACT.email,
+      href: `mailto:${LBB_CONTACT.email}`,
+    },
     { icon: HouseIcon, label: `Alamat ${LBB_CONTACT.name}` },
   ]
   const linkClass =
     "rounded-sm text-subtitle leading-normal text-neutral-600 outline-none hover:text-neutral-white focus-visible:ring-2 focus-visible:ring-neutral-white"
 
   return (
-    <footer className="flex flex-col gap-ns-2xl bg-primary-900 px-ns-xl pt-ns-4xl pb-ns-3xl lg:gap-12 lg:px-ns-4xl xl:px-30 lg:pt-18 lg:pb-ns-4xl">
+    <footer className="flex flex-col gap-ns-2xl bg-primary-900 px-ns-xl pt-ns-4xl pb-ns-3xl lg:gap-12 lg:px-ns-4xl lg:pt-18 lg:pb-ns-4xl xl:px-30">
       <div className="flex flex-col gap-ns-2xl lg:flex-row lg:items-start lg:justify-between">
         <div className="flex flex-col gap-ns-2xl lg:w-90 lg:gap-ns-l">
           <Logo tone="inverse" />
           <p className="text-subtitle leading-normal text-neutral-600 lg:leading-[1.5]">
-            <span className="lg:hidden">Sistem Informasi Manajemen LBB Jelajah Ilmu.</span>
+            <span className="lg:hidden">
+              Sistem Informasi Manajemen LBB Jelajah Ilmu.
+            </span>
             <span className="hidden lg:inline">
-              Sistem Informasi Manajemen LBB Jelajah Ilmu — mengelola les privat dari pendaftaran,
-              jadwal, presensi, hingga pembayaran.
+              Sistem Informasi Manajemen LBB Jelajah Ilmu — mengelola les privat
+              dari pendaftaran, jadwal, presensi, hingga pembayaran.
             </span>
           </p>
         </div>
         <div className="flex gap-20">
-          <nav aria-label="Navigasi" className="hidden flex-col gap-ns-l lg:flex">
+          <nav
+            aria-label="Navigasi"
+            className="hidden flex-col gap-ns-l lg:flex"
+          >
             <p className="text-body font-bold text-neutral-white">Navigasi</p>
             {NAV.map((item) => (
               <a key={item.id} href={`#${item.id}`} className={linkClass}>
@@ -747,7 +869,9 @@ function Footer() {
             </RouterLink>
           </nav>
           <div className="flex flex-col gap-ns-m lg:gap-ns-l">
-            <p className="hidden text-body font-bold text-neutral-white lg:block">Kontak</p>
+            <p className="hidden text-body font-bold text-neutral-white lg:block">
+              Kontak
+            </p>
             {contacts.map(({ icon: Icon, label, href }) => {
               const content = (
                 <>
@@ -766,7 +890,10 @@ function Footer() {
                   {content}
                 </a>
               ) : (
-                <p key={label} className="flex items-center gap-ns-s text-subtitle leading-normal text-neutral-600">
+                <p
+                  key={label}
+                  className="flex items-center gap-ns-s text-subtitle leading-normal text-neutral-600"
+                >
                   {content}
                 </p>
               )
@@ -787,15 +914,8 @@ function Footer() {
 }
 
 function Landing() {
-  const activeId = useActiveSection()
-
-  React.useEffect(() => {
-    const root = document.documentElement
-    root.style.scrollBehavior = "smooth"
-    return () => {
-      root.style.scrollBehavior = ""
-    }
-  }, [])
+  const activeId = useActiveSection(NAV_IDS)
+  useSmoothScroll()
 
   return (
     <div className="flex min-h-dvh flex-col bg-grayscale-surface-default">

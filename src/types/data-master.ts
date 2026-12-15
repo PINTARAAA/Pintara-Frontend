@@ -11,6 +11,7 @@ export type Tutor = {
   phone: string
   email: string
   education: string
+  subjectIds: string[]
   subjects: string[]
   levels: Level[]
   days: string[]
@@ -18,7 +19,8 @@ export type Tutor = {
   until: string
   address: string
   district: string
-  rate: number | null
+  lat?: number | null
+  lng?: number | null
   pickup: PickupMethod
   joinedAt: Date
   activeStudents: number
@@ -36,7 +38,14 @@ export type MasterFilter = {
 
 export type TutorRow = Pick<
   Tutor,
-  "id" | "name" | "avatarUrl" | "subjects" | "levels" | "district" | "rate" | "status"
+  | "id"
+  | "name"
+  | "avatarUrl"
+  | "subjectIds"
+  | "subjects"
+  | "levels"
+  | "district"
+  | "status"
 >
 
 export type TutorInput = Pick<
@@ -45,13 +54,15 @@ export type TutorInput = Pick<
   | "phone"
   | "email"
   | "education"
-  | "subjects"
+  | "subjectIds"
   | "levels"
   | "days"
   | "from"
   | "until"
   | "address"
-> & { rate: number }
+  | "lat"
+  | "lng"
+>
 
 export type Lesson = {
   subject: string
@@ -68,6 +79,9 @@ export type Student = {
   school: string
   address: string
   district: string
+  city?: string
+  lat?: number | null
+  lng?: number | null
   subjects: string[]
   needs: string
   guardian: {

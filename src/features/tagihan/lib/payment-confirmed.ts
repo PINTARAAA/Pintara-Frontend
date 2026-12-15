@@ -11,6 +11,5 @@ export function readConfirmedPayment() {
 export function saveConfirmedPayment(trxId: string) {
   try {
     window.sessionStorage.setItem(CONFIRMED_KEY, trxId)
-  } catch {
-  }
+  } catch {}
 }

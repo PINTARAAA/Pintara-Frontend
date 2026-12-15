@@ -9,8 +9,18 @@ import { cn } from "@/lib/styles"
 const OPTIONS = [
   { value: "light", label: "Terang", fullLabel: "Terang", icon: SunIcon },
   { value: "dark", label: "Gelap", fullLabel: "Gelap", icon: MoonIcon },
-  { value: "system", label: "Sistem", fullLabel: "Ikuti sistem", icon: MonitorIcon },
-] as const satisfies readonly { value: Theme; label: string; fullLabel: string; icon: unknown }[]
+  {
+    value: "system",
+    label: "Sistem",
+    fullLabel: "Ikuti sistem",
+    icon: MonitorIcon,
+  },
+] as const satisfies readonly {
+  value: Theme
+  label: string
+  fullLabel: string
+  icon: unknown
+}[]
 
 function useThemeOption() {
   const { theme, setTheme } = useTheme()
@@ -23,13 +33,41 @@ function ThemePreview({ variant }: { variant: "light" | "dark" }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("absolute inset-0", dark ? "bg-primary-900" : "bg-neutral-300")}
+      className={cn(
+        "absolute inset-0",
+        dark ? "bg-primary-900" : "bg-neutral-300"
+      )}
     >
-      <span className={cn("absolute inset-x-0 top-0 h-3", dark ? "bg-primary-800" : "bg-neutral-white")} />
-      <span className={cn("absolute inset-x-2 top-5 h-9 rounded-sm", dark ? "bg-primary-800" : "bg-neutral-white")} />
-      <span className={cn("absolute top-6.75 right-9.25 left-3.5 h-1 rounded-[2px]", dark ? "bg-primary-700" : "bg-neutral-500")} />
-      <span className={cn("absolute top-8.75 right-13 left-3.5 h-1 rounded-[2px]", dark ? "bg-primary-700" : "bg-neutral-500")} />
-      <span className={cn("absolute top-11 right-13.75 left-3.5 h-1.5 rounded-[3px]", dark ? "bg-primary-400" : "bg-primary-500")} />
+      <span
+        className={cn(
+          "absolute inset-x-0 top-0 h-3",
+          dark ? "bg-primary-800" : "bg-neutral-white"
+        )}
+      />
+      <span
+        className={cn(
+          "absolute inset-x-2 top-5 h-9 rounded-sm",
+          dark ? "bg-primary-800" : "bg-neutral-white"
+        )}
+      />
+      <span
+        className={cn(
+          "absolute top-6.75 right-9.25 left-3.5 h-1 rounded-[2px]",
+          dark ? "bg-primary-700" : "bg-neutral-500"
+        )}
+      />
+      <span
+        className={cn(
+          "absolute top-8.75 right-13 left-3.5 h-1 rounded-[2px]",
+          dark ? "bg-primary-700" : "bg-neutral-500"
+        )}
+      />
+      <span
+        className={cn(
+          "absolute top-11 right-13.75 left-3.5 h-1.5 rounded-[3px]",
+          dark ? "bg-primary-400" : "bg-primary-500"
+        )}
+      />
     </span>
   )
 }
@@ -41,7 +79,7 @@ function ThemeOptionCard({ option }: { option: (typeof OPTIONS)[number] }) {
       value={option.value}
       aria-label={option.fullLabel}
       className={cn(
-        "group/theme flex min-w-24 flex-1 flex-col items-center gap-2.5 rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-s outline-none transition-colors",
+        "group/theme flex min-w-24 flex-1 flex-col items-center gap-2.5 rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-s transition-colors outline-none",
         "hover:border-grayscale-border-darker focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-offset-2 focus-visible:ring-offset-grayscale-surface-default",
         "data-checked:border-primary-surface-default data-checked:shadow-[0_0_0_1px_var(--color-primary-surface-default)]"
       )}

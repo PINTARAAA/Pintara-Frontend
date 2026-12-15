@@ -1,12 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { clearAccessToken, httpClient, isApiError } from "@/lib/api"
+import { clearAccessToken, httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   AccountContactInput,
   PengelolaMenu,
   ScheduleConflict,
   TutorAccount,
-  TutorAvailability,
+  TutorAvailabilityInput,
   WaliAccount,
 } from "@/types/akun"
 
@@ -17,7 +17,7 @@ export async function getWaliAccount(): Promise<WaliAccount> {
 
 export const waliAccountQuery = () =>
   queryOptions({
-    queryKey: ["akun", "wali"],
+    queryKey: queryKeys.akun.wali,
     queryFn: getWaliAccount,
     staleTime: 5 * 60_000,
   })
@@ -29,7 +29,7 @@ export async function getTutorAccount(): Promise<TutorAccount> {
 
 export const tutorAccountQuery = () =>
   queryOptions({
-    queryKey: ["akun", "tutor"],
+    queryKey: queryKeys.akun.tutor,
     queryFn: getTutorAccount,
     staleTime: 5 * 60_000,
   })
@@ -37,6 +37,9 @@ export const tutorAccountQuery = () =>
 const contactBody = (input: AccountContactInput) => ({
   whatsapp: input.whatsapp.trim(),
   email: input.email.trim().toLowerCase(),
+  address: input.address.trim(),
+  lat: input.lat,
+  lng: input.lng,
 })
 
 export async function updateWaliAccount(
@@ -60,12 +63,15 @@ export async function updateTutorAccount(
 }
 
 export async function updateAvailability(
-  input: TutorAvailability
+  input: TutorAvailabilityInput
 ): Promise<TutorAccount> {
-  const { data } = await httpClient.put<TutorAccount>(
-    "/tutor/ketersediaan",
-    input
-  )
+  const { data } = await httpClient.put<TutorAccount>("/tutor/ketersediaan", {
+    days: input.days,
+    availableFrom: input.availableFrom,
+    availableUntil: input.availableUntil,
+    subjectIds: input.subjectIds,
+    levels: input.levels,
+  })
   return data
 }
 
@@ -88,7 +94,7 @@ export async function getPengelolaMenu(): Promise<PengelolaMenu> {
 
 export const pengelolaMenuQuery = () =>
   queryOptions({
-    queryKey: ["akun", "pengelola"],
+    queryKey: queryKeys.akun.pengelola,
     queryFn: getPengelolaMenu,
   })
 

@@ -2,8 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { format } from "date-fns"
 
 import type { ScheduleChangeInput } from "@/features/jadwal/schemas"
-import { OPEN_STATUSES } from "@/lib/data/jadwal"
-import { httpClient, isApiError } from "@/lib/api"
+import { httpClient, isApiError, queryKeys } from "@/lib/api"
 import type {
   ChangeConfirmationInput,
   ChangeRequest,
@@ -12,12 +11,13 @@ import type {
   WaliStopRequest,
 } from "@/types/jadwal"
 import type { StopRequest, StopRequestInput } from "@/types/jadwal-les"
+import { OPEN_STATUSES } from "@/features/jadwal/lib"
 
 export const isOpenRequest = (r: ChangeRequest) =>
   OPEN_STATUSES.includes(r.status)
 
 export async function getWaliSchedule(
-  studentId?: string,
+  studentId?: string
 ): Promise<WaliSchedule> {
   const { data } = await httpClient.get<WaliSchedule>("/wali/jadwal", {
     params: studentId ? { siswa: studentId } : undefined,
@@ -27,7 +27,7 @@ export async function getWaliSchedule(
 
 export const waliScheduleQuery = (studentId?: string) =>
   queryOptions({
-    queryKey: ["jadwal", "wali", studentId ?? "default"],
+    queryKey: queryKeys.jadwal.wali(studentId),
     queryFn: () => getWaliSchedule(studentId),
   })
 
@@ -36,37 +36,40 @@ export const isNotFoundError = (error: unknown) =>
 
 export async function getRoutine(id: string): Promise<RoutineDetail> {
   const { data } = await httpClient.get<RoutineDetail>(
-    `/wali/jadwal/${encodeURIComponent(id)}`,
+    `/wali/jadwal/${encodeURIComponent(id)}`
   )
   return data
 }
 
 export const routineQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "rutin", id],
+    queryKey: queryKeys.jadwal.routine(id),
     queryFn: () => getRoutine(id),
   })
 
 export async function getChangeRequest(id: string): Promise<ChangeRequest> {
   const { data } = await httpClient.get<ChangeRequest>(
-    `/wali/pengajuan-jadwal/${encodeURIComponent(id)}`,
+    `/wali/pengajuan-jadwal/${encodeURIComponent(id)}`
   )
   return data
 }
 
 export const changeRequestQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "pengajuan", id],
+    queryKey: queryKeys.jadwal.changeRequest(id),
     queryFn: () => getChangeRequest(id),
   })
 
 export async function confirmChangeRequest(
   id: string,
-  input: ChangeConfirmationInput,
+  input: ChangeConfirmationInput
 ): Promise<ChangeRequest> {
   const { data } = await httpClient.post<ChangeRequest>(
     `/wali/pengajuan-jadwal/${encodeURIComponent(id)}/konfirmasi`,
-    { approved: input.approved, ...(input.note?.trim() && { note: input.note.trim() }) },
+    {
+      approved: input.approved,
+      ...(input.note?.trim() && { note: input.note.trim() }),
+    }
   )
   return data
 }
@@ -76,7 +79,7 @@ export const isChangeConflictError = (error: unknown) =>
 
 export async function submitScheduleChange(
   routineId: string,
-  input: ScheduleChangeInput,
+  input: ScheduleChangeInput
 ): Promise<ChangeRequest> {
   const { data } = await httpClient.post<ChangeRequest>(
     "/wali/pengajuan-jadwal",
@@ -86,14 +89,14 @@ export async function submitScheduleChange(
       day: input.day,
       startTime: input.startTime,
       reason: input.reason.trim(),
-    },
+    }
   )
   return data
 }
 
 export async function submitStopRequest(
   routineId: string,
-  input: StopRequestInput,
+  input: StopRequestInput
 ): Promise<StopRequest> {
   const { data } = await httpClient.post<StopRequest>(
     `/wali/jadwal/${encodeURIComponent(routineId)}/berhenti`,
@@ -105,7 +108,7 @@ export async function submitStopRequest(
           ? format(input.until, "yyyy-MM-dd")
           : null,
       reason: input.reason.trim(),
-    },
+    }
   )
   return data
 }
@@ -117,32 +120,32 @@ export const isRoutineInactiveError = (error: unknown) =>
   isApiError(error) && error.serverCode === "already_processed"
 
 export async function getStopRequests(
-  studentId: string,
+  studentId: string
 ): Promise<WaliStopRequest[]> {
   const { data } = await httpClient.get<WaliStopRequest[]>(
     "/wali/pengajuan-berhenti",
-    { params: { siswa: studentId } },
+    { params: { siswa: studentId } }
   )
   return data
 }
 
 export const stopRequestsQuery = (studentId: string) =>
   queryOptions({
-    queryKey: ["jadwal", "berhenti", "siswa", studentId],
+    queryKey: queryKeys.jadwal.stopRequests(studentId),
     queryFn: () => getStopRequests(studentId),
     enabled: !!studentId,
   })
 
 export async function getStopRequest(id: string): Promise<WaliStopRequest> {
   const { data } = await httpClient.get<WaliStopRequest>(
-    `/wali/pengajuan-berhenti/${encodeURIComponent(id)}`,
+    `/wali/pengajuan-berhenti/${encodeURIComponent(id)}`
   )
   return data
 }
 
 export const stopRequestQuery = (id: string) =>
   queryOptions({
-    queryKey: ["jadwal", "berhenti", id],
+    queryKey: queryKeys.jadwal.stopRequest(id),
     queryFn: () => getStopRequest(id),
   })
 

@@ -18,7 +18,6 @@ import {
   routineQuery,
   stopRequestsQuery,
 } from "@/features/jadwal/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import {
   awaitsConfirmationFrom,
   formatChangeTitle,
@@ -26,7 +25,8 @@ import {
 } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
-import { formatDate } from "@/lib/format"
+import { formatDate, formatTimeSlot } from "@/lib/format"
+import { WEEKDAYS } from "@/lib/constants"
 
 function DetailJadwal() {
   const { routineId = "" } = useParams()
@@ -36,7 +36,7 @@ function DetailJadwal() {
   const stops = useQuery(stopRequestsQuery(routine?.studentId ?? ""))
   const pendingStop = stops.data?.find(
     (r) =>
-      r.status === "menunggu" && r.routines.some((x) => x.id === routine?.id),
+      r.status === "menunggu" && r.routines.some((x) => x.id === routine?.id)
   )
 
   return (
@@ -150,8 +150,8 @@ function DetailJadwal() {
             />
           ) : (
             <p className="text-caption leading-normal text-grayscale-text-caption">
-              Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola
-              LBB meninjau, tutor mengonfirmasinya di aplikasi.
+              Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola LBB
+              meninjau, tutor mengonfirmasinya di aplikasi.
             </p>
           )}
 
@@ -167,7 +167,7 @@ function DetailJadwal() {
               }}
             />
           ) : (
-            <div className="gap-ns-2xs flex flex-col items-start">
+            <div className="flex flex-col items-start gap-ns-2xs">
               <Button
                 variant="tertiary"
                 nativeButton={false}

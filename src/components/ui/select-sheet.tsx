@@ -79,12 +79,17 @@ export function SelectSheet({ triggerRef, ...props }: SelectSheetProps) {
 
   const labelOf = (value: string) =>
     options.find((o) => o.value === value)?.label ?? value
-  const selected = props.multiple ? props.value : props.value ? [props.value] : []
+  const selected = props.multiple
+    ? props.value
+    : props.value
+      ? [props.value]
+      : []
   const display =
     selected.length === 0
       ? null
       : props.multiple
-        ? (props.renderValue?.(props.value) ?? summarizeLabels(props.value.map(labelOf)))
+        ? (props.renderValue?.(props.value) ??
+          summarizeLabels(props.value.map(labelOf)))
         : (props.renderValue?.(props.value!) ?? labelOf(props.value!))
 
   const onOpenChange = (next: boolean) => {
@@ -100,7 +105,9 @@ export function SelectSheet({ triggerRef, ...props }: SelectSheetProps) {
   const current = props.multiple ? draft : selected
   const pick = (value: string) => {
     if (props.multiple) {
-      setDraft((d) => (d.includes(value) ? d.filter((v) => v !== value) : [...d, value]))
+      setDraft((d) =>
+        d.includes(value) ? d.filter((v) => v !== value) : [...d, value]
+      )
     } else {
       props.onValueChange(value)
       onOpenChange(false)
@@ -125,7 +132,11 @@ export function SelectSheet({ triggerRef, ...props }: SelectSheetProps) {
         aria-describedby={props["aria-describedby"]}
         aria-invalid={props["aria-invalid"]}
         onClick={() => onOpenChange(true)}
-        className={cn(selectTriggerClass(size), "group/select-trigger", className)}
+        className={cn(
+          selectTriggerClass(size),
+          "group/select-trigger",
+          className
+        )}
       >
         <span
           className={cn(
@@ -150,7 +161,10 @@ export function SelectSheet({ triggerRef, ...props }: SelectSheetProps) {
           searchable && "data-[side=bottom]:h-[75dvh]"
         )}
       >
-        <div aria-hidden="true" className="flex shrink-0 justify-center pt-ns-s pb-ns-2xs">
+        <div
+          aria-hidden="true"
+          className="flex shrink-0 justify-center pt-ns-s pb-ns-2xs"
+        >
           <span className="h-1 w-9 rounded-[2px] bg-neutral-600" />
         </div>
         <div className="flex shrink-0 items-center py-ns-2xs pr-ns-s pl-ns-l">
@@ -241,11 +255,21 @@ export function SelectSheet({ triggerRef, ...props }: SelectSheetProps) {
   )
 }
 
-function SheetGroup({ label, children }: { label: string; children: React.ReactNode }) {
+function SheetGroup({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
   const labelId = React.useId()
   if (!label) return <>{children}</>
   return (
-    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-0.5">
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex flex-col gap-0.5"
+    >
       <div id={labelId} className={dropdownGroupLabelClass}>
         {label}
       </div>

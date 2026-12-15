@@ -43,7 +43,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
         "hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset",
         "data-active:border-primary-border-default data-active:font-bold data-active:text-primary-text-primary data-active:hover:bg-grayscale-surface-default",
         "data-disabled:pointer-events-none data-disabled:bg-grayscale-surface-disabled",
-        "group-data-vertical/tabs:justify-start group-data-vertical/tabs:rounded-none group-data-vertical/tabs:rounded-l-md group-data-vertical/tabs:border-b-0 group-data-vertical/tabs:border-r-2",
+        "group-data-vertical/tabs:justify-start group-data-vertical/tabs:rounded-none group-data-vertical/tabs:rounded-l-md group-data-vertical/tabs:border-r-2 group-data-vertical/tabs:border-b-0",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
         className
       )}

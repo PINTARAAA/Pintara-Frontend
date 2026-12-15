@@ -1,11 +1,6 @@
 import * as React from "react"
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type UseQueryOptions,
-} from "@tanstack/react-query"
-import { format, isBefore, startOfDay, addDays } from "date-fns"
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query"
+import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { useNavigate, useParams } from "react-router"
 
@@ -25,6 +20,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  Input,
   Select,
   SelectContent,
   SelectGroup,
@@ -32,19 +28,14 @@ import {
   SelectTrigger,
   SelectValue,
   TimePicker,
-  toast,
 } from "@/components"
-import { useGoBack } from "@/hooks"
-import { addMinutesToTime } from "@/lib/data/jadwal"
+import { useScheduleForm } from "@/features/jadwal-les/hooks"
 import {
   DAYS,
   formatRange,
   formatSessions,
   pairDraftQuery,
-  saveSchedule,
   scheduleDraftQuery,
-  scheduleConflictOf,
-  SESSION_MINUTES,
   suggestFreeSlot,
 } from "@/features/jadwal-les/api"
 import type {
@@ -116,8 +107,6 @@ function AturJadwal() {
   )
 }
 
-type Errors = Partial<Record<string, string>>
-
 function ScheduleForm({
   draft,
   onSaved,
@@ -125,73 +114,18 @@ function ScheduleForm({
   draft: ScheduleDraft
   onSaved: (pair: Pair) => void
 }) {
-  const queryClient = useQueryClient()
-  const goBack = useGoBack()
-  const [sessions, setSessions] = React.useState<ScheduleSession[]>(
-    draft.sessions
-  )
-  const [effectiveFrom, setEffectiveFrom] = React.useState<Date | null>(
-    draft.effectiveFrom
-  )
-  const [errors, setErrors] = React.useState<Errors>({})
-  const [conflict, setConflict] = React.useState<Conflict | null>(null)
-  const tomorrow = addDays(startOfDay(new Date()), 1)
-
-  const update = (index: number, patch: Partial<ScheduleSession>) => {
-    setSessions((list) =>
-      list.map((s, i) => {
-        if (i !== index) return s
-        const next = { ...s, ...patch }
-        if (patch.start)
-          next.end = addMinutesToTime(patch.start, SESSION_MINUTES)
-        return next
-      })
-    )
-    if (conflict?.index === index) setConflict(null)
-    setErrors((e) => ({ ...e, [`${index}`]: undefined }))
-  }
-
-  const validate = () => {
-    const next: Errors = {}
-    sessions.forEach((s, i) => {
-      if (!s.subject || !s.day || !s.start || !s.end) {
-        next[`${i}`] = "Lengkapi mata pelajaran, hari, dan jam."
-      } else if (s.end <= s.start) {
-        next[`${i}`] = "Jam selesai harus setelah jam mulai."
-      }
-    })
-    if (!effectiveFrom) next.effective = "Pilih tanggal mulai berlaku."
-    else if (isBefore(effectiveFrom, tomorrow))
-      next.effective = "Mulai berlaku paling cepat besok."
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  const save = useMutation({
-    mutationFn: () =>
-      saveSchedule({
-        draft,
-        sessions,
-        effectiveFrom: effectiveFrom ?? tomorrow,
-      }),
-    networkMode: "always",
-    onSuccess: (pair) => {
-      void queryClient.invalidateQueries({ queryKey: ["jadwal-les"] })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      onSaved(pair)
-    },
-    onError: (error) => {
-      const found = scheduleConflictOf(error)
-      if (found) {
-        setConflict(found)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      toast.error("Jadwal gagal disimpan", {
-        description: `${getErrorMessage(error)} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
+  const {
+    sessions,
+    effectiveFrom,
+    chooseEffectiveFrom,
+    errors,
+    conflict,
+    tomorrow,
+    update,
+    validate,
+    save,
+    goBack,
+  } = useScheduleForm({ draft, onSaved })
 
   return (
     <DetailScreen
@@ -222,8 +156,8 @@ function ScheduleForm({
     >
       {conflict && <ConflictBanner draft={draft} conflict={conflict} />}
 
-      <div className="gap-ns-2xs bg-grayscale-surface-subtitle px-ns-l py-ns-m flex flex-col rounded-(--comp-radius-md) leading-normal">
-        <p className="text-subtitle text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-subtitle font-bold text-grayscale-text-title">
           {draft.student.name} × {draft.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -237,14 +171,18 @@ function ScheduleForm({
         noValidate
         aria-label="Formulir jadwal les"
         onSubmit={(e) => e.preventDefault()}
-        className="gap-ns-2xl lg:gap-x-ns-4xl flex flex-col lg:grid lg:grid-cols-2 lg:items-start"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
       >
         {sessions.map((session, index) => (
           <SessionFields
             key={index}
             index={index}
             session={session}
-            subjects={draft.subjects}
+            subjects={draft.subjectIds.map((id, i) => ({
+              id,
+              name: draft.subjects[i] ?? id,
+            }))}
+            durationMinutes={draft.sessionType.durationMinutes}
             error={
               errors[`${index}`] ??
               (conflict?.index === index
@@ -267,10 +205,7 @@ function ScheduleForm({
           <DatePicker
             id="effective-from"
             value={effectiveFrom}
-            onValueChange={(d) => {
-              setEffectiveFrom(d)
-              setErrors((e) => ({ ...e, effective: undefined }))
-            }}
+            onValueChange={chooseEffectiveFrom}
             invalid={!!errors.effective}
             calendarProps={{ disabled: { before: tomorrow } }}
           />
@@ -292,13 +227,15 @@ function SessionFields({
   index,
   session,
   subjects,
+  durationMinutes,
   error,
   timeInvalid,
   onChange,
 }: {
   index: number
   session: ScheduleSession
-  subjects: string[]
+  subjects: { id: string; name: string }[]
+  durationMinutes: number
   error?: string
   timeInvalid: boolean
   onChange: (patch: Partial<ScheduleSession>) => void
@@ -308,22 +245,27 @@ function SessionFields({
 
   return (
     <fieldset
-      className="gap-ns-m flex flex-col"
+      className="flex flex-col gap-ns-m"
       aria-describedby={error ? id("error") : undefined}
     >
-      <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+      <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
         Sesi {index + 1}
       </legend>
-      <div className="gap-ns-m grid grid-cols-2">
+      <div className="grid grid-cols-2 gap-ns-m">
         <Field>
           <FieldLabel htmlFor={id("mapel")} required>
             Mata pelajaran
           </FieldLabel>
           <Select
-            value={session.subject || null}
-            onValueChange={(v) =>
-              onChange({ subject: (v as string | null) ?? "" })
-            }
+            items={subjects.map((s) => ({ value: s.id, label: s.name }))}
+            value={session.subjectId || null}
+            onValueChange={(v) => {
+              const subjectId = (v as string | null) ?? ""
+              onChange({
+                subjectId,
+                subject: subjects.find((s) => s.id === subjectId)?.name ?? "",
+              })
+            }}
           >
             <SelectTrigger id={id("mapel")}>
               <SelectValue placeholder="Pilih" />
@@ -331,8 +273,8 @@ function SessionFields({
             <SelectContent>
               <SelectGroup className="p-0">
                 {subjects.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -378,14 +320,16 @@ function SessionFields({
           <FieldLabel htmlFor={id("selesai")} required>
             Selesai
           </FieldLabel>
-          <TimePicker
+          <Input
             id={id("selesai")}
-            start="08.00"
-            end="22.00"
-            value={session.end || null}
-            onValueChange={(v) => onChange({ end: v ?? "" })}
-            invalid={timeInvalid || (invalid && !session.end)}
+            readOnly
+            value={session.end}
+            placeholder="Otomatis"
+            aria-describedby={id("selesai-help")}
           />
+          <FieldDescription id={id("selesai-help")}>
+            Mengikuti durasi {durationMinutes} menit.
+          </FieldDescription>
         </Field>
       </div>
       {error && <FieldError id={id("error")}>{error}</FieldError>}
@@ -448,12 +392,12 @@ function ScheduleSaved({ pair }: { pair: Pair }) {
           <CardTitle>
             {pair.student.name} × {pair.tutor.name}
           </CardTitle>
-          <p className="text-caption text-grayscale-text-caption leading-normal">
+          <p className="text-caption leading-normal text-grayscale-text-caption">
             Mulai berlaku {longDate(pair.effectiveFrom)}
           </p>
         </CardHeader>
         <CardContent>
-          <dl className="gap-ns-m flex flex-col">
+          <dl className="flex flex-col gap-ns-m">
             {pair.sessions.map((s, i) => (
               <SummaryRow key={i} label={s.day} align="between">
                 {s.subject} · {formatRange(s)}

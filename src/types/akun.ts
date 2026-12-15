@@ -8,6 +8,11 @@ export type WaliAccount = {
   avatarUrl: string | null
   whatsapp: string
   username: string
+  address: string
+  district: string
+  city: string
+  lat: number | null
+  lng: number | null
   students: { id: string; name: string; grade: string; subjects: string[] }[]
   lbbContact: LbbContact
   appVersion: string
@@ -21,12 +26,17 @@ export type TutorAccount = {
   avatarUrl: string | null
   whatsapp: string
   username: string
+  address: string
+  district: string
+  city: string
+  lat: number | null
+  lng: number | null
   availability: TutorAvailability
   teaching: {
+    subjectIds: string[]
     subjects: string[]
     levels: string
     availability: string
-    rate: number
   }
   lbbContact: LbbContact
   appVersion: string
@@ -36,11 +46,21 @@ export type TutorAvailability = {
   days: string[]
   availableFrom: string
   availableUntil: string
+  subjectIds: string[]
   subjects: string[]
   levels: string[]
 }
 
-export type AccountContactInput = { whatsapp: string; email: string }
+/** Yang dikirim ke server; nama mapel (`subjects`) hanya untuk tampilan. */
+export type TutorAvailabilityInput = Omit<TutorAvailability, "subjects">
+
+export type AccountContactInput = {
+  whatsapp: string
+  email: string
+  address: string
+  lat?: number
+  lng?: number
+}
 
 export type ScheduleConflict = {
   id: string

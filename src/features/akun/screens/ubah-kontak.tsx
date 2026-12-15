@@ -1,7 +1,5 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { useQuery } from "@tanstack/react-query"
+import { Controller, useWatch } from "react-hook-form"
 
 import {
   DetailScreen,
@@ -13,36 +11,14 @@ import {
   FieldLabel,
   Input,
   PhoneInput,
-  toast,
 } from "@/components"
-import {
-  isDuplicateEmail,
-  tutorAccountQuery,
-  updateTutorAccount,
-  updateWaliAccount,
-  waliAccountQuery,
-} from "@/features/akun/api"
-import { useGoBack } from "@/hooks"
-import { getErrorMessage, isApiError } from "@/lib/api"
-import { formatPhone, isValidPhone } from "@/lib/format"
+import { tutorAccountQuery, waliAccountQuery } from "@/features/akun/api"
+import { useContactForm, type ContactRole } from "@/features/akun/hooks"
+import { AddressLocationField } from "@/features/lokasi"
+import { formatPhone } from "@/lib/format"
 import type { AccountContactInput } from "@/types/akun"
 
-const contactSchema = z.object({
-  whatsapp: z
-    .string()
-    .trim()
-    .min(1, "No. WhatsApp wajib diisi.")
-    .refine(isValidPhone, "Format No. WhatsApp tidak valid. Contoh: 0812-3456-7890"),
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email wajib diisi.")
-    .email("Format email tidak valid. Contoh: nama@email.com"),
-})
-
-type Role = "wali" | "tutor"
-
-function UbahKontak({ role }: { role: Role }) {
+function UbahKontak({ role }: { role: ContactRole }) {
   const wali = useQuery({ ...waliAccountQuery(), enabled: role === "wali" })
   const tutor = useQuery({ ...tutorAccountQuery(), enabled: role === "tutor" })
   const query = role === "wali" ? wali : tutor
@@ -54,6 +30,9 @@ function UbahKontak({ role }: { role: Role }) {
         initial={{
           whatsapp: formatPhone(query.data.whatsapp),
           email: query.data.email,
+          address: query.data.address,
+          lat: query.data.lat ?? undefined,
+          lng: query.data.lng ?? undefined,
         }}
       />
     )
@@ -79,59 +58,14 @@ function ContactForm({
   role,
   initial,
 }: {
-  role: Role
+  role: ContactRole
   initial: AccountContactInput
 }) {
-  const goBack = useGoBack(`/${role}/akun`)
-  const queryClient = useQueryClient()
-  const form = useForm<AccountContactInput>({
-    resolver: zodResolver(contactSchema),
-    mode: "onTouched",
-    defaultValues: initial,
-  })
-  const { register, formState, setError } = form
-  const { errors, isDirty } = formState
-
-  const save = useMutation({
-    mutationFn: (values: AccountContactInput): Promise<unknown> =>
-      role === "wali" ? updateWaliAccount(values) : updateTutorAccount(values),
-    networkMode: "always",
-    onSuccess: (account) => {
-      queryClient.setQueryData(["akun", role], account)
-      void queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
-      toast.success("Kontak diperbarui")
-      goBack()
-    },
-    onError: (error) => {
-      if (isDuplicateEmail(error)) {
-        setError(
-          "email",
-          { message: "Email sudah dipakai akun lain. Gunakan email berbeda." },
-          { shouldFocus: true }
-        )
-        return
-      }
-      if (isApiError(error) && error.hasFieldErrors) {
-        for (const [field, message] of Object.entries(error.fieldErrors)) {
-          if (field === "whatsapp" || field === "email") {
-            setError(field, { message })
-          }
-        }
-        return
-      }
-      toast.error("Kontak gagal disimpan", {
-        description: `${getErrorMessage(error).replace(/\.?$/, ".")} Isian Anda tetap tersimpan.`,
-      })
-    },
-  })
-
-  const submit = form.handleSubmit((values) => {
-    if (!isDirty) {
-      goBack()
-      return
-    }
-    save.mutate(values)
-  })
+  const { form, save, submit, goBack } = useContactForm(role, initial)
+  const { register, control, formState, setValue } = form
+  const { errors } = formState
+  const lat = useWatch({ control, name: "lat" })
+  const lng = useWatch({ control, name: "lng" })
 
   return (
     <DetailScreen
@@ -162,7 +96,7 @@ function ContactForm({
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-l flex flex-col lg:max-w-[30rem]"
+        className="flex flex-col gap-ns-l lg:max-w-[30rem]"
       >
         <Field>
           <FieldLabel htmlFor="whatsapp" required>
@@ -208,7 +142,51 @@ function ContactForm({
             </FieldDescription>
           )}
         </Field>
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <Field>
+          <FieldLabel htmlFor="address">
+            {role === "tutor" ? "Alamat domisili" : "Alamat"}
+          </FieldLabel>
+          <Controller
+            control={control}
+            name="address"
+            render={({ field }) => (
+              <AddressLocationField
+                id="address"
+                address={field.value}
+                onAddressChange={field.onChange}
+                onBlur={field.onBlur}
+                coordinates={lat != null && lng != null ? { lat, lng } : null}
+                onLocationPick={(location) => {
+                  setValue("lat", location.lat, { shouldDirty: true })
+                  setValue("lng", location.lng, { shouldDirty: true })
+                  if (location.address) field.onChange(location.address)
+                }}
+                onLocationClear={() => {
+                  setValue("lat", undefined, { shouldDirty: true })
+                  setValue("lng", undefined, { shouldDirty: true })
+                }}
+                inputProps={{
+                  ref: field.ref,
+                  placeholder: "Ketik alamat atau pilih di peta",
+                  "aria-invalid": errors.address ? true : undefined,
+                  "aria-describedby": errors.address
+                    ? "address-error"
+                    : "address-help",
+                }}
+              />
+            )}
+          />
+          {errors.address ? (
+            <FieldError id="address-error">{errors.address.message}</FieldError>
+          ) : (
+            <FieldDescription id="address-help">
+              {role === "tutor"
+                ? "Dipakai untuk menghitung jarak ke siswa."
+                : "Opsional."}
+            </FieldDescription>
+          )}
+        </Field>
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Perlu mengubah nama? Hubungi Pengelola LBB.
         </p>
       </form>
@@ -216,4 +194,7 @@ function ContactForm({
   )
 }
 
-export { UbahKontak }
+const UbahKontakWali = () => <UbahKontak role="wali" />
+const UbahKontakTutor = () => <UbahKontak role="tutor" />
+
+export { UbahKontak, UbahKontakTutor, UbahKontakWali }

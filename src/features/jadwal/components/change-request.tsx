@@ -6,12 +6,12 @@ import {
   Timeline,
   TimelineItem,
 } from "@/components"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
 import type { ChangeRequest, ChangeRole } from "@/types/jadwal"
 import { counterpartOf, formatScope } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { formatDateTime } from "@/lib/format"
+import { formatDateTime, formatTimeSlot } from "@/lib/format"
 import { cn } from "@/lib/styles"
+import { WEEKDAYS } from "@/lib/constants"
 
 function ChangeSummaryCard({
   request,

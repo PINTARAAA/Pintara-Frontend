@@ -1,14 +1,7 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router"
+import { Navigate } from "react-router"
 
 import {
   DetailScreen,
@@ -22,168 +15,34 @@ import {
   DataState,
   PageHeader,
   RESULT_BUTTON_DESKTOP,
-  toast,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import {
-  billQuery,
-  isNotFoundError,
-  paymentResultQuery,
-  remainingOf,
-  statusOf,
-} from "@/features/tagihan/api"
-import { usePayBill } from "@/features/tagihan/components"
-import {
-  closeMidtransPopup,
-  formatPeriod,
-  isFundsCapturedFailure,
-  openMidtransPayment,
-  readConfirmedPayment,
-  saveConfirmedPayment,
-} from "@/features/tagihan/lib"
+import { isNotFoundError, remainingOf, statusOf } from "@/features/tagihan/api"
+import { useBillPaymentFlow } from "@/features/tagihan/hooks"
+import { formatPeriod, isFundsCapturedFailure } from "@/features/tagihan/lib"
 import { formatRupiah, formatDate, formatDateTime } from "@/lib/format"
-import type { Bill, Payment, PaymentResult } from "@/types/tagihan"
+import type { PaymentResult } from "@/types/tagihan"
 
-const POLL_INTERVAL = 5_000
 const CONFIRM_MINUTES = 5
 
 function BayarTagihan({
   billId: billIdProp,
   trx: trxProp,
 }: { billId?: string; trx?: string } = {}) {
-  const routeParams = useParams()
-  const billId = billIdProp ?? routeParams.billId ?? ""
-  const finishPage = trxProp != null
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [params, setParams] = useSearchParams()
-  const query = useQuery(billQuery(billId))
-  const [processing, setProcessing] = React.useState(false)
-  const pay = usePayBill(billId)
-
-  const trx = trxProp ?? params.get("trx")
-  const result = useQuery({
-    ...paymentResultQuery(trx ?? ""),
-    enabled: !!trx && !processing,
-    retry: false,
-    refetchInterval: (q) =>
-      q.state.data?.payment.status === "menunggu" ? POLL_INTERVAL : false,
-  })
-  const current = result.data?.payment.billId === billId ? result.data : null
-  const { refetch } = result
-  const [confirmedTrx, setConfirmedTrx] = React.useState(readConfirmedPayment)
-  const markConfirmed = React.useCallback((trxId: string) => {
-    saveConfirmedPayment(trxId)
-    setConfirmedTrx(trxId)
-  }, [])
-
-  const setTrx = (value: string) => {
-    if (finishPage) {
-      navigate(
-        `/wali/tagihan/${billId}/bayar?trx=${encodeURIComponent(value)}`,
-        { replace: true }
-      )
-      return
-    }
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        next.set("trx", value)
-        return next
-      },
-      { replace: true }
-    )
-  }
-
-  const goToFinish = React.useCallback(
-    (payment: Payment, gatewayStatus?: string) => {
-      const query = new URLSearchParams({
-        order_id: payment.number ?? payment.id,
-      })
-      if (gatewayStatus) query.set("transaction_status", gatewayStatus)
-      navigate(`/wali/pembayaran/selesai?${query}`, { replace: true })
-    },
-    [navigate]
-  )
-
-  const openGateway = React.useCallback(
-    (payment: Payment) => {
-      openMidtransPayment(payment)
-        .then((outcome) => {
-          if (outcome === "success") {
-            markConfirmed(payment.id)
-            if (!finishPage) {
-              goToFinish(payment, "settlement")
-              return
-            }
-          }
-          void refetch()
-        })
-        .catch(() =>
-          toast.error("Halaman pembayaran gagal dibuka", {
-            description: "Periksa koneksi Anda, lalu coba lagi.",
-          })
-        )
-    },
-    [refetch, markConfirmed, finishPage, goToFinish]
-  )
-
-  const billPaidElsewhere =
-    current?.payment.status === "menunggu" && remainingOf(current.bill) === 0
-  React.useEffect(() => {
-    if (billPaidElsewhere) closeMidtransPopup()
-  }, [billPaidElsewhere])
-
-  const sawPending = React.useRef(false)
-  React.useEffect(() => {
-    if (finishPage || !current) return
-    if (current.payment.status === "menunggu") {
-      sawPending.current = true
-      return
-    }
-    if (sawPending.current) {
-      sawPending.current = false
-      goToFinish(current.payment)
-    }
-  }, [finishPage, current, goToFinish])
-
-  const shouldOpen =
-    (location.state as { openGateway?: boolean } | null)?.openGateway === true
-  const opened = React.useRef(false)
-  React.useEffect(() => {
-    if (opened.current) return
-    if (!shouldOpen || current?.payment.status !== "menunggu") return
-    if (remainingOf(current.bill) === 0) return
-    opened.current = true
-    navigate(`${location.pathname}${location.search}`, {
-      replace: true,
-      state: null,
-    })
-    if (confirmedTrx !== current.payment.id) openGateway(current.payment)
-  }, [
-    shouldOpen,
+  const {
+    billId,
+    query,
+    result,
     current,
+    refetch,
     confirmedTrx,
-    navigate,
-    location.pathname,
-    location.search,
     openGateway,
-  ])
-
-  const retry = (bill: Bill) => {
-    setProcessing(true)
-    window.scrollTo({ top: 0 })
-    pay.mutate(remainingOf(bill), {
-      onSuccess: (next) => {
-        setProcessing(false)
-        setTrx(next.payment.id)
-        if (next.payment.status === "menunggu") openGateway(next.payment)
-      },
-      onError: () => setProcessing(false),
-    })
-  }
-
-  const backToBills = () => navigate("/wali/tagihan", { replace: true })
+    retry,
+    backToBills,
+    navigate,
+    processing,
+    trx,
+  } = useBillPaymentFlow({ billId: billIdProp, trx: trxProp })
 
   if (processing || (!!trx && result.isPending)) {
     return (
@@ -327,7 +186,9 @@ function PendingPaymentScreen({
   return (
     <ResultScreen
       status="pending"
-      title={confirming ? "Pembayaran sedang dikonfirmasi" : "Menunggu pembayaran"}
+      title={
+        confirming ? "Pembayaran sedang dikonfirmasi" : "Menunggu pembayaran"
+      }
       pageTitle="Pembayaran"
       highlight={formatRupiah(payment.amount)}
       description={

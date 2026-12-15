@@ -56,7 +56,12 @@ function TutorCandidate({
           )}
         </div>
         <span className="flex size-8 items-center justify-center">
-          <RadioGroupItem id={id} value={value} disabled={disabled} aria-label={`Pilih ${name}`} />
+          <RadioGroupItem
+            id={id}
+            value={value}
+            disabled={disabled}
+            aria-label={`Pilih ${name}`}
+          />
         </span>
       </div>
 
@@ -70,9 +75,14 @@ function TutorCandidate({
               {c.met ? (
                 <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
               ) : (
-                <XIcon aria-hidden="true" className="size-4 shrink-0 text-grayscale-text-negative" />
+                <XIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-grayscale-text-negative"
+                />
               )}
-              <span className="sr-only">{c.met ? "Terpenuhi:" : "Tidak terpenuhi:"}</span>
+              <span className="sr-only">
+                {c.met ? "Terpenuhi:" : "Tidak terpenuhi:"}
+              </span>
               {c.label}
             </li>
           ))}
@@ -81,7 +91,9 @@ function TutorCandidate({
 
       {(meta != null || score != null) && (
         <div className="flex items-center justify-between gap-ns-s">
-          <span className="text-caption text-grayscale-text-caption">{meta}</span>
+          <span className="text-caption text-grayscale-text-caption">
+            {meta}
+          </span>
           {score != null && (
             <span className="rounded-full bg-primary-surface-subtitle px-ns-s py-ns-2xs text-caption font-bold whitespace-nowrap text-primary-text-primary">
               {score}

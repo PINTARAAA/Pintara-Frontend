@@ -12,11 +12,11 @@ import {
   type FilterValues,
 } from "@/components"
 import { formatLevels, tutorsQuery } from "@/features/data-master/api"
-import { DISTRICTS, TUTOR_SUBJECTS } from "@/lib/data/data-master"
-import { formatRupiah } from "@/lib/format"
 import { useMasterFilter } from "@/features/data-master/hooks"
 import type { TutorRow } from "@/types/data-master"
 import { cn } from "@/lib/styles"
+import { useSubjectOptions } from "@/features/master-data"
+import { DISTRICTS } from "@/lib/constants"
 
 const tutorColumn = createDataTableColumnHelper<TutorRow>()
 
@@ -41,17 +41,6 @@ const columns = tutorColumn.columns([
     cell: ({ row }) => formatLevels(row.original.levels),
   }),
   tutorColumn.accessor("district", { header: "Kecamatan" }),
-  tutorColumn.accessor("rate", {
-    header: "Tarif",
-    cell: ({ row }) => {
-      const rate = row.original.rate
-      return rate === null ? (
-        <span className="text-grayscale-text-negative">Belum diatur</span>
-      ) : (
-        formatRupiah(rate)
-      )
-    },
-  }),
   tutorColumn.accessor("status", {
     header: "Status",
     cell: ({ row }) => (
@@ -71,6 +60,7 @@ const toFilterPatch = (values: FilterValues) => {
 
 function DataTutor() {
   const navigate = useNavigate()
+  const { options: subjectOptions } = useSubjectOptions()
   const { filter, update, reset, filtered } = useMasterFilter()
   const query = useQuery({
     ...tutorsQuery(filter),
@@ -114,7 +104,7 @@ function DataTutor() {
             {
               id: "mapel",
               label: "Mata pelajaran",
-              options: TUTOR_SUBJECTS.map((s) => ({ value: s, label: s })),
+              options: subjectOptions,
             },
             {
               id: "lokasi",
@@ -170,7 +160,6 @@ function DataTutor() {
                 t.subjects.join(", "),
                 formatLevels(t.levels),
                 t.district,
-                ...(t.rate === null ? ["tarif belum diatur"] : []),
               ].join(" · ")}
               badge={
                 t.status === "nonaktif" ? (

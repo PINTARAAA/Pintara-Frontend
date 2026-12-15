@@ -11,7 +11,6 @@ import {
 import { FormGroup } from "@/features/pendaftaran/components/form-group"
 import {
   DAY_OPTIONS,
-  SESSION_MINUTES,
   type PendaftaranInput,
 } from "@/features/pendaftaran/schemas"
 
@@ -65,7 +64,7 @@ function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
 
       <FormGroup
         title="Waktu belajar *"
-        description={`Jam mulai yang diinginkan. Durasi standar ${SESSION_MINUTES} menit per sesi.`}
+        description={`Jam mulai yang diinginkan. Durasi mengikuti jenis sesi yang dipilih.`}
       >
         <Field className="lg:w-[calc(50%-var(--spacing-ns-m))]">
           <FieldLabel htmlFor="startTime" required>

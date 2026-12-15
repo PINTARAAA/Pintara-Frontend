@@ -4,7 +4,13 @@ import { id as localeId } from "date-fns/locale"
 import { WalletIcon } from "lucide-react"
 import { Link } from "react-router"
 
-import { DetailScreen, Badge, DataState, ListItem, StatusBadge } from "@/components"
+import {
+  DetailScreen,
+  Badge,
+  DataState,
+  ListItem,
+  StatusBadge,
+} from "@/components"
 import { ExpandableList } from "@/features/dashboard/components"
 import { tutorHonorsQuery } from "@/features/keuangan/api"
 import { formatRupiah, parseMonth } from "@/lib/format"
@@ -70,9 +76,9 @@ function HonorTutor() {
               />
             )}
           />
-          <p className="text-caption text-grayscale-text-caption leading-normal">
-            Honor = sesi dengan presensi final × tarif per sesi. Dana dibayar
-            di luar aplikasi; PINTARA hanya mencatatnya.
+          <p className="text-caption leading-normal text-grayscale-text-caption">
+            Honor = sesi dengan presensi final × tarif per sesi. Dana dibayar di
+            luar aplikasi; PINTARA hanya mencatatnya.
           </p>
         </>
       )}

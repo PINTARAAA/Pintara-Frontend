@@ -1,8 +1,7 @@
 import type * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Controller, useForm, useWatch } from "react-hook-form"
-import { useNavigate, useParams, useSearchParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
+import { Controller } from "react-hook-form"
+import { useNavigate, useParams } from "react-router"
 
 import {
   DetailScreen,
@@ -17,30 +16,19 @@ import {
   RadioGroup,
   RadioGroupItem,
   OptionSelect,
-  toast,
   PhoneInput,
 } from "@/components"
 import {
   accountQuery,
-  duplicateFieldOf,
   isNotFoundError,
-  linkableStudentsQuery,
   ROLE_LABEL,
-  saveAccount,
   usernameOf,
 } from "@/features/manajemen-akun/api"
-import { showCredentialToast } from "@/features/manajemen-akun/lib"
+import { useAccountForm } from "@/features/manajemen-akun/hooks"
+import { ACCOUNT_ROLES } from "@/features/manajemen-akun/lib"
 import type { AccountDetail, AccountRole } from "@/types/manajemen-akun"
-import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
-import { formatPhone } from "@/lib/format"
 import { cn } from "@/lib/styles"
-import {
-  akunSchema,
-  type AkunFormInput,
-} from "@/features/manajemen-akun/schemas"
-
-const ROLES = Object.keys(ROLE_LABEL) as AccountRole[]
 
 function FormAkun() {
   const { accountId } = useParams()
@@ -85,69 +73,9 @@ function FormAkun() {
 
 function AkunForm({ account }: { account?: AccountDetail }) {
   const navigate = useNavigate()
-  const goBack = useGoBack()
-  const [params] = useSearchParams()
-  const queryClient = useQueryClient()
-  const roleParam = params.get("peran") as AccountRole | null
-
-  const form = useForm<AkunFormInput>({
-    resolver: zodResolver(akunSchema),
-    mode: "onTouched",
-    defaultValues: account
-      ? {
-          role: account.role,
-          name: account.name,
-          email: account.email,
-          username: account.username,
-          phone: formatPhone(account.phone),
-          studentIds: account.studentIds,
-        }
-      : {
-          role: roleParam && ROLES.includes(roleParam) ? roleParam : "wali",
-          name: params.get("nama") ?? "",
-          email: "",
-          username: "",
-          phone: params.get("wa") ? formatPhone(params.get("wa") ?? "") : "",
-          studentIds: [],
-        },
-  })
-  const { register, control, formState, setError, getValues, setValue } = form
+  const { form, role, students, save, submit, goBack } = useAccountForm(account)
+  const { register, control, formState, getValues, setValue } = form
   const { errors } = formState
-  const role = useWatch({ control, name: "role" })
-  const students = useQuery({
-    ...linkableStudentsQuery(),
-    enabled: role === "wali",
-  })
-
-  const save = useMutation({
-    mutationFn: (values: AkunFormInput) => saveAccount(values, account?.id),
-    networkMode: "always",
-    onSuccess: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ["manajemen-akun"] })
-      if (account) toast.success("Data akun diperbarui")
-      else showCredentialToast("Akun dibuat", saved.credentialDelivery, navigate)
-      if (account) goBack()
-      else navigate(`/pengelola/akun/${saved.id}`, { replace: true })
-    },
-    onError: (error) => {
-      const field = duplicateFieldOf(error)
-      if (field) {
-        setError(
-          field,
-          {
-            message: `${field === "email" ? "Email" : "Username"} sudah dipakai akun lain.`,
-          },
-          { shouldFocus: true }
-        )
-      } else {
-        toast.error("Akun gagal disimpan", {
-          description: `${getErrorMessage(error)} Isian Anda tetap tersimpan.`,
-        })
-      }
-    },
-  })
-
-  const submit = form.handleSubmit((values) => save.mutate(values))
   const nameField = register("name")
 
   return (
@@ -184,10 +112,10 @@ function AkunForm({ account }: { account?: AccountDetail }) {
           e.preventDefault()
           void submit()
         }}
-        className="gap-ns-2xl flex flex-col lg:grid lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start lg:gap-x-12"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start lg:gap-x-12"
       >
-        <fieldset className="gap-ns-m flex flex-col lg:col-start-1">
-          <legend className="mb-ns-m text-body text-grayscale-text-title leading-normal font-bold">
+        <fieldset className="flex flex-col gap-ns-m lg:col-start-1">
+          <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
             Peran <span aria-hidden="true">*</span>
           </legend>
           <Controller
@@ -200,7 +128,7 @@ function AkunForm({ account }: { account?: AccountDetail }) {
                 disabled={!!account}
                 className="gap-0 *:min-h-12"
               >
-                {ROLES.map((r, i) => (
+                {ACCOUNT_ROLES.map((r, i) => (
                   <RadioGroupItem
                     key={r}
                     value={r}
@@ -354,7 +282,9 @@ function AkunForm({ account }: { account?: AccountDetail }) {
                       value={field.value}
                       onValueChange={field.onChange}
                       disabled={students.isPending}
-                      confirmLabel={(n) => (n > 0 ? `Pilih ${n} siswa` : "Pilih")}
+                      confirmLabel={(n) =>
+                        n > 0 ? `Pilih ${n} siswa` : "Pilih"
+                      }
                       renderValue={(value) =>
                         value.length <= 2
                           ? value.map(nameOf).join(", ")
@@ -385,8 +315,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className={cn("gap-ns-l flex flex-col", className)}>
-      <h2 className="text-body text-grayscale-text-title leading-normal font-bold">
+    <section className={cn("flex flex-col gap-ns-l", className)}>
+      <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         {title}
       </h2>
       {children}

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { EllipsisIcon, MessageCircleIcon, PencilIcon } from "lucide-react"
@@ -19,24 +19,22 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  toast,
   TopAppBarButton,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import {
   needsTutor,
-  isAlreadyProcessedError,
   isNotFoundError,
   registrationQuery,
-  verifyRegistration,
 } from "@/features/verifikasi/api"
+import { useVerifyRegistration } from "@/features/verifikasi/hooks"
 import { getErrorMessage } from "@/lib/api"
-import { REJECT_REASONS } from "@/lib/data/verifikasi"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 import { firstName, toWhatsAppUrl } from "@/lib/format"
 import {
   formatRequestedSchedule,
   formatSubmitted,
+  REJECT_REASONS,
 } from "@/features/verifikasi/lib"
 
 const LIST = "/pengelola/pendaftaran"
@@ -47,43 +45,14 @@ const stamp = (date: Date) =>
 function DetailPendaftaran() {
   const { registrationId = "" } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const query = useQuery(registrationQuery(registrationId))
   const registration = query.data
   const [confirmOpen, setConfirmOpen] = React.useState(false)
 
-  const verify = useMutation({
-    mutationFn: () => verifyRegistration(registrationId),
-    networkMode: "always",
-    onSuccess: (updated) => {
-      queryClient.setQueryData(
-        registrationQuery(registrationId).queryKey,
-        updated
-      )
-      void queryClient.invalidateQueries({
-        queryKey: ["verifikasi", "daftar"],
-      })
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] })
-      toast.success("Pendaftaran terverifikasi", {
-        description: `Data siswa dibuat. Notifikasi terkirim ke ${updated.parent.name}.`,
-      })
-    },
-    onError: (error) => {
-      if (isAlreadyProcessedError(error)) {
-        toast.error("Pendaftaran sudah diproses", {
-          description: "Status terbaru ditampilkan.",
-        })
-        void query.refetch()
-        void queryClient.invalidateQueries({
-          queryKey: ["verifikasi", "daftar"],
-        })
-      } else {
-        toast.error("Verifikasi gagal", {
-          description: getErrorMessage(error),
-        })
-      }
-    },
-  })
+  const verify = useVerifyRegistration(
+    registrationId,
+    () => void query.refetch()
+  )
 
   return (
     <DetailScreen
@@ -128,7 +97,7 @@ function DetailPendaftaran() {
         <>
           <RegistrationDetails registration={registration} />
           {registration.status === "menunggu_verifikasi" && (
-            <p className="text-caption text-grayscale-text-caption leading-normal">
+            <p className="text-caption leading-normal text-grayscale-text-caption">
               Ada data yang keliru? Perbaiki lewat menu ⋯ sebelum memverifikasi.
             </p>
           )}
@@ -238,9 +207,9 @@ function RegistrationDetails({
     <>
       <section
         aria-label="Ringkasan pendaftaran"
-        className="gap-ns-s border-grayscale-border-default bg-grayscale-surface-default p-ns-l flex flex-col items-start rounded-(--comp-radius-md) border leading-normal"
+        className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
       >
-        <h2 className="text-body text-grayscale-text-title font-bold">
+        <h2 className="text-body font-bold text-grayscale-text-title">
           {r.student.name}
         </h2>
         <p className="text-caption text-grayscale-text-caption">
@@ -255,7 +224,7 @@ function RegistrationDetails({
             <CardTitle>Penolakan</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Alasan" labelClassName={row}>
                 {
                   REJECT_REASONS.find((x) => x.value === r.rejection?.reason)
@@ -279,7 +248,7 @@ function RegistrationDetails({
             <CardTitle>Data Siswa</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Nama" labelClassName={row}>
                 {r.student.name}
               </SummaryRow>
@@ -301,7 +270,7 @@ function RegistrationDetails({
             <CardTitle>Data Wali</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Nama" labelClassName={row}>
                 {r.parent.name}
               </SummaryRow>
@@ -320,7 +289,7 @@ function RegistrationDetails({
             <CardTitle>Kebutuhan Belajar</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Mata pelajaran" labelClassName={row}>
                 {r.needs.subjects.join(", ")}
               </SummaryRow>
@@ -341,7 +310,7 @@ function RegistrationDetails({
       </div>
 
       {r.status === "terverifikasi" && r.verifiedAt && (
-        <p className="text-caption text-grayscale-text-caption leading-normal">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Diverifikasi {stamp(r.verifiedAt)}.{" "}
           {r.match
             ? `Tutor: ${r.match.tutorName} (dipilih ${stamp(r.match.at)}).`

@@ -21,14 +21,14 @@ function EmptyNote({
       className={cn(
         "flex items-center",
         card
-          ? "gap-ns-m border-grayscale-border-default bg-grayscale-surface-default px-ns-l py-ns-m rounded-(--comp-radius-md) border"
-          : "gap-ns-l border-grayscale-border-default py-ns-l border-t",
+          ? "gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default px-ns-l py-ns-m"
+          : "gap-ns-l border-t border-grayscale-border-default py-ns-l",
         className
       )}
     >
       <span
         aria-hidden="true"
-        className="bg-primary-surface-subtitle text-primary-surface-default flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-5"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-surface-subtitle text-primary-surface-default [&_svg]:size-5"
       >
         {icon}
       </span>
@@ -40,7 +40,7 @@ function EmptyNote({
       >
         <p
           className={cn(
-            "text-grayscale-text-title leading-normal font-bold",
+            "leading-normal font-bold text-grayscale-text-title",
             card ? "text-subtitle" : "text-body"
           )}
         >

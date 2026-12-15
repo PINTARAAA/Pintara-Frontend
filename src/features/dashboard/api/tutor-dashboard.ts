@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { presentTasks } from "@/features/dashboard/api/tasks"
-import { httpClient } from "@/lib/api"
+import { httpClient, queryKeys } from "@/lib/api"
 import type { TutorDashboardData } from "@/types/dashboard"
 
 export async function getTutorDashboard(): Promise<TutorDashboardData> {
@@ -11,6 +11,6 @@ export async function getTutorDashboard(): Promise<TutorDashboardData> {
 
 export const tutorDashboardQuery = () =>
   queryOptions({
-    queryKey: ["dashboard", "tutor"],
+    queryKey: queryKeys.dashboard.tutor,
     queryFn: getTutorDashboard,
   })

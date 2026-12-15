@@ -1,6 +1,5 @@
 import type * as React from "react"
 import {
-  useMutation,
   useQueryClient,
   type QueryKey,
   type UseQueryResult,
@@ -15,17 +14,14 @@ import {
   Button,
   DataState,
   ListItem,
-  toast,
   TopAppBarButton,
 } from "@/components"
 import {
   DashboardSection,
   ExpandableList,
 } from "@/features/dashboard/components"
-import type {
-  AppNotification,
-  NotificationList,
-} from "@/types/notifikasi"
+import { useMarkAllRead } from "@/features/notifikasi/hooks"
+import type { AppNotification, NotificationList } from "@/types/notifikasi"
 
 function formatWhen(date: Date, now = new Date()) {
   const minutes = differenceInMinutes(now, date)
@@ -59,13 +55,7 @@ function NotificationScreen<Kind extends string>({
   const queryClient = useQueryClient()
   const data = query.data
 
-  const readAll = useMutation({
-    mutationFn: markAllRead,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey })
-      toast.success("Semua notifikasi ditandai dibaca")
-    },
-  })
+  const readAll = useMarkAllRead(markAllRead, queryKey)
 
   const open = async (notification: AppNotification<Kind>) => {
     if (!notification.read) {

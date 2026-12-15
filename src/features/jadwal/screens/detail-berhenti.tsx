@@ -16,9 +16,14 @@ import { isNotFoundError, stopRequestQuery } from "@/features/jadwal/api"
 import { formatStopPeriod, STOP_TYPE_LABEL } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
-import { formatTimeSlot, WEEKDAYS } from "@/lib/data/jadwal"
-import { formatDate, formatDateLong, formatDateTime } from "@/lib/format"
+import {
+  formatDate,
+  formatDateLong,
+  formatDateTime,
+  formatTimeSlot,
+} from "@/lib/format"
 import type { WaliStopRequest } from "@/types/jadwal"
+import { WEEKDAYS } from "@/lib/constants"
 
 const BACK = "/wali/jadwal"
 
@@ -89,8 +94,8 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
 
   return (
     <>
-      <div className="gap-ns-s flex flex-col leading-normal lg:hidden">
-        <p className="text-body text-grayscale-text-title font-bold">
+      <div className="flex flex-col gap-ns-s leading-normal lg:hidden">
+        <p className="text-body font-bold text-grayscale-text-title">
           {STOP_TYPE_LABEL[r.type]} · {subjectsOf(r)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
@@ -116,13 +121,13 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
         />
       )}
 
-      <div className="contents lg:grid wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr] lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l">
+      <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr]">
         <Card size="compact" className="wide:col-start-2 wide:row-start-1">
           <CardHeader>
             <CardTitle>Ringkasan pengajuan</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="gap-ns-m flex flex-col">
+            <dl className="flex flex-col gap-ns-m">
               <SummaryRow label="Jenis" labelClassName="w-[104px]">
                 {STOP_TYPE_LABEL[r.type]}
               </SummaryRow>
@@ -184,14 +189,18 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
                     r.type === "cuti" ? "Cuti disetujui" : "Berhenti disetujui"
                   }
                   description={impact}
-                  timestamp={r.decidedAt ? formatDateTime(r.decidedAt) : undefined}
+                  timestamp={
+                    r.decidedAt ? formatDateTime(r.decidedAt) : undefined
+                  }
                 />
               ) : (
                 <TimelineItem
                   state="rejected"
                   title="Pengajuan ditolak"
                   description="Les tetap berjalan seperti biasa."
-                  timestamp={r.decidedAt ? formatDateTime(r.decidedAt) : undefined}
+                  timestamp={
+                    r.decidedAt ? formatDateTime(r.decidedAt) : undefined
+                  }
                 />
               )}
             </Timeline>
