@@ -14,64 +14,79 @@ import type { Offer, OfferSummary } from "@/types/penawaran"
 import { formatKm } from "@/features/penawaran/lib"
 import { formatRupiah } from "@/lib/format"
 
+type SummaryOffer = OfferSummary &
+  Partial<Pick<Offer, "answeredAt" | "answeredBy">>
+
+function OfferSummaryRows({
+  offer,
+  perspective = "pengelola",
+}: {
+  offer: SummaryOffer
+  perspective?: "pengelola" | "tutor"
+}) {
+  const row = "w-[104px]"
+  const tutorView = perspective === "tutor"
+  return (
+    <dl className="flex flex-col gap-ns-s">
+      <SummaryRow label="Siswa" labelClassName={row}>
+        {offer.student.name}, {offer.student.grade} {offer.student.level}
+      </SummaryRow>
+      {!tutorView && (
+        <SummaryRow label="Tutor" labelClassName={row}>
+          {offer.tutor.name}
+        </SummaryRow>
+      )}
+      {offer.answeredAt && (
+        <SummaryRow label="Dijawab oleh" labelClassName={row}>
+          {offer.answeredBy === "tutor"
+            ? tutorView
+              ? "Anda"
+              : "Tutor, di aplikasi"
+            : "Pengelola LBB"}
+          {", "}
+          {format(offer.answeredAt, "d MMM yyyy, HH.mm", {
+            locale: localeId,
+          })}
+        </SummaryRow>
+      )}
+      <SummaryRow label="Mata pelajaran" labelClassName={row}>
+        {offer.subjects.join(", ")}
+      </SummaryRow>
+      <SummaryRow label="Jenis sesi" labelClassName={row}>
+        {offer.sessionType.name}, {offer.sessionType.durationMinutes} menit
+      </SummaryRow>
+      <SummaryRow label="Jadwal diminta" labelClassName={row}>
+        {offer.schedule}
+      </SummaryRow>
+      <SummaryRow label="Lokasi" labelClassName={row}>
+        {offer.location}, {formatKm(offer.distanceKm)}
+      </SummaryRow>
+      <SummaryRow
+        label={tutorView ? "Honor" : "Honor tutor"}
+        labelClassName={row}
+      >
+        {formatRupiah(offer.sessionType.tutorHonorPerSession)} per sesi
+      </SummaryRow>
+    </dl>
+  )
+}
+
 function OfferSummaryCard({
   offer,
   perspective = "pengelola",
   className,
 }: {
-  offer: OfferSummary & Partial<Pick<Offer, "answeredAt" | "answeredBy">>
+  offer: SummaryOffer
   perspective?: "pengelola" | "tutor"
   className?: string
 }) {
-  const row = "w-[104px]"
-  const tutorView = perspective === "tutor"
   return (
     <Card size="compact" className={className}>
       <CardHeader>
         <CardTitle>Ringkasan penawaran</CardTitle>
       </CardHeader>
       <CardContent>
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Siswa" labelClassName={row}>
-            {offer.student.name}, {offer.student.grade} {offer.student.level}
-          </SummaryRow>
-          {!tutorView && (
-            <SummaryRow label="Tutor" labelClassName={row}>
-              {offer.tutor.name}
-            </SummaryRow>
-          )}
-          {offer.answeredAt && (
-            <SummaryRow label="Dijawab oleh" labelClassName={row}>
-              {offer.answeredBy === "tutor"
-                ? tutorView
-                  ? "Anda"
-                  : "Tutor, di aplikasi"
-                : "Pengelola LBB"}
-              {", "}
-              {format(offer.answeredAt, "d MMM yyyy, HH.mm", {
-                locale: localeId,
-              })}
-            </SummaryRow>
-          )}
-          <SummaryRow label="Mata pelajaran" labelClassName={row}>
-            {offer.subjects.join(", ")}
-          </SummaryRow>
-          <SummaryRow label="Jenis sesi" labelClassName={row}>
-            {offer.sessionType.name}, {offer.sessionType.durationMinutes} menit
-          </SummaryRow>
-          <SummaryRow label="Jadwal diminta" labelClassName={row}>
-            {offer.schedule}
-          </SummaryRow>
-          <SummaryRow label="Lokasi" labelClassName={row}>
-            {offer.location}, {formatKm(offer.distanceKm)}
-          </SummaryRow>
-          <SummaryRow
-            label={tutorView ? "Honor" : "Honor tutor"}
-            labelClassName={row}
-          >
-            {formatRupiah(offer.sessionType.tutorHonorPerSession)} per sesi
-          </SummaryRow>
-        </dl>
+        <OfferSummaryRows offer={offer} perspective={perspective} />
       </CardContent>
     </Card>
   )
@@ -132,4 +147,4 @@ function ResultOfferCard({
   )
 }
 
-export { OfferSummaryCard, ResultOfferCard }
+export { OfferSummaryCard, OfferSummaryRows, ResultOfferCard }
