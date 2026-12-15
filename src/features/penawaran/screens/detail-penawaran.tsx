@@ -98,7 +98,7 @@ function DetailPenawaran() {
             className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
           >
             <h2 className="text-body font-bold text-grayscale-text-title">
-              {offer.student.name} × {offer.tutor.name}
+              {offer.student.name} dan {offer.tutor.name}
             </h2>
             <p className="text-caption text-grayscale-text-caption">
               Dikirim {stampLong(offer.sentAt)}

@@ -47,16 +47,17 @@ const penawaranColumn = createDataTableColumnHelper<Row>()
 
 const columns = penawaranColumn.columns([
   penawaranColumn.accessor("student", {
-    header: "Siswa × Tutor",
+    header: "Siswa",
     cell: ({ row }) => (
       <Link
         to={row.original.href}
         className="font-bold text-primary-text-primary hover:underline"
       >
-        {row.original.student} × {row.original.tutor}
+        {row.original.student}
       </Link>
     ),
   }),
+  penawaranColumn.accessor("tutor", { header: "Tutor" }),
   penawaranColumn.accessor("subjects", { header: "Mata pelajaran" }),
   penawaranColumn.accessor("phase", {
     header: "Status",
@@ -183,7 +184,7 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
       renderListItem={(r) => (
         <ListItem
           key={r.key}
-          title={`${r.student} × ${r.tutor}`}
+          title={`${r.student} dan ${r.tutor}`}
           description={`${r.subjects}, ${r.when}`}
           badge={
             r.phase === "belum_dikirim" ? (
