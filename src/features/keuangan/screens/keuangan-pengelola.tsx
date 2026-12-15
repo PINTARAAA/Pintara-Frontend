@@ -14,8 +14,6 @@ import {
   AlertBanner,
   Button,
   Card,
-  CardContent,
-  CardHeader,
   CardTitle,
   DataState,
   DataTable,
@@ -37,6 +35,7 @@ import {
 } from "@/features/keuangan/api"
 import type { HonorRecap, TutorHonor } from "@/types/keuangan"
 
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import {
   PeriodSelect,
   StudentBillsPanel,
@@ -44,7 +43,7 @@ import {
 } from "@/features/keuangan/components"
 import { useCalculateHonor, useReportDownload } from "@/features/keuangan/hooks"
 
-import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
+import { parseMonth, formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 const monthName = (d: Date) => format(d, "MMMM", { locale: localeId })
@@ -251,8 +250,6 @@ function HonorPanel({
       aria-busy={query.isPlaceholderData}
       className={cn(
         "flex flex-col gap-ns-2xl transition-opacity",
-        data.state === "belum_dihitung" &&
-          "lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]",
         query.isPlaceholderData && "opacity-60"
       )}
     >
@@ -291,44 +288,67 @@ function NotCalculated({
   const navigate = useNavigate()
   return (
     <>
-      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-start-1">
+      {data.tutorsWithoutRate.map((name) => (
         <AlertBanner
-          status="info"
-          title={`Rekap honor ${monthName(data.month)} belum dihitung`}
-          description={`${data.final} dari ${data.total} presensi sudah final. Presensi yang belum final tidak ikut dihitung.`}
-          action={
-            data.final < data.total
-              ? {
-                  label: "Verifikasi presensi",
-                  onClick: () => navigate("/pengelola/presensi"),
-                }
-              : undefined
-          }
+          key={name}
+          status="warning"
+          title={`Tarif honor ${name} belum diatur`}
+          description="Tutor ini ditandai dan tidak ikut dihitung sampai tarifnya diatur."
+          action={{
+            label: "Atur tarif",
+            onClick: () => navigate("/pengelola/tutor"),
+          }}
         />
+      ))}
 
-        {data.tutorsWithoutRate.map((name) => (
-          <AlertBanner
-            key={name}
-            status="warning"
-            title={`Tarif honor ${name} belum diatur`}
-            description="Tutor ini ditandai dan tidak ikut dihitung sampai tarifnya diatur."
-            action={{
-              label: "Atur tarif",
-              onClick: () => navigate("/pengelola/tutor"),
-            }}
-          />
-        ))}
-      </div>
-
-      <Card size="compact" className="wide:col-start-2 wide:row-start-1">
-        <CardHeader>
-          <CardTitle>Cara perhitungan</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Card size="compact" className="gap-ns-l">
+        <div className="flex flex-col gap-ns-s">
+          <CardTitle>
+            Rekap honor {monthName(data.month)} belum dihitung
+          </CardTitle>
           <p className="text-caption leading-normal text-grayscale-text-caption">
-            Total honor tutor = Σ (sesi terverifikasi × tarif per sesi)
+            Presensi yang belum final tidak ikut dihitung.
           </p>
-        </CardContent>
+        </div>
+
+        <CardSectionDivider />
+
+        <div className="@container">
+          <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+            <CardSection
+              title={`${data.final} dari ${data.total} presensi sudah final`}
+            >
+              <StackedProgressBar
+                total={Math.max(data.total, 1)}
+                segments={[
+                  { label: "Final", value: data.final, tone: "success" },
+                ]}
+              />
+              <p className="text-caption leading-normal text-grayscale-text-caption">
+                {data.final === 0
+                  ? "Rekap bisa dihitung setelah ada presensi yang final."
+                  : "Rekap bisa dihitung sekarang, atau tunggu presensi lain final."}
+              </p>
+              {data.final < data.total && (
+                <Link
+                  to="/pengelola/presensi"
+                  className="text-subtitle font-bold text-primary-text-primary hover:underline"
+                >
+                  Verifikasi presensi
+                </Link>
+              )}
+            </CardSection>
+
+            <CardSection
+              title="Cara perhitungan"
+              className="border-t border-grayscale-border-default pt-ns-l @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-ns-3xl"
+            >
+              <p className="text-subtitle leading-normal text-grayscale-text-body">
+                Total honor tutor = Σ (sesi terverifikasi × tarif per sesi)
+              </p>
+            </CardSection>
+          </div>
+        </div>
       </Card>
 
       <Button
@@ -365,47 +385,56 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
 
   return (
     <div className="flex flex-col gap-ns-2xl">
-      <section
-        aria-label="Ringkasan honor"
-        className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
-      >
-        <div className="flex flex-col gap-ns-2xs">
-          <p className="text-caption text-grayscale-text-caption">
-            Total honor {monthName(data.month)}
-          </p>
-          <p className="text-h3 font-bold text-grayscale-text-title">
-            {formatRupiah(data.total)}
-          </p>
-          <p className="text-caption text-grayscale-text-caption">
-            {data.sessions} sesi, {tutors} tutor, dihitung{" "}
-            {stamp(data.calculatedAt)}
-          </p>
+      <Card size="compact" aria-label="Ringkasan honor">
+        <div className="@container">
+          <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+            <div className="flex flex-col justify-center gap-ns-m leading-normal">
+              <div className="flex flex-col gap-ns-2xs">
+                <p className="text-caption text-grayscale-text-caption">
+                  Total honor {monthName(data.month)}
+                </p>
+                <p className="text-h3 font-bold text-grayscale-text-title">
+                  {formatRupiah(data.total)}
+                </p>
+                <p className="text-caption text-grayscale-text-caption">
+                  {data.sessions} sesi, {tutors} tutor, dihitung{" "}
+                  {stamp(data.calculatedAt)}
+                </p>
+              </div>
+              <StackedProgressBar
+                total={data.total}
+                segments={[
+                  {
+                    label: "Dibayar",
+                    value: data.paid.amount,
+                    tone: "success",
+                  },
+                ]}
+              />
+            </div>
+
+            <CardSection
+              title="Pembayaran"
+              className="border-t border-grayscale-border-default pt-ns-l @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-ns-3xl"
+            >
+              <dl className="flex flex-col gap-ns-m leading-normal">
+                <PaymentRow
+                  tone="paid"
+                  label="Dibayar"
+                  note={`${data.paid.tutors} tutor`}
+                  amount={data.paid.amount}
+                />
+                <PaymentRow
+                  tone="unpaid"
+                  label="Belum dibayar"
+                  note={`${data.unpaid.tutors} tutor`}
+                  amount={data.unpaid.amount}
+                />
+              </dl>
+            </CardSection>
+          </div>
         </div>
-        <StackedProgressBar
-          total={data.total}
-          segments={[
-            { label: "Dibayar", value: data.paid.amount, tone: "success" },
-          ]}
-        />
-        <ul className="flex flex-wrap gap-x-ns-l gap-y-ns-s text-caption text-grayscale-text-body">
-          <li className="inline-flex items-center gap-ns-xs">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-success"
-            />
-            Dibayar {formatRupiahCompact(data.paid.amount)}, {data.paid.tutors}{" "}
-            tutor
-          </li>
-          <li className="inline-flex items-center gap-ns-xs">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
-            />
-            Belum {formatRupiahCompact(data.unpaid.amount)},{" "}
-            {data.unpaid.tutors} tutor
-          </li>
-        </ul>
-      </section>
+      </Card>
 
       {data.skipped.length > 0 && (
         <AlertBanner
@@ -462,6 +491,39 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
           />
         )}
       />
+    </div>
+  )
+}
+
+function PaymentRow({
+  tone,
+  label,
+  note,
+  amount,
+}: {
+  tone: "paid" | "unpaid"
+  label: string
+  note: string
+  amount: number
+}) {
+  return (
+    <div className="flex items-center justify-between gap-ns-m">
+      <dt className="flex items-center gap-ns-s text-subtitle text-grayscale-text-body">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "size-2 rounded-full",
+            tone === "paid"
+              ? "bg-success"
+              : "bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
+          )}
+        />
+        {label}
+        <span className="text-caption text-grayscale-text-caption">{note}</span>
+      </dt>
+      <dd className="text-subtitle font-bold text-grayscale-text-title">
+        {formatRupiah(amount)}
+      </dd>
     </div>
   )
 }
