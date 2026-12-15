@@ -28,11 +28,13 @@ function useDebounced<T>(value: T, delay: number) {
  * bukan error: BE membalas 200 dengan null bila Nominatim tidak aktif.
  */
 function useLocationPicker({
+  text,
   onPick,
 }: {
+  /** Teks yang sedang diketik pengguna (kolom alamat). */
+  text: string
   onPick: (location: PickedLocation) => void
 }) {
-  const [text, setText] = React.useState("")
   const query = useDebounced(text.trim(), DEBOUNCE_MS)
   const enabled = query.length >= MIN_QUERY
 
@@ -48,7 +50,6 @@ function useLocationPicker({
   })
 
   const pickCandidate = (candidate: LocationCandidate) => {
-    setText("")
     onPick({
       lat: candidate.lat,
       lng: candidate.lng,
@@ -76,8 +77,6 @@ function useLocationPicker({
   }
 
   return {
-    text,
-    setText,
     candidates: enabled ? (search.data ?? []) : [],
     searching: enabled && search.isFetching,
     searchFailed: enabled && search.isError,

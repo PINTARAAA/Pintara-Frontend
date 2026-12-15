@@ -44,42 +44,63 @@ function FlyTo({ point }: { point: Coordinates | null }) {
 }
 
 /**
- * Cari alamat atau tandai titik di peta. Mengembalikan koordinat beserta
- * alamat/kecamatan/kota dari BE; alamat bisa null bila geocoding nonaktif.
+ * Satu kolom alamat dengan peta. Mengetik mencari kandidat alamat; memilih
+ * kandidat, mengeklik peta, atau menggeser pin mengisi alamat dan koordinat
+ * sekaligus. Alamat tetap bisa disunting setelahnya.
  */
-function LocationPicker({
-  value,
-  onChange,
-  invalid,
+function AddressLocationField({
+  id,
+  address,
+  onAddressChange,
+  onBlur,
+  coordinates,
+  onLocationPick,
+  inputProps,
 }: {
-  value: Coordinates | null
-  onChange: (location: PickedLocation) => void
-  invalid?: boolean
+  id: string
+  address: string
+  onAddressChange: (address: string) => void
+  onBlur?: () => void
+  coordinates: Coordinates | null
+  onLocationPick: (location: PickedLocation) => void
+  inputProps?: React.ComponentProps<typeof Input>
 }) {
-  const picker = useLocationPicker({ onPick: onChange })
+  const [open, setOpen] = React.useState(false)
   const [flyTarget, setFlyTarget] = React.useState<Coordinates | null>(null)
-  const center = value ?? DEFAULT_CENTER
+  const picker = useLocationPicker({
+    text: open ? address : "",
+    onPick: onLocationPick,
+  })
+  const center = coordinates ?? DEFAULT_CENTER
+  const showList = open && address.trim().length >= 3
 
   return (
     <div className="flex flex-col gap-ns-m">
       <div className="relative">
         <Input
-          value={picker.text}
-          onChange={(e) => picker.setText(e.target.value)}
-          placeholder="Cari alamat atau nama tempat"
-          aria-label="Cari lokasi di peta"
-          aria-invalid={invalid ? true : undefined}
+          {...inputProps}
+          id={id}
+          value={address}
           autoComplete="off"
+          onChange={(e) => {
+            onAddressChange(e.target.value)
+            setOpen(true)
+          }}
+          onBlur={() => {
+            setTimeout(() => setOpen(false), 150)
+            onBlur?.()
+          }}
+          onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
         />
-        {picker.text.trim().length >= 3 && (
+        {showList && (
           <ul
             role="listbox"
-            aria-label="Hasil pencarian lokasi"
+            aria-label="Saran alamat"
             className="absolute inset-x-0 top-full z-10 mt-ns-xs max-h-56 overflow-auto rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default shadow-lg"
           >
             {picker.searching && (
               <li className="p-ns-m text-caption text-grayscale-text-caption">
-                Mencari…
+                Mencari alamat…
               </li>
             )}
             {picker.searchFailed && (
@@ -97,7 +118,9 @@ function LocationPicker({
                 <button
                   type="button"
                   className="hover:bg-grayscale-surface-hover w-full p-ns-m text-left text-subtitle"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
+                    setOpen(false)
                     setFlyTarget({ lat: candidate.lat, lng: candidate.lng })
                     picker.pickCandidate(candidate)
                   }}
@@ -114,14 +137,14 @@ function LocationPicker({
         className="h-64 overflow-hidden rounded-(--comp-radius-md) border border-grayscale-border-default"
         aria-label="Peta lokasi"
       >
-        <Map center={[center.lng, center.lat]} zoom={value ? 15 : 12}>
+        <Map center={[center.lng, center.lat]} zoom={coordinates ? 15 : 12}>
           <MapControls showZoom />
           <ClickToPlace onPlace={(point) => void picker.pickPoint(point)} />
           <FlyTo point={flyTarget} />
-          {value && (
+          {coordinates && (
             <MapMarker
-              longitude={value.lng}
-              latitude={value.lat}
+              longitude={coordinates.lng}
+              latitude={coordinates.lat}
               draggable
               onDragEnd={(point) => void picker.pickPoint(point)}
             >
@@ -135,12 +158,12 @@ function LocationPicker({
       <p className="text-caption leading-normal text-grayscale-text-caption">
         {picker.resolving
           ? "Mencari alamat titik ini…"
-          : value
+          : coordinates
             ? "Geser pin atau klik peta untuk mengubah titik."
-            : "Klik peta untuk menandai lokasi les."}
+            : "Ketik alamat, atau klik peta untuk menandai lokasi."}
       </p>
     </div>
   )
 }
 
-export { LocationPicker }
+export { AddressLocationField }

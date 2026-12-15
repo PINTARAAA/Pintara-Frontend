@@ -10,9 +10,8 @@ import {
   OptionSelect,
   PhoneInput,
 } from "@/components"
-import { LocationPicker } from "@/features/lokasi"
+import { AddressLocationField } from "@/features/lokasi"
 import { FormGroup } from "@/features/pendaftaran/components/form-group"
-import { useAddressFromMap } from "@/features/pendaftaran/hooks"
 import {
   GRADE_OPTIONS,
   type PendaftaranInput,
@@ -30,8 +29,8 @@ function StepDataSiswa({
   parentDescription?: string
   parentExtra?: React.ReactNode
 } = {}) {
-  const { register, control, formState } = useFormContext<PendaftaranInput>()
-  const addressFromMap = useAddressFromMap()
+  const { register, control, formState, setValue } =
+    useFormContext<PendaftaranInput>()
   const lat = useWatch({ control, name: "lat" })
   const lng = useWatch({ control, name: "lng" })
   const { errors } = formState
@@ -136,41 +135,35 @@ function StepDataSiswa({
           <FieldLabel htmlFor="address" required>
             Alamat les
           </FieldLabel>
-          <Input
-            id="address"
-            autoComplete="street-address"
-            placeholder="Masukkan alamat lengkap"
-            {...invalid("address")}
-            {...register("address")}
+          <Controller
+            control={control}
+            name="address"
+            render={({ field }) => (
+              <AddressLocationField
+                id="address"
+                address={field.value}
+                onAddressChange={field.onChange}
+                onBlur={field.onBlur}
+                coordinates={lat != null && lng != null ? { lat, lng } : null}
+                onLocationPick={(location) => {
+                  setValue("lat", location.lat, { shouldDirty: true })
+                  setValue("lng", location.lng, { shouldDirty: true })
+                  if (location.address) field.onChange(location.address)
+                }}
+                inputProps={{
+                  ref: field.ref,
+                  placeholder: "Ketik alamat lengkap atau pilih di peta",
+                  ...invalid("address"),
+                }}
+              />
+            )}
           />
           {error("address") ?? (
             <FieldDescription>
-              Alamat tempat les berlangsung, untuk mencocokkan jarak tutor.
+              Tempat les berlangsung (rumah siswa). Dipakai untuk mencocokkan
+              jarak tutor.
             </FieldDescription>
           )}
-        </Field>
-        <Field>
-          <FieldLabel>Titik lokasi les</FieldLabel>
-          <LocationPicker
-            value={lat != null && lng != null ? { lat, lng } : null}
-            onChange={addressFromMap.onPick}
-          />
-          {addressFromMap.suggestion && (
-            <FieldDescription>
-              Alamat dari peta: {addressFromMap.suggestion}.{" "}
-              <button
-                type="button"
-                className="font-bold text-primary-text-link underline"
-                onClick={addressFromMap.applySuggestion}
-              >
-                Pakai alamat ini
-              </button>
-            </FieldDescription>
-          )}
-          <FieldDescription>
-            Opsional, tetapi membantu pencocokan tutor terdekat. Alamat les
-            terisi otomatis dari titik yang dipilih.
-          </FieldDescription>
         </Field>
       </FormGroup>
     </>
