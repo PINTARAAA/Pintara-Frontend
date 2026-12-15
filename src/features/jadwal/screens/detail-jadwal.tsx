@@ -13,6 +13,7 @@ import {
   CardTitle,
   DataState,
 } from "@/components"
+import { SummaryItem } from "@/features/jadwal/components"
 import {
   isNotFoundError,
   routineQuery,
@@ -23,7 +24,6 @@ import {
   formatChangeTitle,
   formatStopPeriod,
 } from "@/features/jadwal/lib"
-import { SummaryRow } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatDate, formatTimeSlot } from "@/lib/format"
 import { WEEKDAYS } from "@/lib/constants"
@@ -104,7 +104,7 @@ function DetailJadwal() {
           />
         )
       ) : routine ? (
-        <div className="contents lg:flex lg:max-w-180 lg:flex-col lg:gap-ns-l">
+        <div className="contents lg:flex lg:flex-col lg:gap-ns-l wide:grid wide:grid-cols-[minmax(0,1fr)_21rem] wide:items-start wide:gap-x-ns-3xl">
           <Card size="compact" className="lg:hidden">
             <CardHeader className="gap-ns-2xs">
               <CardTitle>
@@ -117,43 +117,41 @@ function DetailJadwal() {
             </CardHeader>
           </Card>
 
-          <Card size="compact">
-            <CardHeader>
-              <CardTitle>Informasi les</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="flex flex-col gap-ns-m">
-                <SummaryRow label="Tutor" labelClassName="w-[104px]">
-                  {routine.tutor.name}
-                </SummaryRow>
-                <SummaryRow label="Lokasi" labelClassName="w-[104px]">
-                  {routine.location}
-                </SummaryRow>
-                <SummaryRow label="Sesi berikutnya" labelClassName="w-[104px]">
-                  {format(routine.nextSession, "EEEE, d MMM yyyy", {
-                    locale: localeId,
-                  })}
-                </SummaryRow>
-              </dl>
-            </CardContent>
-          </Card>
+          <div className="contents wide:flex wide:flex-col wide:gap-ns-l">
+            <Card size="compact">
+              <CardHeader>
+                <CardTitle>Informasi les</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-3">
+                  <SummaryItem label="Tutor">{routine.tutor.name}</SummaryItem>
+                  <SummaryItem label="Lokasi">{routine.location}</SummaryItem>
+                  <SummaryItem label="Sesi berikutnya">
+                    {format(routine.nextSession, "EEEE, d MMM yyyy", {
+                      locale: localeId,
+                    })}
+                  </SummaryItem>
+                </dl>
+              </CardContent>
+            </Card>
 
-          {routine.pendingRequest ? (
-            <AlertBanner
-              status="info"
-              title={
-                awaitsConfirmationFrom(routine.pendingRequest, "wali")
-                  ? "Tutor mengajukan perubahan, perlu konfirmasi Anda"
-                  : "Pengajuan perubahan sedang diproses"
-              }
-              description={`${formatChangeTitle(routine.pendingRequest)}. Jadwal lama tetap berjalan sampai disetujui.`}
-            />
-          ) : (
-            <p className="text-caption leading-normal text-grayscale-text-caption">
-              Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola LBB
-              meninjau, tutor mengonfirmasinya di aplikasi.
-            </p>
-          )}
+            {routine.pendingRequest ? (
+              <AlertBanner
+                status="info"
+                title={
+                  awaitsConfirmationFrom(routine.pendingRequest, "wali")
+                    ? "Tutor mengajukan perubahan, perlu konfirmasi Anda"
+                    : "Pengajuan perubahan sedang diproses"
+                }
+                description={`${formatChangeTitle(routine.pendingRequest)}. Jadwal lama tetap berjalan sampai disetujui.`}
+              />
+            ) : (
+              <p className="text-caption leading-normal text-grayscale-text-caption">
+                Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola
+                LBB meninjau, tutor mengonfirmasinya di aplikasi.
+              </p>
+            )}
+          </div>
 
           {pendingStop ? (
             <AlertBanner

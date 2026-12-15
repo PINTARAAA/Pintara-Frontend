@@ -6,13 +6,13 @@ import {
   Timeline,
   TimelineItem,
 } from "@/components"
-import type * as React from "react"
-
 import type { ChangeRequest, ChangeRole } from "@/types/jadwal"
 import { counterpartOf, formatScope } from "@/features/jadwal/lib"
 import { formatDateTime, formatTimeSlot } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import { WEEKDAYS } from "@/lib/constants"
+
+import { SummaryItem } from "./summary-item"
 
 function ChangeSummaryCard({
   request,
@@ -53,25 +53,6 @@ function ChangeSummaryCard({
         </dl>
       </CardContent>
     </Card>
-  )
-}
-
-function SummaryItem({
-  label,
-  className,
-  children,
-}: {
-  label: string
-  className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className={cn("flex flex-col gap-ns-2xs leading-normal", className)}>
-      <dt className="text-caption text-grayscale-text-caption">{label}</dt>
-      <dd className="text-subtitle font-bold text-grayscale-text-title">
-        {children}
-      </dd>
-    </div>
   )
 }
 
