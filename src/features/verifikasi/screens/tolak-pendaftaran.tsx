@@ -87,7 +87,7 @@ function RejectFormScreen({
       title="Tolak Pendaftaran"
       backLabel="Detail Pendaftaran"
       desktopHeader="page"
-      desktopWidth="form"
+      desktopWidth="wide"
       surface="default"
       className="gap-ns-2xl"
       footer={
@@ -157,6 +157,7 @@ function RejectFormScreen({
           </FieldLabel>
           <Textarea
             id="message"
+            className="lg:min-h-72"
             maxLength={MESSAGE_MAX}
             placeholder={`Jelaskan alasan penolakan kepada ${registration.parent.salutation} ${registration.parent.name}`}
             aria-invalid={errors.message ? true : undefined}
