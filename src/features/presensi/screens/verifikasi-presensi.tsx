@@ -132,7 +132,7 @@ function VerifikasiPresensi() {
             <div className="flex flex-col gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1">
               {corrections.length > 0 && (
                 <DashboardSection
-                  title={`Koreksi dari tutor · ${corrections.length}`}
+                  title={`Koreksi dari tutor: ${corrections.length}`}
                 >
                   <ExpandableList
                     key={monthKey(data.month)}
@@ -141,11 +141,11 @@ function VerifikasiPresensi() {
                       <ListItem
                         key={c.id}
                         icon={<PencilLineIcon />}
-                        title={`${c.subject} · ${firstName(c.studentName)} × ${c.tutorName
+                        title={`${c.subject}, ${firstName(c.studentName)} × ${c.tutorName
                           .split(" ")
                           .slice(0, 2)
                           .join(" ")}`}
-                        description={`${c.start ? `${formatWeekdayDate(c.start)} · ` : ""}“${shortReason(c.reason)}”`}
+                        description={`${c.start ? `${formatWeekdayDate(c.start)}, ` : ""}“${shortReason(c.reason)}”`}
                         chevron
                         render={
                           <Link to={`/pengelola/koreksi-presensi/${c.id}`} />
@@ -166,12 +166,12 @@ function VerifikasiPresensi() {
                         key={s.id}
                         icon={<TriangleAlertIcon />}
                         title={[
-                          `${s.subject} · ${firstName(s.student.name)}`,
+                          `${s.subject}, ${firstName(s.student.name)}`,
                           tutorShortName(s),
                         ]
                           .filter(Boolean)
                           .join(" × ")}
-                        description={`${formatWeekdayDate(s.start)} · “${shortReason(s.record?.objection?.reason)}”`}
+                        description={`${formatWeekdayDate(s.start)}, “${shortReason(s.record?.objection?.reason)}”`}
                         chevron
                         render={
                           <Link to={`/pengelola/presensi/keberatan/${s.id}`} />
@@ -184,7 +184,7 @@ function VerifikasiPresensi() {
 
               {data.ready > 0 && (
                 <DashboardSection
-                  title={`Siap diverifikasi · ${data.ready}`}
+                  title={`Siap diverifikasi: ${data.ready}`}
                   className="lg:order-first"
                 >
                   <ExpandableList
@@ -207,7 +207,7 @@ function VerifikasiPresensi() {
             <div className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-2">
               {data.waiting + data.notCollected > 0 && (
                 <DashboardSection
-                  title={`Belum lengkap · ${data.waiting + data.notCollected}`}
+                  title={`Belum lengkap: ${data.waiting + data.notCollected}`}
                 >
                   <DashboardList>
                     {data.waiting > 0 && (

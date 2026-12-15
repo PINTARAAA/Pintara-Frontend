@@ -113,7 +113,7 @@ function ProposalForm({
     >
       <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
         <SummaryRow label="Siswa">
-          {r.student.name} · {r.student.grade}
+          {r.student.name}, {r.student.grade}
         </SummaryRow>
         <SummaryRow label="Jadwal diminta">
           {joinAnd(r.needs.days)}, {r.needs.startTime}
@@ -121,7 +121,7 @@ function ProposalForm({
         {declined && (
           <SummaryRow label="Usulan ditolak">
             {joinAnd(declined.days)}, {declined.startTime}
-            {declined.decisionNote && ` · “${declined.decisionNote}”`}
+            {declined.decisionNote && `, “${declined.decisionNote}”`}
           </SummaryRow>
         )}
       </dl>

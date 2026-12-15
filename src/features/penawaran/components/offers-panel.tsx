@@ -184,7 +184,7 @@ function OffersPanel({ query }: { query: UseQueryResult<OfferList> }) {
         <ListItem
           key={r.key}
           title={`${r.student} × ${r.tutor}`}
-          description={`${r.subjects} · ${r.when}`}
+          description={`${r.subjects}, ${r.when}`}
           badge={
             r.phase === "belum_dikirim" ? (
               <Badge tone="info">{PHASE_LABEL.belum_dikirim}</Badge>

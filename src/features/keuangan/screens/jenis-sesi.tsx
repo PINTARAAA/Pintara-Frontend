@@ -58,7 +58,7 @@ function JenisSesi() {
               key={type.id}
               icon={<ClockIcon />}
               title={type.name}
-              description={`${type.durationMinutes} menit · Tarif ${formatRupiah(type.pricePerSession)} · Honor tutor ${formatRupiah(type.tutorHonorPerSession)} · Kas LBB ${formatRupiah(type.institutionFee)}`}
+              description={`${type.durationMinutes} menit, Tarif ${formatRupiah(type.pricePerSession)}, Honor tutor ${formatRupiah(type.tutorHonorPerSession)}, Kas LBB ${formatRupiah(type.institutionFee)}`}
               badge={
                 type.isActive ? undefined : (
                   <StatusBadge category="akun" status="nonaktif" />

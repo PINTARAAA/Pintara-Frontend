@@ -66,6 +66,4 @@ export const CONSULTATION_TABS: {
 ]
 
 export const needsSummary = (c: Consultation) =>
-  [c.studentLevel, c.subjects.join(", "), c.district]
-    .filter(Boolean)
-    .join(" · ")
+  [c.studentLevel, c.subjects.join(", "), c.district].filter(Boolean).join(", ")

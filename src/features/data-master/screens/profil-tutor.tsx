@@ -120,7 +120,7 @@ function ProfilTutor() {
                 className="size-14 text-subtitle"
               />
             }
-            caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })} · ${tutor.activeStudents} siswa aktif`}
+            caption={`Tutor sejak ${format(tutor.joinedAt, "MMMM yyyy", { locale: localeId })}, ${tutor.activeStudents} siswa aktif`}
             status={tutor.status}
           />
           <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl">
@@ -146,7 +146,7 @@ function ProfilTutor() {
                 ["Jam", `${tutor.from}–${tutor.until}`],
                 [
                   "Domisili",
-                  `Kec. ${tutor.district} · layanan ≤ ${SERVICE_RADIUS_KM} km`,
+                  `Kec. ${tutor.district}, layanan ≤ ${SERVICE_RADIUS_KM} km`,
                 ],
               ]}
             />

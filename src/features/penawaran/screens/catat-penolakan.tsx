@@ -120,7 +120,7 @@ function DeclineFormScreen({
           {offer.student.name} × {offer.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          {offer.subjects.join(", ")} · {offer.schedule}
+          {offer.subjects.join(", ")}, {offer.schedule}
         </p>
       </div>
 

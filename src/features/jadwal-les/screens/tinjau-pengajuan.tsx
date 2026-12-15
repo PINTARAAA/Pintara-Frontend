@@ -164,7 +164,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
           {request.studentName} × {request.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          Diajukan {requester} · {stamp(request.submittedAt)}
+          Diajukan {requester}, {stamp(request.submittedAt)}
         </p>
       </div>
 

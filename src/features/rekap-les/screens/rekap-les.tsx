@@ -245,7 +245,7 @@ function PerTutor({
     <>
       <SummaryCard
         title={`${data.held} sesi terlaksana`}
-        caption={`${data.missed} tidak terlaksana · ${data.byTutor.length} tutor · ${data.pairs} pasangan aktif`}
+        caption={`${data.missed} tidak terlaksana, ${data.byTutor.length} tutor, ${data.pairs} pasangan aktif`}
       />
       <LeftColumn>
         <p className="text-caption leading-normal text-grayscale-text-caption">
@@ -257,7 +257,7 @@ function PerTutor({
               key={t.id}
               icon={<UserIcon />}
               title={t.name}
-              description={`${t.students} siswa · ${t.missed} tidak terlaksana`}
+              description={`${t.students} siswa, ${t.missed} tidak terlaksana`}
               trailingText={`${t.sessions} sesi`}
               chevron
               render={<button type="button" onClick={() => onPick(t.id)} />}
@@ -293,7 +293,7 @@ function PerStudent({
     <>
       <SummaryCard
         title={`${data.held} sesi terlaksana`}
-        caption={`${data.missed} tidak terlaksana · ${data.byStudent.length} siswa · ${data.pairs} pasangan aktif`}
+        caption={`${data.missed} tidak terlaksana, ${data.byStudent.length} siswa, ${data.pairs} pasangan aktif`}
       />
       <LeftColumn>
         <p className="text-caption leading-normal text-grayscale-text-caption">
@@ -305,7 +305,7 @@ function PerStudent({
               key={s.id}
               icon={<UserIcon />}
               title={s.name}
-              description={`${s.tutors.map(shortTutor).join(", ")} · ${s.missed} tidak terlaksana`}
+              description={`${s.tutors.map(shortTutor).join(", ")}, ${s.missed} tidak terlaksana`}
               trailingText={`${s.sessions} sesi`}
               chevron
               render={<button type="button" onClick={() => onPick(s.id)} />}
@@ -341,7 +341,7 @@ function breakdown(
       ? [`+${items.length - shown.length} ${unit} lain`]
       : []),
     ...(missed > 0 ? [`${missed} tidak terlaksana`] : []),
-  ].join(" · ")
+  ].join(", ")
 }
 
 function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
@@ -352,7 +352,7 @@ function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
   const summary =
     tutor && !student
       ? {
-          title: `${tutor.name} · ${tutor.sessions} sesi`,
+          title: `${tutor.name}, ${tutor.sessions} sesi`,
           caption: breakdown(
             data.byStudent.map((s) => ({
               name: firstName(s.name),
@@ -364,7 +364,7 @@ function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
         }
       : student && !tutor
         ? {
-            title: `${student.name} · ${student.sessions} sesi`,
+            title: `${student.name}, ${student.sessions} sesi`,
             caption: breakdown(
               data.byTutor.map((t) => ({
                 name: shortTutor(t.name),
@@ -376,12 +376,12 @@ function History({ data, filter }: { data: LessonRecap; filter: Filter }) {
           }
         : tutor && student
           ? {
-              title: `${shortTutor(tutor.name)} · ${firstName(student.name)} · ${data.held} sesi`,
-              caption: `${data.missed} tidak terlaksana · ${monthLabel(data.month)}`,
+              title: `${shortTutor(tutor.name)}, ${firstName(student.name)}, ${data.held} sesi`,
+              caption: `${data.missed} tidak terlaksana, ${monthLabel(data.month)}`,
             }
           : {
               title: `${data.held} sesi terlaksana`,
-              caption: `${data.missed} tidak terlaksana · ${monthLabel(data.month)}`,
+              caption: `${data.missed} tidak terlaksana, ${monthLabel(data.month)}`,
             }
 
   return (
@@ -425,12 +425,12 @@ function SessionRow({
         : (s.topic ?? "")
   return (
     <ListItem
-      title={`${firstName(s.studentName)} · ${s.subject}`}
+      title={`${firstName(s.studentName)}, ${s.subject}`}
       description={[
         formatShortWeekdayDate(s.date),
         ...(showTutor ? [shortTutor(s.tutorName)] : []),
         detail,
-      ].join(" · ")}
+      ].join(", ")}
       badge={
         s.status === "tidak_terlaksana" ? undefined : (
           <StatusBadge category="presensi" status={s.status} />

@@ -237,21 +237,21 @@ function BillList({
               aria-hidden="true"
               className="size-2 rounded-full bg-success"
             />
-            Lunas · {data.paidOff.length}
+            Lunas: {data.paidOff.length}
           </li>
           <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
               className="size-2 rounded-full bg-warning"
             />
-            Sebagian · {data.partial.length}
+            Sebagian: {data.partial.length}
           </li>
           <li className="inline-flex items-center gap-ns-xs">
             <span
               aria-hidden="true"
               className="size-2 rounded-full bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
             />
-            Belum bayar · {data.unpaid.length}
+            Belum bayar: {data.unpaid.length}
           </li>
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-ns-s border-t border-grayscale-border-disabled pt-ns-m">
@@ -304,7 +304,7 @@ function BillList({
             key={r.id}
             icon={<UserIcon />}
             title={r.studentName}
-            description={`${r.sessions} sesi · jatuh tempo ${formatDayMonth(r.dueDate)}`}
+            description={`${r.sessions} sesi, jatuh tempo ${formatDayMonth(r.dueDate)}`}
             badge={<StatusBadge category="pembayaran" status={r.status} />}
             trailingText={formatRupiah(r.remaining)}
             chevron

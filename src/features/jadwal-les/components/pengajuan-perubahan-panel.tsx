@@ -86,7 +86,7 @@ function buildRows(
     jenis: "jadwal",
     student: r.studentName,
     tutor: r.tutor.name,
-    summary: `${r.subject} · ${formatChangeTitle(r)}`,
+    summary: `${r.subject}, ${formatChangeTitle(r)}`,
     submittedAt: r.submittedAt,
     href: `${BASE}/pengajuan/${r.id}`,
   }))
@@ -187,7 +187,7 @@ function PengajuanPerubahanPanel({
         <ListItem
           key={r.key}
           title={`${r.student}${r.tutor ? ` × ${r.tutor}` : ""}`}
-          description={`${JENIS_LABEL[r.jenis]} · ${r.summary} · ${formatDayMonth(r.submittedAt)}`}
+          description={`${JENIS_LABEL[r.jenis]}, ${r.summary}, ${formatDayMonth(r.submittedAt)}`}
           badge={
             <Badge tone={JENIS_TONE[r.jenis]}>{JENIS_LABEL[r.jenis]}</Badge>
           }

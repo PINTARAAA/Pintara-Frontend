@@ -88,14 +88,14 @@ function LainnyaPengelola() {
                   <ListItem
                     icon={<GraduationCapIcon />}
                     title="Data Tutor"
-                    description={`${data.tutors.total} tutor · ${data.tutors.active} aktif`}
+                    description={`${data.tutors.total} tutor, ${data.tutors.active} aktif`}
                     chevron
                     render={<Link to="/pengelola/tutor" />}
                   />
                   <ListItem
                     icon={<UsersIcon />}
                     title="Data Siswa"
-                    description={`${data.students.total} siswa · ${data.students.active} aktif`}
+                    description={`${data.students.total} siswa, ${data.students.active} aktif`}
                     chevron
                     render={<Link to="/pengelola/siswa" />}
                   />

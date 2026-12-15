@@ -179,7 +179,7 @@ function DaftarKonsultasi() {
             description={[
               needsSummary(c) || "Kebutuhan belum diisi",
               formatDaysAgo(c.createdAt),
-            ].join(" · ")}
+            ].join(", ")}
             badge={<StatusBadge category="konsultasi" status={c.status} />}
             chevron
             render={<Link to={`/pengelola/konsultasi/${c.id}`} />}

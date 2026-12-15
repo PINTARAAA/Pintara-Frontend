@@ -100,7 +100,7 @@ function AccountBody({ account }: { account: AccountDetail }) {
       <ProfileHeader
         name={account.name}
         initials={initialsOf(account.name)}
-        caption={`${ROLE_LABEL[account.role]} · dibuat ${format(account.createdAt, "d MMM yyyy", { locale: localeId })}`}
+        caption={`${ROLE_LABEL[account.role]}, dibuat ${format(account.createdAt, "d MMM yyyy", { locale: localeId })}`}
         status={account.status}
       />
 
@@ -139,7 +139,7 @@ function AccountBody({ account }: { account: AccountDetail }) {
                       key={s.id}
                       icon={<UserIcon />}
                       title={s.name}
-                      description={`Kelas ${s.grade} · ${s.status}`}
+                      description={`Kelas ${s.grade}, ${s.status}`}
                       chevron
                       render={<Link to={`/pengelola/siswa/${s.id}`} />}
                     />
@@ -306,7 +306,7 @@ function LinkStudentsSheet({
               {options.map((s) => (
                 <div key={s.id} className="flex min-h-12 items-center">
                   <Checkbox
-                    label={`${s.name} · Kelas ${s.grade}`}
+                    label={`${s.name}, Kelas ${s.grade}`}
                     checked={selected.includes(s.id)}
                     onCheckedChange={(checked) =>
                       setSelected((prev) =>

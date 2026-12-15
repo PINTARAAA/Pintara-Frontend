@@ -74,7 +74,7 @@ function JadwalAktifPanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
         <ListItem
           key={p.id}
           title={`${p.student.name} × ${p.tutor.name}`}
-          description={`${formatSessions(p.sessions)} · ${p.subjects.join(", ")}`}
+          description={`${formatSessions(p.sessions)}, ${p.subjects.join(", ")}`}
           chevron
           render={<Link to={`${BASE}/${p.id}/ubah`} />}
         />

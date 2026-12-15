@@ -87,7 +87,7 @@ function describe(s: StudentRow) {
       s.endedAt
         ? `selesai ${format(s.endedAt, "MMM yyyy", { locale: localeId })}`
         : "nonaktif",
-    ].join(" · ")
+    ].join(", ")
   }
   return [
     grade,
@@ -95,7 +95,7 @@ function describe(s: StudentRow) {
     s.tutorNames.length > 0
       ? s.tutorNames.map(shortTutor).join(", ")
       : "belum ada tutor",
-  ].join(" · ")
+  ].join(", ")
 }
 
 function DataSiswa() {

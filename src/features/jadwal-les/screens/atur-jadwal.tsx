@@ -400,7 +400,7 @@ function ScheduleSaved({ pair }: { pair: Pair }) {
           <dl className="flex flex-col gap-ns-m">
             {pair.sessions.map((s, i) => (
               <SummaryRow key={i} label={s.day} align="between">
-                {s.subject} · {formatRange(s)}
+                {s.subject}, {formatRange(s)}
               </SummaryRow>
             ))}
           </dl>

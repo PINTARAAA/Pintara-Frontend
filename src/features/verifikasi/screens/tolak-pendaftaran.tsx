@@ -108,10 +108,10 @@ function RejectFormScreen({
     >
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
-          {registration.student.name} · {gradeLabel(registration.student)}
+          {registration.student.name}, {gradeLabel(registration.student)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          {registration.needs.subjects.join(", ")} · Wali:{" "}
+          {registration.needs.subjects.join(", ")}, Wali:{" "}
           {registration.parent.name}
         </p>
       </div>

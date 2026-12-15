@@ -187,7 +187,7 @@ function Summary({
                   {!data.honor.calculated && (
                     <span className="text-caption text-grayscale-text-caption">
                       {" "}
-                      · estimasi
+                      (estimasi)
                     </span>
                   )}
                 </dt>
@@ -218,28 +218,28 @@ function Summary({
             {
               icon: <ReceiptIcon />,
               title: "Tagihan siswa",
-              description: `${data.bills.count} tagihan · ${data.bills.lunas} lunas · ${data.bills.sebagian} sebagian · ${data.bills.belum} belum`,
+              description: `${data.bills.count} tagihan, ${data.bills.lunas} lunas, ${data.bills.sebagian} sebagian, ${data.bills.belum} belum`,
               value: formatRupiahCompact(data.bills.total),
               to: `/pengelola/laporan-keuangan/tagihan${query}`,
             },
             {
               icon: <CreditCardIcon />,
               title: "Pembayaran siswa",
-              description: `Diterima · ${data.payments.transactions} transaksi · ${data.payments.failed} gagal`,
+              description: `Diterima ${data.payments.transactions} transaksi, ${data.payments.failed} gagal`,
               value: formatRupiahCompact(data.payments.received),
               to: `/pengelola/laporan-keuangan/tagihan${query}`,
             },
             {
               icon: <UsersIcon />,
               title: "Honor tutor",
-              description: `${data.honor.sessions} sesi terverifikasi · ${data.honor.tutors} tutor`,
+              description: `${data.honor.sessions} sesi terverifikasi, ${data.honor.tutors} tutor`,
               value: formatRupiahCompact(data.honor.total),
               to: `/pengelola/keuangan${query}`,
             },
             {
               icon: <WalletIcon />,
               title: "Pembayaran honor",
-              description: `Dibayar · ${data.honorPaid.tutors} dari ${data.honor.tutors} tutor`,
+              description: `Dibayar ${data.honorPaid.tutors} dari ${data.honor.tutors} tutor`,
               value: formatRupiahCompact(data.honorPaid.amount),
               to: `/pengelola/keuangan${query}`,
             },
@@ -307,13 +307,13 @@ function TariffSection() {
   const description = !data
     ? "Durasi, tarif per sesi, dan honor tutor"
     : active.length === 0
-      ? "Belum diisi · pendaftaran dan tagihan belum bisa dibuat"
+      ? "Belum diisi: pendaftaran dan tagihan belum bisa dibuat"
       : active
           .map(
             (type) =>
               `${type.name} ${formatRupiahCompact(type.pricePerSession)}`
           )
-          .join(" · ")
+          .join(", ")
 
   return (
     <section className="flex flex-col gap-ns-m">

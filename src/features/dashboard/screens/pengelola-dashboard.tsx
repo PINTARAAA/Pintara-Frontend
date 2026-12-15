@@ -66,9 +66,9 @@ function MobileDashboard({ data }: { data: PengelolaDashboardData }) {
       <HeroCard
         to="/pengelola/les/jadwal"
         label={`Hari ini ${data.today.sessions} sesi les, lihat detail`}
-        eyebrow={`Hari ini · ${formatWeekdayDate(data.today.date)}`}
+        eyebrow={`Hari ini, ${formatWeekdayDate(data.today.date)}`}
         title={`${data.today.sessions} sesi les`}
-        subtitle={`${data.today.tutorsOnDuty} tutor bertugas · ${data.today.attendanceSubmitted} sesi sudah dipresensi`}
+        subtitle={`${data.today.tutorsOnDuty} tutor bertugas, ${data.today.attendanceSubmitted} sesi sudah dipresensi`}
         footer={
           <HeroCardRow
             leading={
@@ -129,7 +129,7 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
         </DashboardSection>
 
         <DashboardSection
-          title={`Hari ini · ${formatWeekdayDate(today.date)}`}
+          title={`Hari ini, ${formatWeekdayDate(today.date)}`}
           headingClassName="text-headline"
           action={{ label: "Lihat jadwal", to: "/pengelola/les/jadwal" }}
           className="gap-ns-l"
@@ -220,7 +220,7 @@ function BillingSummaryCard({
             {formatRupiahCompact(billing.totalAmount)} terbayar
           </p>
           <p className="text-caption text-grayscale-text-caption">
-            {billing.invoices} tagihan siswa · jatuh tempo{" "}
+            {billing.invoices} tagihan siswa, jatuh tempo{" "}
             {formatDayMonth(billing.dueDate)}
           </p>
         </div>

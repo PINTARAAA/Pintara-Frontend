@@ -126,7 +126,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
     >
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-caption text-grayscale-text-caption">
-          {bill.studentName} · Tagihan {monthLabel(bill.period)}
+          {bill.studentName}, Tagihan {monthLabel(bill.period)}
         </p>
         <p className="text-body font-bold text-grayscale-text-title">
           Sisa tagihan {formatRupiah(remaining)}
@@ -199,7 +199,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
           id="proof"
           label="Bukti pembayaran"
           accept={DOC_ACCEPT}
-          helper="JPG, PNG, atau PDF · maks. 5 MB"
+          helper="JPG, PNG, atau PDF, maks. 5 MB"
           file={doc.file}
           status={doc.status}
           progress={doc.progress}

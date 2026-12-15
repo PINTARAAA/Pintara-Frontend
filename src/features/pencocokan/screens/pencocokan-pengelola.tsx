@@ -156,8 +156,8 @@ function PencocokanPengelola() {
         renderListItem={(r) => (
           <ListItem
             key={r.id}
-            title={`${r.name} · Kelas ${r.grade} ${r.level}`}
-            description={`${r.subjects.join(", ")} · terverifikasi ${formatDaysAgo(r.verifiedAt)}`}
+            title={`${r.name}, Kelas ${r.grade} ${r.level}`}
+            description={`${r.subjects.join(", ")}, terverifikasi ${formatDaysAgo(r.verifiedAt)}`}
             chevron
             render={<Link to={`/pengelola/les/pencocokan/${r.id}`} />}
           />

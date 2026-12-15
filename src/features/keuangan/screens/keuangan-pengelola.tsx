@@ -377,7 +377,7 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
             {formatRupiah(data.total)}
           </p>
           <p className="text-caption text-grayscale-text-caption">
-            {data.sessions} sesi · {tutors} tutor · dihitung{" "}
+            {data.sessions} sesi, {tutors} tutor, dihitung{" "}
             {stamp(data.calculatedAt)}
           </p>
         </div>
@@ -393,7 +393,7 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
               aria-hidden="true"
               className="size-2 rounded-full bg-success"
             />
-            Dibayar {formatRupiahCompact(data.paid.amount)} · {data.paid.tutors}{" "}
+            Dibayar {formatRupiahCompact(data.paid.amount)}, {data.paid.tutors}{" "}
             tutor
           </li>
           <li className="inline-flex items-center gap-ns-xs">
@@ -401,7 +401,7 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
               aria-hidden="true"
               className="size-2 rounded-full bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
             />
-            Belum {formatRupiahCompact(data.unpaid.amount)} ·{" "}
+            Belum {formatRupiahCompact(data.unpaid.amount)},{" "}
             {data.unpaid.tutors} tutor
           </li>
         </ul>
@@ -448,7 +448,7 @@ function Recap({ data }: { data: Extract<HonorRecap, { state: "dihitung" }> }) {
             key={h.tutorId}
             icon={<UserIcon />}
             title={h.name}
-            description={`${h.sessions} sesi · ${METHOD_LABEL[h.method]}`}
+            description={`${h.sessions} sesi, ${METHOD_LABEL[h.method]}`}
             badge={
               <StatusBadge category="pembayaran" status={honorStatus(h)} />
             }

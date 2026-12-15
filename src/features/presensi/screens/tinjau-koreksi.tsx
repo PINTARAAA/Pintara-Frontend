@@ -95,10 +95,10 @@ function CorrectionBody({ correction }: { correction: AttendanceCorrection }) {
     <>
       <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
-          {correction.subject} · {correction.studentName}
+          {correction.subject}, {correction.studentName}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          {correction.start && `${formatLongDate(correction.start)} · `}
+          {correction.start && `${formatLongDate(correction.start)}, `}
           {correction.tutorName}
         </p>
         <Badge tone={badge.tone}>{badge.label}</Badge>

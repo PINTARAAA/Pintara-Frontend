@@ -105,7 +105,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
       }
     >
       <p className="text-caption leading-normal text-grayscale-text-caption">
-        {registration.number} · Perbaikan langsung tersimpan tanpa mengirim
+        {registration.number}: perbaikan langsung tersimpan tanpa mengirim
         notifikasi ke wali.
       </p>
 

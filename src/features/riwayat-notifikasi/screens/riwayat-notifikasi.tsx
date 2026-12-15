@@ -109,9 +109,7 @@ function RiwayatNotifikasi() {
           options: PERIODS.map((p) => ({
             value: p,
             label:
-              p === "hari-ini"
-                ? `Hari ini · ${periodLabel(p)}`
-                : periodLabel(p),
+              p === "hari-ini" ? `Hari ini, ${periodLabel(p)}` : periodLabel(p),
           })),
         },
       ]}
@@ -179,7 +177,7 @@ function RiwayatNotifikasi() {
             <section className="flex flex-col gap-ns-m">
               <div className="flex items-center justify-between gap-ns-s">
                 <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
-                  Gagal terkirim · {data.failed.length}
+                  Gagal terkirim: {data.failed.length}
                 </h2>
                 <Button
                   variant="tertiary"
@@ -206,7 +204,7 @@ function RiwayatNotifikasi() {
                         : [formatDayMonth(l.sentAt)]),
                       time(l.sentAt),
                       l.reasonShort ?? l.reason?.toLowerCase(),
-                    ].join(" · ")}
+                    ].join(", ")}
                     chevron
                     badge={simulatedBadge(l)}
                     render={
@@ -223,7 +221,7 @@ function RiwayatNotifikasi() {
               <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
                 {filter.period === "hari-ini"
                   ? "Terkirim hari ini"
-                  : `Terkirim · ${data.sent.length}`}
+                  : `Terkirim: ${data.sent.length}`}
               </h2>
               <ExpandableList
                 key={params.toString()}
@@ -240,7 +238,7 @@ function RiwayatNotifikasi() {
                       l.resentAt
                         ? `dikirim ulang ${time(l.resentAt)}`
                         : time(l.sentAt),
-                    ].join(" · ")}
+                    ].join(", ")}
                     badge={simulatedBadge(l)}
                     render={
                       <Link to={`/pengelola/riwayat-notifikasi/${l.id}`} />

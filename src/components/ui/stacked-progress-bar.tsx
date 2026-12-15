@@ -76,7 +76,7 @@ function StackedProgressBar({
                   segmentColor[s.tone ?? "primary"]
                 )}
               />
-              {s.label} · {s.value}
+              {s.label}: {s.value}
             </li>
           ))}
           {remainderLabel && remainder > 0 && (
@@ -85,7 +85,7 @@ function StackedProgressBar({
                 aria-hidden="true"
                 className="size-2 rounded-full bg-grayscale-surface-disabled ring-1 ring-grayscale-border-default ring-inset"
               />
-              {remainderLabel} · {remainder}
+              {remainderLabel}: {remainder}
             </li>
           )}
         </ul>

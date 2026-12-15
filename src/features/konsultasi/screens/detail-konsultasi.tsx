@@ -108,7 +108,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
           {c.parentName}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          Konsultasi masuk · {formatDateTime(c.createdAt)}
+          Konsultasi masuk, {formatDateTime(c.createdAt)}
         </p>
         <StatusBadge category="konsultasi" status={c.status} />
       </div>

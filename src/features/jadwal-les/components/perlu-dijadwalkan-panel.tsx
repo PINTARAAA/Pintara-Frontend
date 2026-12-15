@@ -74,7 +74,7 @@ function PerluDijadwalkanPanel({
         <ListItem
           key={o.id}
           title={`${o.student.name} × ${o.tutor.name}`}
-          description={`${o.subjects.join(", ")} · diterima ${formatDaysAgo(o.answeredAt ?? o.sentAt)}`}
+          description={`${o.subjects.join(", ")}, diterima ${formatDaysAgo(o.answeredAt ?? o.sentAt)}`}
           chevron
           render={<Link to={`${BASE}/atur/${o.id}`} />}
         />

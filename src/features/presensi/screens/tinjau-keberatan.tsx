@@ -125,11 +125,11 @@ function ReviewForm({ session }: { session: TutorSession }) {
     >
       <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
-          {session.subject} · {session.student.name}
+          {session.subject}, {session.student.name}
           {tutor && ` × ${tutor}`}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          {formatLongDate(session.start)} · jadwal{" "}
+          {formatLongDate(session.start)}, jadwal{" "}
           {formatTimeRange(session.start, session.end)}
         </p>
         <StatusBadge category="presensi" status="keberatan" />
@@ -141,7 +141,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
             <CardTitle>Keberatan wali</CardTitle>
             <p className="text-caption leading-normal text-grayscale-text-caption">
               {session.student.parentSalutation} {session.student.parentName}
-              {record.objection && ` · ${stamp(record.objection.at)}`}
+              {record.objection && `, ${stamp(record.objection.at)}`}
             </p>
           </CardHeader>
           <CardContent>
@@ -155,7 +155,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
           <CardHeader className="gap-ns-2xs">
             <CardTitle>Data dari tutor</CardTitle>
             <p className="text-caption leading-normal text-grayscale-text-caption">
-              Diisi {tutor ?? "tutor"} · {stamp(record.submittedAt)}
+              Diisi {tutor ?? "tutor"}, {stamp(record.submittedAt)}
             </p>
           </CardHeader>
           <CardContent>

@@ -45,7 +45,7 @@ function paymentLabel(p: BillPayment) {
   const parts = [formatDayMonth(p.createdAt), method]
   if (isManual) parts.push("Dicatat manual")
   if (!isManual || p.status !== "berhasil") parts.push(status)
-  return parts.join(" · ")
+  return parts.join(", ")
 }
 
 function Row({
@@ -172,14 +172,14 @@ function RincianTagihan() {
             <div className="flex flex-col gap-ns-s">
               <div className="flex items-start justify-between gap-ns-m">
                 <CardTitle>
-                  {bill.studentName} · {monthLabel(bill.period)}
+                  {bill.studentName}, {monthLabel(bill.period)}
                 </CardTitle>
                 <div className="shrink-0">
                   <StatusBadge category="pembayaran" status={status} />
                 </div>
               </div>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                {bill.number} · wali: {bill.guardianName}
+                {bill.number}, wali: {bill.guardianName}
               </p>
             </div>
 
@@ -190,7 +190,7 @@ function RincianTagihan() {
                 {bill.items.map((item, i) => (
                   <Row
                     key={`${item.subject}-${item.unitPrice}-${i}`}
-                    label={`${item.subject} · ${item.sessions} sesi × ${formatRupiah(item.unitPrice)}`}
+                    label={`${item.subject}, ${item.sessions} sesi × ${formatRupiah(item.unitPrice)}`}
                     value={formatRupiah(item.sessions * item.unitPrice)}
                   />
                 ))}

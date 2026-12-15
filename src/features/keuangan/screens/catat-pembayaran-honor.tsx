@@ -136,7 +136,7 @@ function PaymentForm({
     >
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-caption text-grayscale-text-caption">
-          {honor.name} · {monthLabel(honor.month)}
+          {honor.name}, {monthLabel(honor.month)}
         </p>
         <p className="text-body font-bold text-grayscale-text-title">
           {honor.payment ? "Sisa honor" : "Total honor"}{" "}
@@ -163,7 +163,7 @@ function PaymentForm({
             >
               <RadioGroupItem
                 value="tunai"
-                label="Tunai · diambil langsung di LBB"
+                label="Tunai, diambil langsung di LBB"
               />
               <RadioGroupItem value="transfer" label="Transfer bank" />
             </RadioGroup>
@@ -221,7 +221,7 @@ function PaymentForm({
             label="Bukti pembayaran"
             required
             accept={DOC_ACCEPT}
-            helper="JPG, PNG, atau PDF · maks. 5 MB"
+            helper="JPG, PNG, atau PDF, maks. 5 MB"
             file={doc.file}
             status={doc.status}
             progress={doc.progress}

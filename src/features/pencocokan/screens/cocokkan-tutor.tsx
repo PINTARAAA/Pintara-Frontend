@@ -197,7 +197,7 @@ function CandidatePicker({
                 initials={c.initials}
                 education={c.education}
                 criteria={c.criteria}
-                meta={`Rating ${c.rating.toLocaleString("id-ID")} · ${c.activeStudents} siswa aktif`}
+                meta={`Rating ${c.rating.toLocaleString("id-ID")}, ${c.activeStudents} siswa aktif`}
                 score={`Cocok ${c.score}%`}
               />
             ))}
@@ -240,10 +240,10 @@ function StudentNeeds({
       className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default px-ns-l py-ns-m leading-normal"
     >
       <p className="text-subtitle font-bold text-grayscale-text-title">
-        {r.student.name} · {gradeLabel(r.student)}
+        {r.student.name}, {gradeLabel(r.student)}
       </p>
       <p className="text-caption text-grayscale-text-caption">
-        {r.needs.subjects.join(", ")} · {formatRequestedSchedule(r.needs)} ·{" "}
+        {r.needs.subjects.join(", ")}, {formatRequestedSchedule(r.needs)},{" "}
         {formatShortAddress(r.student.address)}
       </p>
     </section>
@@ -278,7 +278,7 @@ function NoCandidate({
         <AlertBanner
           status="info"
           title="Wali menolak usulan jadwal sebelumnya"
-          description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}${r.scheduleProposal.decisionNote ? ` · “${r.scheduleProposal.decisionNote}”` : ""}`}
+          description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}${r.scheduleProposal.decisionNote ? `, “${r.scheduleProposal.decisionNote}”` : ""}`}
         />
       )}
 
@@ -303,7 +303,7 @@ function NoCandidate({
             <ListItem
               icon={<ClockIcon />}
               title="Usulan jadwal menunggu jawaban wali"
-              description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime} · dikirim ${formatDateTime(r.scheduleProposal.proposedAt)}`}
+              description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}, dikirim ${formatDateTime(r.scheduleProposal.proposedAt)}`}
             />
           ) : (
             <ListItem
@@ -386,7 +386,7 @@ function MatchSaved({
         <CardContent>
           <dl className="flex flex-col gap-ns-m">
             <SummaryRow label="Siswa" align="between">
-              {r.student.name} · {r.student.grade} {r.student.level}
+              {r.student.name}, {r.student.grade} {r.student.level}
             </SummaryRow>
             <SummaryRow label="Tutor" align="between">
               {candidate.name}
