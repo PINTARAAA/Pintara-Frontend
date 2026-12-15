@@ -158,7 +158,7 @@ function SessionRow({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs leading-normal">
           <span className="flex flex-wrap items-center gap-x-ns-s">
-            <span className="text-headline font-bold text-grayscale-text-title sm:text-h4">
+            <span className="text-body font-bold text-grayscale-text-title sm:text-headline">
               {session.subject}
             </span>
             {today && (
@@ -167,14 +167,14 @@ function SessionRow({
               </span>
             )}
           </span>
-          <span className="text-body font-bold text-grayscale-text-title sm:hidden">
+          <span className="text-subtitle font-medium text-grayscale-text-title sm:hidden">
             {formatTimeRange(session.start, session.end)}
           </span>
           <span className="flex min-w-0 items-baseline gap-ns-m text-subtitle">
-            <span className="shrink-0 font-bold text-grayscale-text-title">
+            <span className="shrink-0 text-grayscale-text-title">
               {session.student.name}
             </span>
-            <span className="truncate text-grayscale-text-subtitle">
+            <span className="truncate text-caption text-grayscale-text-caption">
               {session.shortAddress}
             </span>
           </span>
