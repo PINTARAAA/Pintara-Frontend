@@ -1,5 +1,11 @@
 export const CHANGE_REASONS = {
-  wali: [],
+  wali: [
+    "Ada kegiatan sekolah",
+    "Siswa kurang sehat",
+    "Ada acara keluarga",
+    "Kendala transportasi",
+    "Bentrok dengan jadwal lain",
+  ],
   tutor: [
     "Ada jadwal kuliah",
     "Ada keperluan keluarga",
