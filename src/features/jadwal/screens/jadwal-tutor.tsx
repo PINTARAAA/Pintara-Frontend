@@ -6,7 +6,6 @@ import { Link, useSearchParams } from "react-router"
 import { TabScreen, DataState, FilterBar } from "@/components"
 import {
   AgendaDate,
-  DashboardList,
   DashboardSection,
   NotificationButton,
 } from "@/features/dashboard/components"
@@ -109,57 +108,50 @@ function WeekList({ data }: { data: TutorSchedule }) {
     : data.days.map((day) => day.date)
 
   return (
-    <DashboardList>
+    <ul className="flex flex-col gap-ns-s">
       {dates.flatMap((date) => {
         const day = sessionsByDay.get(date.toDateString())
         if (!day || day.sessions.length === 0) {
           return [<FreeDayRow key={date.getTime()} date={date} />]
         }
         return day.sessions.map((session) => (
-          <SessionRow key={session.id} day={day} session={session} />
+          <SessionRow key={session.id} session={session} />
         ))
       })}
-    </DashboardList>
+    </ul>
   )
 }
 
 function SessionRow({
-  day,
   session,
 }: {
-  day: TutorScheduleDay
   session: TutorScheduleDay["sessions"][number]
 }) {
   const today = isToday(session.start)
-  const first = day.sessions[0] === session
   return (
-    <li
-      className={cn(
-        "border-b border-grayscale-border-default last:border-b-0",
-        today && "bg-primary-surface-subtitle"
-      )}
-    >
+    <li>
       <Link
         to={`/tutor/jadwal/${session.id}`}
-        className="flex items-center gap-ns-l px-ns-l py-ns-s outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset"
-      >
-        {first ? (
-          <AgendaDate
-            date={session.start}
-            className={cn(
-              "h-12 w-12",
-              today
-                ? "bg-grayscale-surface-default"
-                : "bg-grayscale-surface-subtitle"
-            )}
-          />
-        ) : (
-          <span aria-hidden="true" className="w-12 shrink-0" />
+        className={cn(
+          "flex items-center gap-ns-l rounded-(--comp-radius-lg) border px-ns-l py-ns-m outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter",
+          today
+            ? "border-transparent bg-primary-surface-subtitle"
+            : "border-grayscale-border-default hover:bg-grayscale-surface-subtitle"
         )}
+      >
+        <AgendaDate
+          date={session.start}
+          className={cn(
+            "h-14 w-12",
+            today
+              ? "bg-grayscale-surface-default"
+              : "bg-grayscale-surface-subtitle"
+          )}
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs leading-normal">
           <span className="flex flex-wrap items-center gap-x-ns-s">
-            <span className="text-body font-bold text-grayscale-text-title">
-              {session.subject}, {session.student.name}
+            <span className="text-headline font-bold text-grayscale-text-title sm:text-h4">
+              {session.subject}
             </span>
             {today && (
               <span className="rounded-full bg-primary-surface-default px-2.5 py-[3px] text-caption leading-normal font-bold text-primary-text-label">
@@ -167,11 +159,16 @@ function SessionRow({
               </span>
             )}
           </span>
-          <span className="truncate text-subtitle text-grayscale-text-subtitle">
-            <span className="sm:hidden">
-              {formatTimeRange(session.start, session.end)},{" "}
+          <span className="text-body font-bold text-grayscale-text-title sm:hidden">
+            {formatTimeRange(session.start, session.end)}
+          </span>
+          <span className="flex min-w-0 items-baseline gap-ns-m text-subtitle">
+            <span className="shrink-0 font-bold text-grayscale-text-title">
+              {session.student.name}
             </span>
-            {session.shortAddress}
+            <span className="truncate text-grayscale-text-subtitle">
+              {session.shortAddress}
+            </span>
           </span>
         </div>
         <span className="shrink-0 text-body font-bold text-grayscale-text-title max-sm:hidden">
@@ -188,7 +185,7 @@ function SessionRow({
 
 function FreeDayRow({ date }: { date: Date }) {
   return (
-    <li className="flex items-center gap-ns-l border-b border-grayscale-border-default px-ns-l py-ns-s text-subtitle leading-normal text-grayscale-text-caption last:border-b-0">
+    <li className="flex items-center gap-ns-l px-ns-l py-ns-2xs text-subtitle leading-normal text-grayscale-text-caption">
       <span aria-hidden="true" className="w-12 shrink-0 text-center">
         {date.getDate()}
       </span>
