@@ -15,6 +15,13 @@ import {
   FieldLabel,
   Textarea,
   StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
   Button,
   Card,
   CardContent,
@@ -113,7 +120,7 @@ function RincianHonor({
               <h2 className="text-subtitle font-bold text-grayscale-text-title">
                 {isTutor
                   ? monthLabel(honor.month)
-                  : `${honor.name} · ${monthLabel(honor.month)}`}
+                  : `${honor.name}, ${monthLabel(honor.month)}`}
               </h2>
               <StatusBadge category="pembayaran" status={honor.status} />
             </div>
@@ -131,28 +138,66 @@ function RincianHonor({
                 </p>
               </CardHeader>
               <CardContent className="flex flex-col gap-ns-m">
-                <dl className="flex flex-col gap-ns-m">
-                  {honor.lines.map((line, i) => (
-                    <SummaryRow
-                      key={`${line.subject}-${line.rate}-${i}`}
-                      align="between"
-                      label={`${line.subject} · ${line.sessions} sesi × ${formatRupiah(line.rate)}`}
-                    >
-                      {formatRupiah(line.amount)}
-                    </SummaryRow>
-                  ))}
-                </dl>
-                <div
-                  aria-hidden="true"
-                  className="h-px bg-grayscale-border-disabled"
-                />
-                <div className="flex items-center justify-between gap-ns-m leading-normal">
-                  <span className="text-subtitle font-bold text-grayscale-text-title">
-                    Total honor
-                  </span>
-                  <span className="text-body font-bold text-grayscale-text-title">
-                    {formatRupiah(honor.total)}
-                  </span>
+                <div className="flex flex-col gap-ns-m sm:hidden">
+                  <dl className="flex flex-col gap-ns-m">
+                    {honor.lines.map((line, i) => (
+                      <SummaryRow
+                        key={`${line.subject}-${line.rate}-${i}`}
+                        align="between"
+                        label={`${line.subject}, ${line.sessions} sesi dengan tarif ${formatRupiah(line.rate)}`}
+                      >
+                        {formatRupiah(line.amount)}
+                      </SummaryRow>
+                    ))}
+                  </dl>
+                  <div
+                    aria-hidden="true"
+                    className="h-px bg-grayscale-border-disabled"
+                  />
+                  <div className="flex items-center justify-between gap-ns-m leading-normal">
+                    <span className="text-subtitle font-bold text-grayscale-text-title">
+                      Total honor
+                    </span>
+                    <span className="text-body font-bold text-grayscale-text-title">
+                      {formatRupiah(honor.total)}
+                    </span>
+                  </div>
+                </div>
+                <div className="hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Mata pelajaran</TableHead>
+                        <TableHead className="text-right">Sesi</TableHead>
+                        <TableHead className="text-right">Tarif</TableHead>
+                        <TableHead className="text-right">Jumlah</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {honor.lines.map((line, i) => (
+                        <TableRow key={`${line.subject}-${line.rate}-${i}`}>
+                          <TableCell>{line.subject}</TableCell>
+                          <TableCell className="text-right">
+                            {line.sessions}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {formatRupiah(line.rate)}
+                          </TableCell>
+                          <TableCell className="text-right font-bold text-grayscale-text-title">
+                            {formatRupiah(line.amount)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                    <TableFooter>
+                      <TableRow>
+                        <TableCell colSpan={3}>Total honor</TableCell>
+                        <TableCell className="text-right text-grayscale-text-title">
+                          {formatRupiah(honor.total)}
+                        </TableCell>
+                      </TableRow>
+                    </TableFooter>
+                  </Table>
                 </div>
 
                 {honor.sessionList && honor.sessionList.length > 0 && (
@@ -180,7 +225,7 @@ function RincianHonor({
                               className="flex justify-between gap-ns-m"
                             >
                               <span>
-                                {formatWeekdayDate(s.start)} · {s.subject} ·{" "}
+                                {formatWeekdayDate(s.start)}, {s.subject},{" "}
                                 {firstName(s.student.name)}
                               </span>
                               <span className="shrink-0 text-grayscale-text-caption">
@@ -195,58 +240,59 @@ function RincianHonor({
               </CardContent>
             </Card>
 
-            {honor.payments && honor.payments.length > 0 ? (
-              <PaymentHistory honor={honor} />
-            ) : honor.payment ? (
-              <Card size="compact">
-                <CardHeader>
-                  <CardTitle>Pembayaran</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <dl className="flex flex-col gap-ns-m">
-                    <SummaryRow label="Nominal" align="between">
-                      {formatRupiah(honor.payment.amount)}
-                    </SummaryRow>
-                    <SummaryRow label="Metode" align="between">
-                      {METHOD_LABEL[honor.payment.method]}
-                    </SummaryRow>
-                    <SummaryRow label="Tanggal" align="between">
-                      {formatDate(honor.payment.paidAt)}
-                    </SummaryRow>
-                    <SummaryRow label="Bukti" align="between">
-                      <span className="break-all">
-                        {honor.payment.proof.name}
-                      </span>
-                    </SummaryRow>
-                  </dl>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card size="compact">
-                <CardHeader>
-                  <CardTitle>Pengambilan honor</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <dl className="flex flex-col gap-ns-m">
-                    <SummaryRow label="Metode biasa" align="between">
-                      {METHOD_LABEL[honor.method]}
-                    </SummaryRow>
-                    {honor.methodNote && (
-                      <SummaryRow label="Catatan" align="between">
-                        {honor.methodNote}
+            <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
+              {honor.payments && honor.payments.length > 0 ? (
+                <PaymentHistory honor={honor} />
+              ) : honor.payment ? (
+                <Card size="compact">
+                  <CardHeader>
+                    <CardTitle>Pembayaran</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <dl className="flex flex-col gap-ns-m">
+                      <SummaryRow label="Nominal" align="between">
+                        {formatRupiah(honor.payment.amount)}
                       </SummaryRow>
-                    )}
-                  </dl>
-                </CardContent>
-              </Card>
-            )}
+                      <SummaryRow label="Metode" align="between">
+                        {METHOD_LABEL[honor.payment.method]}
+                      </SummaryRow>
+                      <SummaryRow label="Tanggal" align="between">
+                        {formatDate(honor.payment.paidAt)}
+                      </SummaryRow>
+                      <SummaryRow label="Bukti" align="between">
+                        <span className="break-all">
+                          {honor.payment.proof.name}
+                        </span>
+                      </SummaryRow>
+                    </dl>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card size="compact">
+                  <CardHeader>
+                    <CardTitle>Pengambilan honor</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <dl className="flex flex-col gap-ns-m">
+                      <SummaryRow label="Metode biasa" align="between">
+                        {METHOD_LABEL[honor.method]}
+                      </SummaryRow>
+                      {honor.methodNote && (
+                        <SummaryRow label="Catatan" align="between">
+                          {honor.methodNote}
+                        </SummaryRow>
+                      )}
+                    </dl>
+                  </CardContent>
+                </Card>
+              )}
+              <HonorConfirmationCard
+                honor={honor}
+                monthParam={month}
+                perspective={perspective}
+              />
+            </div>
           </div>
-
-          <HonorConfirmationCard
-            honor={honor}
-            monthParam={month}
-            perspective={perspective}
-          />
         </>
       ) : null}
     </DetailScreen>
@@ -283,8 +329,8 @@ function PaymentHistory({ honor }: { honor: HonorDetail }) {
             <li key={p.id} className="flex flex-col gap-ns-2xs">
               <div className="flex items-start justify-between gap-ns-m">
                 <span className="text-caption text-grayscale-text-body">
-                  {payments.length > 1 && `Cicilan ${i + 1} · `}
-                  {formatDate(p.paidAt)} · {METHOD_LABEL[p.method]}
+                  {payments.length > 1 && `Cicilan ${i + 1}, `}
+                  {formatDate(p.paidAt)}, {METHOD_LABEL[p.method]}
                 </span>
                 <span className="shrink-0 text-caption font-bold text-grayscale-text-title">
                   {formatRupiah(p.amount)}
