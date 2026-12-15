@@ -164,41 +164,44 @@ function DetailJadwal() {
             </CardHeader>
           </Card>
 
-          <Card size="compact">
-            <CardHeader>
-              <CardTitle>Informasi les</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-2">
-                <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
-                <SummaryItem label="Tutor">
-                  <span className="flex items-center gap-ns-s">
-                    <InitialsAvatar
-                      size="sm"
-                      initials={initialsOf(routine.tutor.name)}
-                      src={routine.tutor.avatarUrl}
-                    />
-                    {routine.tutor.name}
-                  </span>
-                </SummaryItem>
-                <SummaryItem label="Lokasi">{routine.location}</SummaryItem>
-                <SummaryItem label="Sesi berikutnya">
-                  {format(routine.nextSession, "EEEE, d MMM yyyy", {
-                    locale: localeId,
-                  })}
-                </SummaryItem>
-              </dl>
-              {!routine.pendingRequest && (
-                <p className="mt-ns-m border-t border-grayscale-border-default pt-ns-m text-caption leading-normal text-grayscale-text-caption">
-                  Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola
-                  LBB meninjau, tutor mengonfirmasinya di aplikasi.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          <DashboardSection
+            title="Informasi les"
+            headingClassName="flex min-h-9 items-center"
+          >
+            <Card size="compact">
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-2">
+                  <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
+                  <SummaryItem label="Tutor">
+                    <span className="flex items-center gap-ns-s">
+                      <InitialsAvatar
+                        size="sm"
+                        initials={initialsOf(routine.tutor.name)}
+                        src={routine.tutor.avatarUrl}
+                      />
+                      {routine.tutor.name}
+                    </span>
+                  </SummaryItem>
+                  <SummaryItem label="Lokasi">{routine.location}</SummaryItem>
+                  <SummaryItem label="Sesi berikutnya">
+                    {format(routine.nextSession, "EEEE, d MMM yyyy", {
+                      locale: localeId,
+                    })}
+                  </SummaryItem>
+                </dl>
+                {!routine.pendingRequest && (
+                  <p className="mt-ns-m border-t border-grayscale-border-default pt-ns-m text-caption leading-normal text-grayscale-text-caption">
+                    Perlu ganti hari atau jam? Ajukan perubahan; setelah
+                    Pengelola LBB meninjau, tutor mengonfirmasinya di aplikasi.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </DashboardSection>
 
           <DashboardSection
             title="Sesi terbaru"
+            headingClassName="flex min-h-9 items-center"
             action={{ label: "Lihat semua", to: "/wali/riwayat" }}
           >
             {recentSessions.length > 0 ? (
@@ -234,32 +237,37 @@ function DetailJadwal() {
             )}
           </DashboardSection>
 
-          <div className="contents wide:flex wide:flex-col wide:gap-ns-l">
-            {routine.pendingRequest && (
-              <AlertBanner
-                status="info"
-                title={
-                  awaitsConfirmationFrom(routine.pendingRequest, "wali")
-                    ? "Tutor mengajukan perubahan, perlu konfirmasi Anda"
-                    : "Pengajuan perubahan sedang diproses"
-                }
-                description={`${formatChangeTitle(routine.pendingRequest)}. Jadwal lama tetap berjalan sampai disetujui.`}
-              />
-            )}
+          {(routine.pendingRequest || pendingStop) && (
+            <DashboardSection
+              title="Pengajuan"
+              headingClassName="flex min-h-9 items-center"
+            >
+              {routine.pendingRequest && (
+                <AlertBanner
+                  status="info"
+                  title={
+                    awaitsConfirmationFrom(routine.pendingRequest, "wali")
+                      ? "Tutor mengajukan perubahan, perlu konfirmasi Anda"
+                      : "Pengajuan perubahan sedang diproses"
+                  }
+                  description={`${formatChangeTitle(routine.pendingRequest)}. Jadwal lama tetap berjalan sampai disetujui.`}
+                />
+              )}
 
-            {pendingStop && (
-              <AlertBanner
-                status="info"
-                title={`Pengajuan ${pendingStop.type === "cuti" ? "cuti" : "berhenti"} sedang ditinjau`}
-                description={`${pendingStop.type === "cuti" ? "Cuti" : "Berhenti"} ${formatStopPeriod(pendingStop).replace(/^Mulai/, "mulai")}. Les tetap berjalan sampai Pengelola LBB menyetujui.`}
-                action={{
-                  label: "Lihat pengajuan",
-                  onClick: () =>
-                    navigate(`/wali/jadwal/berhenti/${pendingStop.id}`),
-                }}
-              />
-            )}
-          </div>
+              {pendingStop && (
+                <AlertBanner
+                  status="info"
+                  title={`Pengajuan ${pendingStop.type === "cuti" ? "cuti" : "berhenti"} sedang ditinjau`}
+                  description={`${pendingStop.type === "cuti" ? "Cuti" : "Berhenti"} ${formatStopPeriod(pendingStop).replace(/^Mulai/, "mulai")}. Les tetap berjalan sampai Pengelola LBB menyetujui.`}
+                  action={{
+                    label: "Lihat pengajuan",
+                    onClick: () =>
+                      navigate(`/wali/jadwal/berhenti/${pendingStop.id}`),
+                  }}
+                />
+              )}
+            </DashboardSection>
+          )}
         </div>
       ) : null}
     </DetailScreen>
