@@ -14,6 +14,7 @@ import {
   TabsTrigger,
 } from "@/components"
 import { attendanceQuery } from "@/features/absensi/api"
+import { RiwayatTable } from "@/features/absensi/components"
 import type { AttendanceSession } from "@/types/absensi"
 import {
   firstName,
@@ -127,7 +128,7 @@ function ValidasiAbsensi() {
             action={{ label: "Coba lagi", onClick: () => query.refetch() }}
           />
         ) : data && sideBySide ? (
-          <div className="grid grid-cols-2 items-start gap-x-ns-4xl">
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-x-ns-4xl">
             <DashboardSection title="Perlu validasi" description={PENDING_HINT}>
               {data.pending.length > 0 ? (
                 pendingList(data.pending)
@@ -142,7 +143,10 @@ function ValidasiAbsensi() {
             </DashboardSection>
             <DashboardSection title="Riwayat">
               {data.history.length > 0 ? (
-                historyList(data.history)
+                <RiwayatTable
+                  items={data.history}
+                  showStudent={data.multipleStudents}
+                />
               ) : (
                 <EmptyNote
                   variant="plain"
