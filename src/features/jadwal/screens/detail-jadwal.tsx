@@ -41,6 +41,7 @@ import {
   formatShortWeekdayDate,
   formatTimeSlot,
 } from "@/lib/format"
+import { cn } from "@/lib/styles"
 import { WEEKDAYS } from "@/lib/constants"
 
 const RECENT_SESSIONS = 3
@@ -72,7 +73,7 @@ function DetailJadwal() {
       desktopHeader="page"
       backLabel="Jadwal Les"
       backTo="/wali/jadwal"
-      desktopWidth="medium"
+      desktopWidth="wide"
       desktopActions="header"
       desktopTitle={
         routine && `${routine.subject}, setiap ${WEEKDAYS[routine.weekday]}`
@@ -143,7 +144,14 @@ function DetailJadwal() {
           />
         )
       ) : routine ? (
-        <div className="contents lg:flex lg:flex-col lg:gap-ns-l wide:grid wide:grid-cols-[minmax(0,1fr)_21rem] wide:items-start wide:gap-x-ns-3xl">
+        <div
+          className={cn(
+            "contents lg:flex lg:flex-col lg:gap-ns-l wide:grid wide:items-start wide:gap-x-ns-3xl",
+            pendingStop || routine.pendingRequest
+              ? "wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem]"
+              : "wide:grid-cols-2"
+          )}
+        >
           <Card size="compact" className="lg:hidden">
             <CardHeader className="gap-ns-2xs">
               <CardTitle>
@@ -156,74 +164,78 @@ function DetailJadwal() {
             </CardHeader>
           </Card>
 
-          <div className="contents wide:flex wide:flex-col wide:gap-ns-l">
-            <Card size="compact">
-              <CardHeader>
-                <CardTitle>Informasi les</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-2">
-                  <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
-                  <SummaryItem label="Tutor">
-                    <span className="flex items-center gap-ns-s">
-                      <InitialsAvatar
-                        size="sm"
-                        initials={initialsOf(routine.tutor.name)}
-                        src={routine.tutor.avatarUrl}
-                      />
-                      {routine.tutor.name}
-                    </span>
-                  </SummaryItem>
-                  <SummaryItem label="Lokasi">{routine.location}</SummaryItem>
-                  <SummaryItem label="Sesi berikutnya">
-                    {format(routine.nextSession, "EEEE, d MMM yyyy", {
-                      locale: localeId,
-                    })}
-                  </SummaryItem>
-                </dl>
-              </CardContent>
-            </Card>
-
-            <DashboardSection
-              title="Sesi terbaru"
-              action={{ label: "Lihat semua", to: "/wali/riwayat" }}
-            >
-              {recentSessions.length > 0 ? (
-                <DashboardList>
-                  {recentSessions.map((session) => (
-                    <ListItem
-                      key={session.id}
-                      title={formatShortWeekdayDate(session.start)}
-                      description={
-                        session.cancelReason
-                          ? `Tidak terlaksana: ${session.cancelReason}`
-                          : session.topic
-                      }
-                      badge={
-                        session.cancelReason ? undefined : (
-                          <StatusBadge
-                            category="presensi"
-                            status={session.status}
-                          />
-                        )
-                      }
-                      render={<Link to={`/wali/riwayat/${session.id}`} />}
+          <Card size="compact">
+            <CardHeader>
+              <CardTitle>Informasi les</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-2">
+                <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
+                <SummaryItem label="Tutor">
+                  <span className="flex items-center gap-ns-s">
+                    <InitialsAvatar
+                      size="sm"
+                      initials={initialsOf(routine.tutor.name)}
+                      src={routine.tutor.avatarUrl}
                     />
-                  ))}
-                </DashboardList>
-              ) : (
-                <EmptyNote
-                  variant="plain"
-                  icon={<BookOpenIcon />}
-                  title="Belum ada sesi bulan ini"
-                  description="Sesi yang sudah berlangsung akan tampil di sini."
-                />
+                    {routine.tutor.name}
+                  </span>
+                </SummaryItem>
+                <SummaryItem label="Lokasi">{routine.location}</SummaryItem>
+                <SummaryItem label="Sesi berikutnya">
+                  {format(routine.nextSession, "EEEE, d MMM yyyy", {
+                    locale: localeId,
+                  })}
+                </SummaryItem>
+              </dl>
+              {!routine.pendingRequest && (
+                <p className="mt-ns-m border-t border-grayscale-border-default pt-ns-m text-caption leading-normal text-grayscale-text-caption">
+                  Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola
+                  LBB meninjau, tutor mengonfirmasinya di aplikasi.
+                </p>
               )}
-            </DashboardSection>
-          </div>
+            </CardContent>
+          </Card>
+
+          <DashboardSection
+            title="Sesi terbaru"
+            action={{ label: "Lihat semua", to: "/wali/riwayat" }}
+          >
+            {recentSessions.length > 0 ? (
+              <DashboardList>
+                {recentSessions.map((session) => (
+                  <ListItem
+                    key={session.id}
+                    title={formatShortWeekdayDate(session.start)}
+                    description={
+                      session.cancelReason
+                        ? `Tidak terlaksana: ${session.cancelReason}`
+                        : session.topic
+                    }
+                    badge={
+                      session.cancelReason ? undefined : (
+                        <StatusBadge
+                          category="presensi"
+                          status={session.status}
+                        />
+                      )
+                    }
+                    render={<Link to={`/wali/riwayat/${session.id}`} />}
+                  />
+                ))}
+              </DashboardList>
+            ) : (
+              <EmptyNote
+                variant="plain"
+                icon={<BookOpenIcon />}
+                title="Belum ada sesi bulan ini"
+                description="Sesi yang sudah berlangsung akan tampil di sini."
+              />
+            )}
+          </DashboardSection>
 
           <div className="contents wide:flex wide:flex-col wide:gap-ns-l">
-            {routine.pendingRequest ? (
+            {routine.pendingRequest && (
               <AlertBanner
                 status="info"
                 title={
@@ -233,11 +245,6 @@ function DetailJadwal() {
                 }
                 description={`${formatChangeTitle(routine.pendingRequest)}. Jadwal lama tetap berjalan sampai disetujui.`}
               />
-            ) : (
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                Perlu ganti hari atau jam? Ajukan perubahan; setelah Pengelola
-                LBB meninjau, tutor mengonfirmasinya di aplikasi.
-              </p>
             )}
 
             {pendingStop && (
