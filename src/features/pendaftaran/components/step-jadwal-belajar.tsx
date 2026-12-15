@@ -33,27 +33,29 @@ function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
           control={control}
           name="days"
           render={({ field }) => (
-            <div className="grid grid-cols-2 gap-x-ns-m gap-y-ns-l lg:grid-cols-6 lg:gap-x-ns-2xl">
-              {DAY_OPTIONS.map((day, i) => (
-                <Checkbox
-                  key={day}
-                  label={day}
-                  ref={i === 0 ? field.ref : undefined}
-                  checked={field.value.includes(day)}
-                  disabled={atLimit && !field.value.includes(day)}
-                  aria-invalid={errors.days ? true : undefined}
-                  onCheckedChange={(checked) => {
-                    field.onChange(
-                      checked
-                        ? DAY_OPTIONS.filter(
-                            (d) => d === day || field.value.includes(d)
-                          )
-                        : field.value.filter((d) => d !== day)
-                    )
-                    field.onBlur()
-                  }}
-                />
-              ))}
+            <div className="@container">
+              <div className="grid grid-cols-2 gap-x-ns-m gap-y-ns-l lg:gap-x-ns-2xl @md:grid-cols-3 @xl:grid-cols-6">
+                {DAY_OPTIONS.map((day, i) => (
+                  <Checkbox
+                    key={day}
+                    label={day}
+                    ref={i === 0 ? field.ref : undefined}
+                    checked={field.value.includes(day)}
+                    disabled={atLimit && !field.value.includes(day)}
+                    aria-invalid={errors.days ? true : undefined}
+                    onCheckedChange={(checked) => {
+                      field.onChange(
+                        checked
+                          ? DAY_OPTIONS.filter(
+                              (d) => d === day || field.value.includes(d)
+                            )
+                          : field.value.filter((d) => d !== day)
+                      )
+                      field.onBlur()
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           )}
         />

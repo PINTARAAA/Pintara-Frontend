@@ -87,6 +87,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
       title="Perbaiki Data"
       backLabel="Detail Pendaftaran"
       desktopHeader="page"
+      desktopWidth="wide"
       surface="default"
       className="gap-ns-2xl"
       footer={
@@ -117,7 +118,7 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
             e.preventDefault()
             void submit()
           }}
-          className="flex flex-col gap-ns-2xl"
+          className="flex flex-col gap-ns-2xl lg:block lg:columns-2 lg:gap-x-ns-2xl lg:*:mb-ns-2xl lg:*:break-inside-avoid"
         >
           <StepDataSiswa
             parentDescription="Sesuai isian wali saat mendaftar."
