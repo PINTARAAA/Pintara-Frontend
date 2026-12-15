@@ -79,6 +79,7 @@ export const queryKeys = {
   },
   dataMaster: {
     tutorAll: dataMasterTutor,
+    studentAll: dataMasterSiswa,
     tutors: (filter: MasterFilter) =>
       [...dataMasterTutor, "daftar", filter] as QueryKey,
     tutor: (id: string) => [...dataMasterTutor, "detail", id] as QueryKey,

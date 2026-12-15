@@ -62,7 +62,7 @@ function ProfilSiswa() {
               nativeButton={false}
               render={<Link to={`/pengelola/siswa/${student.id}/ubah`} />}
             >
-              Ubah Profil
+              Ubah Alamat
             </Button>
           </>
         )
@@ -102,6 +102,12 @@ function ProfilSiswa() {
               title="Data siswa"
               rows={[
                 ["Alamat les", student.address],
+                ...(student.district
+                  ? [["Kecamatan", student.district] as [string, string]]
+                  : []),
+                ...(student.city
+                  ? [["Kota/Kabupaten", student.city] as [string, string]]
+                  : []),
                 ["Mata pelajaran", student.subjects.join(", ")],
                 ["Kebutuhan belajar", student.needs],
               ]}

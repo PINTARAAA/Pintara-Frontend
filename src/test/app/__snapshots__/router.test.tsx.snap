@@ -783,10 +783,10 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
           {
             "handle": {
               "hideBottomNav": true,
-              "title": "Ubah Profil Siswa",
+              "title": "Ubah Alamat Siswa",
             },
             "path": "siswa/:studentId/ubah",
-            "screen": "PlaceholderDetailRoute",
+            "screen": "UbahLokasiSiswa",
           },
           {
             "handle": {

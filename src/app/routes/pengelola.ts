@@ -4,7 +4,6 @@ import {
   detailPage,
   lazyScreen,
   page,
-  placeholderDetail,
   type RoleRoutes,
 } from "./route-helpers"
 
@@ -260,11 +259,11 @@ const lainnya: RouteObject[] = [
       (m) => m.NotifikasiPengelola
     )
   ),
-  {
-    path: "siswa/:studentId/ubah",
-    handle: { title: "Ubah Profil Siswa", hideBottomNav: true },
-    lazy: placeholderDetail,
-  },
+  detailPage("siswa/:studentId/ubah", "Ubah Alamat Siswa", () =>
+    import("@/features/data-master/screens/ubah-lokasi-siswa").then(
+      (m) => m.UbahLokasiSiswa
+    )
+  ),
 ]
 
 export const pengelolaRoutes: RoleRoutes = {

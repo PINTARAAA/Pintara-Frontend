@@ -172,6 +172,17 @@ export const studentQuery = (id: string) =>
     queryFn: () => getStudent(id),
   })
 
+export async function updateStudentLocation(
+  id: string,
+  input: { address: string; lat?: number; lng?: number }
+): Promise<Student> {
+  const { data } = await httpClient.patch<Student>(
+    `/pengelola/siswa/${encodeURIComponent(id)}/lokasi`,
+    { address: input.address.trim(), lat: input.lat, lng: input.lng }
+  )
+  return data
+}
+
 export async function setStudentStatus(
   id: string,
   status: AccountStatus

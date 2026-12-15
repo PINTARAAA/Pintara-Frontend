@@ -79,6 +79,9 @@ export type Student = {
   school: string
   address: string
   district: string
+  city?: string
+  lat?: number | null
+  lng?: number | null
   subjects: string[]
   needs: string
   guardian: {
