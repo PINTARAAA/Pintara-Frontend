@@ -1,4 +1,3 @@
-import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format, isAfter, isToday } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -20,6 +19,7 @@ import {
 import { getErrorMessage } from "@/lib/api"
 import type { TutorScheduleDetail } from "@/types/jadwal"
 
+import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatTimeRange, formatWeekdayDate, toWhatsAppUrl } from "@/lib/format"
 
 function formatWhen(start: Date, end: Date) {
@@ -116,21 +116,32 @@ function DetailJadwalTutor() {
               </CardHeader>
               <CardContent>
                 <dl className="flex flex-col gap-ns-m">
-                  <DetailRow label="Siswa">{session.student.name}</DetailRow>
+                  <SummaryRow label="Siswa" labelClassName="w-[104px]">
+                    {session.student.name}
+                  </SummaryRow>
                   {session.student.grade && (
-                    <DetailRow label="Kelas">{session.student.grade}</DetailRow>
+                    <SummaryRow label="Kelas" labelClassName="w-[104px]">
+                      {session.student.grade}
+                    </SummaryRow>
                   )}
                   {session.address && (
-                    <DetailRow label="Alamat">{session.address}</DetailRow>
+                    <SummaryRow label="Alamat" labelClassName="w-[104px]">
+                      {session.address}
+                    </SummaryRow>
                   )}
-                  <DetailRow label="Wali">{session.parent.name}</DetailRow>
-                  <DetailRow
-                    label="Telepon"
-                    action={
-                      whatsAppUrl && (
+                  <SummaryRow label="Wali" labelClassName="w-[104px]">
+                    {session.parent.name}
+                  </SummaryRow>
+                  <SummaryRow label="Telepon" labelClassName="w-[104px]">
+                    <span className="flex items-center justify-between gap-ns-m">
+                      <span className="whitespace-nowrap">
+                        {session.parent.phone}
+                      </span>
+                      {whatsAppUrl && (
                         <Button
                           variant="secondary"
                           size="sm"
+                          className="-my-ns-s"
                           nativeButton={false}
                           render={
                             <a
@@ -142,13 +153,9 @@ function DetailJadwalTutor() {
                         >
                           Hubungi
                         </Button>
-                      )
-                    }
-                  >
-                    <span className="whitespace-nowrap">
-                      {session.parent.phone}
+                      )}
                     </span>
-                  </DetailRow>
+                  </SummaryRow>
                 </dl>
               </CardContent>
             </Card>
@@ -174,16 +181,18 @@ function PreviousMeeting({
       <CardContent>
         {previous ? (
           <dl className="flex flex-col gap-ns-m">
-            <DetailRow label="Tanggal">
+            <SummaryRow label="Tanggal" labelClassName="w-[104px]">
               {formatWeekdayDate(previous.date)}
-            </DetailRow>
-            <DetailRow label="Materi">
+            </SummaryRow>
+            <SummaryRow label="Materi" labelClassName="w-[104px]">
               {previous.topic
                 ? `${previous.topic} (${previous.subject})`
                 : previous.subject}
-            </DetailRow>
+            </SummaryRow>
             {previous.notes && (
-              <DetailRow label="Catatan">{previous.notes}</DetailRow>
+              <SummaryRow label="Catatan" labelClassName="w-[104px]">
+                {previous.notes}
+              </SummaryRow>
             )}
           </dl>
         ) : (
@@ -193,28 +202,6 @@ function PreviousMeeting({
         )}
       </CardContent>
     </Card>
-  )
-}
-
-function DetailRow({
-  label,
-  action,
-  children,
-}: {
-  label: string
-  action?: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex items-center gap-ns-m leading-normal">
-      <dt className="w-20 shrink-0 text-subtitle text-grayscale-text-caption sm:w-24">
-        {label}
-      </dt>
-      <dd className="min-w-0 flex-1 text-subtitle font-medium text-grayscale-text-title sm:text-body">
-        {children}
-      </dd>
-      {action}
-    </div>
   )
 }
 
