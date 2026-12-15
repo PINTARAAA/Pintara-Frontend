@@ -10,6 +10,7 @@ import {
   useMap,
 } from "@/components/ui/map"
 import { DEFAULT_CENTER, useLocationPicker } from "@/features/lokasi/hooks"
+import { isSameAddress } from "@/features/lokasi/lib/address-similarity"
 import type { Coordinates, PickedLocation } from "@/types/lokasi"
 
 function ClickToPlace({ onPlace }: { onPlace: (point: Coordinates) => void }) {
@@ -55,6 +56,7 @@ function AddressLocationField({
   onBlur,
   coordinates,
   onLocationPick,
+  onLocationClear,
   inputProps,
 }: {
   id: string
@@ -63,13 +65,19 @@ function AddressLocationField({
   onBlur?: () => void
   coordinates: Coordinates | null
   onLocationPick: (location: PickedLocation) => void
+  /** Dipanggil saat alamat diketik ulang hingga tak cocok dengan titik di peta. */
+  onLocationClear: () => void
   inputProps?: React.ComponentProps<typeof Input>
 }) {
   const [open, setOpen] = React.useState(false)
   const [flyTarget, setFlyTarget] = React.useState<Coordinates | null>(null)
+  const pickedAddress = React.useRef<string | null>(null)
   const picker = useLocationPicker({
     text: open ? address : "",
-    onPick: onLocationPick,
+    onPick: (location) => {
+      pickedAddress.current = location.address
+      onLocationPick(location)
+    },
   })
   const center = coordinates ?? DEFAULT_CENTER
   const showList = open && address.trim().length >= 3
@@ -83,8 +91,15 @@ function AddressLocationField({
           value={address}
           autoComplete="off"
           onChange={(e) => {
-            onAddressChange(e.target.value)
+            const typed = e.target.value
+            onAddressChange(typed)
             setOpen(true)
+            // Alamat berganti total: titik lama tidak lagi relevan.
+            const picked = pickedAddress.current
+            if (coordinates && picked && !isSameAddress(typed, picked)) {
+              pickedAddress.current = null
+              onLocationClear()
+            }
           }}
           onBlur={() => {
             setTimeout(() => setOpen(false), 150)

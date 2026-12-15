@@ -150,6 +150,10 @@ function StepDataSiswa({
                   setValue("lng", location.lng, { shouldDirty: true })
                   if (location.address) field.onChange(location.address)
                 }}
+                onLocationClear={() => {
+                  setValue("lat", undefined, { shouldDirty: true })
+                  setValue("lng", undefined, { shouldDirty: true })
+                }}
                 inputProps={{
                   ref: field.ref,
                   placeholder: "Ketik alamat lengkap atau pilih di peta",
