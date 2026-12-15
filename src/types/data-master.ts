@@ -19,6 +19,8 @@ export type Tutor = {
   until: string
   address: string
   district: string
+  lat?: number | null
+  lng?: number | null
   pickup: PickupMethod
   joinedAt: Date
   activeStudents: number
@@ -58,6 +60,8 @@ export type TutorInput = Pick<
   | "from"
   | "until"
   | "address"
+  | "lat"
+  | "lng"
 >
 
 export type Lesson = {

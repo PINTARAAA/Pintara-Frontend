@@ -27,6 +27,8 @@ const toForm = (t: Tutor): TutorFormInput => ({
   from: t.from,
   until: t.until,
   address: t.address,
+  lat: t.lat ?? undefined,
+  lng: t.lng ?? undefined,
 })
 
 function useTutorForm(tutor?: Tutor) {

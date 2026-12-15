@@ -1,6 +1,11 @@
 import type * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Controller, type Control, type FieldPath } from "react-hook-form"
+import {
+  Controller,
+  useWatch,
+  type Control,
+  type FieldPath,
+} from "react-hook-form"
 import { useNavigate, useParams } from "react-router"
 
 import {
@@ -21,6 +26,7 @@ import { useTutorForm } from "@/features/data-master/hooks"
 import type { Tutor } from "@/types/data-master"
 import type { TutorFormInput } from "@/features/data-master/schemas"
 import { FormGroup } from "@/features/pendaftaran/components"
+import { AddressLocationField } from "@/features/lokasi"
 import { useSubjectOptions } from "@/features/master-data"
 import { DAYS, LEVELS } from "@/lib/constants"
 
@@ -69,8 +75,10 @@ function FormTutor() {
 
 function TutorForm({ tutor }: { tutor?: Tutor }) {
   const { form, save, submit, goBack } = useTutorForm(tutor)
-  const { register, control, formState } = form
+  const { register, control, formState, setValue } = form
   const { errors } = formState
+  const lat = useWatch({ control, name: "lat" })
+  const lng = useWatch({ control, name: "lng" })
   const { options: subjectOptions } = useSubjectOptions()
 
   return (
@@ -267,15 +275,37 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
               <FieldLabel htmlFor="address" required>
                 Alamat domisili
               </FieldLabel>
-              <Input
-                id="address"
-                placeholder="Masukkan alamat"
-                autoComplete="street-address"
-                aria-invalid={errors.address ? true : undefined}
-                aria-describedby={
-                  errors.address ? "address-error" : "address-help"
-                }
-                {...register("address")}
+              <Controller
+                control={control}
+                name="address"
+                render={({ field }) => (
+                  <AddressLocationField
+                    id="address"
+                    address={field.value}
+                    onAddressChange={field.onChange}
+                    onBlur={field.onBlur}
+                    coordinates={
+                      lat != null && lng != null ? { lat, lng } : null
+                    }
+                    onLocationPick={(location) => {
+                      setValue("lat", location.lat, { shouldDirty: true })
+                      setValue("lng", location.lng, { shouldDirty: true })
+                      if (location.address) field.onChange(location.address)
+                    }}
+                    onLocationClear={() => {
+                      setValue("lat", undefined, { shouldDirty: true })
+                      setValue("lng", undefined, { shouldDirty: true })
+                    }}
+                    inputProps={{
+                      ref: field.ref,
+                      placeholder: "Ketik alamat atau pilih di peta",
+                      "aria-invalid": errors.address ? true : undefined,
+                      "aria-describedby": errors.address
+                        ? "address-error"
+                        : "address-help",
+                    }}
+                  />
+                )}
               />
               {errors.address ? (
                 <FieldError id="address-error">

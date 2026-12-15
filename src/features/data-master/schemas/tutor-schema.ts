@@ -27,6 +27,8 @@ export const tutorSchema = z
     from: z.string().min(1, "Pilih jam mulai."),
     until: z.string().min(1, "Pilih jam selesai."),
     address: required("Alamat domisili wajib diisi."),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
   })
   .refine(
     (v) => !v.from || !v.until || minutes(v.until) - minutes(v.from) >= 90,
@@ -49,4 +51,6 @@ export const EMPTY_TUTOR: TutorFormInput = {
   from: "",
   until: "",
   address: "",
+  lat: undefined,
+  lng: undefined,
 }
