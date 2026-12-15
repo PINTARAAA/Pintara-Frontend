@@ -2,24 +2,18 @@ import { BookOpenIcon } from "lucide-react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { Link, useSearchParams } from "react-router"
+import { useSearchParams } from "react-router"
 
-import {
-  DetailScreen,
-  StatusBadge,
-  DataState,
-  ListItem,
-  FilterBar,
-} from "@/components"
+import { DetailScreen, DataState, FilterBar } from "@/components"
 import { lessonHistoryQuery } from "@/features/absensi/api"
+import { RiwayatTable } from "@/features/absensi/components"
 import type { LessonHistory } from "@/types/absensi"
 import {
   DashboardSection,
-  ExpandableList,
   isNoStudentError,
   NoStudentState,
 } from "@/features/dashboard/components"
-import { formatShortWeekdayDate, parseMonth } from "@/lib/format"
+import { parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 const monthKey = (d: Date) => format(d, "yyyy-MM")
@@ -100,7 +94,7 @@ function RiwayatLes() {
           {data.sessions.length > 0 ? (
             <div className="contents lg:grid lg:items-start lg:gap-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
               <div className="contents lg:flex lg:flex-col lg:gap-ns-m wide:col-start-2 wide:row-start-1">
-                <h2 className="hidden text-body leading-normal font-bold text-grayscale-text-title lg:block">
+                <h2 className="hidden text-body leading-[1] font-bold text-grayscale-text-title lg:block">
                   Riwayat Sesi Terlaksana
                 </h2>
                 <SummaryCard data={data} />
@@ -109,29 +103,12 @@ function RiwayatLes() {
                 title="Riwayat sesi"
                 className="wide:col-start-1 wide:row-start-1"
               >
-                <ExpandableList
+                <RiwayatTable
                   key={`${data.studentId}-${monthKey(data.month)}`}
                   items={data.sessions}
-                  renderItem={(session) => (
-                    <ListItem
-                      key={session.id}
-                      title={`${session.subject} pada ${formatShortWeekdayDate(session.start)}`}
-                      description={
-                        session.cancelReason
-                          ? `Tidak terlaksana: ${session.cancelReason}`
-                          : session.topic
-                      }
-                      badge={
-                        session.cancelReason ? undefined : (
-                          <StatusBadge
-                            category="presensi"
-                            status={session.status}
-                          />
-                        )
-                      }
-                      render={<Link to={`/wali/riwayat/${session.id}`} />}
-                    />
-                  )}
+                  showStudent={false}
+                  basePath="/wali/riwayat"
+                  toolbar={false}
                 />
               </DashboardSection>
             </div>

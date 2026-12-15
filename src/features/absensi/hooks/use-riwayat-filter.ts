@@ -1,21 +1,31 @@
 import * as React from "react"
 
 import type { FilterFieldDef, FilterValues } from "@/components"
-import { STATUS_MAP } from "@/lib/constants"
+import {
+  DISPLAY_STATUS_LABEL,
+  displayStatusOf,
+  type SessionDisplayStatus,
+} from "@/features/absensi/lib"
 import type { AttendanceSession } from "@/types/absensi"
 
-const STATUSES = ["sudah_divalidasi", "keberatan", "belum_divalidasi"] as const
+const STATUSES: SessionDisplayStatus[] = [
+  "sudah_divalidasi",
+  "keberatan",
+  "belum_divalidasi",
+  "terjadwal",
+  "tidak_terlaksana",
+]
 
 const text = (value: string) => value.trim().toLowerCase()
 
 function summarize(items: AttendanceSession[]) {
-  const parts = STATUSES.map((status) => ({
-    count: items.filter((item) => item.status === status).length,
-    label: STATUS_MAP.presensi[status].label.toLowerCase(),
+  return STATUSES.map((status) => ({
+    count: items.filter((item) => displayStatusOf(item) === status).length,
+    label: DISPLAY_STATUS_LABEL[status].toLowerCase(),
   }))
     .filter((part) => part.count > 0)
     .map((part) => `${part.count} ${part.label}`)
-  return parts.join(", ")
+    .join(", ")
 }
 
 export function useRiwayatFilter(
@@ -34,9 +44,11 @@ export function useRiwayatFilter(
       {
         id: "status",
         label: "Status",
-        options: STATUSES.map((status) => ({
+        options: STATUSES.filter((status) =>
+          items.some((item) => displayStatusOf(item) === status)
+        ).map((status) => ({
           value: status,
-          label: STATUS_MAP.presensi[status].label,
+          label: DISPLAY_STATUS_LABEL[status],
         })),
       },
       {
@@ -65,7 +77,7 @@ export function useRiwayatFilter(
   const filtered = React.useMemo(() => {
     const needle = text(query)
     return items.filter((item) => {
-      if (values.status && item.status !== values.status) return false
+      if (values.status && displayStatusOf(item) !== values.status) return false
       if (values.subject && item.subject !== values.subject) return false
       if (values.student && item.studentId !== values.student) return false
       if (!needle) return true
