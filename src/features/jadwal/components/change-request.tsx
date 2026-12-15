@@ -6,18 +6,21 @@ import {
   Timeline,
   TimelineItem,
 } from "@/components"
+import type * as React from "react"
+
 import type { ChangeRequest, ChangeRole } from "@/types/jadwal"
 import { counterpartOf, formatScope } from "@/features/jadwal/lib"
-import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatDateTime, formatTimeSlot } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import { WEEKDAYS } from "@/lib/constants"
 
 function ChangeSummaryCard({
   request,
+  reasonLabel,
   className,
 }: {
   request: ChangeRequest
+  reasonLabel?: string
   className?: string
 }) {
   const slot = (weekday: number, time: string) =>
@@ -29,19 +32,46 @@ function ChangeSummaryCard({
         <CardTitle>Ringkasan pengajuan</CardTitle>
       </CardHeader>
       <CardContent>
-        <dl className="flex flex-col gap-ns-m">
-          <SummaryRow label="Dari" labelClassName="w-[104px]">
+        <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-3">
+          <SummaryItem label="Dari">
             {slot(request.from.weekday, request.from.startTime)}
-          </SummaryRow>
-          <SummaryRow label="Menjadi" labelClassName="w-[104px]">
+          </SummaryItem>
+          <SummaryItem label="Menjadi">
             {slot(request.to.weekday, request.to.startTime)}
-          </SummaryRow>
-          <SummaryRow label="Berlaku" labelClassName="w-[104px]">
-            {formatScope(request)}
-          </SummaryRow>
+          </SummaryItem>
+          <SummaryItem label="Berlaku">{formatScope(request)}</SummaryItem>
+          {reasonLabel && (
+            <SummaryItem
+              label={reasonLabel}
+              className="border-t border-grayscale-border-default pt-ns-m sm:col-span-3"
+            >
+              <span className="font-normal whitespace-pre-line">
+                {request.reason}
+              </span>
+            </SummaryItem>
+          )}
         </dl>
       </CardContent>
     </Card>
+  )
+}
+
+function SummaryItem({
+  label,
+  className,
+  children,
+}: {
+  label: string
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className={cn("flex flex-col gap-ns-2xs leading-normal", className)}>
+      <dt className="text-caption text-grayscale-text-caption">{label}</dt>
+      <dd className="text-subtitle font-bold text-grayscale-text-title">
+        {children}
+      </dd>
+    </div>
   )
 }
 

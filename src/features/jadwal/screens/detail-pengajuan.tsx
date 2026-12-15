@@ -120,28 +120,16 @@ function ChangeRequestScreen({ config }: { config: ScreenConfig }) {
           {needsConfirmation && (
             <ConfirmationPanel request={request} config={config} />
           )}
-          <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_23.75rem] wide:grid-rows-[auto_1fr]">
+          <div className="flex flex-col gap-ns-l lg:grid lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_21rem]">
             <ChangeSummaryCard
               request={request}
-              className="wide:col-start-2 wide:row-start-1"
+              reasonLabel={
+                request.initiatedByRole === config.viewer
+                  ? "Alasan"
+                  : `Alasan ${request.initiatedByRole}`
+              }
             />
-            <Card size="compact" className="wide:col-start-2 wide:row-start-2">
-              <CardHeader>
-                <CardTitle>
-                  {request.initiatedByRole === config.viewer
-                    ? "Alasan perubahan"
-                    : `Alasan dari ${request.initiatedByRole}`}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="whitespace-pre-line">{request.reason}</p>
-              </CardContent>
-            </Card>
-            <ChangeProgressCard
-              request={request}
-              viewer={config.viewer}
-              className="wide:col-start-1 wide:row-span-2 wide:row-start-1"
-            />
+            <ChangeProgressCard request={request} viewer={config.viewer} />
           </div>
         </>
       ) : null}
