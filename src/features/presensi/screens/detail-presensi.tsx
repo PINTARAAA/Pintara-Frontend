@@ -53,6 +53,17 @@ function DetailPresensi() {
     <DetailScreen
       title="Detail Presensi"
       desktopHeader="page"
+      desktopTitle={session && sessionTitle(session)}
+      desktopDescription={
+        session &&
+        record && (
+          <span className="flex flex-wrap items-center gap-x-ns-m gap-y-ns-xs">
+            {formatLongDate(session.start)},{" "}
+            {formatTimeRange(session.start, session.end)}
+            <StatusBadge category="presensi" status={record.validation} />
+          </span>
+        )
+      }
       backLabel="Status Presensi"
       backTo="/tutor/presensi/status"
       desktopWidth="wide"
@@ -129,11 +140,11 @@ function DetailPresensi() {
       ) : session && record ? (
         <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
           <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
-            <Card size="compact">
+            <Card size="compact" className="lg:hidden">
               <CardHeader>
                 <CardTitle>{sessionTitle(session)}</CardTitle>
                 <p className="text-caption leading-normal text-grayscale-text-caption">
-                  {formatLongDate(session.start)} ·{" "}
+                  {formatLongDate(session.start)},{" "}
                   {formatTimeRange(session.start, session.end)}
                 </p>
               </CardHeader>
@@ -148,7 +159,7 @@ function DetailPresensi() {
                   <CardTitle>Keberatan dari wali</CardTitle>
                   <CardDescription>
                     {session.student.parentSalutation}{" "}
-                    {session.student.parentName} · {stamp(record.objection.at)}
+                    {session.student.parentName}, {stamp(record.objection.at)}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -340,7 +351,7 @@ function CorrectionCard({ correction }: { correction: CorrectionSummary }) {
         <CardDescription>
           Diajukan {stamp(correction.submittedAt)}
           {correction.decidedAt &&
-            ` · diputuskan ${stamp(correction.decidedAt)}`}
+            `, diputuskan ${stamp(correction.decidedAt)}`}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-ns-m">
