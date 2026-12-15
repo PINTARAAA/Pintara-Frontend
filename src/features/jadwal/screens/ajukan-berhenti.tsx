@@ -149,7 +149,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         />
       )}
 
-      <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,45rem)_minmax(0,22rem)] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+      <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,50rem)_minmax(0,26rem)] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
         <aside className="order-first flex flex-col gap-ns-l lg:order-last">
           <dl className="grid gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m sm:grid-cols-[1fr_1.6fr_1fr] lg:grid-cols-1">
             <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
@@ -164,7 +164,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
             <h2 className="text-subtitle leading-normal font-bold text-grayscale-text-title">
               Setelah pengajuan dikirim
             </h2>
-            <ol className="flex list-decimal flex-col gap-ns-xs pl-ns-l text-caption leading-normal text-grayscale-text-caption marker:text-grayscale-text-caption">
+            <ol className="flex list-decimal flex-col gap-ns-xs pl-ns-l text-subtitle leading-normal text-grayscale-text-caption marker:text-grayscale-text-caption">
               <li>Pengelola LBB meninjau pengajuan dan alasan Anda.</li>
               <li>Les tetap berjalan sampai pengajuan disetujui.</li>
               <li>
@@ -172,7 +172,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
               </li>
             </ol>
             {impact && (
-              <p className="rounded-(--comp-radius-md) bg-primary-surface-subtitle px-ns-m py-ns-s text-caption leading-normal font-bold text-grayscale-text-title">
+              <p className="rounded-(--comp-radius-md) bg-primary-surface-subtitle px-ns-m py-ns-s text-subtitle leading-normal font-bold text-grayscale-text-title">
                 {impact}
               </p>
             )}
