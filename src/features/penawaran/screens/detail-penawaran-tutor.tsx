@@ -108,10 +108,10 @@ function DetailPenawaranTutor() {
             className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
           >
             <h2 className="text-body font-bold text-grayscale-text-title">
-              {offer.student.name} · {offer.student.grade} {offer.student.level}
+              {offer.student.name}, {offer.student.grade} {offer.student.level}
             </h2>
             <p className="text-caption text-grayscale-text-caption">
-              Dari Pengelola LBB · {stampLong(offer.sentAt)}
+              Dari Pengelola LBB, {stampLong(offer.sentAt)}
             </p>
             {waiting ? (
               <Badge tone="warning">Menunggu Jawaban</Badge>
@@ -120,7 +120,7 @@ function DetailPenawaranTutor() {
             )}
           </section>
 
-          <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="contents lg:grid lg:items-stretch lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
             <Card
               size="compact"
               className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
@@ -133,20 +133,17 @@ function DetailPenawaranTutor() {
               </CardContent>
             </Card>
 
-            <OfferSummaryCard
-              offer={offer}
-              perspective="tutor"
-              className="wide:col-start-1 wide:row-start-1"
-            />
+            <div className="contents wide:col-start-1 wide:row-span-2 wide:row-start-1 wide:flex wide:flex-col wide:gap-ns-2xl wide:[&>:first-child]:flex-1">
+              <OfferSummaryCard offer={offer} perspective="tutor" />
 
-            {offer.message && (
-              <AlertBanner
-                status="info"
-                title="Pesan dari pengelola"
-                description={offer.message}
-                className="wide:col-start-1 wide:row-start-2"
-              />
-            )}
+              {offer.message && (
+                <AlertBanner
+                  status="info"
+                  title="Pesan dari pengelola"
+                  description={offer.message}
+                />
+              )}
+            </div>
           </div>
         </>
       ) : null}
@@ -203,7 +200,7 @@ function OfferTimeline({ offer }: { offer: Offer }) {
             byManager && "Dicatat oleh pengelola",
           ]
             .filter(Boolean)
-            .join(" · ")}
+            .join(", ")}
           timestamp={answeredAt}
         />
         <TimelineItem

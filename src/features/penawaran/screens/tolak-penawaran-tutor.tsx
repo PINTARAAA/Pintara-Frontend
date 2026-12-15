@@ -118,10 +118,10 @@ function DeclineFormScreen({
     >
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
-          {offer.student.name} · {offer.student.grade} {offer.student.level}
+          {offer.student.name}, {offer.student.grade} {offer.student.level}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          {offer.subjects.join(", ")} · {offer.schedule}
+          {offer.subjects.join(", ")}, {offer.schedule}
         </p>
       </div>
 

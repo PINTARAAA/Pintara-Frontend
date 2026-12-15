@@ -33,7 +33,7 @@ function OfferSummaryCard({
       <CardContent>
         <dl className="flex flex-col gap-ns-m">
           <SummaryRow label="Siswa" labelClassName={row}>
-            {offer.student.name} · {offer.student.grade} {offer.student.level}
+            {offer.student.name}, {offer.student.grade} {offer.student.level}
           </SummaryRow>
           {!tutorView && (
             <SummaryRow label="Tutor" labelClassName={row}>
@@ -46,8 +46,8 @@ function OfferSummaryCard({
                 ? tutorView
                   ? "Anda"
                   : "Tutor, di aplikasi"
-                : "Pengelola LBB"}{" "}
-              ·{" "}
+                : "Pengelola LBB"}
+              {", "}
               {format(offer.answeredAt, "d MMM yyyy, HH.mm", {
                 locale: localeId,
               })}
@@ -57,13 +57,13 @@ function OfferSummaryCard({
             {offer.subjects.join(", ")}
           </SummaryRow>
           <SummaryRow label="Jenis sesi" labelClassName={row}>
-            {offer.sessionType.name} · {offer.sessionType.durationMinutes} menit
+            {offer.sessionType.name}, {offer.sessionType.durationMinutes} menit
           </SummaryRow>
           <SummaryRow label="Jadwal diminta" labelClassName={row}>
             {offer.schedule}
           </SummaryRow>
           <SummaryRow label="Lokasi" labelClassName={row}>
-            {offer.location} · {formatKm(offer.distanceKm)}
+            {offer.location}, {formatKm(offer.distanceKm)}
           </SummaryRow>
           <SummaryRow
             label={tutorView ? "Honor" : "Honor tutor"}
@@ -87,7 +87,7 @@ function ResultOfferCard({
   const row = "w-[104px]"
   const tutorView = perspective === "tutor"
   const student = tutorView
-    ? `${offer.student.name} · ${offer.student.grade} ${offer.student.level}`
+    ? `${offer.student.name}, ${offer.student.grade} ${offer.student.level}`
     : offer.student.name
   return (
     <Card size="compact" className="w-full">
