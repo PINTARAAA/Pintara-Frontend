@@ -168,6 +168,8 @@ function DetailPresensi() {
               </Card>
             )}
 
+            <FilledDataCard session={session} />
+
             {record.validation === "keberatan" &&
               (record.clarification ? (
                 <Card size="compact">
@@ -192,15 +194,6 @@ function DetailPresensi() {
             )}
 
             <ProgressCard session={session} className="lg:hidden" />
-            <FilledDataCard session={session} />
-
-            {record.validation === "keberatan" && !record.clarification && (
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                Pengelola LBB akan meninjau keberatan ini. Kirim klarifikasi
-                bila data Anda sudah benar, atau ajukan koreksi bila ada yang
-                keliru.
-              </p>
-            )}
           </div>
           <ProgressCard session={session} className="hidden lg:flex" />
         </div>
@@ -388,8 +381,9 @@ function ClarificationForm({ sessionId }: { sessionId: string }) {
       <CardHeader>
         <CardTitle>Beri klarifikasi</CardTitle>
         <CardDescription>
-          Jelaskan versi Anda kepada Pengelola LBB. Klarifikasi hanya bisa
-          dikirim sekali.
+          Pengelola LBB akan meninjau keberatan ini. Jelaskan versi Anda bila
+          data sudah benar, atau ajukan koreksi bila ada yang keliru.
+          Klarifikasi hanya bisa dikirim sekali.
         </CardDescription>
       </CardHeader>
       <CardContent>
