@@ -128,7 +128,7 @@ function ValidasiAbsensi() {
             action={{ label: "Coba lagi", onClick: () => query.refetch() }}
           />
         ) : data && sideBySide ? (
-          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-x-ns-4xl">
+          <div className="grid grid-cols-1 items-start gap-x-ns-4xl gap-y-ns-2xl min-[100rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <DashboardSection title="Perlu validasi" description={PENDING_HINT}>
               {data.pending.length > 0 ? (
                 pendingList(data.pending)
