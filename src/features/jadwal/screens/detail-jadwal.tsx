@@ -13,6 +13,8 @@ import {
   CardTitle,
   DataState,
 } from "@/components"
+import { InitialsAvatar } from "@/features/dashboard/components"
+import { initialsOf } from "@/features/data-master/api"
 import { SummaryItem } from "@/features/jadwal/components"
 import {
   isNotFoundError,
@@ -123,8 +125,18 @@ function DetailJadwal() {
                 <CardTitle>Informasi les</CardTitle>
               </CardHeader>
               <CardContent>
-                <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-3">
-                  <SummaryItem label="Tutor">{routine.tutor.name}</SummaryItem>
+                <dl className="grid grid-cols-1 gap-x-ns-2xl gap-y-ns-m sm:grid-cols-2">
+                  <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
+                  <SummaryItem label="Tutor">
+                    <span className="flex items-center gap-ns-s">
+                      <InitialsAvatar
+                        size="sm"
+                        initials={initialsOf(routine.tutor.name)}
+                        src={routine.tutor.avatarUrl}
+                      />
+                      {routine.tutor.name}
+                    </span>
+                  </SummaryItem>
                   <SummaryItem label="Lokasi">{routine.location}</SummaryItem>
                   <SummaryItem label="Sesi berikutnya">
                     {format(routine.nextSession, "EEEE, d MMM yyyy", {
