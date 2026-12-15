@@ -13,6 +13,8 @@ import { Link, useNavigate, useParams } from "react-router"
 import {
   AlertBanner,
   Button,
+  Card,
+  CardTitle,
   ConfirmDialog,
   DataState,
   DetailScreen,
@@ -24,7 +26,8 @@ import {
   Textarea,
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
-import { InfoCard } from "@/features/data-master/components"
+import { SummaryRow } from "@/features/pendaftaran/components"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { consultationsQuery } from "@/features/konsultasi/api"
 import {
   useCreateConsultationAccount,
@@ -100,19 +103,10 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
     wa: c.whatsapp,
   })}`
   const busy = setStatus.isPending || createAccount.isPending
+  const row = "w-[104px]"
 
   return (
     <>
-      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-        <p className="text-subtitle font-bold text-grayscale-text-title">
-          {c.parentName}
-        </p>
-        <p className="text-caption text-grayscale-text-caption">
-          Konsultasi masuk, {formatDateTime(c.createdAt)}
-        </p>
-        <StatusBadge category="konsultasi" status={c.status} />
-      </div>
-
       {canCreate && !c.email && (
         <AlertBanner
           status="warning"
@@ -123,42 +117,70 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
 
       <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_420px]">
         <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl wide:col-start-1 wide:row-start-1">
-          <InfoCard
-            title="Kontak"
-            rows={[
-              ["WhatsApp", formatPhone(c.whatsapp)],
-              [
-                "Email",
-                c.email ? (
-                  <span className="break-all">{c.email}</span>
-                ) : (
-                  <span className="text-grayscale-text-caption">
-                    Belum diisi
-                  </span>
-                ),
-              ],
-            ]}
-          />
-          <InfoCard
-            title="Kebutuhan les"
-            rows={[
-              ["Jenjang", c.studentLevel || "-"],
-              ["Mata pelajaran", c.subjects.join(", ") || "-"],
-              ["Kecamatan", c.district || "-"],
-              ...(c.studentName
-                ? ([["Siswa", c.studentName]] as [string, string][])
-                : []),
-              ...(c.message
-                ? ([
-                    [
-                      "Pesan",
-                      <span className="whitespace-pre-wrap">{c.message}</span>,
-                    ],
-                  ] as [string, React.ReactNode][])
-                : []),
-            ]}
-          />
-          <NoteForm consultation={c} />
+          <Card size="compact" className="gap-ns-l">
+            <div className="flex flex-col gap-ns-s">
+              <div className="flex items-start justify-between gap-ns-m">
+                <CardTitle>{c.parentName}</CardTitle>
+                <div className="shrink-0">
+                  <StatusBadge category="konsultasi" status={c.status} />
+                </div>
+              </div>
+              <p className="text-caption leading-normal text-grayscale-text-caption">
+                Konsultasi masuk, {formatDateTime(c.createdAt)}
+              </p>
+            </div>
+
+            <CardSectionDivider />
+
+            <div className="@container">
+              <div className="grid gap-ns-l @2xl:grid-cols-2 @2xl:gap-ns-2xl">
+                <CardSection title="Kontak">
+                  <dl className="flex flex-col gap-ns-s">
+                    <SummaryRow label="WhatsApp" labelClassName={row}>
+                      {formatPhone(c.whatsapp)}
+                    </SummaryRow>
+                    <SummaryRow label="Email" labelClassName={row}>
+                      {c.email ? (
+                        <span className="break-all">{c.email}</span>
+                      ) : (
+                        <span className="font-normal text-grayscale-text-caption">
+                          Belum diisi
+                        </span>
+                      )}
+                    </SummaryRow>
+                  </dl>
+                </CardSection>
+
+                <CardSection title="Kebutuhan les">
+                  <dl className="flex flex-col gap-ns-s">
+                    <SummaryRow label="Jenjang" labelClassName={row}>
+                      {c.studentLevel || "-"}
+                    </SummaryRow>
+                    <SummaryRow label="Mata pelajaran" labelClassName={row}>
+                      {c.subjects.join(", ") || "-"}
+                    </SummaryRow>
+                    <SummaryRow label="Kecamatan" labelClassName={row}>
+                      {c.district || "-"}
+                    </SummaryRow>
+                    {c.studentName && (
+                      <SummaryRow label="Siswa" labelClassName={row}>
+                        {c.studentName}
+                      </SummaryRow>
+                    )}
+                    {c.message && (
+                      <SummaryRow label="Pesan" labelClassName={row}>
+                        <span className="whitespace-pre-wrap">{c.message}</span>
+                      </SummaryRow>
+                    )}
+                  </dl>
+                </CardSection>
+              </div>
+            </div>
+
+            <CardSectionDivider />
+
+            <NoteForm consultation={c} />
+          </Card>
         </div>
 
         <section className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-1">
@@ -291,11 +313,14 @@ function NoteForm({ consultation: c }: { consultation: Consultation }) {
   const { saved, note, setNote, save } = useNoteForm(c)
 
   return (
-    <section className="flex flex-col gap-ns-m">
+    <CardSection title="Catatan pengelola">
       <Field>
-        <FieldLabel htmlFor="consultation-note">Catatan pengelola</FieldLabel>
+        <FieldLabel htmlFor="consultation-note" className="sr-only">
+          Catatan pengelola
+        </FieldLabel>
         <Textarea
           id="consultation-note"
+          size="sm"
           value={note}
           maxLength={NOTE_MAX}
           placeholder="Contoh: Sudah ditelepon, minta jadwal sore. Email menyusul."
@@ -307,13 +332,13 @@ function NoteForm({ consultation: c }: { consultation: Consultation }) {
       </Field>
       <Button
         variant="secondary"
-        className="self-start"
+        className="self-end"
         disabled={save.isPending || note.trim() === saved.trim()}
         onClick={() => save.mutate()}
       >
         {save.isPending ? "Menyimpan…" : "Simpan catatan"}
       </Button>
-    </section>
+    </CardSection>
   )
 }
 
