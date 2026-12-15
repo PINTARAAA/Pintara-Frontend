@@ -1,3 +1,4 @@
+import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format, isAfter, isToday } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -5,7 +6,6 @@ import { Link, useNavigate, useParams } from "react-router"
 
 import {
   DetailScreen,
-  AlertBanner,
   Button,
   Card,
   CardContent,
@@ -20,14 +20,13 @@ import {
 import { getErrorMessage } from "@/lib/api"
 import type { TutorScheduleDetail } from "@/types/jadwal"
 
-import { SummaryRow } from "@/features/pendaftaran/components"
 import { formatTimeRange, formatWeekdayDate, toWhatsAppUrl } from "@/lib/format"
 
 function formatWhen(start: Date, end: Date) {
   const day = isToday(start)
     ? `Hari ini, ${format(start, "EEEE d MMM", { locale: localeId })}`
     : formatWeekdayDate(start)
-  return `${day} · ${formatTimeRange(start, end)}`
+  return `${day}, ${formatTimeRange(start, end)}`
 }
 
 function DetailJadwalTutor() {
@@ -35,6 +34,7 @@ function DetailJadwalTutor() {
   const navigate = useNavigate()
   const query = useQuery(tutorScheduleSessionQuery(sessionId))
   const session = query.data
+  const whatsAppUrl = session ? toWhatsAppUrl(session.parent.whatsapp) : null
 
   return (
     <DetailScreen
@@ -44,7 +44,7 @@ function DetailJadwalTutor() {
       backTo="/tutor/jadwal"
       desktopWidth="wide"
       desktopActions="header"
-      desktopTitle={session && `${session.subject} · ${session.student.name}`}
+      desktopTitle={session && `${session.subject}, ${session.student.name}`}
       desktopDescription={session && formatWhen(session.start, session.end)}
       className="lg:pt-ns-3xl"
       footer={
@@ -59,19 +59,18 @@ function DetailJadwalTutor() {
                 Ajukan Perubahan
               </Button>
             )}
-            <Button
-              variant="secondary"
-              nativeButton={false}
-              render={
-                <a
-                  href={toWhatsAppUrl(session.parent.whatsapp) ?? undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              Hubungi Wali
-            </Button>
+            {isAfter(session.start, new Date()) ? (
+              <Button disabled>
+                Presensi dibuka {format(session.start, "HH.mm")}
+              </Button>
+            ) : (
+              <Button
+                nativeButton={false}
+                render={<Link to={`/tutor/presensi/${session.id}`} />}
+              >
+                Isi Presensi
+              </Button>
+            )}
           </>
         )
       }
@@ -102,7 +101,7 @@ function DetailJadwalTutor() {
           <Card size="compact" className="lg:hidden">
             <CardHeader className="gap-ns-2xs">
               <CardTitle>
-                {session.subject} · {session.student.name}
+                {session.subject}, {session.student.name}
               </CardTitle>
               <p className="text-caption leading-normal text-grayscale-text-caption">
                 {formatWhen(session.start, session.end)}
@@ -117,33 +116,45 @@ function DetailJadwalTutor() {
               </CardHeader>
               <CardContent>
                 <dl className="flex flex-col gap-ns-m">
-                  <SummaryRow label="Siswa" labelClassName="w-[104px]">
-                    {session.student.grade
-                      ? `${session.student.name} · ${session.student.grade}`
-                      : session.student.name}
-                  </SummaryRow>
-                  {session.address && (
-                    <SummaryRow label="Alamat" labelClassName="w-[104px]">
-                      {session.address}
-                    </SummaryRow>
+                  <DetailRow label="Siswa">{session.student.name}</DetailRow>
+                  {session.student.grade && (
+                    <DetailRow label="Kelas">{session.student.grade}</DetailRow>
                   )}
-                  <SummaryRow label="Wali" labelClassName="w-[104px]">
-                    {session.parent.name} ·{" "}
+                  {session.address && (
+                    <DetailRow label="Alamat">{session.address}</DetailRow>
+                  )}
+                  <DetailRow label="Wali">{session.parent.name}</DetailRow>
+                  <DetailRow
+                    label="Telepon"
+                    action={
+                      whatsAppUrl && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          nativeButton={false}
+                          render={
+                            <a
+                              href={whatsAppUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            />
+                          }
+                        >
+                          Hubungi
+                        </Button>
+                      )
+                    }
+                  >
                     <span className="whitespace-nowrap">
                       {session.parent.phone}
                     </span>
-                  </SummaryRow>
+                  </DetailRow>
                 </dl>
               </CardContent>
             </Card>
 
             <PreviousMeeting previous={session.previous} />
           </div>
-
-          <PresensiBanner
-            session={session}
-            onOpen={() => navigate("/tutor/presensi")}
-          />
         </>
       ) : null}
     </DetailScreen>
@@ -163,18 +174,16 @@ function PreviousMeeting({
       <CardContent>
         {previous ? (
           <dl className="flex flex-col gap-ns-m">
-            <SummaryRow label="Tanggal" labelClassName="w-[104px]">
+            <DetailRow label="Tanggal">
               {formatWeekdayDate(previous.date)}
-            </SummaryRow>
-            <SummaryRow label="Materi" labelClassName="w-[104px]">
+            </DetailRow>
+            <DetailRow label="Materi">
               {previous.topic
                 ? `${previous.topic} (${previous.subject})`
                 : previous.subject}
-            </SummaryRow>
+            </DetailRow>
             {previous.notes && (
-              <SummaryRow label="Catatan" labelClassName="w-[104px]">
-                {previous.notes}
-              </SummaryRow>
+              <DetailRow label="Catatan">{previous.notes}</DetailRow>
             )}
           </dl>
         ) : (
@@ -187,29 +196,25 @@ function PreviousMeeting({
   )
 }
 
-function PresensiBanner({
-  session,
-  onOpen,
+function DetailRow({
+  label,
+  action,
+  children,
 }: {
-  session: TutorScheduleDetail
-  onOpen: () => void
+  label: string
+  action?: React.ReactNode
+  children: React.ReactNode
 }) {
-  if (isAfter(session.start, new Date())) {
-    return (
-      <AlertBanner
-        status="info"
-        title="Presensi dibuka saat sesi dimulai"
-        description={`Isi presensi mulai pukul ${format(session.start, "HH.mm")} dari menu Presensi.`}
-      />
-    )
-  }
   return (
-    <AlertBanner
-      status="info"
-      title="Sesi sudah dimulai"
-      description="Isi presensi dan dokumentasi sesi ini dari menu Presensi."
-      action={{ label: "Buka Presensi", onClick: onOpen }}
-    />
+    <div className="flex items-center gap-ns-m leading-normal">
+      <dt className="w-20 shrink-0 text-subtitle text-grayscale-text-caption sm:w-24">
+        {label}
+      </dt>
+      <dd className="min-w-0 flex-1 text-subtitle font-medium text-grayscale-text-title sm:text-body">
+        {children}
+      </dd>
+      {action}
+    </div>
   )
 }
 
