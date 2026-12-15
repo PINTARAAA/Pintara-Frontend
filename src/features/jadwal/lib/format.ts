@@ -27,12 +27,12 @@ export function formatChangeTitle(request: ChangeRequest) {
   const from = WEEKDAYS[request.from.weekday]
   const to = WEEKDAYS[request.to.weekday]
   if (request.from.startTime === request.to.startTime) {
-    return `${from} → ${to}, ${request.to.startTime}`
+    return `${from} ke ${to}, ${request.to.startTime}`
   }
   if (from === to) {
-    return `${from}, ${request.from.startTime} → ${request.to.startTime}`
+    return `${from}, ${request.from.startTime} ke ${request.to.startTime}`
   }
-  return `${from} ${request.from.startTime} → ${to} ${request.to.startTime}`
+  return `${from} ${request.from.startTime} ke ${to} ${request.to.startTime}`
 }
 
 export const CHANGE_STATUS_LABEL: Record<ChangeRequestStatus, string> = {
