@@ -7,6 +7,7 @@ import {
   ReceiptIcon,
   TriangleAlertIcon,
   WalletIcon,
+  XIcon,
 } from "lucide-react"
 import { useState } from "react"
 import { Link, useSearchParams } from "react-router"
@@ -278,7 +279,12 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
   const selectedId = params.get("pembayaran")
 
   const select = (id: string) =>
-    setParams({ tab: "riwayat", pembayaran: id }, { replace: true })
+    setParams(
+      id === selectedId
+        ? { tab: "riwayat" }
+        : { tab: "riwayat", pembayaran: id },
+      { replace: true }
+    )
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start lg:gap-x-ns-3xl">
@@ -345,7 +351,11 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
       </div>
       {sideBySide &&
         (selectedId ? (
-          <PaymentPanel key={selectedId} id={selectedId} />
+          <PaymentPanel
+            key={selectedId}
+            id={selectedId}
+            onClose={() => select(selectedId)}
+          />
         ) : (
           <DashboardSection title="Detail pembayaran">
             <p className="rounded-(--comp-radius-md) border border-dashed border-grayscale-border-default px-ns-l py-ns-3xl text-center text-subtitle leading-normal text-grayscale-text-caption">
@@ -357,7 +367,7 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
   )
 }
 
-function PaymentPanel({ id }: { id: string }) {
+function PaymentPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const query = useQuery(paymentResultQuery(id))
   const result = query.data
   const [billOpen, setBillOpen] = useState(false)
@@ -367,7 +377,19 @@ function PaymentPanel({ id }: { id: string }) {
       aria-label="Detail pembayaran"
       className="sticky top-ns-l flex flex-col gap-ns-2xl"
     >
-      <DashboardSection title="Detail pembayaran">
+      <DashboardSection
+        title="Detail pembayaran"
+        headerAction={
+          <Button
+            variant="tertiary"
+            size="icon-xs"
+            aria-label="Tutup detail pembayaran"
+            onClick={onClose}
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        }
+      >
         {query.isPending ? (
           <DataState state="loading" loadingLabel="Memuat pembayaran…" />
         ) : query.isError ? (

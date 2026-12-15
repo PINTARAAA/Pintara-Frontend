@@ -8,6 +8,7 @@ function DashboardSection({
   title,
   description,
   action,
+  headerAction,
   className,
   headingClassName,
   descriptionClassName,
@@ -18,6 +19,7 @@ function DashboardSection({
   descriptionClassName?: string
   description?: React.ReactNode
   action?: { label: string; to: string }
+  headerAction?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
@@ -49,6 +51,9 @@ function DashboardSection({
             </p>
           )}
         </div>
+        {headerAction != null && (
+          <div className="-my-1.5 shrink-0">{headerAction}</div>
+        )}
         {action && (
           <TextLink
             size="sm"
