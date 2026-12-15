@@ -183,11 +183,13 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
           </Card>
         </div>
 
-        <section className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-1">
-          <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
-            Tindakan
-          </h2>
-          <DashboardList>
+        <Card
+          size="compact"
+          aria-labelledby="konsultasi-tindakan"
+          className="overflow-hidden wide:col-start-2 wide:row-start-1"
+        >
+          <CardTitle id="konsultasi-tindakan">Tindakan</CardTitle>
+          <DashboardList className="-mx-(--card-padding) -mb-(--card-padding) rounded-none border-x-0 border-b-0">
             {whatsappUrl && (
               <ListItem
                 icon={<PhoneIcon />}
@@ -278,7 +280,7 @@ function ConsultationBody({ consultation: c }: { consultation: Consultation }) {
               />
             )}
           </DashboardList>
-        </section>
+        </Card>
       </div>
 
       <ConfirmDialog
