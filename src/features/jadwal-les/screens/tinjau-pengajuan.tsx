@@ -10,8 +10,6 @@ import {
   ConfirmDialog,
   Button,
   Card,
-  CardContent,
-  CardHeader,
   CardTitle,
   DataState,
 } from "@/components"
@@ -24,6 +22,7 @@ import type { ChangeReview } from "@/types/jadwal-les"
 import type { ChangeRole } from "@/types/jadwal"
 import { CHANGE_STATUS_LABEL, counterpartOf } from "@/features/jadwal/lib"
 import { SummaryRow } from "@/features/pendaftaran/components"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { isNotFoundError } from "@/features/verifikasi/api"
 import { useReviewChangeRequest } from "@/features/jadwal-les/hooks"
 import { getErrorMessage } from "@/lib/api"
@@ -159,66 +158,70 @@ function ReviewForm({ review }: { review: ChangeReview }) {
         </>
       }
     >
-      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-        <p className="text-subtitle font-bold text-grayscale-text-title">
-          {request.studentName} dan {request.tutor.name}
-        </p>
-        <p className="text-caption text-grayscale-text-caption">
-          Diajukan {requester}, {stamp(request.submittedAt)}
-        </p>
-      </div>
+      <Card size="compact" className="gap-ns-l">
+        <div className="flex flex-col gap-ns-s">
+          <CardTitle>
+            {request.studentName} dan {request.tutor.name}
+          </CardTitle>
+          <p className="text-caption leading-normal text-grayscale-text-caption">
+            Diajukan {requester}, {stamp(request.submittedAt)}
+          </p>
+        </div>
 
-      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_420px]">
-        <Card size="compact" className="wide:col-start-1 wide:row-start-1">
-          <CardHeader>
-            <CardTitle>Perubahan</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-ns-m">
-            <dl className="flex flex-col gap-ns-m">
-              <SummaryRow label="Dari" labelClassName="w-[104px]">
-                {fromSession.day}, {formatRange(fromSession)} ({request.subject}
-                )
-              </SummaryRow>
-              <SummaryRow label="Menjadi" labelClassName="w-[104px]">
-                {toSession.day}, {formatRange(toSession)}
-              </SummaryRow>
-              <SummaryRow label="Berlaku" labelClassName="w-[104px]">
-                {scope}
-              </SummaryRow>
-            </dl>
-            <p className="text-subtitle leading-normal text-grayscale-text-body">
-              “{request.reason}”
-            </p>
-          </CardContent>
-        </Card>
+        <CardSectionDivider />
 
-        {conflict ? (
-          <AlertBanner
-            className="wide:col-start-1 wide:row-start-2"
-            status="error"
-            title="Jadwal baru bentrok"
-            description={
-              conflict.with === "tutor"
-                ? `${tutorShort} mengajar ${conflict.other.studentName} setiap ${conflict.other.day} ${formatRange(conflict.other)}. Slot kosong: ${suggestFreeSlot(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke ${request.initiatedByRole}.`
-                : `${student} sudah les ${conflict.other.day} ${formatRange(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke ${request.initiatedByRole}.`
-            }
-          />
-        ) : (
-          <AlertBanner
-            className="wide:col-start-1 wide:row-start-2"
-            status="success"
-            title="Tidak bentrok"
-            description={`${toSession.day} ${formatRange(toSession)} kosong untuk ${tutorShort} dan ${student}.`}
-          />
-        )}
+        <div className="@container">
+          <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+            <CardSection title="Perubahan">
+              <dl className="flex flex-col gap-ns-s">
+                <SummaryRow label="Dari" labelClassName="w-[104px]">
+                  {fromSession.day}, {formatRange(fromSession)} (
+                  {request.subject})
+                </SummaryRow>
+                <SummaryRow label="Menjadi" labelClassName="w-[104px]">
+                  {toSession.day}, {formatRange(toSession)}
+                </SummaryRow>
+                <SummaryRow label="Berlaku" labelClassName="w-[104px]">
+                  {scope}
+                </SummaryRow>
+                <SummaryRow label="Alasan" labelClassName="w-[104px]">
+                  “{request.reason}”
+                </SummaryRow>
+              </dl>
+            </CardSection>
 
-        <AlertBanner
-          className="wide:col-start-2 wide:row-span-2 wide:row-start-1"
-          status="info"
-          title="Langkah berikutnya"
-          description={`Bila Anda setuju, ${counterpart} menerima notifikasi untuk mengonfirmasi di aplikasi. Jadwal baru berlaku setelah ia setuju; bila ia menolak, jadwal lama tetap berjalan.`}
-        />
-      </div>
+            <CardSection title="Pemeriksaan jadwal">
+              {conflict ? (
+                <AlertBanner
+                  status="error"
+                  title="Jadwal baru bentrok"
+                  description={
+                    conflict.with === "tutor"
+                      ? `${tutorShort} mengajar ${conflict.other.studentName} setiap ${conflict.other.day} ${formatRange(conflict.other)}. Slot kosong: ${suggestFreeSlot(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke ${request.initiatedByRole}.`
+                      : `${student} sudah les ${conflict.other.day} ${formatRange(conflict.other)}. Tolak pengajuan dan tawarkan jam lain ke ${request.initiatedByRole}.`
+                  }
+                />
+              ) : (
+                <AlertBanner
+                  status="success"
+                  title="Tidak bentrok"
+                  description={`${toSession.day} ${formatRange(toSession)} kosong untuk ${tutorShort} dan ${student}.`}
+                />
+              )}
+            </CardSection>
+          </div>
+        </div>
+
+        <CardSectionDivider />
+
+        <CardSection title="Langkah berikutnya">
+          <p className="text-subtitle leading-normal text-grayscale-text-body">
+            Bila Anda setuju, {counterpart} menerima notifikasi untuk
+            mengonfirmasi di aplikasi. Jadwal baru berlaku setelah ia setuju;
+            bila ia menolak, jadwal lama tetap berjalan.
+          </p>
+        </CardSection>
+      </Card>
 
       <ConfirmDialog
         open={confirmReject}
