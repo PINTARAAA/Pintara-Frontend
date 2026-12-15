@@ -1,4 +1,3 @@
-import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
@@ -35,15 +34,12 @@ import {
   isHonorNotFoundError,
   tutorHonorQuery,
 } from "@/features/keuangan/api"
+import { HonorSessionTable } from "@/features/keuangan/components"
 import { useHonorReport } from "@/features/keuangan/hooks"
+import { DashboardSection } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
 import type { HonorDetail } from "@/types/keuangan"
-import {
-  firstName,
-  formatWeekdayDate,
-  formatRupiah,
-  formatDate,
-} from "@/lib/format"
+import { formatRupiah, formatDate } from "@/lib/format"
 
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: localeId })
 
@@ -61,7 +57,6 @@ function RincianHonor({
     isTutor ? tutorHonorQuery(month) : honorDetailQuery(month, tutorId)
   )
   const honor = query.data
-  const [showSessions, setShowSessions] = React.useState(false)
   const backTo = isTutor ? "/tutor/honor" : "/pengelola/keuangan"
 
   return (
@@ -199,44 +194,6 @@ function RincianHonor({
                     </TableFooter>
                   </Table>
                 </div>
-
-                {honor.sessionList && honor.sessionList.length > 0 && (
-                  <>
-                    <TextLink
-                      size="sm"
-                      chevron={!showSessions}
-                      className="-ml-ns-2xs"
-                      render={<button type="button" />}
-                      aria-expanded={showSessions}
-                      onClick={() => setShowSessions((v) => !v)}
-                    >
-                      {showSessions
-                        ? "Sembunyikan sesi"
-                        : `Lihat ${honor.sessionList.length} sesi`}
-                    </TextLink>
-                    {showSessions && (
-                      <ul className="flex flex-col gap-ns-s text-caption leading-normal text-grayscale-text-body">
-                        {honor.sessionList
-                          .slice()
-                          .sort((a, b) => a.start.getTime() - b.start.getTime())
-                          .map((s) => (
-                            <li
-                              key={s.id}
-                              className="flex justify-between gap-ns-m"
-                            >
-                              <span>
-                                {formatWeekdayDate(s.start)}, {s.subject},{" "}
-                                {firstName(s.student.name)}
-                              </span>
-                              <span className="shrink-0 text-grayscale-text-caption">
-                                {s.record?.actualStart}–{s.record?.actualEnd}
-                              </span>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
-                  </>
-                )}
               </CardContent>
             </Card>
 
@@ -293,6 +250,15 @@ function RincianHonor({
               />
             </div>
           </div>
+
+          {honor.sessionList && honor.sessionList.length > 0 && (
+            <DashboardSection
+              title="Rincian sesi"
+              description={`${honor.sessionList.length} sesi dengan presensi final di ${monthLabel(honor.month)}.`}
+            >
+              <HonorSessionTable sessions={honor.sessionList} />
+            </DashboardSection>
+          )}
         </>
       ) : null}
     </DetailScreen>
