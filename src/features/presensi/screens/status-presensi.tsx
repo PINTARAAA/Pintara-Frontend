@@ -133,16 +133,8 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
     <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
       <section
         aria-label="Ringkasan presensi"
-        className="flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center lg:gap-ns-4xl lg:px-ns-2xl lg:py-ns-xl"
+        className="flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l lg:px-ns-2xl lg:py-ns-xl"
       >
-        <div className="flex flex-col gap-ns-xs leading-normal">
-          <p className="text-body font-bold text-grayscale-text-title lg:text-headline">
-            {collected} dari {data.total} presensi terkumpul
-          </p>
-          <p className="text-caption text-grayscale-text-caption lg:text-subtitle">
-            {data.verified.length} sudah masuk perhitungan honor
-          </p>
-        </div>
         <StackedProgressBar
           total={data.total}
           showLegend
@@ -161,6 +153,14 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
             { label: "Keberatan", value: data.disputed.length, tone: "error" },
           ]}
         />
+        <div className="flex flex-col gap-ns-xs leading-normal lg:flex-row lg:items-baseline lg:justify-between lg:gap-ns-l">
+          <p className="text-body font-bold text-grayscale-text-title lg:text-headline">
+            {collected} dari {data.total} presensi terkumpul
+          </p>
+          <p className="text-caption text-grayscale-text-caption lg:text-subtitle">
+            {data.verified.length} sudah masuk perhitungan honor
+          </p>
+        </div>
       </section>
 
       {attention.length > 0 && (
