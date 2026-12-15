@@ -5,9 +5,12 @@ import { Link } from "react-router"
 import { TabScreen, Card, CardContent, DataState } from "@/components"
 import { waliAccountQuery } from "@/features/akun/api"
 import {
-  AccountHelp,
   AccountProfile,
+  HelpSection,
+  LogoutItem,
   OwnProfilePhoto,
+  SecuritySection,
+  ThemeSetting,
 } from "@/features/akun/components"
 import { DashboardSection } from "@/features/dashboard/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
@@ -121,13 +124,21 @@ function AkunWali() {
             </div>
 
             <div className="flex flex-col gap-ns-xl">
-              <AccountHelp
-                lbbContact={account.lbbContact}
-                appVersion={account.appVersion}
-                logoutDescription={`Anda perlu masuk lagi dengan email/username dan password untuk mengakses data ${account.students.map((s) => s.name.split(" ")[0]).join(" dan ")}.`}
-              />
+              <ThemeSetting />
             </div>
           </div>
+
+          <div className="grid gap-ns-xl lg:items-start lg:gap-x-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
+            <SecuritySection />
+            <HelpSection
+              lbbContact={account.lbbContact}
+              appVersion={account.appVersion}
+            />
+          </div>
+
+          <LogoutItem
+            description={`Anda perlu masuk lagi dengan email/username dan password untuk mengakses data ${account.students.map((s) => s.name.split(" ")[0]).join(" dan ")}.`}
+          />
         </div>
       ) : null}
     </TabScreen>
