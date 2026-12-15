@@ -28,6 +28,23 @@ type TabValue = "perlu-validasi" | "riwayat"
 const PENDING_HINT =
   "Periksa kehadiran setiap sesi. Sesi yang disetujui akan dihitung pada rekap honor tutor."
 
+const STATUS_LABEL = {
+  sudah_divalidasi: "sudah divalidasi",
+  keberatan: "keberatan",
+  belum_divalidasi: "belum divalidasi",
+} as const
+
+function historySummary(items: AttendanceSession[]) {
+  const parts = (Object.keys(STATUS_LABEL) as (keyof typeof STATUS_LABEL)[])
+    .map((status) => ({
+      count: items.filter((item) => item.status === status).length,
+      label: STATUS_LABEL[status],
+    }))
+    .filter((part) => part.count > 0)
+    .map((part) => `${part.count} ${part.label}`)
+  return `${items.length} sesi, ${parts.join(", ")}.`
+}
+
 function ValidasiAbsensi() {
   const unreadNotifications = useUnreadNotifications()
   const [params, setParams] = useSearchParams()
@@ -103,10 +120,7 @@ function ValidasiAbsensi() {
           />
         ) : data ? (
           <>
-            <TabsContent
-              value="perlu-validasi"
-              className="flex flex-col lg:max-w-5xl"
-            >
+            <TabsContent value="perlu-validasi" className="flex flex-col">
               {data.pending.length > 0 ? (
                 <div className="flex flex-col gap-ns-m">
                   <p className="text-caption leading-normal text-grayscale-text-caption">
@@ -126,12 +140,21 @@ function ValidasiAbsensi() {
               )}
             </TabsContent>
 
-            <TabsContent value="riwayat" className="flex flex-col lg:max-w-5xl">
+            <TabsContent value="riwayat" className="flex flex-col">
               {data.history.length > 0 ? (
-                <RiwayatTable
-                  items={data.history}
-                  showStudent={data.multipleStudents}
-                />
+                <div className="flex flex-col gap-ns-m">
+                  <p className="text-caption leading-normal text-grayscale-text-caption">
+                    {historySummary(data.history)}
+                    <span className="hidden lg:inline">
+                      {" "}
+                      Pilih tanggal untuk melihat rincian sesi.
+                    </span>
+                  </p>
+                  <RiwayatTable
+                    items={data.history}
+                    showStudent={data.multipleStudents}
+                  />
+                </div>
               ) : (
                 <div className="flex flex-1 flex-col justify-center">
                   <DataState
