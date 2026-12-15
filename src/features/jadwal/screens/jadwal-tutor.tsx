@@ -1,11 +1,10 @@
-import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { eachDayOfInterval, isToday } from "date-fns"
 import { CalendarIcon, ChevronRightIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
-import { TabScreen, DataState, FilterBar, Skeleton } from "@/components"
-import { WIDE_DESKTOP_QUERY, useMediaQuery } from "@/hooks"
+import { TabScreen, DataState, FilterBar } from "@/components"
+import { WeekStrip } from "@/features/jadwal/components"
 import {
   AgendaDate,
   DashboardSection,
@@ -20,14 +19,7 @@ import { formatWeekRange } from "@/features/jadwal/lib"
 import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
-const WeekCalendar = React.lazy(() =>
-  import("@/features/jadwal/components/week-calendar").then((module) => ({
-    default: module.WeekCalendar,
-  }))
-)
-
 function JadwalTutor() {
-  const wide = useMediaQuery(WIDE_DESKTOP_QUERY)
   const [params, setParams] = useSearchParams()
   const week = Number(params.get("minggu") ?? 0)
   const query = useQuery({
@@ -91,13 +83,14 @@ function JadwalTutor() {
             headerAction={weekPill()}
           >
             {data.days.length > 0 ? (
-              wide ? (
-                <React.Suspense fallback={<Skeleton className="h-96 w-full" />}>
-                  <WeekCalendar data={data} />
-                </React.Suspense>
-              ) : (
-                <WeekList data={data} />
-              )
+              <>
+                <div className="hidden lg:block">
+                  <WeekStrip data={data} />
+                </div>
+                <div className="lg:hidden">
+                  <WeekList data={data} />
+                </div>
+              </>
             ) : (
               <DataState
                 state="empty"
