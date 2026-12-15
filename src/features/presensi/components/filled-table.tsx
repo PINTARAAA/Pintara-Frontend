@@ -10,6 +10,7 @@ import {
 import { useFilledFilter } from "@/features/presensi/hooks"
 import { sessionTitle } from "@/features/presensi/lib"
 import { formatShortWeekdayDate, formatWeekdayDate } from "@/lib/format"
+import { STATUS_MAP } from "@/lib/constants"
 import type { TutorSession } from "@/types/presensi"
 
 const column = createDataTableColumnHelper<TutorSession>()
@@ -51,40 +52,59 @@ function FilledTable({ items }: { items: TutorSession[] }) {
   )
 
   const filter = useFilledFilter(items)
+  const summary = (
+    ["sudah_divalidasi", "keberatan", "belum_divalidasi"] as const
+  )
+    .map((status) => ({
+      count: items.filter((s) => s.record?.validation === status).length,
+      label: STATUS_MAP.presensi[status].label.toLowerCase(),
+    }))
+    .filter((part) => part.count > 0)
+    .map((part) => `${part.count} ${part.label}`)
+    .join(", ")
 
   return (
-    <DataTable
-      columns={columns}
-      data={filter.filtered}
-      getRowId={(session) => session.id}
-      manualPagination={false}
-      manualSorting={false}
-      defaultPageSize={10}
-      pageSizeOptions={[10, 20, 30]}
-      itemLabel="presensi"
-      searchValue={filter.query}
-      onSearchChange={filter.setQuery}
-      searchPlaceholder="Cari mapel atau siswa"
-      filters={filter.filters}
-      filterValues={filter.values}
-      onFilterChange={filter.setValues}
-      filterTitle="Filter presensi"
-      emptyTitle="Tidak ada presensi yang cocok"
-      emptyDescription="Ubah kata kunci atau filter untuk melihat presensi lain."
-      renderListItem={(s) => (
-        <ListItem
-          key={s.id}
-          title={sessionTitle(s)}
-          description={formatWeekdayDate(s.start)}
-          badge={
-            s.record && (
-              <StatusBadge category="presensi" status={s.record.validation} />
-            )
-          }
-          render={<Link to={`/tutor/presensi/status/${s.id}`} />}
-        />
-      )}
-    />
+    <div className="flex flex-col gap-ns-xs">
+      <p className="text-caption leading-normal text-grayscale-text-caption">
+        {items.length} presensi, {summary}.
+        <span className="hidden lg:inline">
+          {" "}
+          Pilih tanggal untuk melihat rincian presensi.
+        </span>
+      </p>
+      <DataTable
+        columns={columns}
+        data={filter.filtered}
+        getRowId={(session) => session.id}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={10}
+        pageSizeOptions={[10, 20, 30]}
+        itemLabel="presensi"
+        searchValue={filter.query}
+        onSearchChange={filter.setQuery}
+        searchPlaceholder="Cari mapel atau siswa"
+        filters={filter.filters}
+        filterValues={filter.values}
+        onFilterChange={filter.setValues}
+        filterTitle="Filter presensi"
+        emptyTitle="Tidak ada presensi yang cocok"
+        emptyDescription="Ubah kata kunci atau filter untuk melihat presensi lain."
+        renderListItem={(s) => (
+          <ListItem
+            key={s.id}
+            title={sessionTitle(s)}
+            description={formatWeekdayDate(s.start)}
+            badge={
+              s.record && (
+                <StatusBadge category="presensi" status={s.record.validation} />
+              )
+            }
+            render={<Link to={`/tutor/presensi/status/${s.id}`} />}
+          />
+        )}
+      />
+    </div>
   )
 }
 

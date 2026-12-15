@@ -110,6 +110,12 @@ function Presensi() {
               ) : (
                 <div className="flex flex-col gap-ns-2xl">
                   {data.toFill.length > 0 && (
+                    <p className="-mb-ns-l text-caption leading-normal text-grayscale-text-caption">
+                      Isi presensi setiap sesi yang sudah berlangsung agar wali
+                      dapat memvalidasinya dan sesi masuk perhitungan honor.
+                    </p>
+                  )}
+                  {data.toFill.length > 0 && (
                     <DashboardList>
                       {data.toFill.map((s) => (
                         <ToFillRow key={s.id} session={s} />
