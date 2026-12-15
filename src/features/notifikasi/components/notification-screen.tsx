@@ -6,21 +6,16 @@ import {
 } from "@tanstack/react-query"
 import { differenceInMinutes, format, isToday } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { BellIcon, CheckIcon } from "lucide-react"
+import { BellIcon, CheckIcon, ChevronRightIcon } from "lucide-react"
 import { useNavigate } from "react-router"
 
-import {
-  DetailScreen,
-  Button,
-  DataState,
-  ListItem,
-  TopAppBarButton,
-} from "@/components"
+import { DetailScreen, Button, DataState, TopAppBarButton } from "@/components"
 import {
   DashboardSection,
   ExpandableList,
 } from "@/features/dashboard/components"
 import { useMarkAllRead } from "@/features/notifikasi/hooks"
+import { cn } from "@/lib/styles"
 import type { AppNotification, NotificationList } from "@/types/notifikasi"
 
 function formatWhen(date: Date, now = new Date()) {
@@ -30,6 +25,65 @@ function formatWhen(date: Date, now = new Date()) {
   if (minutes < 180) return `${Math.floor(minutes / 60)} jam lalu`
   if (isToday(date)) return format(date, "HH.mm")
   return format(date, "d MMM", { locale: localeId })
+}
+
+function NotificationRow<Kind extends string>({
+  notification,
+  icon,
+  onOpen,
+}: {
+  notification: AppNotification<Kind>
+  icon: React.ReactNode
+  onOpen: () => void
+}) {
+  const when = notification.status ?? formatWhen(notification.createdAt)
+  const body = notification.body.replace(/\s·\s/g, ", ").replace(/[.\s]+$/, "")
+  return (
+    <li className="group/list-item relative after:absolute after:right-0 after:bottom-0 after:left-18 after:h-px after:bg-grayscale-border-disabled last:after:hidden">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex w-full items-center gap-ns-m bg-grayscale-surface-default px-ns-l py-ns-s text-left outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-grayscale-surface-subtitle text-grayscale-text-body [&_svg]:size-5"
+        >
+          {icon}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-ns-2xs leading-normal">
+          <span className="flex items-center gap-ns-xs text-subtitle font-bold text-grayscale-text-title">
+            {!notification.read && (
+              <span
+                role="img"
+                aria-label="Belum dibaca"
+                className="size-2 shrink-0 rounded-full bg-primary-surface-default"
+              />
+            )}
+            {notification.title}
+          </span>
+          <span className="text-caption text-grayscale-text-caption">
+            {body}
+            <span className="sm:hidden">. {when}</span>
+          </span>
+        </span>
+        <span
+          className={cn(
+            "hidden shrink-0 text-caption whitespace-nowrap sm:block",
+            notification.read
+              ? "text-grayscale-text-caption"
+              : "font-bold text-grayscale-text-title"
+          )}
+        >
+          {when}
+        </span>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="size-5 shrink-0 text-grayscale-text-body"
+        />
+      </button>
+    </li>
+  )
 }
 
 function NotificationScreen<Kind extends string>({
@@ -69,13 +123,11 @@ function NotificationScreen<Kind extends string>({
     <ExpandableList
       items={items}
       renderItem={(n) => (
-        <ListItem
+        <NotificationRow
           key={n.id}
+          notification={n}
           icon={icons[n.kind] ?? <BellIcon />}
-          title={n.title}
-          description={`${n.body.replace(/\s·\s/g, ", ").replace(/[.\s]+$/, "")}. ${n.status ?? formatWhen(n.createdAt)}`}
-          chevron
-          render={<button type="button" onClick={() => void open(n)} />}
+          onOpen={() => void open(n)}
         />
       )}
     />
@@ -91,10 +143,8 @@ function NotificationScreen<Kind extends string>({
       {...(desktopPage && {
         backLabel: null,
         desktopHeader: "page" as const,
-        ...(isEmpty && {
-          desktopWidth: "wide" as const,
-          className: "gap-ns-2xl lg:flex-1",
-        }),
+        desktopWidth: "wide" as const,
+        ...(isEmpty && { className: "gap-ns-2xl lg:flex-1" }),
         desktopHeaderActions: hasUnread ? (
           <Button
             variant="tertiary"
@@ -132,7 +182,16 @@ function NotificationScreen<Kind extends string>({
       ) : data && !isEmpty ? (
         <>
           {data.unread.length > 0 && (
-            <DashboardSection title="Baru">
+            <DashboardSection
+              title={
+                <>
+                  Baru{" "}
+                  <span className="text-caption font-normal text-grayscale-text-caption">
+                    {data.unread.length}
+                  </span>
+                </>
+              }
+            >
               {renderList(data.unread)}
             </DashboardSection>
           )}
