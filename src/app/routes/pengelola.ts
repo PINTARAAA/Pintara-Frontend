@@ -1,11 +1,6 @@
 import { redirect, type RouteObject } from "react-router"
 
-import {
-  detailPage,
-  lazyScreen,
-  page,
-  type RoleRoutes,
-} from "./route-helpers"
+import { detailPage, lazyScreen, page, type RoleRoutes } from "./route-helpers"
 
 const konsultasi: RouteObject[] = [
   page("konsultasi", "Konsultasi", () =>
@@ -147,6 +142,17 @@ const keuangan: RouteObject[] = [
     import("@/features/keuangan/screens/laporan-keuangan").then(
       (m) => m.LaporanKeuangan
     )
+  ),
+  detailPage("mapel", "Mata Pelajaran", () =>
+    import("@/features/master-data/screens/kelola-mapel").then(
+      (m) => m.KelolaMapel
+    )
+  ),
+  detailPage("mapel/tambah", "Tambah Mata Pelajaran", () =>
+    import("@/features/master-data/screens/form-mapel").then((m) => m.FormMapel)
+  ),
+  detailPage("mapel/:subjectId", "Ubah Mata Pelajaran", () =>
+    import("@/features/master-data/screens/form-mapel").then((m) => m.FormMapel)
   ),
   detailPage("laporan-keuangan/jenis-sesi", "Jenis Sesi", () =>
     import("@/features/keuangan/screens/jenis-sesi").then((m) => m.JenisSesi)

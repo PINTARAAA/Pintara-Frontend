@@ -8,6 +8,10 @@ export type Subject = {
   sortOrder: number
 }
 
+export type SubjectInput = Pick<Subject, "name" | "levels"> & {
+  isActive?: boolean
+}
+
 export type SessionType = {
   id: string
   name: string

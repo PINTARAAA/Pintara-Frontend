@@ -90,6 +90,7 @@ export const queryKeys = {
   masterData: {
     all: masterData,
     subjects: [...masterData, "mata-pelajaran"] as QueryKey,
+    allSubjects: [...masterData, "mata-pelajaran", "semua"] as QueryKey,
     sessionTypes: [...masterData, "jenis-sesi"] as QueryKey,
     allSessionTypes: [...masterData, "jenis-sesi", "semua"] as QueryKey,
   },

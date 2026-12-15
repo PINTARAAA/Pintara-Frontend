@@ -5,6 +5,7 @@ import type {
   SessionType,
   SessionTypeInput,
   Subject,
+  SubjectInput,
 } from "@/types/master-data"
 
 const FIVE_MINUTES = 5 * 60 * 1000
@@ -21,6 +22,37 @@ export const subjectsQuery = () =>
     queryFn: getSubjects,
     staleTime: FIVE_MINUTES,
   })
+
+/** Daftar pengelola, termasuk mata pelajaran nonaktif. */
+export async function getAllSubjects(): Promise<Subject[]> {
+  const { data } = await httpClient.get<Subject[]>("/pengelola/mata-pelajaran")
+  return data
+}
+
+export const allSubjectsQuery = () =>
+  queryOptions({
+    queryKey: queryKeys.masterData.allSubjects,
+    queryFn: getAllSubjects,
+  })
+
+export async function createSubject(input: SubjectInput): Promise<Subject> {
+  const { data } = await httpClient.post<Subject>(
+    "/pengelola/mata-pelajaran",
+    input
+  )
+  return data
+}
+
+export async function updateSubject(
+  id: string,
+  input: SubjectInput
+): Promise<Subject> {
+  const { data } = await httpClient.put<Subject>(
+    `/pengelola/mata-pelajaran/${encodeURIComponent(id)}`,
+    input
+  )
+  return data
+}
 
 export async function getSessionTypes(): Promise<SessionType[]> {
   const { data } = await httpClient.get<SessionType[]>("/publik/jenis-sesi")

@@ -608,6 +608,30 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
           {
             "handle": {
               "hideBottomNav": true,
+              "title": "Mata Pelajaran",
+            },
+            "path": "mapel",
+            "screen": "KelolaMapel",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tambah Mata Pelajaran",
+            },
+            "path": "mapel/tambah",
+            "screen": "FormMapel",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Mata Pelajaran",
+            },
+            "path": "mapel/:subjectId",
+            "screen": "FormMapel",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
               "title": "Jenis Sesi",
             },
             "path": "laporan-keuangan/jenis-sesi",
