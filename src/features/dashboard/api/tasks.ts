@@ -14,5 +14,9 @@ const PRESENTATION: Record<
 }
 
 export function presentTasks(tasks: DashboardTask[]): DashboardTask[] {
-  return tasks.map((task) => ({ ...PRESENTATION[task.id], ...task }))
+  return tasks.map((task) => ({
+    ...PRESENTATION[task.id],
+    ...task,
+    description: task.description.replaceAll(" · ", ", "),
+  }))
 }

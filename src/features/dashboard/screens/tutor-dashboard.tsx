@@ -78,7 +78,7 @@ function MobileDashboard({ data }: { data: TutorDashboardData }) {
           label={`Les berikutnya: ${data.nextSession.subject} bersama ${data.nextSession.student.name}, ${formatSessionTime(data.nextSession.start, data.nextSession.end)}`}
           eyebrow={
             isToday(data.nextSession.start)
-              ? "Les berikutnya · Hari ini"
+              ? "Les berikutnya, hari ini"
               : "Les berikutnya"
           }
           badge={formatTimeUntil(data.nextSession.start)}
@@ -96,7 +96,7 @@ function MobileDashboard({ data }: { data: TutorDashboardData }) {
                   tone="inverse"
                 />
               }
-              title={`${data.nextSession.student.name} · ${data.nextSession.student.grade}`}
+              title={`${data.nextSession.student.name}, ${data.nextSession.student.grade}`}
               description={data.nextSession.address}
             />
           }
@@ -123,8 +123,8 @@ function MobileDashboard({ data }: { data: TutorDashboardData }) {
               <ListItem
                 key={item.id}
                 icon={<CalendarIcon />}
-                title={`${item.subject} · ${item.studentName}`}
-                description={`${formatWeekdayDate(item.start)} · ${formatTimeRange(item.start, item.end)}`}
+                title={`${item.subject}, ${item.studentName}`}
+                description={`${formatWeekdayDate(item.start)}, ${formatTimeRange(item.start, item.end)}`}
                 render={<Link to="/tutor/jadwal" />}
               />
             ))}
@@ -143,7 +143,7 @@ function MobileDashboard({ data }: { data: TutorDashboardData }) {
           <ListItem
             icon={<BookOpenIcon />}
             title={`${data.recap.held} sesi terlaksana`}
-            description={`${data.recap.validated} tervalidasi · ${data.recap.waitingParent} menunggu wali · ${data.recap.disputed} dikeberatan`}
+            description={`${data.recap.validated} tervalidasi, ${data.recap.waitingParent} menunggu wali, ${data.recap.disputed} dikeberatan`}
             chevron
             render={<Link to="/tutor/riwayat" />}
           />
@@ -163,8 +163,8 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
   ]
 
   return (
-    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:content-normal wide:gap-ns-4xl">
-      <div className="flex flex-col gap-12">
+    <div className="hidden flex-1 content-start gap-8 lg:grid wide:grid-cols-[minmax(0,1fr)_21.25rem] wide:content-normal wide:gap-ns-4xl">
+      <div className="flex flex-col gap-8">
         <DashboardSection
           title={
             <>
@@ -199,7 +199,7 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
           action={{ label: "Lihat riwayat", to: "/tutor/riwayat" }}
           className="gap-ns-l"
         >
-          <p className="flex flex-col gap-ns-2xs">
+          <p className="flex items-baseline gap-ns-s">
             <span className="text-h2 font-bold text-grayscale-text-title">
               {recap.held}
             </span>
@@ -211,7 +211,7 @@ function DesktopDashboard({ data }: { data: TutorDashboardData }) {
             {breakdown.map((row) => (
               <div
                 key={row.label}
-                className="flex items-center gap-ns-s border-b border-grayscale-border-default py-ns-m text-body leading-normal text-grayscale-text-title last:border-b-0"
+                className="flex items-center gap-ns-s border-b border-grayscale-border-default py-ns-s text-body leading-normal text-grayscale-text-title last:border-b-0"
               >
                 <span
                   aria-hidden="true"
@@ -245,25 +245,25 @@ function AgendaList({ data }: { data: TutorDashboardData }) {
   const nextBadge = !next
     ? null
     : isToday(next.start)
-      ? `Hari ini · ${formatTimeUntil(next.start)}`
+      ? `Hari ini, ${formatTimeUntil(next.start)}`
       : isTomorrow(next.start)
-        ? "Besok · Les berikutnya"
+        ? "Besok, les berikutnya"
         : "Les berikutnya"
 
   return (
-    <ul className="flex flex-col gap-ns-s">
+    <ul className="flex flex-col gap-ns-xs">
       {next && (
         <li>
           <Link
             to="/tutor/jadwal"
-            className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) bg-primary-surface-subtitle p-ns-xl outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+            className="flex items-center gap-ns-l rounded-(--comp-radius-lg) bg-primary-surface-subtitle p-ns-l outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
           >
             <AgendaDate
               date={next.start}
-              className="bg-grayscale-surface-default"
+              className="h-14 w-12 bg-grayscale-surface-default"
             />
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-ns-xs">
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-ns-2xs">
+              <div className="flex w-full flex-wrap items-center justify-between gap-x-ns-l gap-y-ns-2xs">
                 <span className="text-h4 font-bold text-grayscale-text-title">
                   {next.subject}
                 </span>
@@ -272,7 +272,7 @@ function AgendaList({ data }: { data: TutorDashboardData }) {
                 </span>
               </div>
               <p className="text-body leading-normal text-grayscale-text-title">
-                {formatSessionTime(next.start, next.end)}
+                {formatTimeRange(next.start, next.end)}
               </p>
               <div className="flex max-w-full items-center gap-ns-s">
                 <InitialsAvatar
@@ -281,7 +281,7 @@ function AgendaList({ data }: { data: TutorDashboardData }) {
                   className="size-6 text-footnote"
                 />
                 <p className="truncate text-subtitle leading-normal text-grayscale-text-subtitle">
-                  {next.student.name} · {next.student.grade} · {next.address}
+                  {next.student.name}, {next.student.grade}, {next.address}
                 </p>
               </div>
             </div>
@@ -292,20 +292,18 @@ function AgendaList({ data }: { data: TutorDashboardData }) {
         <li key={item.id}>
           <Link
             to="/tutor/jadwal"
-            className="flex items-center gap-ns-xl rounded-(--comp-radius-lg) px-ns-xl py-ns-s transition-colors outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+            className="flex items-center gap-ns-l rounded-(--comp-radius-lg) px-ns-l py-ns-xs transition-colors outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
           >
             <AgendaDate
               date={item.start}
-              className="bg-grayscale-surface-subtitle"
+              className="h-12 w-12 bg-grayscale-surface-subtitle"
             />
-            <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs leading-normal">
-              <span className="text-body font-bold text-grayscale-text-title">
-                {item.subject} · {item.studentName}
-              </span>
-              <span className="text-subtitle text-grayscale-text-subtitle">
-                {formatSessionTime(item.start, item.end)}
-              </span>
-            </div>
+            <span className="min-w-0 flex-1 truncate text-body leading-normal font-bold text-grayscale-text-title">
+              {item.subject}, {item.studentName}
+            </span>
+            <span className="shrink-0 text-subtitle leading-normal text-grayscale-text-subtitle">
+              {formatTimeRange(item.start, item.end)}
+            </span>
           </Link>
         </li>
       ))}
