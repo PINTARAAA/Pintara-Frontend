@@ -10,10 +10,12 @@ function DashboardSection({
   action,
   className,
   headingClassName,
+  descriptionClassName,
   children,
 }: {
   title: React.ReactNode
   headingClassName?: string
+  descriptionClassName?: string
   description?: React.ReactNode
   action?: { label: string; to: string }
   className?: string
@@ -37,7 +39,12 @@ function DashboardSection({
             {title}
           </h2>
           {description != null && (
-            <p className="text-caption text-grayscale-text-caption">
+            <p
+              className={cn(
+                "text-caption text-grayscale-text-caption",
+                descriptionClassName
+              )}
+            >
               {description}
             </p>
           )}
