@@ -13,6 +13,12 @@ import {
   FieldError,
   FieldLabel,
   Textarea,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   StatusBadge,
   Table,
   TableBody,
@@ -402,7 +408,7 @@ function HonorConfirmationCard({
           </p>
         )}
 
-        {isTutor && paid && !reporting && (
+        {isTutor && paid && (
           <div className="flex flex-wrap gap-ns-m">
             <ConfirmDialog
               title="Konfirmasi honor diterima?"
@@ -428,52 +434,65 @@ function HonorConfirmationCard({
           </div>
         )}
 
-        {isTutor && reporting && (
-          <form
-            noValidate
-            aria-label="Formulir laporan selisih honor"
-            className="flex w-full flex-col gap-ns-m"
-            onSubmit={(e) => {
-              e.preventDefault()
-              submitReport()
-            }}
+        {isTutor && (
+          <Dialog
+            open={reporting}
+            onOpenChange={(open) => !open && cancelReporting()}
           >
-            <Field>
-              <FieldLabel htmlFor="honor-note" required>
-                Catatan selisih
-              </FieldLabel>
-              <Textarea
-                id="honor-note"
-                value={note}
-                maxLength={NOTE_MAX}
-                placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
-                aria-invalid={error ? true : undefined}
-                onChange={(e) => changeNote(e.target.value)}
-              />
-              {error ? (
-                <FieldError counter={`${note.length}/${NOTE_MAX}`}>
-                  {error}
-                </FieldError>
-              ) : (
-                <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
-                  Dikirim ke Pengelola LBB.
-                </FieldDescription>
-              )}
-            </Field>
-            <div className="flex justify-end gap-ns-m">
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={cancelReporting}
+            <DialogContent>
+              <form
+                noValidate
+                aria-label="Formulir laporan selisih honor"
+                className="grid gap-ns-2xl"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  submitReport()
+                }}
               >
-                Batal
-              </Button>
-              <Button type="submit" size="sm" disabled={confirm.isPending}>
-                {confirm.isPending ? "Mengirim…" : "Kirim Laporan"}
-              </Button>
-            </div>
-          </form>
+                <DialogHeader>
+                  <DialogTitle>Laporkan selisih honor</DialogTitle>
+                  <DialogDescription>
+                    Jelaskan selisih antara honor {monthLabel(honor.month)} yang
+                    tercatat dan yang Anda terima.
+                  </DialogDescription>
+                </DialogHeader>
+                <Field>
+                  <FieldLabel htmlFor="honor-note" required>
+                    Catatan selisih
+                  </FieldLabel>
+                  <Textarea
+                    id="honor-note"
+                    value={note}
+                    maxLength={NOTE_MAX}
+                    placeholder="Contoh: Baru menerima Rp300.000 dari Rp480.000."
+                    aria-invalid={error ? true : undefined}
+                    onChange={(e) => changeNote(e.target.value)}
+                  />
+                  {error ? (
+                    <FieldError counter={`${note.length}/${NOTE_MAX}`}>
+                      {error}
+                    </FieldError>
+                  ) : (
+                    <FieldDescription counter={`${note.length}/${NOTE_MAX}`}>
+                      Dikirim ke Pengelola LBB.
+                    </FieldDescription>
+                  )}
+                </Field>
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={cancelReporting}
+                  >
+                    Batal
+                  </Button>
+                  <Button type="submit" disabled={confirm.isPending}>
+                    {confirm.isPending ? "Mengirim…" : "Kirim Laporan"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         )}
       </CardContent>
     </Card>
