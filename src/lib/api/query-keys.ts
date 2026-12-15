@@ -27,6 +27,7 @@ const honorTutor = [...honor, "tutor"] as QueryKey
 const laporanKeuangan = ["laporan-keuangan"] as QueryKey
 const konsultasi = ["konsultasi"] as QueryKey
 const manajemenAkun = ["manajemen-akun"] as QueryKey
+const masterData = ["master-data"] as QueryKey
 const notifikasi = ["notifikasi"] as QueryKey
 const penawaran = ["penawaran"] as QueryKey
 const penawaranTutor = [...penawaran, "tutor"] as QueryKey
@@ -84,6 +85,12 @@ export const queryKeys = {
     students: (filter: MasterFilter) =>
       [...dataMasterSiswa, "daftar", filter] as QueryKey,
     student: (id: string) => [...dataMasterSiswa, "detail", id] as QueryKey,
+  },
+  masterData: {
+    all: masterData,
+    subjects: [...masterData, "mata-pelajaran"] as QueryKey,
+    sessionTypes: [...masterData, "jenis-sesi"] as QueryKey,
+    allSessionTypes: [...masterData, "jenis-sesi", "semua"] as QueryKey,
   },
   jadwal: {
     all: jadwal,
