@@ -37,6 +37,9 @@ export const tutorAccountQuery = () =>
 const contactBody = (input: AccountContactInput) => ({
   whatsapp: input.whatsapp.trim(),
   email: input.email.trim().toLowerCase(),
+  address: input.address.trim(),
+  lat: input.lat,
+  lng: input.lng,
 })
 
 export async function updateWaliAccount(

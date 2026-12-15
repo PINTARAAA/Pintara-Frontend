@@ -16,4 +16,7 @@ export const contactSchema = z.object({
     .trim()
     .min(1, "Email wajib diisi.")
     .email("Format email tidak valid. Contoh: nama@email.com"),
+  address: z.string().trim(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
 })

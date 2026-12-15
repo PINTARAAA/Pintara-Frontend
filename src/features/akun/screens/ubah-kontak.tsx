@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { Controller, useWatch } from "react-hook-form"
 
 import {
   DetailScreen,
@@ -13,6 +14,7 @@ import {
 } from "@/components"
 import { tutorAccountQuery, waliAccountQuery } from "@/features/akun/api"
 import { useContactForm, type ContactRole } from "@/features/akun/hooks"
+import { AddressLocationField } from "@/features/lokasi"
 import { formatPhone } from "@/lib/format"
 import type { AccountContactInput } from "@/types/akun"
 
@@ -28,6 +30,9 @@ function UbahKontak({ role }: { role: ContactRole }) {
         initial={{
           whatsapp: formatPhone(query.data.whatsapp),
           email: query.data.email,
+          address: query.data.address,
+          lat: query.data.lat ?? undefined,
+          lng: query.data.lng ?? undefined,
         }}
       />
     )
@@ -57,8 +62,10 @@ function ContactForm({
   initial: AccountContactInput
 }) {
   const { form, save, submit, goBack } = useContactForm(role, initial)
-  const { register, formState } = form
+  const { register, control, formState, setValue } = form
   const { errors } = formState
+  const lat = useWatch({ control, name: "lat" })
+  const lng = useWatch({ control, name: "lng" })
 
   return (
     <DetailScreen
@@ -132,6 +139,50 @@ function ContactForm({
           ) : (
             <FieldDescription id="email-help">
               Dipakai untuk masuk ke PINTARA. Username Anda tetap sama.
+            </FieldDescription>
+          )}
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="address">
+            {role === "tutor" ? "Alamat domisili" : "Alamat"}
+          </FieldLabel>
+          <Controller
+            control={control}
+            name="address"
+            render={({ field }) => (
+              <AddressLocationField
+                id="address"
+                address={field.value}
+                onAddressChange={field.onChange}
+                onBlur={field.onBlur}
+                coordinates={lat != null && lng != null ? { lat, lng } : null}
+                onLocationPick={(location) => {
+                  setValue("lat", location.lat, { shouldDirty: true })
+                  setValue("lng", location.lng, { shouldDirty: true })
+                  if (location.address) field.onChange(location.address)
+                }}
+                onLocationClear={() => {
+                  setValue("lat", undefined, { shouldDirty: true })
+                  setValue("lng", undefined, { shouldDirty: true })
+                }}
+                inputProps={{
+                  ref: field.ref,
+                  placeholder: "Ketik alamat atau pilih di peta",
+                  "aria-invalid": errors.address ? true : undefined,
+                  "aria-describedby": errors.address
+                    ? "address-error"
+                    : "address-help",
+                }}
+              />
+            )}
+          />
+          {errors.address ? (
+            <FieldError id="address-error">{errors.address.message}</FieldError>
+          ) : (
+            <FieldDescription id="address-help">
+              {role === "tutor"
+                ? "Dipakai untuk menghitung jarak ke siswa."
+                : "Opsional."}
             </FieldDescription>
           )}
         </Field>

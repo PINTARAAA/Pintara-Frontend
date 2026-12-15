@@ -47,7 +47,11 @@ function useContactForm(role: ContactRole, initial: AccountContactInput) {
       }
       if (isApiError(error) && error.hasFieldErrors) {
         for (const [field, message] of Object.entries(error.fieldErrors)) {
-          if (field === "whatsapp" || field === "email") {
+          if (
+            field === "whatsapp" ||
+            field === "email" ||
+            field === "address"
+          ) {
             setError(field, { message })
           }
         }
