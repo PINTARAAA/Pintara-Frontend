@@ -114,6 +114,9 @@ function Tagihan() {
 }
 
 function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
+  const [params, setParams] = useSearchParams()
+  const sideBySide = useMediaQuery(WIDE_DESKTOP_QUERY)
+
   if (query.isPending) {
     return <DataState state="loading" loadingLabel="Memuat tagihan…" />
   }
@@ -147,16 +150,26 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
   const studentOf = (bill: Bill) =>
     multipleStudents ? firstName(bill.studentName) : undefined
 
+  const selectedId = sideBySide ? params.get("tagihan") : null
+  const shown =
+    [priority, ...others].find((bill) => bill.id === selectedId) ?? priority
+  const rest = [priority, ...others].filter((bill) => bill.id !== shown.id)
+  const select = (id: string) =>
+    setParams(id === priority.id ? {} : { tagihan: id }, { replace: true })
+
   return (
     <div className="grid gap-ns-2xl lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[auto_1fr]">
-      <DashboardSection title="Segera dibayar" className="wide:row-span-2">
-        <PriorityBill bill={priority} />
+      <DashboardSection
+        title={shown.id === priority.id ? "Segera dibayar" : "Detail tagihan"}
+        className="wide:row-span-2"
+      >
+        <PriorityBill key={shown.id} bill={shown} />
       </DashboardSection>
 
-      {others.length > 0 && (
+      {rest.length > 0 && (
         <DashboardSection title="Tagihan lain" className="wide:col-start-2">
           <DashboardList>
-            {others.map((bill) => (
+            {rest.map((bill) => (
               <ListItem
                 key={bill.id}
                 icon={<ReceiptIcon />}
@@ -166,7 +179,16 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
                   .join(". ")}
                 trailingText={formatRupiah(remainingOf(bill))}
                 chevron
-                render={<Link to={`/wali/tagihan/${bill.id}`} />}
+                render={
+                  <Link
+                    to={`/wali/tagihan/${bill.id}`}
+                    onClick={(event) => {
+                      if (!sideBySide) return
+                      event.preventDefault()
+                      select(bill.id)
+                    }}
+                  />
+                }
               />
             ))}
           </DashboardList>
