@@ -1,4 +1,4 @@
-import { differenceInMinutes, format, isToday } from "date-fns"
+import { differenceInMinutes, format, isToday, isYesterday } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 
 const GREETING = /^Halo\s+[^,.]{1,60},\s*/
@@ -12,11 +12,22 @@ export function presentBody(body: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+export function formatStamp(date: Date) {
+  return format(date, "d MMM, HH.mm", { locale: localeId })
+}
+
+/** Waktu untuk daftar kartu: relatif bila baru, lalu hari ini atau kemarin dengan jam. */
 export function formatWhen(date: Date, now = new Date()) {
   const minutes = differenceInMinutes(now, date)
   if (minutes < 1) return "baru saja"
   if (minutes < 60) return `${minutes} menit lalu`
   if (minutes < 180) return `${Math.floor(minutes / 60)} jam lalu`
-  if (isToday(date)) return format(date, "HH.mm")
-  return format(date, "d MMM", { locale: localeId })
+  if (isToday(date)) return `Hari ini, ${format(date, "HH.mm")}`
+  if (isYesterday(date)) return `Kemarin, ${format(date, "HH.mm")}`
+  return formatStamp(date)
+}
+
+/** Keterangan progres dari backend, misalnya "sedang ditinjau Pengelola". */
+export function statusText(status: string) {
+  return status.charAt(0).toUpperCase() + status.slice(1)
 }

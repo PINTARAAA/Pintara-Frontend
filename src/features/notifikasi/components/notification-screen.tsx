@@ -20,7 +20,7 @@ import {
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
 import { NotificationTable } from "@/features/notifikasi/components/notification-table"
-import { formatWhen, presentBody } from "@/features/notifikasi/lib"
+import { formatWhen, presentBody, statusText } from "@/features/notifikasi/lib"
 import { useMarkAllRead } from "@/features/notifikasi/hooks"
 import { cn } from "@/lib/styles"
 import type { AppNotification, NotificationList } from "@/types/notifikasi"
@@ -34,7 +34,7 @@ function NotificationRow<Kind extends string>({
   icon: React.ReactNode
   onOpen: () => void
 }) {
-  const when = notification.status ?? formatWhen(notification.createdAt)
+  const when = formatWhen(notification.createdAt)
   const body = presentBody(notification.body)
   return (
     <li className="group/list-item relative after:absolute after:right-0 after:bottom-0 after:left-18 after:h-px after:bg-grayscale-border-disabled last:after:hidden">
@@ -63,6 +63,11 @@ function NotificationRow<Kind extends string>({
           <span className="line-clamp-2 text-caption text-grayscale-text-caption">
             {body}
           </span>
+          {notification.status && (
+            <span className="text-caption font-bold text-grayscale-text-caption">
+              {statusText(notification.status)}
+            </span>
+          )}
           <span className="text-caption text-grayscale-text-caption sm:hidden">
             {when}
           </span>

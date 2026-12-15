@@ -2,7 +2,7 @@ import * as React from "react"
 
 import { DataTable, createDataTableColumnHelper } from "@/components"
 import { useNotificationFilter } from "@/features/notifikasi/hooks"
-import { formatWhen, presentBody } from "@/features/notifikasi/lib"
+import { formatStamp, presentBody, statusText } from "@/features/notifikasi/lib"
 import type { AppNotification } from "@/types/notifikasi"
 
 function UnreadDot() {
@@ -53,6 +53,11 @@ function NotificationTable<Kind extends string>({
                 <span className="text-caption text-grayscale-text-caption">
                   {presentBody(n.body)}
                 </span>
+                {n.status && (
+                  <span className="text-caption font-bold text-grayscale-text-caption">
+                    {statusText(n.status)}
+                  </span>
+                )}
               </button>
             )
           },
@@ -66,8 +71,7 @@ function NotificationTable<Kind extends string>({
           id: "when",
           header: "Waktu",
           enableSorting: false,
-          cell: ({ row }) =>
-            row.original.status ?? formatWhen(row.original.createdAt),
+          cell: ({ row }) => formatStamp(row.original.createdAt),
         }),
       ]),
     [column, kindLabels, onOpen]
