@@ -3,11 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { addDays, isBefore, startOfDay } from "date-fns"
 
 import { toast } from "@/components"
-import {
-  saveSchedule,
-  scheduleConflictOf,
-  SESSION_MINUTES,
-} from "@/features/jadwal-les/api"
+import { saveSchedule, scheduleConflictOf } from "@/features/jadwal-les/api"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, queryKeys } from "@/lib/api"
 import { addMinutesToTime } from "@/lib/format"
@@ -45,7 +41,10 @@ function useScheduleForm({
         if (i !== index) return s
         const next = { ...s, ...patch }
         if (patch.start)
-          next.end = addMinutesToTime(patch.start, SESSION_MINUTES)
+          next.end = addMinutesToTime(
+            patch.start,
+            draft.sessionType.durationMinutes
+          )
         return next
       })
     )
@@ -56,7 +55,7 @@ function useScheduleForm({
   const validate = () => {
     const next: Errors = {}
     sessions.forEach((s, i) => {
-      if (!s.subject || !s.day || !s.start || !s.end) {
+      if (!s.subjectId || !s.day || !s.start || !s.end) {
         next[`${i}`] = "Lengkapi mata pelajaran, hari, dan jam."
       } else if (s.end <= s.start) {
         next[`${i}`] = "Jam selesai harus setelah jam mulai."

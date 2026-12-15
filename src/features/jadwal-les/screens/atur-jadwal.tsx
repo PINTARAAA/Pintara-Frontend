@@ -20,6 +20,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  Input,
   Select,
   SelectContent,
   SelectGroup,
@@ -177,7 +178,11 @@ function ScheduleForm({
             key={index}
             index={index}
             session={session}
-            subjects={draft.subjects}
+            subjects={draft.subjectIds.map((id, i) => ({
+              id,
+              name: draft.subjects[i] ?? id,
+            }))}
+            durationMinutes={draft.sessionType.durationMinutes}
             error={
               errors[`${index}`] ??
               (conflict?.index === index
@@ -222,13 +227,15 @@ function SessionFields({
   index,
   session,
   subjects,
+  durationMinutes,
   error,
   timeInvalid,
   onChange,
 }: {
   index: number
   session: ScheduleSession
-  subjects: string[]
+  subjects: { id: string; name: string }[]
+  durationMinutes: number
   error?: string
   timeInvalid: boolean
   onChange: (patch: Partial<ScheduleSession>) => void
@@ -250,10 +257,15 @@ function SessionFields({
             Mata pelajaran
           </FieldLabel>
           <Select
-            value={session.subject || null}
-            onValueChange={(v) =>
-              onChange({ subject: (v as string | null) ?? "" })
-            }
+            items={subjects.map((s) => ({ value: s.id, label: s.name }))}
+            value={session.subjectId || null}
+            onValueChange={(v) => {
+              const subjectId = (v as string | null) ?? ""
+              onChange({
+                subjectId,
+                subject: subjects.find((s) => s.id === subjectId)?.name ?? "",
+              })
+            }}
           >
             <SelectTrigger id={id("mapel")}>
               <SelectValue placeholder="Pilih" />
@@ -261,8 +273,8 @@ function SessionFields({
             <SelectContent>
               <SelectGroup className="p-0">
                 {subjects.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -308,14 +320,16 @@ function SessionFields({
           <FieldLabel htmlFor={id("selesai")} required>
             Selesai
           </FieldLabel>
-          <TimePicker
+          <Input
             id={id("selesai")}
-            start="08.00"
-            end="22.00"
-            value={session.end || null}
-            onValueChange={(v) => onChange({ end: v ?? "" })}
-            invalid={timeInvalid || (invalid && !session.end)}
+            readOnly
+            value={session.end}
+            placeholder="Otomatis"
+            aria-describedby={id("selesai-help")}
           />
+          <FieldDescription id={id("selesai-help")}>
+            Mengikuti durasi {durationMinutes} menit.
+          </FieldDescription>
         </Field>
       </div>
       {error && <FieldError id={id("error")}>{error}</FieldError>}

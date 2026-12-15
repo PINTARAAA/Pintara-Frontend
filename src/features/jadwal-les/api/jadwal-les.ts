@@ -19,7 +19,6 @@ import type {
 } from "@/types/jadwal-les"
 import { WEEKDAYS } from "@/lib/constants"
 
-export const SESSION_MINUTES = 90
 export const BUFFER_MINUTES = 15
 export const DAYS = WEEKDAYS.slice(1).concat(WEEKDAYS[0]) as string[]
 
@@ -107,7 +106,12 @@ export async function saveSchedule(input: SaveScheduleInput): Promise<Pair> {
   const { draft, sessions, effectiveFrom } = input
   const { data } = await httpClient.put<Pair>("/pengelola/jadwal", {
     draft,
-    sessions,
+    sessions: sessions.map(({ subjectId, day, start, end }) => ({
+      subjectId,
+      day,
+      start,
+      end,
+    })),
     effectiveFrom,
   })
   return data
