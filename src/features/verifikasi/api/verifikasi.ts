@@ -92,6 +92,8 @@ export async function updateRegistration(
       grade: input.grade,
       school: input.school.trim(),
       address: input.address.trim(),
+      lat: input.lat,
+      lng: input.lng,
       parentName: input.parentName.trim(),
       parentSalutation: input.parentSalutation,
       parentPhone: input.parentPhone.trim(),

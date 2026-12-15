@@ -41,6 +41,8 @@ export const pendaftaranSchema = z
     grade: z.string().min(1, "Pilih kelas siswa."),
     school: required("Nama sekolah wajib diisi."),
     address: required("Alamat les wajib diisi."),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
 
     subjectIds: z
       .array(z.string())
@@ -82,7 +84,16 @@ export const pendaftaranSchema = z
 export type PendaftaranInput = z.infer<typeof pendaftaranSchema>
 
 export const STEP_FIELDS = [
-  ["parentName", "parentPhone", "studentName", "grade", "school", "address"],
+  [
+    "parentName",
+    "parentPhone",
+    "studentName",
+    "grade",
+    "school",
+    "address",
+    "lat",
+    "lng",
+  ],
   ["subjectIds", "sessionTypeId", "frequency", "notes"],
   ["days", "startTime"],
   [],
@@ -95,6 +106,8 @@ export const EMPTY_PENDAFTARAN: PendaftaranInput = {
   grade: "",
   school: "",
   address: "",
+  lat: undefined,
+  lng: undefined,
   subjectIds: [],
   sessionTypeId: "",
   frequency: "",

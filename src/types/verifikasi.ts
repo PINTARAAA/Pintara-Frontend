@@ -19,6 +19,10 @@ export type PengelolaRegistration = {
     level: Level
     school: string
     address: string
+    district?: string
+    city?: string
+    lat?: number | null
+    lng?: number | null
   }
   parent: {
     name: string

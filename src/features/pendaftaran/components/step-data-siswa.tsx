@@ -1,5 +1,5 @@
 import type * as React from "react"
-import { Controller, useFormContext } from "react-hook-form"
+import { Controller, useFormContext, useWatch } from "react-hook-form"
 
 import {
   Field,
@@ -10,6 +10,7 @@ import {
   OptionSelect,
   PhoneInput,
 } from "@/components"
+import { LocationPicker } from "@/features/lokasi"
 import { FormGroup } from "@/features/pendaftaran/components/form-group"
 import {
   GRADE_OPTIONS,
@@ -28,7 +29,10 @@ function StepDataSiswa({
   parentDescription?: string
   parentExtra?: React.ReactNode
 } = {}) {
-  const { register, control, formState } = useFormContext<PendaftaranInput>()
+  const { register, control, formState, getValues, setValue } =
+    useFormContext<PendaftaranInput>()
+  const lat = useWatch({ control, name: "lat" })
+  const lng = useWatch({ control, name: "lng" })
   const { errors } = formState
 
   const invalid = (name: keyof PendaftaranInput) =>
@@ -143,6 +147,25 @@ function StepDataSiswa({
               Alamat tempat les berlangsung, untuk mencocokkan jarak tutor.
             </FieldDescription>
           )}
+        </Field>
+        <Field>
+          <FieldLabel>Titik lokasi les</FieldLabel>
+          <LocationPicker
+            value={lat != null && lng != null ? { lat, lng } : null}
+            onChange={(location) => {
+              setValue("lat", location.lat, { shouldDirty: true })
+              setValue("lng", location.lng, { shouldDirty: true })
+              if (location.address && !getValues("address").trim()) {
+                setValue("address", location.address, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            }}
+          />
+          <FieldDescription>
+            Opsional, tetapi membantu pencocokan tutor terdekat.
+          </FieldDescription>
         </Field>
       </FormGroup>
     </>

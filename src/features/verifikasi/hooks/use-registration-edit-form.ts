@@ -35,6 +35,8 @@ const toForm = (r: PengelolaRegistration): RegistrationEditInput => ({
   grade: `${r.student.grade} ${r.student.level}`,
   school: r.student.school,
   address: r.student.address,
+  lat: r.student.lat ?? undefined,
+  lng: r.student.lng ?? undefined,
   subjectIds: r.needs.subjectIds,
   sessionTypeId: r.needs.sessionType.id,
   frequency: String(r.needs.perWeek),
