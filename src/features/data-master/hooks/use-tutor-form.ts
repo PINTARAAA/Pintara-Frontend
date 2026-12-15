@@ -21,13 +21,12 @@ const toForm = (t: Tutor): TutorFormInput => ({
   phone: formatPhone(t.phone),
   email: t.email,
   education: t.education,
-  subjects: t.subjects,
+  subjectIds: t.subjectIds,
   levels: t.levels,
   days: t.days,
   from: t.from,
   until: t.until,
   address: t.address,
-  rate: t.rate ?? 0,
 })
 
 function useTutorForm(tutor?: Tutor) {

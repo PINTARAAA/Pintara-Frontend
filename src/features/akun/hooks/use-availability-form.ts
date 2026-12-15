@@ -8,7 +8,11 @@ import { scheduleConflictsOf, updateAvailability } from "@/features/akun/api"
 import { availabilitySchema } from "@/features/akun/schemas"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage, isApiError } from "@/lib/api"
-import type { ScheduleConflict, TutorAvailability } from "@/types/akun"
+import type {
+  ScheduleConflict,
+  TutorAvailability,
+  TutorAvailabilityInput,
+} from "@/types/akun"
 
 function useAvailabilityForm(initial: TutorAvailability) {
   const goBack = useGoBack("/tutor/akun")
@@ -16,7 +20,7 @@ function useAvailabilityForm(initial: TutorAvailability) {
   const [conflicts, setConflicts] = React.useState<ScheduleConflict[] | null>(
     null
   )
-  const form = useForm<TutorAvailability>({
+  const form = useForm<TutorAvailabilityInput>({
     resolver: zodResolver(availabilitySchema),
     mode: "onTouched",
     defaultValues: initial,
@@ -44,7 +48,7 @@ function useAvailabilityForm(initial: TutorAvailability) {
       if (isApiError(error) && error.hasFieldErrors) {
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (field in initial) {
-            setError(field as keyof TutorAvailability, { message })
+            setError(field as keyof TutorAvailabilityInput, { message })
           }
         }
         return

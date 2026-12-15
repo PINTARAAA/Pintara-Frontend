@@ -11,6 +11,7 @@ export type Tutor = {
   phone: string
   email: string
   education: string
+  subjectIds: string[]
   subjects: string[]
   levels: Level[]
   days: string[]
@@ -18,7 +19,6 @@ export type Tutor = {
   until: string
   address: string
   district: string
-  rate: number | null
   pickup: PickupMethod
   joinedAt: Date
   activeStudents: number
@@ -39,10 +39,10 @@ export type TutorRow = Pick<
   | "id"
   | "name"
   | "avatarUrl"
+  | "subjectIds"
   | "subjects"
   | "levels"
   | "district"
-  | "rate"
   | "status"
 >
 
@@ -52,13 +52,13 @@ export type TutorInput = Pick<
   | "phone"
   | "email"
   | "education"
-  | "subjects"
+  | "subjectIds"
   | "levels"
   | "days"
   | "from"
   | "until"
   | "address"
-> & { rate: number }
+>
 
 export type Lesson = {
   subject: string

@@ -27,7 +27,6 @@ import {
 import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorOffersQuery } from "@/features/penawaran/api"
 import { SummaryRow } from "@/features/pendaftaran/components"
-import { formatRupiah } from "@/lib/format"
 
 function AkunTutor() {
   const query = useQuery(tutorAccountQuery())
@@ -119,15 +118,13 @@ function AkunTutor() {
                     <SummaryRow label="Hari" labelClassName="w-[104px]">
                       {account.teaching.availability}
                     </SummaryRow>
-                    <SummaryRow label="Tarif" labelClassName="w-[104px]">
-                      {formatRupiah(account.teaching.rate)} per sesi
-                    </SummaryRow>
                   </dl>
                 </CardContent>
               </Card>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                Tarif per sesi dikelola Pengelola LBB. Perubahan ketersediaan
-                dikirim ke Pengelola sebagai pemberitahuan.
+                Honor per sesi mengikuti jenis sesi yang ditetapkan Pengelola
+                LBB. Perubahan ketersediaan dikirim ke Pengelola sebagai
+                pemberitahuan.
               </p>
             </DashboardSection>
 

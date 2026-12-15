@@ -116,9 +116,12 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
   ]
 
   return (
-    <div className="hidden flex-1 content-start gap-12 lg:grid wide:content-normal wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:gap-ns-4xl">
+    <div className="hidden flex-1 content-start gap-12 lg:grid wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:content-normal wide:gap-ns-4xl">
       <div className="flex flex-col gap-12">
-        <DashboardSection title="Perlu tindakan" headingClassName="text-headline">
+        <DashboardSection
+          title="Perlu tindakan"
+          headingClassName="text-headline"
+        >
           <TaskActionList
             tasks={data.tasks}
             emptyDescription="Tidak ada antrean verifikasi atau peninjauan."
@@ -137,11 +140,16 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
                 key={stat.label}
                 className={cn(
                   "flex flex-col-reverse gap-ns-2xs",
-                  index > 0 && "border-l border-grayscale-surface-disabled pl-ns-2xl"
+                  index > 0 &&
+                    "border-l border-grayscale-surface-disabled pl-ns-2xl"
                 )}
               >
-                <dt className="text-subtitle text-grayscale-text-subtitle">{stat.label}</dt>
-                <dd className="text-h2 font-bold text-grayscale-text-title">{stat.value}</dd>
+                <dt className="text-subtitle text-grayscale-text-subtitle">
+                  {stat.label}
+                </dt>
+                <dd className="text-h2 font-bold text-grayscale-text-title">
+                  {stat.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -149,13 +157,21 @@ function DesktopDashboard({ data }: { data: PengelolaDashboardData }) {
           <div
             className={cn(
               "flex items-center gap-ns-m rounded-(--comp-radius-md) px-ns-l py-ns-m",
-              today.missingYesterday > 0 ? "bg-warning-subtle" : "bg-success-subtle"
+              today.missingYesterday > 0
+                ? "bg-warning-subtle"
+                : "bg-success-subtle"
             )}
           >
             {today.missingYesterday > 0 ? (
-              <BellIcon aria-hidden="true" className="size-5 shrink-0 text-warning" />
+              <BellIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 text-warning"
+              />
             ) : (
-              <CircleCheckIcon aria-hidden="true" className="size-5 shrink-0 text-success" />
+              <CircleCheckIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 text-success"
+              />
             )}
             <div className="flex flex-col gap-ns-s leading-normal">
               <p className="text-body font-bold text-grayscale-text-title">
@@ -195,7 +211,7 @@ function BillingSummaryCard({
   return (
     <Link
       to="/pengelola/keuangan"
-      className="group flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l outline-none transition-colors hover:border-grayscale-border-darker focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+      className="group flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l transition-colors outline-none hover:border-grayscale-border-darker focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
     >
       <div className="flex items-start gap-ns-s">
         <div className="flex flex-1 flex-col gap-ns-s leading-normal">

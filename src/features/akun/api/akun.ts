@@ -6,7 +6,7 @@ import type {
   PengelolaMenu,
   ScheduleConflict,
   TutorAccount,
-  TutorAvailability,
+  TutorAvailabilityInput,
   WaliAccount,
 } from "@/types/akun"
 
@@ -60,12 +60,15 @@ export async function updateTutorAccount(
 }
 
 export async function updateAvailability(
-  input: TutorAvailability
+  input: TutorAvailabilityInput
 ): Promise<TutorAccount> {
-  const { data } = await httpClient.put<TutorAccount>(
-    "/tutor/ketersediaan",
-    input
-  )
+  const { data } = await httpClient.put<TutorAccount>("/tutor/ketersediaan", {
+    days: input.days,
+    availableFrom: input.availableFrom,
+    availableUntil: input.availableUntil,
+    subjectIds: input.subjectIds,
+    levels: input.levels,
+  })
   return data
 }
 

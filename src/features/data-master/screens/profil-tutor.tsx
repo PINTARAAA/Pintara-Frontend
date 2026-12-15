@@ -20,7 +20,6 @@ import {
   ProfileMenu,
   StatusToggle,
 } from "@/features/data-master/components"
-import { formatRupiah } from "@/lib/format"
 import { queryKeys } from "@/lib/api"
 import { SERVICE_RADIUS_KM } from "@/lib/constants"
 
@@ -151,22 +150,7 @@ function ProfilTutor() {
                 ],
               ]}
             />
-            <InfoCard
-              title="Honor"
-              rows={[
-                [
-                  "Tarif per sesi",
-                  tutor.rate === null ? (
-                    <span className="text-grayscale-text-negative">
-                      Belum diatur
-                    </span>
-                  ) : (
-                    formatRupiah(tutor.rate)
-                  ),
-                ],
-                ["Pengambilan", tutor.pickup],
-              ]}
-            />
+            <InfoCard title="Honor" rows={[["Pengambilan", tutor.pickup]]} />
           </div>
         </>
       ) : null}

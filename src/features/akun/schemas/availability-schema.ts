@@ -10,7 +10,9 @@ export const availabilitySchema = z
     days: z.array(z.string()).min(1, "Pilih minimal satu hari."),
     availableFrom: z.string().min(1, "Pilih jam mulai."),
     availableUntil: z.string().min(1, "Pilih jam selesai."),
-    subjects: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
+    subjectIds: z
+      .array(z.string())
+      .min(1, "Pilih minimal satu mata pelajaran."),
     levels: z.array(z.string()).min(1, "Pilih minimal satu jenjang."),
   })
   .refine(

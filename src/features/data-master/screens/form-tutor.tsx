@@ -21,10 +21,13 @@ import { useTutorForm } from "@/features/data-master/hooks"
 import type { Tutor } from "@/types/data-master"
 import type { TutorFormInput } from "@/features/data-master/schemas"
 import { FormGroup } from "@/features/pendaftaran/components"
-import { formatRupiah } from "@/lib/format"
-import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
+import { useSubjectOptions } from "@/features/master-data"
+import { DAYS, LEVELS } from "@/lib/constants"
 
-const digitsOnly = (value: string) => Number(value.replace(/\D/g, "")) || 0
+const toOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: value }))
+const LEVEL_OPTIONS = toOptions(LEVELS)
+const DAY_OPTIONS = toOptions(DAYS)
 
 function FormTutor() {
   const { tutorId } = useParams()
@@ -68,6 +71,7 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
   const { form, save, submit, goBack } = useTutorForm(tutor)
   const { register, control, formState } = form
   const { errors } = formState
+  const { options: subjectOptions } = useSubjectOptions()
 
   return (
     <DetailScreen
@@ -183,16 +187,16 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
             </Field>
             <CheckboxGroup
               control={control}
-              name="subjects"
+              name="subjectIds"
               title="Mata pelajaran *"
-              options={TUTOR_SUBJECTS}
-              error={errors.subjects?.message}
+              options={subjectOptions}
+              error={errors.subjectIds?.message}
             />
             <CheckboxGroup
               control={control}
               name="levels"
               title="Jenjang *"
-              options={LEVELS}
+              options={LEVEL_OPTIONS}
               error={errors.levels?.message}
             />
           </Section>
@@ -204,7 +208,7 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
               control={control}
               name="days"
               title="Hari tersedia *"
-              options={DAYS}
+              options={DAY_OPTIONS}
               error={errors.days?.message}
             />
             <div className="grid grid-cols-2 gap-ns-m">
@@ -284,41 +288,6 @@ function TutorForm({ tutor }: { tutor?: Tutor }) {
               )}
             </Field>
           </Section>
-
-          <Section title="Honor">
-            <Controller
-              control={control}
-              name="rate"
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel htmlFor="rate" required>
-                    Tarif per sesi
-                  </FieldLabel>
-                  <Input
-                    id="rate"
-                    ref={field.ref}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="Contoh: Rp60.000"
-                    value={field.value > 0 ? formatRupiah(field.value) : ""}
-                    onChange={(e) => field.onChange(digitsOnly(e.target.value))}
-                    onBlur={field.onBlur}
-                    aria-invalid={errors.rate ? true : undefined}
-                    aria-describedby={errors.rate ? "rate-error" : "rate-help"}
-                  />
-                  {errors.rate ? (
-                    <FieldError id="rate-error">
-                      {errors.rate.message}
-                    </FieldError>
-                  ) : (
-                    <FieldDescription id="rate-help">
-                      Wajib diisi agar tutor ikut dalam rekap honor.
-                    </FieldDescription>
-                  )}
-                </Field>
-              )}
-            />
-          </Section>
         </div>
       </form>
     </DetailScreen>
@@ -350,9 +319,9 @@ function CheckboxGroup({
   error,
 }: {
   control: Control<TutorFormInput>
-  name: Extract<FieldPath<TutorFormInput>, "subjects" | "levels" | "days">
+  name: Extract<FieldPath<TutorFormInput>, "subjectIds" | "levels" | "days">
   title: string
-  options: readonly string[]
+  options: readonly { value: string; label: string }[]
   error?: string
 }) {
   const errorId = `${name}-error`
@@ -368,18 +337,20 @@ function CheckboxGroup({
           <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
-                key={option}
-                label={option}
+                key={option.value}
+                label={option.label}
                 ref={i === 0 ? field.ref : undefined}
-                checked={field.value.includes(option)}
+                checked={field.value.includes(option.value)}
                 aria-invalid={error ? true : undefined}
                 onCheckedChange={(checked) => {
                   field.onChange(
                     checked
-                      ? options.filter(
-                          (o) => o === option || field.value.includes(o)
-                        )
-                      : field.value.filter((o) => o !== option)
+                      ? options
+                          .map((o) => o.value)
+                          .filter(
+                            (v) => v === option.value || field.value.includes(v)
+                          )
+                      : field.value.filter((v) => v !== option.value)
                   )
                   field.onBlur()
                 }}

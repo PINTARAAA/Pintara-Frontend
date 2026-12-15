@@ -16,8 +16,14 @@ import {
 import { tutorAccountQuery } from "@/features/akun/api"
 import { useAvailabilityForm } from "@/features/akun/hooks"
 import { FormGroup } from "@/features/pendaftaran/components"
-import type { TutorAvailability } from "@/types/akun"
-import { DAYS, LEVELS, TUTOR_SUBJECTS } from "@/lib/constants"
+import { useSubjectOptions } from "@/features/master-data"
+import type { TutorAvailability, TutorAvailabilityInput } from "@/types/akun"
+import { DAYS, LEVELS } from "@/lib/constants"
+
+const toOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: value }))
+const LEVEL_OPTIONS = toOptions(LEVELS)
+const DAY_OPTIONS = toOptions(DAYS)
 
 function UbahKetersediaan() {
   const query = useQuery(tutorAccountQuery())
@@ -48,6 +54,7 @@ function UbahKetersediaan() {
 
 function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
   const { form, save, submit, conflicts, goBack } = useAvailabilityForm(initial)
+  const { options: subjectOptions } = useSubjectOptions()
   const { control, formState } = form
   const { errors } = formState
 
@@ -113,7 +120,7 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
             control={control}
             name="days"
             title="Hari tersedia *"
-            options={DAYS}
+            options={DAY_OPTIONS}
             error={errors.days?.message}
           />
           <div className="grid grid-cols-2 gap-ns-m">
@@ -173,22 +180,22 @@ function AvailabilityForm({ initial }: { initial: TutorAvailability }) {
         <Section title="Yang diajar">
           <CheckboxGroup
             control={control}
-            name="subjects"
+            name="subjectIds"
             title="Mata pelajaran *"
-            options={TUTOR_SUBJECTS}
-            error={errors.subjects?.message}
+            options={subjectOptions}
+            error={errors.subjectIds?.message}
           />
           <CheckboxGroup
             control={control}
             name="levels"
             title="Jenjang *"
-            options={LEVELS}
+            options={LEVEL_OPTIONS}
             error={errors.levels?.message}
           />
         </Section>
 
         <p className="text-caption leading-normal text-grayscale-text-caption">
-          Tarif per sesi tetap diatur Pengelola LBB.
+          Honor per sesi tetap diatur Pengelola LBB lewat jenis sesi.
         </p>
       </form>
     </DetailScreen>
@@ -219,10 +226,13 @@ function CheckboxGroup({
   options,
   error,
 }: {
-  control: Control<TutorAvailability>
-  name: Extract<FieldPath<TutorAvailability>, "subjects" | "levels" | "days">
+  control: Control<TutorAvailabilityInput>
+  name: Extract<
+    FieldPath<TutorAvailabilityInput>,
+    "subjectIds" | "levels" | "days"
+  >
   title: string
-  options: readonly string[]
+  options: readonly { value: string; label: string }[]
   error?: string
 }) {
   const errorId = `${name}-error`
@@ -238,18 +248,20 @@ function CheckboxGroup({
           <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
             {options.map((option, i) => (
               <Checkbox
-                key={option}
-                label={option}
+                key={option.value}
+                label={option.label}
                 ref={i === 0 ? field.ref : undefined}
-                checked={field.value.includes(option)}
+                checked={field.value.includes(option.value)}
                 aria-invalid={error ? true : undefined}
                 onCheckedChange={(checked) => {
                   field.onChange(
                     checked
-                      ? options.filter(
-                          (o) => o === option || field.value.includes(o)
-                        )
-                      : field.value.filter((o) => o !== option)
+                      ? options
+                          .map((o) => o.value)
+                          .filter(
+                            (v) => v === option.value || field.value.includes(v)
+                          )
+                      : field.value.filter((v) => v !== option.value)
                   )
                   field.onBlur()
                 }}

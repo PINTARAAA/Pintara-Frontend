@@ -23,10 +23,10 @@ export type TutorAccount = {
   username: string
   availability: TutorAvailability
   teaching: {
+    subjectIds: string[]
     subjects: string[]
     levels: string
     availability: string
-    rate: number
   }
   lbbContact: LbbContact
   appVersion: string
@@ -36,9 +36,13 @@ export type TutorAvailability = {
   days: string[]
   availableFrom: string
   availableUntil: string
+  subjectIds: string[]
   subjects: string[]
   levels: string[]
 }
+
+/** Yang dikirim ke server; nama mapel (`subjects`) hanya untuk tampilan. */
+export type TutorAvailabilityInput = Omit<TutorAvailability, "subjects">
 
 export type AccountContactInput = { whatsapp: string; email: string }
 

@@ -56,6 +56,9 @@ function OfferSummaryCard({
           <SummaryRow label="Mata pelajaran" labelClassName={row}>
             {offer.subjects.join(", ")}
           </SummaryRow>
+          <SummaryRow label="Jenis sesi" labelClassName={row}>
+            {offer.sessionType.name} · {offer.sessionType.durationMinutes} menit
+          </SummaryRow>
           <SummaryRow label="Jadwal diminta" labelClassName={row}>
             {offer.schedule}
           </SummaryRow>
@@ -63,10 +66,10 @@ function OfferSummaryCard({
             {offer.location} · {formatKm(offer.distanceKm)}
           </SummaryRow>
           <SummaryRow
-            label={tutorView ? "Honor" : "Tarif tutor"}
+            label={tutorView ? "Honor" : "Honor tutor"}
             labelClassName={row}
           >
-            {formatRupiah(offer.rate)} per sesi
+            {formatRupiah(offer.sessionType.tutorHonorPerSession)} per sesi
           </SummaryRow>
         </dl>
       </CardContent>

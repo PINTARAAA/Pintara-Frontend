@@ -17,7 +17,7 @@ import { studentsQuery } from "@/features/data-master/api"
 import { useMasterFilter } from "@/features/data-master/hooks"
 import type { StudentRow } from "@/types/data-master"
 import { cn } from "@/lib/styles"
-import { STUDENT_SUBJECTS } from "@/lib/constants"
+import { useSubjectOptions } from "@/features/master-data"
 
 const shortTutor = (name: string) => name.split(" ").slice(0, 2).join(" ")
 
@@ -99,6 +99,7 @@ function describe(s: StudentRow) {
 }
 
 function DataSiswa() {
+  const { options: subjectOptions } = useSubjectOptions()
   const { filter, update, reset, filtered } = useMasterFilter()
   const query = useQuery({
     ...studentsQuery(filter),
@@ -141,7 +142,7 @@ function DataSiswa() {
             {
               id: "mapel",
               label: "Mata pelajaran",
-              options: STUDENT_SUBJECTS.map((s) => ({ value: s, label: s })),
+              options: subjectOptions,
             },
             {
               id: "status",
