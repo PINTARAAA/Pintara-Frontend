@@ -1,9 +1,11 @@
+import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { eachDayOfInterval, isToday } from "date-fns"
 import { CalendarIcon, ChevronRightIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
-import { TabScreen, DataState, FilterBar } from "@/components"
+import { TabScreen, DataState, FilterBar, Skeleton } from "@/components"
+import { WIDE_DESKTOP_QUERY, useMediaQuery } from "@/hooks"
 import {
   AgendaDate,
   DashboardSection,
@@ -14,12 +16,18 @@ import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorScheduleQuery } from "@/features/jadwal/api"
 import { getErrorMessage } from "@/lib/api"
 import type { TutorSchedule, TutorScheduleDay } from "@/types/jadwal"
-import { WeekCalendar } from "@/features/jadwal/components"
 import { formatWeekRange } from "@/features/jadwal/lib"
 import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
+const WeekCalendar = React.lazy(() =>
+  import("@/features/jadwal/components/week-calendar").then((module) => ({
+    default: module.WeekCalendar,
+  }))
+)
+
 function JadwalTutor() {
+  const wide = useMediaQuery(WIDE_DESKTOP_QUERY)
   const [params, setParams] = useSearchParams()
   const week = Number(params.get("minggu") ?? 0)
   const query = useQuery({
@@ -83,14 +91,13 @@ function JadwalTutor() {
             headerAction={weekPill()}
           >
             {data.days.length > 0 ? (
-              <>
-                <div className="lg:hidden">
-                  <WeekList data={data} />
-                </div>
-                <div className="hidden lg:block">
+              wide ? (
+                <React.Suspense fallback={<Skeleton className="h-96 w-full" />}>
                   <WeekCalendar data={data} />
-                </div>
-              </>
+                </React.Suspense>
+              ) : (
+                <WeekList data={data} />
+              )
             ) : (
               <DataState
                 state="empty"
