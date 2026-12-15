@@ -91,8 +91,8 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
       className="gap-ns-2xl lg:pt-ns-3xl"
       footer={actions}
     >
-      <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,50rem)_minmax(0,26rem)] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
-        <aside className="order-first flex flex-col gap-ns-l lg:order-last">
+      <div className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-l">
+        <aside className="order-first flex flex-col gap-ns-l lg:sticky lg:top-ns-l lg:order-last">
           <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
             <p className="text-subtitle font-bold text-grayscale-text-title">
               {formatSessionTitle(session.subject, session.start)}
@@ -159,6 +159,7 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
               <Textarea
                 id="reason"
                 maxLength={REASON_MAX}
+                className="lg:min-h-44"
                 placeholder="Contoh: tutor datang terlambat 30 menit"
                 aria-invalid={errors.reason ? true : undefined}
                 aria-describedby={errors.reason ? "reason-error" : undefined}
