@@ -9,8 +9,6 @@ import {
   StatusBadge,
   Button,
   Card,
-  CardContent,
-  CardHeader,
   CardTitle,
   DataState,
   Field,
@@ -21,6 +19,7 @@ import {
   TimePicker,
 } from "@/components"
 import { SummaryRow } from "@/features/pendaftaran/components"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { isNotFoundError, objectionQuery } from "@/features/presensi/api"
 import { useObjectionReviewForm } from "@/features/presensi/hooks"
 import type { TutorSession } from "@/types/presensi"
@@ -108,6 +107,7 @@ function ReviewForm({ session }: { session: TutorSession }) {
       desktopActions="header"
       desktopWidth="wide"
       surface="default"
+      className="gap-ns-2xl"
       footer={
         <>
           <Button
@@ -123,166 +123,170 @@ function ReviewForm({ session }: { session: TutorSession }) {
         </>
       }
     >
-      <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-        <p className="text-subtitle font-bold text-grayscale-text-title">
-          {session.subject}, {session.student.name}
-          {tutor && ` dan ${tutor}`}
-        </p>
-        <p className="text-caption text-grayscale-text-caption">
-          {formatLongDate(session.start)}, jadwal{" "}
-          {formatTimeRange(session.start, session.end)}
-        </p>
-        <StatusBadge category="presensi" status="keberatan" />
-      </div>
+      <Card size="compact" className="gap-ns-l">
+        <div className="flex flex-col items-start gap-ns-s">
+          <CardTitle>
+            {session.subject}, {session.student.name}
+            {tutor && ` dan ${tutor}`}
+          </CardTitle>
+          <p className="text-caption leading-normal text-grayscale-text-caption">
+            {formatLongDate(session.start)}, jadwal{" "}
+            {formatTimeRange(session.start, session.end)}
+          </p>
+          <StatusBadge category="presensi" status="keberatan" />
+        </div>
 
-      <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
-        <Card size="compact" className="wide:col-start-1 wide:row-start-1">
-          <CardHeader className="gap-ns-2xs">
-            <CardTitle>Keberatan wali</CardTitle>
-            <p className="text-caption leading-normal text-grayscale-text-caption">
-              {session.student.parentSalutation} {session.student.parentName}
-              {record.objection && `, ${stamp(record.objection.at)}`}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <p className="text-subtitle leading-normal text-grayscale-text-body">
-              “{record.objection?.reason}”
-            </p>
-          </CardContent>
-        </Card>
+        <CardSectionDivider />
 
-        <Card size="compact" className="wide:col-start-1 wide:row-start-2">
-          <CardHeader className="gap-ns-2xs">
-            <CardTitle>Data dari tutor</CardTitle>
-            <p className="text-caption leading-normal text-grayscale-text-caption">
-              Diisi {tutor ?? "tutor"}, {stamp(record.submittedAt)}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-ns-m">
-              <SummaryRow label="Waktu" labelClassName="w-[104px]">
-                {tutorStart}–{tutorEnd}
-              </SummaryRow>
-              {record.topic && (
-                <SummaryRow label="Materi" labelClassName="w-[104px]">
-                  {record.topic}
-                </SummaryRow>
-              )}
-              {record.notes && (
-                <SummaryRow label="Catatan" labelClassName="w-[104px]">
-                  {record.notes}
-                </SummaryRow>
-              )}
-              <SummaryRow label="Dokumentasi" labelClassName="w-[104px]">
-                {record.attachment ? (
-                  <AttachmentPreview
-                    name={record.attachment.name}
-                    src={
-                      record.attachment.url
-                        ? resolveFileUrl(record.attachment.url)
-                        : null
-                    }
-                  />
-                ) : (
-                  "Tidak ada"
-                )}
-              </SummaryRow>
-            </dl>
-            <div className="mt-ns-l flex flex-col gap-ns-2xs border-t border-grayscale-border-default pt-ns-l leading-normal">
-              <p className="text-subtitle font-bold text-grayscale-text-title">
-                Klarifikasi tutor
-              </p>
-              {record.clarification ? (
-                <>
-                  <p className="text-caption text-grayscale-text-caption">
-                    {stamp(record.clarification.submittedAt)}
-                  </p>
-                  <p className="text-subtitle whitespace-pre-wrap text-grayscale-text-body">
+        <div className="@container">
+          <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+            <div className="flex flex-col gap-ns-l">
+              <CardSection
+                title="Keberatan wali"
+                description={`${session.student.parentSalutation} ${session.student.parentName}${
+                  record.objection ? `, ${stamp(record.objection.at)}` : ""
+                }`}
+              >
+                <p className="text-subtitle leading-normal text-grayscale-text-body">
+                  “{record.objection?.reason}”
+                </p>
+              </CardSection>
+
+              <CardSectionDivider />
+
+              <CardSection
+                title="Data dari tutor"
+                description={`Diisi ${tutor ?? "tutor"}, ${stamp(record.submittedAt)}`}
+              >
+                <dl className="flex flex-col gap-ns-m">
+                  <SummaryRow label="Waktu" labelClassName="w-[104px]">
+                    {tutorStart}–{tutorEnd}
+                  </SummaryRow>
+                  {record.topic && (
+                    <SummaryRow label="Materi" labelClassName="w-[104px]">
+                      {record.topic}
+                    </SummaryRow>
+                  )}
+                  {record.notes && (
+                    <SummaryRow label="Catatan" labelClassName="w-[104px]">
+                      {record.notes}
+                    </SummaryRow>
+                  )}
+                  <SummaryRow label="Dokumentasi" labelClassName="w-[104px]">
+                    {record.attachment ? (
+                      <AttachmentPreview
+                        name={record.attachment.name}
+                        src={
+                          record.attachment.url
+                            ? resolveFileUrl(record.attachment.url)
+                            : null
+                        }
+                      />
+                    ) : (
+                      "Tidak ada"
+                    )}
+                  </SummaryRow>
+                </dl>
+              </CardSection>
+
+              <CardSectionDivider />
+
+              <CardSection
+                title="Klarifikasi tutor"
+                description={
+                  record.clarification
+                    ? stamp(record.clarification.submittedAt)
+                    : "Tutor belum mengirim klarifikasi."
+                }
+              >
+                {record.clarification && (
+                  <p className="text-subtitle leading-normal whitespace-pre-wrap text-grayscale-text-body">
                     “{record.clarification.message}”
                   </p>
-                </>
-              ) : (
-                <p className="text-caption text-grayscale-text-caption">
-                  Tutor belum mengirim klarifikasi.
-                </p>
-              )}
+                )}
+              </CardSection>
             </div>
-          </CardContent>
-        </Card>
 
-        <form
-          noValidate
-          aria-label="Formulir tinjauan keberatan"
-          onSubmit={(e) => e.preventDefault()}
-          className="flex flex-col gap-ns-l wide:col-start-2 wide:row-span-2 wide:row-start-1"
-        >
-          <fieldset
-            className="flex flex-col gap-ns-m"
-            aria-describedby={errors.time ? "time-error" : undefined}
-          >
-            <legend className="mb-ns-m text-body leading-normal font-bold text-grayscale-text-title">
-              Koreksi waktu pelaksanaan
-            </legend>
-            <div className="grid grid-cols-2 gap-ns-m">
-              <Field>
-                <FieldLabel htmlFor="koreksi-mulai">Mulai</FieldLabel>
-                <TimePicker
-                  id="koreksi-mulai"
-                  start="07.00"
-                  end="21.00"
-                  value={start}
-                  onValueChange={changeStart}
-                  invalid={!!errors.time}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="koreksi-selesai">Selesai</FieldLabel>
-                <TimePicker
-                  id="koreksi-selesai"
-                  start="07.15"
-                  end="22.00"
-                  value={end}
-                  onValueChange={changeEnd}
-                  invalid={!!errors.time}
-                />
-              </Field>
-            </div>
-            {errors.time && (
-              <FieldError id="time-error">{errors.time}</FieldError>
-            )}
-          </fieldset>
+            <form
+              noValidate
+              aria-label="Formulir tinjauan keberatan"
+              onSubmit={(e) => e.preventDefault()}
+              className="flex flex-col gap-ns-l border-t border-grayscale-border-default pt-ns-l @3xl:border-t-0 @3xl:border-l @3xl:border-grayscale-border-default @3xl:pt-0 @3xl:pl-ns-3xl"
+            >
+              <CardSection title="Koreksi waktu pelaksanaan">
+                <fieldset
+                  className="flex flex-col gap-ns-s"
+                  aria-describedby={errors.time ? "time-error" : undefined}
+                >
+                  <div className="grid grid-cols-2 gap-ns-m">
+                    <Field>
+                      <FieldLabel htmlFor="koreksi-mulai">Mulai</FieldLabel>
+                      <TimePicker
+                        id="koreksi-mulai"
+                        start="07.00"
+                        end="21.00"
+                        value={start}
+                        onValueChange={changeStart}
+                        invalid={!!errors.time}
+                        helper={null}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="koreksi-selesai">Selesai</FieldLabel>
+                      <TimePicker
+                        id="koreksi-selesai"
+                        start="07.15"
+                        end="22.00"
+                        value={end}
+                        onValueChange={changeEnd}
+                        invalid={!!errors.time}
+                        helper={null}
+                      />
+                    </Field>
+                  </div>
+                  {errors.time ? (
+                    <FieldError id="time-error">{errors.time}</FieldError>
+                  ) : (
+                    <FieldDescription>
+                      Ketik 4 angka, mis. 0905 jadi 09.05.
+                    </FieldDescription>
+                  )}
+                </fieldset>
+              </CardSection>
 
-          <Field>
-            <FieldLabel htmlFor="koreksi-catatan" required>
-              Catatan koreksi
-            </FieldLabel>
-            <Textarea
-              id="koreksi-catatan"
-              maxLength={NOTE_MAX}
-              value={note}
-              onChange={(e) => changeNote(e.target.value)}
-              placeholder={`Contoh: Sudah dikonfirmasi dengan ${tutor ?? "tutor"}…`}
-              aria-invalid={errors.note ? true : undefined}
-              aria-describedby={errors.note ? "note-error" : "note-help"}
-            />
-            {errors.note ? (
-              <FieldError
-                id="note-error"
-                counter={`${note.length}/${NOTE_MAX}`}
-              >
-                {errors.note}
-              </FieldError>
-            ) : (
-              <FieldDescription
-                id="note-help"
-                counter={`${note.length}/${NOTE_MAX}`}
-              >
-                Dikirim ke tutor dan wali sebagai hasil peninjauan.
-              </FieldDescription>
-            )}
-          </Field>
-        </form>
-      </div>
+              <Field>
+                <FieldLabel htmlFor="koreksi-catatan" required>
+                  Catatan koreksi
+                </FieldLabel>
+                <Textarea
+                  id="koreksi-catatan"
+                  maxLength={NOTE_MAX}
+                  value={note}
+                  onChange={(e) => changeNote(e.target.value)}
+                  placeholder={`Contoh: Sudah dikonfirmasi dengan ${tutor ?? "tutor"}…`}
+                  aria-invalid={errors.note ? true : undefined}
+                  aria-describedby={errors.note ? "note-error" : "note-help"}
+                />
+                {errors.note ? (
+                  <FieldError
+                    id="note-error"
+                    counter={`${note.length}/${NOTE_MAX}`}
+                  >
+                    {errors.note}
+                  </FieldError>
+                ) : (
+                  <FieldDescription
+                    id="note-help"
+                    counter={`${note.length}/${NOTE_MAX}`}
+                  >
+                    Dikirim ke tutor dan wali sebagai hasil peninjauan.
+                  </FieldDescription>
+                )}
+              </Field>
+            </form>
+          </div>
+        </div>
+      </Card>
     </DetailScreen>
   )
 }
