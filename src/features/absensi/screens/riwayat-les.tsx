@@ -7,6 +7,10 @@ import { useSearchParams } from "react-router"
 import { DetailScreen, DataState, FilterBar } from "@/components"
 import { lessonHistoryQuery } from "@/features/absensi/api"
 import { RiwayatTable } from "@/features/absensi/components"
+import {
+  displayStatusOf,
+  type SessionDisplayStatus,
+} from "@/features/absensi/lib"
 import type { LessonHistory } from "@/types/absensi"
 import {
   DashboardSection,
@@ -92,25 +96,18 @@ function RiwayatLes() {
           <div className="lg:hidden">{filters}</div>
 
           {data.sessions.length > 0 ? (
-            <div className="contents lg:grid lg:items-start lg:gap-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
-              <div className="contents lg:flex lg:flex-col lg:gap-ns-m wide:col-start-2 wide:row-start-1">
-                <h2 className="hidden text-body leading-[1] font-bold text-grayscale-text-title lg:block">
-                  Riwayat Sesi Terlaksana
-                </h2>
-                <SummaryCard data={data} />
-              </div>
-              <DashboardSection
-                title="Riwayat sesi"
-                className="wide:col-start-1 wide:row-start-1"
-              >
+            <>
+              <SummaryStats data={data} />
+              <DashboardSection title="Riwayat sesi">
                 <RiwayatTable
                   key={`${data.studentId}-${monthKey(data.month)}`}
                   items={data.sessions}
                   showStudent={false}
                   basePath="/wali/riwayat"
+                  showSummary={false}
                 />
               </DashboardSection>
-            </div>
+            </>
           ) : (
             <DataState
               state="empty"
@@ -125,61 +122,43 @@ function RiwayatLes() {
   )
 }
 
-function SummaryCard({
-  data,
-  className,
-}: {
-  data: LessonHistory
-  className?: string
-}) {
+function SummaryStats({ data }: { data: LessonHistory }) {
   const { held, cancelled, upcoming, bySubject } = data.summary
-  const notes = [
-    cancelled > 0 && `${cancelled} tidak terlaksana`,
-    upcoming > 0 && `${upcoming} sesi lagi terjadwal bulan ini`,
-  ].filter(Boolean)
+  const count = (status: SessionDisplayStatus) =>
+    data.sessions.filter((session) => displayStatusOf(session) === status)
+      .length
+  const stats = [
+    {
+      label: "Terlaksana",
+      value: held,
+      note: bySubject.map((s) => `${s.subject} ${s.count}`).join(", "),
+    },
+    { label: "Terjadwal", value: upcoming },
+    { label: "Perlu validasi", value: count("belum_divalidasi") },
+    { label: "Keberatan", value: count("keberatan") },
+    { label: "Tidak terlaksana", value: cancelled },
+  ].filter((stat, index) => index < 2 || stat.value > 0)
 
   return (
     <section
       aria-label="Ringkasan bulan ini"
-      className={cn(
-        "flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal",
-        className
-      )}
+      className="grid grid-cols-2 gap-ns-m sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
     >
-      <div className="flex flex-col gap-ns-2xs">
-        <p className="text-body font-bold text-grayscale-text-title">
-          {held} sesi terlaksana di{" "}
-          {format(data.month, "MMMM", { locale: localeId })}
-        </p>
-        {notes.length > 0 && (
-          <p className="text-caption text-grayscale-text-caption">
-            {notes.join(", ")}
+      {stats.map(({ label, value, note }) => (
+        <div
+          key={label}
+          className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
+        >
+          <p className="text-subtitle text-grayscale-text-caption">{label}</p>
+          <p className="text-headline font-bold text-grayscale-text-title">
+            {value}
           </p>
-        )}
-      </div>
-      {bySubject.length > 0 && (
-        <>
-          <div
-            aria-hidden="true"
-            className="h-px bg-grayscale-border-disabled"
-          />
-          <dl className="flex flex-col gap-ns-m text-subtitle">
-            {bySubject.map(({ subject, count }) => (
-              <div
-                key={subject}
-                className="flex items-start justify-between gap-ns-m"
-              >
-                <dt className="text-grayscale-text-body">{subject}</dt>
-                <dd className="font-bold text-grayscale-text-title">
-                  {count} sesi
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
+          {note && (
+            <p className="text-caption text-grayscale-text-caption">{note}</p>
+          )}
+        </div>
+      ))}
     </section>
   )
 }
-
 export { RiwayatLes }

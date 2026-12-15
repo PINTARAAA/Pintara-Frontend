@@ -14,11 +14,13 @@ function RiwayatTable({
   showStudent,
   basePath = "/wali/absensi",
   toolbar = true,
+  showSummary = true,
 }: {
   items: AttendanceSession[]
   showStudent: boolean
   basePath?: string
   toolbar?: boolean
+  showSummary?: boolean
 }) {
   const columns = React.useMemo(
     () =>
@@ -64,7 +66,7 @@ function RiwayatTable({
 
   return (
     <div className="flex flex-col gap-ns-xs">
-      {toolbar && (
+      {toolbar && showSummary && (
         <p className="text-caption leading-normal text-grayscale-text-caption">
           {filter.summary}
           <span className="hidden lg:inline">
