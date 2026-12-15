@@ -112,7 +112,7 @@ function StepKebutuhanBelajar() {
                 field.onChange(v as string)
                 field.onBlur()
               }}
-              className="gap-ns-l lg:grid lg:grid-cols-3 lg:gap-x-ns-2xl"
+              className="gap-ns-l lg:grid lg:grid-cols-2 lg:gap-x-ns-2xl"
             >
               {options.sessionTypes.map((type, i) => (
                 <RadioGroupItem
