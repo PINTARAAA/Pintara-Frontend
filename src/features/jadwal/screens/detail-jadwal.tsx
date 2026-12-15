@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
   DataState,
-  ListItem,
   StatusBadge,
 } from "@/components"
 import { lessonHistoryQuery } from "@/features/absensi/api"
@@ -207,24 +206,32 @@ function DetailJadwal() {
             {recentSessions.length > 0 ? (
               <DashboardList>
                 {recentSessions.map((session) => (
-                  <ListItem
+                  <li
                     key={session.id}
-                    title={formatShortWeekdayDate(session.start)}
-                    description={
-                      session.cancelReason
-                        ? `Tidak terlaksana: ${session.cancelReason}`
-                        : session.topic
-                    }
-                    badge={
-                      session.cancelReason ? undefined : (
-                        <StatusBadge
-                          category="presensi"
-                          status={session.status}
-                        />
-                      )
-                    }
-                    render={<Link to={`/wali/riwayat/${session.id}`} />}
-                  />
+                    className="border-b border-grayscale-border-default last:border-b-0"
+                  >
+                    <Link
+                      to={`/wali/riwayat/${session.id}`}
+                      className="flex flex-col gap-ns-2xs bg-grayscale-surface-default px-ns-l py-ns-m leading-normal outline-none hover:bg-grayscale-surface-subtitle focus-visible:ring-2 focus-visible:ring-primary-border-lighter focus-visible:ring-inset"
+                    >
+                      <span className="flex items-center justify-between gap-ns-s">
+                        <span className="text-subtitle font-bold text-grayscale-text-title">
+                          {formatShortWeekdayDate(session.start)}
+                        </span>
+                        {!session.cancelReason && (
+                          <StatusBadge
+                            category="presensi"
+                            status={session.status}
+                          />
+                        )}
+                      </span>
+                      <span className="text-caption text-grayscale-text-caption">
+                        {session.cancelReason
+                          ? `Tidak terlaksana: ${session.cancelReason}`
+                          : session.topic}
+                      </span>
+                    </Link>
+                  </li>
                 ))}
               </DashboardList>
             ) : (
