@@ -1,31 +1,29 @@
-import type * as React from "react"
 import {
   useQueryClient,
   type QueryKey,
   type UseQueryResult,
 } from "@tanstack/react-query"
-import { differenceInMinutes, format, isToday } from "date-fns"
-import { id as localeId } from "date-fns/locale"
+import * as React from "react"
 import { BellIcon, CheckIcon, ChevronRightIcon } from "lucide-react"
 import { useNavigate } from "react-router"
 
-import { DetailScreen, Button, DataState, TopAppBarButton } from "@/components"
 import {
-  DashboardSection,
-  ExpandableList,
-} from "@/features/dashboard/components"
+  DetailScreen,
+  Button,
+  DataState,
+  Tabs,
+  TabsContent,
+  TabsCount,
+  TabsList,
+  TabsTrigger,
+  TopAppBarButton,
+} from "@/components"
+import { DashboardList } from "@/features/dashboard/components"
+import { NotificationTable } from "@/features/notifikasi/components/notification-table"
+import { formatWhen, presentBody } from "@/features/notifikasi/lib"
 import { useMarkAllRead } from "@/features/notifikasi/hooks"
 import { cn } from "@/lib/styles"
 import type { AppNotification, NotificationList } from "@/types/notifikasi"
-
-function formatWhen(date: Date, now = new Date()) {
-  const minutes = differenceInMinutes(now, date)
-  if (minutes < 1) return "baru saja"
-  if (minutes < 60) return `${minutes} menit lalu`
-  if (minutes < 180) return `${Math.floor(minutes / 60)} jam lalu`
-  if (isToday(date)) return format(date, "HH.mm")
-  return format(date, "d MMM", { locale: localeId })
-}
 
 function NotificationRow<Kind extends string>({
   notification,
@@ -37,7 +35,7 @@ function NotificationRow<Kind extends string>({
   onOpen: () => void
 }) {
   const when = notification.status ?? formatWhen(notification.createdAt)
-  const body = notification.body.replace(/\s·\s/g, ", ").replace(/[.\s]+$/, "")
+  const body = presentBody(notification.body)
   return (
     <li className="group/list-item relative after:absolute after:right-0 after:bottom-0 after:left-18 after:h-px after:bg-grayscale-border-disabled last:after:hidden">
       <button
@@ -62,9 +60,11 @@ function NotificationRow<Kind extends string>({
             )}
             {notification.title}
           </span>
-          <span className="text-caption text-grayscale-text-caption">
+          <span className="line-clamp-2 text-caption text-grayscale-text-caption">
             {body}
-            <span className="sm:hidden">. {when}</span>
+          </span>
+          <span className="text-caption text-grayscale-text-caption sm:hidden">
+            {when}
           </span>
         </span>
         <span
@@ -90,6 +90,7 @@ function NotificationScreen<Kind extends string>({
   query,
   queryKey,
   icons,
+  kindLabels,
   markRead,
   markAllRead,
   emptyDescription,
@@ -99,6 +100,7 @@ function NotificationScreen<Kind extends string>({
   query: UseQueryResult<NotificationList<Kind>>
   queryKey: QueryKey
   icons: Record<Kind, React.ReactNode>
+  kindLabels: Record<Kind, string>
   markRead: (id: string) => Promise<void>
   markAllRead: () => Promise<void>
   emptyDescription: string
@@ -119,19 +121,16 @@ function NotificationScreen<Kind extends string>({
     navigate(targetOf(notification))
   }
 
-  const renderList = (items: AppNotification<Kind>[]) => (
-    <ExpandableList
-      items={items}
-      renderItem={(n) => (
-        <NotificationRow
-          key={n.id}
-          notification={n}
-          icon={icons[n.kind] ?? <BellIcon />}
-          onOpen={() => void open(n)}
-        />
-      )}
+  const renderRow = (n: AppNotification<Kind>) => (
+    <NotificationRow
+      key={n.id}
+      notification={n}
+      icon={icons[n.kind] ?? <BellIcon />}
+      onOpen={() => void open(n)}
     />
   )
+
+  const [tab, setTab] = React.useState<"belum-dibaca" | "semua" | null>(null)
 
   const hasUnread = !!data && data.unread.length > 0
   const isEmpty = !!data && data.unread.length + data.read.length === 0
@@ -180,27 +179,48 @@ function NotificationScreen<Kind extends string>({
           action={{ label: "Coba lagi", onClick: () => query.refetch() }}
         />
       ) : data && !isEmpty ? (
-        <>
-          {data.unread.length > 0 && (
-            <DashboardSection
-              title={
-                <>
-                  Baru{" "}
-                  <span className="text-caption font-normal text-grayscale-text-caption">
-                    {data.unread.length}
-                  </span>
-                </>
-              }
-            >
-              {renderList(data.unread)}
-            </DashboardSection>
-          )}
-          {data.read.length > 0 && (
-            <DashboardSection title="Sebelumnya">
-              {renderList(data.read)}
-            </DashboardSection>
-          )}
-        </>
+        <Tabs
+          value={tab ?? (hasUnread ? "belum-dibaca" : "semua")}
+          onValueChange={(value) => setTab(value as "belum-dibaca" | "semua")}
+        >
+          <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-100">
+            <TabsTrigger value="belum-dibaca">
+              Belum dibaca
+              {hasUnread && <TabsCount>{data.unread.length}</TabsCount>}
+            </TabsTrigger>
+            <TabsTrigger value="semua">Semua</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="belum-dibaca" className="pt-ns-2xl">
+            {hasUnread ? (
+              <DashboardList>{data.unread.map(renderRow)}</DashboardList>
+            ) : (
+              <DataState
+                state="empty"
+                icon={<CheckIcon />}
+                title="Semua notifikasi sudah dibaca"
+                description="Notifikasi baru akan muncul di sini."
+              />
+            )}
+          </TabsContent>
+
+          <TabsContent value="semua" className="pt-ns-2xl">
+            <div className="flex flex-col gap-ns-xs">
+              <p className="text-caption leading-normal text-grayscale-text-caption">
+                {data.unread.length + data.read.length} notifikasi, termasuk
+                yang sudah dibaca.
+              </p>
+              <NotificationTable
+                items={[...data.unread, ...data.read].sort(
+                  (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+                )}
+                kindLabels={kindLabels}
+                onOpen={(n) => void open(n)}
+                renderListItem={renderRow}
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
       ) : (
         <div className="flex flex-1 flex-col justify-center">
           <DataState

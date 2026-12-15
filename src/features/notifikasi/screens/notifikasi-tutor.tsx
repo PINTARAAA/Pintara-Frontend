@@ -26,6 +26,15 @@ const ICONS: Record<TutorNotificationKind, React.ReactNode> = {
   penawaran: <UserPlusIcon />,
 }
 
+const KIND_LABELS: Record<TutorNotificationKind, string> = {
+  presensi: "Presensi",
+  keberatan: "Keberatan",
+  pengingat: "Pengingat",
+  rekap: "Rekap",
+  honor: "Honor",
+  penawaran: "Penawaran",
+}
+
 function NotifikasiTutor() {
   const query = useQuery(tutorNotificationsQuery())
   return (
@@ -33,6 +42,7 @@ function NotifikasiTutor() {
       query={query}
       queryKey={tutorNotificationsQuery().queryKey}
       icons={ICONS}
+      kindLabels={KIND_LABELS}
       markRead={markTutorRead}
       markAllRead={markAllTutorRead}
       emptyDescription="Kabar soal penawaran, jadwal, presensi, dan honor akan muncul di sini."
