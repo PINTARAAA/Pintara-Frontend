@@ -143,17 +143,19 @@ function Presensi() {
 
             <TabsContent value="sudah-diisi" className="flex flex-col">
               {data.filled.length > 0 ? (
-                <div className="flex flex-col gap-ns-m">
-                  <TextLink
-                    size="sm"
-                    chevron
-                    className="self-end lg:hidden"
-                    render={<Link to="/tutor/presensi/status" />}
-                  >
-                    Status presensi
-                  </TextLink>
-                  <FilledTable items={data.filled} />
-                </div>
+                <FilledTable
+                  items={data.filled}
+                  note={
+                    <TextLink
+                      size="sm"
+                      chevron
+                      className="-ml-ns-2xs lg:hidden"
+                      render={<Link to="/tutor/presensi/status" />}
+                    >
+                      Lihat status presensi
+                    </TextLink>
+                  }
+                />
               ) : (
                 <div className="flex flex-1 flex-col justify-center">
                   <DataState

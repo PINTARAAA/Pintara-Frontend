@@ -15,7 +15,13 @@ import type { TutorSession } from "@/types/presensi"
 
 const column = createDataTableColumnHelper<TutorSession>()
 
-function FilledTable({ items }: { items: TutorSession[] }) {
+function FilledTable({
+  items,
+  note,
+}: {
+  items: TutorSession[]
+  note?: React.ReactNode
+}) {
   const columns = React.useMemo(
     () =>
       column.columns([
@@ -65,13 +71,16 @@ function FilledTable({ items }: { items: TutorSession[] }) {
 
   return (
     <div className="flex flex-col gap-ns-xs">
-      <p className="text-caption leading-normal text-grayscale-text-caption">
-        {items.length} presensi, {summary}.
-        <span className="hidden lg:inline">
-          {" "}
-          Pilih tanggal untuk melihat rincian presensi.
-        </span>
-      </p>
+      <div className="flex flex-col items-start gap-ns-s">
+        <p className="text-caption leading-normal text-grayscale-text-caption">
+          {items.length} presensi, {summary}.
+          <span className="hidden lg:inline">
+            {" "}
+            Pilih tanggal untuk melihat rincian presensi.
+          </span>
+        </p>
+        {note}
+      </div>
       <DataTable
         columns={columns}
         data={filter.filtered}
