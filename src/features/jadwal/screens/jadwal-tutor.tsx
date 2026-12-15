@@ -14,6 +14,7 @@ import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorScheduleQuery } from "@/features/jadwal/api"
 import { getErrorMessage } from "@/lib/api"
 import type { TutorSchedule, TutorScheduleDay } from "@/types/jadwal"
+import { WeekCalendar } from "@/features/jadwal/components"
 import { formatWeekRange } from "@/features/jadwal/lib"
 import { formatTimeRange, formatWeekdayDate } from "@/lib/format"
 import { cn } from "@/lib/styles"
@@ -82,7 +83,14 @@ function JadwalTutor() {
             headerAction={weekPill()}
           >
             {data.days.length > 0 ? (
-              <WeekList data={data} />
+              <>
+                <div className="lg:hidden">
+                  <WeekList data={data} />
+                </div>
+                <div className="hidden lg:block">
+                  <WeekCalendar data={data} />
+                </div>
+              </>
             ) : (
               <DataState
                 state="empty"
