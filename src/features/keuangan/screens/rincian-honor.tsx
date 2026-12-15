@@ -130,7 +130,7 @@ function RincianHonor({
             </p>
           </section>
 
-          <div className="contents lg:grid lg:items-start lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="contents lg:grid lg:items-stretch lg:gap-ns-2xl wide:grid-cols-[minmax(0,1fr)_420px]">
             <Card size="compact">
               <CardHeader className="gap-ns-2xs">
                 <CardTitle>Perhitungan</CardTitle>
@@ -203,7 +203,7 @@ function RincianHonor({
               </CardContent>
             </Card>
 
-            <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
+            <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl lg:[&>:last-child]:flex-1">
               {honor.payments && honor.payments.length > 0 ? (
                 <PaymentHistory honor={honor} />
               ) : honor.payment ? (
