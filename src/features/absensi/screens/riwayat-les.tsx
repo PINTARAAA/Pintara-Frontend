@@ -108,7 +108,6 @@ function RiwayatLes() {
                   items={data.sessions}
                   showStudent={false}
                   basePath="/wali/riwayat"
-                  toolbar={false}
                 />
               </DashboardSection>
             </div>
