@@ -2,6 +2,7 @@ import * as React from "react"
 import { CalendarCheckIcon } from "lucide-react"
 
 import { DataTable, ListItem, createDataTableColumnHelper } from "@/components"
+import { useHonorSessionFilter } from "@/features/keuangan/hooks"
 import { formatShortWeekdayDate, formatWeekdayDate } from "@/lib/format"
 import type { TutorSession } from "@/types/presensi"
 
@@ -42,10 +43,21 @@ function HonorSessionTable({ sessions }: { sessions: TutorSession[] }) {
     []
   )
 
+  const filter = useHonorSessionFilter(data)
+
   return (
     <DataTable
       columns={columns}
-      data={data}
+      data={filter.filtered}
+      searchValue={filter.query}
+      onSearchChange={filter.setQuery}
+      searchPlaceholder="Cari mapel atau siswa"
+      filters={filter.filters}
+      filterValues={filter.values}
+      onFilterChange={filter.setValues}
+      filterTitle="Filter sesi"
+      emptyTitle="Tidak ada sesi yang cocok"
+      emptyDescription="Ubah kata kunci atau filter untuk melihat sesi lain."
       getRowId={(s) => s.id}
       manualPagination={false}
       manualSorting={false}
