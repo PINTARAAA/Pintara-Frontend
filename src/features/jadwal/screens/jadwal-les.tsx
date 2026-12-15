@@ -1,15 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { isToday, isTomorrow, subDays } from "date-fns"
-import {
-  CalendarIcon,
-  CalendarOffIcon,
-  ClockIcon,
-  RotateCwIcon,
-} from "lucide-react"
+import { CalendarOffIcon, ClockIcon, RotateCwIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 
-import { TabScreen, DataState, ListItem } from "@/components"
+import { Badge, TabScreen, DataState, ListItem } from "@/components"
 import {
+  AgendaDate,
   DashboardList,
   DashboardSection,
   NotificationButton,
@@ -36,6 +32,7 @@ import {
   changeStatusLabelFor,
   formatChangeTitle,
   formatStopTitle,
+  awaitsConfirmationFrom,
   STOP_STATUS_LABEL,
 } from "@/features/jadwal/lib"
 import {
@@ -44,11 +41,16 @@ import {
   formatDayMonth,
   formatTimeRange,
   formatTimeSlot,
-  formatWeekdayDate,
 } from "@/lib/format"
 import { cn } from "@/lib/styles"
 import type { Registration } from "@/types/pendaftaran"
 import { WEEKDAYS } from "@/lib/constants"
+
+const STOP_STATUS_TONE = {
+  menunggu: "info",
+  disetujui: "success",
+  ditolak: "error",
+} as const
 
 function JadwalLes() {
   const unreadNotifications = useUnreadNotifications()
@@ -152,14 +154,30 @@ function JadwalLes() {
             <div className="flex flex-col gap-ns-2xl lg:grid lg:items-start lg:gap-ns-4xl wide:grid-cols-[minmax(0,1fr)_25rem]">
               <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
                 {data.pendingRequests.length + recentStops.length > 0 && (
-                  <DashboardSection title="Pengajuan">
+                  <DashboardSection
+                    title="Pengajuan"
+                    headingClassName="text-headline"
+                    descriptionClassName="text-subtitle"
+                    description="Menunggu keputusan atau konfirmasi"
+                  >
                     <DashboardList>
                       {data.pendingRequests.map((request) => (
                         <ListItem
                           key={request.id}
                           icon={<RotateCwIcon />}
                           title={formatChangeTitle(request)}
-                          description={`${changeStatusLabelFor(request, "wali")} · diajukan ${request.initiatedByRole === "tutor" ? "tutor " : ""}${formatDayMonth(request.submittedAt)}`}
+                          description={`Diajukan ${request.initiatedByRole === "tutor" ? "tutor " : ""}${formatDayMonth(request.submittedAt)}`}
+                          badge={
+                            <Badge
+                              tone={
+                                awaitsConfirmationFrom(request, "wali")
+                                  ? "warning"
+                                  : "info"
+                              }
+                            >
+                              {changeStatusLabelFor(request, "wali")}
+                            </Badge>
+                          }
                           chevron
                           render={
                             <Link to={`/wali/jadwal/pengajuan/${request.id}`} />
@@ -171,7 +189,12 @@ function JadwalLes() {
                           key={request.id}
                           icon={<CalendarOffIcon />}
                           title={formatStopTitle(request)}
-                          description={`${STOP_STATUS_LABEL[request.status]} · diajukan ${formatDayMonth(request.submittedAt)}`}
+                          description={`Diajukan ${formatDayMonth(request.submittedAt)}`}
+                          badge={
+                            <Badge tone={STOP_STATUS_TONE[request.status]}>
+                              {STOP_STATUS_LABEL[request.status]}
+                            </Badge>
+                          }
                           chevron
                           render={
                             <Link to={`/wali/jadwal/berhenti/${request.id}`} />
@@ -183,7 +206,9 @@ function JadwalLes() {
                 )}
 
                 <DashboardSection
-                  title="Minggu ini"
+                  title="Sesi mendatang"
+                  headingClassName="text-headline"
+                  descriptionClassName="text-subtitle"
                   description={formatDateRange(
                     data.week.from,
                     subDays(data.week.to, 1)
@@ -192,19 +217,30 @@ function JadwalLes() {
                   {data.week.sessions.length > 0 ? (
                     <DashboardList>
                       {data.week.sessions.map((session) => (
-                        <ListItem
+                        <li
                           key={session.id}
-                          icon={<CalendarIcon />}
-                          title={`${session.subject} · ${formatWeekdayDate(session.start)}`}
-                          description={`${formatTimeRange(session.start, session.end)} · ${session.tutorName}`}
-                          trailingText={
-                            isToday(session.start)
-                              ? "Hari ini"
-                              : isTomorrow(session.start)
-                                ? "Besok"
-                                : undefined
-                          }
-                        />
+                          className="flex items-center gap-ns-xl border-b border-grayscale-border-default px-ns-l py-ns-m last:border-b-0"
+                        >
+                          <AgendaDate
+                            date={session.start}
+                            className="h-14 w-14 bg-grayscale-surface-subtitle"
+                          />
+                          <div className="flex min-w-0 flex-1 flex-col gap-ns-2xs leading-normal">
+                            <span className="text-body font-bold text-grayscale-text-title">
+                              {session.subject}
+                            </span>
+                            <span className="text-subtitle text-grayscale-text-subtitle">
+                              {formatTimeRange(session.start, session.end)}{" "}
+                              bersama {session.tutorName}
+                            </span>
+                          </div>
+                          {(isToday(session.start) ||
+                            isTomorrow(session.start)) && (
+                            <span className="rounded-full bg-primary-surface-default px-2.5 py-[3px] text-caption leading-normal font-bold text-primary-text-label">
+                              {isToday(session.start) ? "Hari ini" : "Besok"}
+                            </span>
+                          )}
+                        </li>
                       ))}
                     </DashboardList>
                   ) : (
@@ -219,15 +255,18 @@ function JadwalLes() {
 
               <DashboardSection
                 title="Jadwal rutin"
+                headingClassName="text-headline"
+                descriptionClassName="text-subtitle"
                 description="Ketuk untuk melihat detail atau mengajukan perubahan"
+                className="lg:border-l lg:border-grayscale-border-default lg:pl-ns-4xl"
               >
                 <DashboardList>
                   {data.routines.map((routine) => (
                     <ListItem
                       key={routine.id}
                       icon={<ClockIcon />}
-                      title={`${routine.subject} · setiap ${WEEKDAYS[routine.weekday]}`}
-                      description={`${formatTimeSlot(routine.startTime, routine.durationMinutes)} · ${routine.tutor.name}`}
+                      title={`${routine.subject}, setiap ${WEEKDAYS[routine.weekday]}`}
+                      description={`${formatTimeSlot(routine.startTime, routine.durationMinutes)} bersama ${routine.tutor.name}`}
                       chevron
                       render={<Link to={`/wali/jadwal/${routine.id}`} />}
                     />

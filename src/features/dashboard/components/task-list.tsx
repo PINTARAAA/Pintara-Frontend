@@ -53,7 +53,7 @@ function TaskList({
             title={task.title}
             description={
               task.highlight
-                ? `${task.description} · ${task.highlight}`
+                ? `${task.description}, ${task.highlight}`
                 : task.description
             }
             trailingText={

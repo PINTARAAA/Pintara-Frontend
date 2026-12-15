@@ -21,7 +21,7 @@ function BillBreakdown({
       {bill.items.map((item, i) => (
         <div key={`${item.subject}-${item.unitPrice}-${i}`} className={row}>
           <dt className={label}>
-            {item.subject} · {item.sessions} sesi ×{" "}
+            {item.subject}, {item.sessions} sesi ×{" "}
             {formatRupiah(item.unitPrice)}
           </dt>
           <dd className={value}>

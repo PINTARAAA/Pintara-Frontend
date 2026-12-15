@@ -225,7 +225,7 @@ function PendingPaymentScreen({
           {payment.number ?? payment.id}
         </SummaryRow>
         <SummaryRow label="Tagihan" align="between">
-          {period} · {bill.studentName}
+          {period}, {bill.studentName}
         </SummaryRow>
         {deadline && !confirming && (
           <SummaryRow label="Bayar sebelum" align="between">

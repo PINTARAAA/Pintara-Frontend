@@ -192,17 +192,19 @@ function DataTable<TData extends RowData>({
 
   return (
     <div className={cn("w-full", className)}>
-      <DataTableToolbar
-        searchValue={searchValue}
-        onSearchChange={onSearchChange}
-        searchPlaceholder={searchPlaceholder}
-        filters={filters}
-        filterValues={filterValues}
-        onFilterChange={onFilterChange}
-        filterTitle={filterTitle}
-        onAdd={onAdd}
-        addLabel={addLabel}
-      />
+      {(onSearchChange || onAdd || (filters && filters.length > 0)) && (
+        <DataTableToolbar
+          searchValue={searchValue}
+          onSearchChange={onSearchChange}
+          searchPlaceholder={searchPlaceholder}
+          filters={filters}
+          filterValues={filterValues}
+          onFilterChange={onFilterChange}
+          filterTitle={filterTitle}
+          onAdd={onAdd}
+          addLabel={addLabel}
+        />
+      )}
 
       {isLoading ? (
         <DataState state="loading" rows={5} />

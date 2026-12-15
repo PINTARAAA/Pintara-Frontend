@@ -1,6 +1,10 @@
 import type { WaliStudent } from "@/types/dashboard"
 
-export type ScheduleTutor = { name: string; shortName: string }
+export type ScheduleTutor = {
+  name: string
+  shortName: string
+  avatarUrl?: string | null
+}
 
 export type Routine = {
   id: string

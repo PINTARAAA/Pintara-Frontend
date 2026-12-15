@@ -10,7 +10,7 @@ import {
 } from "@/components"
 import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
 import type { AttendanceSession } from "@/types/absensi"
-import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
+import { SessionSummaryCard } from "@/features/absensi/components"
 import { useApproveSession } from "@/features/absensi/hooks"
 import { formatSessionTitle } from "@/features/absensi/lib"
 import { formatTimeRange } from "@/lib/format"
@@ -88,16 +88,7 @@ function DetailSesi() {
               description={`Pengelola LBB akan meninjau keberatan Anda sebelum presensi diverifikasi. Alasan: ${session.objection.reason}`}
             />
           )}
-          <div
-            className={
-              session.review
-                ? "contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem]"
-                : "contents"
-            }
-          >
-            <SessionCard session={session} />
-            {session.review && <ReviewCard review={session.review} />}
-          </div>
+          <SessionCard session={session} />
         </>
       ) : null}
     </DetailScreen>
@@ -116,6 +107,7 @@ function SessionCard({ session }: { session: AttendanceSession }) {
         { label: "Materi", value: session.topic, grow: true },
       ]}
       session={session}
+      review={session.review}
     />
   )
 }

@@ -236,7 +236,7 @@ export function ChangeForm({
               Jadwal saat ini
             </p>
             <p className="text-subtitle font-bold text-grayscale-text-title">
-              {routine.subject} · {currentDay},{" "}
+              {routine.subject}, {currentDay} pukul{" "}
               {formatTimeSlot(routine.startTime, routine.durationMinutes)}
             </p>
           </div>

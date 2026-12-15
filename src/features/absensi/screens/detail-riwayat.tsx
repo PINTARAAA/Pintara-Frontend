@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router"
 import { DetailScreen, AlertBanner, StatusBadge, DataState } from "@/components"
 import { isNotFoundError, sessionQuery } from "@/features/absensi/api"
 import type { Attendance, AttendanceSession } from "@/types/absensi"
-import { ReviewCard, SessionSummaryCard } from "@/features/absensi/components"
+import { SessionSummaryCard } from "@/features/absensi/components"
 import { formatTimeRange } from "@/lib/format"
 
 const attendanceText = (who: string, value: Attendance) =>
@@ -61,10 +61,7 @@ function DetailRiwayat() {
               }}
             />
           )}
-          <div className="contents lg:grid lg:items-start lg:gap-x-ns-3xl lg:gap-y-ns-2xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
-            <SessionSummary session={session} />
-            {session.review && <ReviewCard review={session.review} />}
-          </div>
+          <SessionSummary session={session} />
         </>
       ) : null}
     </DetailScreen>
@@ -75,7 +72,7 @@ function SessionSummary({ session }: { session: AttendanceSession }) {
   const cancelled = Boolean(session.cancelReason)
   return (
     <SessionSummaryCard
-      title={`${session.subject} · ${format(session.start, "EEEE, d MMM yyyy", { locale: localeId })}`}
+      title={`${session.subject} pada ${format(session.start, "EEEE, d MMM yyyy", { locale: localeId })}`}
       badge={
         cancelled ? undefined : (
           <StatusBadge category="presensi" status={session.status} />
@@ -92,10 +89,11 @@ function SessionSummary({ session }: { session: AttendanceSession }) {
       ]}
       session={cancelled ? undefined : session}
       notesTitle="Catatan tutor"
+      review={session.review}
     >
       {cancelled && (
         <p className="leading-normal text-grayscale-text-body">
-          Sesi tidak terlaksana · {session.cancelReason}.
+          Sesi tidak terlaksana: {session.cancelReason}.
         </p>
       )}
     </SessionSummaryCard>

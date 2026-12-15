@@ -4,18 +4,16 @@ import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
 import { Link, useSearchParams } from "react-router"
 
-import {
-  DetailScreen,
-  StatusBadge,
-  DataState,
-  ListItem,
-  FilterBar,
-} from "@/components"
+import { DetailScreen, DataState, FilterBar } from "@/components"
 import { lessonHistoryQuery } from "@/features/absensi/api"
-import type { LessonHistory } from "@/types/absensi"
+import { RiwayatTable } from "@/features/absensi/components"
+import {
+  displayStatusOf,
+  type SessionDisplayStatus,
+} from "@/features/absensi/lib"
+import type { AttendanceSession, LessonHistory } from "@/types/absensi"
 import {
   DashboardSection,
-  ExpandableList,
   isNoStudentError,
   NoStudentState,
 } from "@/features/dashboard/components"
@@ -98,43 +96,20 @@ function RiwayatLes() {
           <div className="lg:hidden">{filters}</div>
 
           {data.sessions.length > 0 ? (
-            <div className="contents lg:grid lg:items-start lg:gap-ns-3xl wide:grid-cols-[minmax(0,1fr)_23.75rem]">
-              <div className="contents lg:flex lg:flex-col lg:gap-ns-m wide:col-start-2 wide:row-start-1">
-                <h2 className="hidden text-body leading-normal font-bold text-grayscale-text-title lg:block">
-                  Riwayat Sesi Terlaksana
-                </h2>
-                <SummaryCard data={data} />
-              </div>
-              <DashboardSection
-                title="Riwayat sesi"
-                className="wide:col-start-1 wide:row-start-1"
-              >
-                <ExpandableList
+            <>
+              <DashboardSection title={`Ringkasan ${monthLabel(data.month)}`}>
+                <SummaryStats data={data} />
+              </DashboardSection>
+              <DashboardSection title="Riwayat sesi">
+                <RiwayatTable
                   key={`${data.studentId}-${monthKey(data.month)}`}
                   items={data.sessions}
-                  renderItem={(session) => (
-                    <ListItem
-                      key={session.id}
-                      title={`${session.subject} · ${formatShortWeekdayDate(session.start)}`}
-                      description={
-                        session.cancelReason
-                          ? `Tidak terlaksana · ${session.cancelReason}`
-                          : session.topic
-                      }
-                      badge={
-                        session.cancelReason ? undefined : (
-                          <StatusBadge
-                            category="presensi"
-                            status={session.status}
-                          />
-                        )
-                      }
-                      render={<Link to={`/wali/riwayat/${session.id}`} />}
-                    />
-                  )}
+                  showStudent={false}
+                  basePath="/wali/riwayat"
+                  showSummary={false}
                 />
               </DashboardSection>
-            </div>
+            </>
           ) : (
             <DataState
               state="empty"
@@ -149,59 +124,87 @@ function RiwayatLes() {
   )
 }
 
-function SummaryCard({
-  data,
-  className,
-}: {
-  data: LessonHistory
-  className?: string
-}) {
+function SummaryStats({ data }: { data: LessonHistory }) {
   const { held, cancelled, upcoming, bySubject } = data.summary
-  const notes = [
-    cancelled > 0 && `${cancelled} tidak terlaksana`,
-    upcoming > 0 && `${upcoming} sesi lagi terjadwal bulan ini`,
-  ].filter(Boolean)
+  const byStatus = (status: SessionDisplayStatus) =>
+    data.sessions.filter((session) => displayStatusOf(session) === status)
+  const describe = (list: AttendanceSession[], pick: "first" | "last") => {
+    const session = pick === "first" ? list[list.length - 1] : list[0]
+    if (!session) return undefined
+    const more = list.length > 1 ? ` dan ${list.length - 1} lainnya` : ""
+    return `${session.subject}, ${formatShortWeekdayDate(session.start)}${more}`
+  }
+  const pending = byStatus("belum_divalidasi")
+  const stats: {
+    label: string
+    value: number
+    note?: string
+    to?: string
+  }[] = [
+    {
+      label: "Terlaksana",
+      value: held,
+      note: bySubject.map((s) => `${s.subject} ${s.count}`).join(", "),
+    },
+    {
+      label: "Terjadwal",
+      value: upcoming,
+      note: describe(byStatus("terjadwal"), "first"),
+    },
+    {
+      label: "Perlu validasi",
+      value: pending.length,
+      note: describe(pending, "last"),
+      to: "/wali/absensi",
+    },
+    {
+      label: "Keberatan",
+      value: byStatus("keberatan").length,
+      note: describe(byStatus("keberatan"), "last"),
+    },
+    {
+      label: "Tidak terlaksana",
+      value: cancelled,
+      note: describe(byStatus("tidak_terlaksana"), "last"),
+    },
+  ].filter((stat, index) => index < 2 || stat.value > 0)
 
   return (
     <section
       aria-label="Ringkasan bulan ini"
-      className={cn(
-        "flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal",
-        className
-      )}
+      className="grid grid-cols-2 gap-ns-m sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
     >
-      <div className="flex flex-col gap-ns-2xs">
-        <p className="text-body font-bold text-grayscale-text-title">
-          {held} sesi terlaksana di{" "}
-          {format(data.month, "MMMM", { locale: localeId })}
-        </p>
-        {notes.length > 0 && (
-          <p className="text-caption text-grayscale-text-caption">
-            {notes.join(" · ")}
-          </p>
-        )}
-      </div>
-      {bySubject.length > 0 && (
-        <>
-          <div
-            aria-hidden="true"
-            className="h-px bg-grayscale-border-disabled"
-          />
-          <dl className="flex flex-col gap-ns-m text-subtitle">
-            {bySubject.map(({ subject, count }) => (
-              <div
-                key={subject}
-                className="flex items-start justify-between gap-ns-m"
-              >
-                <dt className="text-grayscale-text-body">{subject}</dt>
-                <dd className="font-bold text-grayscale-text-title">
-                  {count} sesi
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
+      {stats.map(({ label, value, note, to }) => {
+        const className =
+          "flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
+        const body = (
+          <>
+            <p className="text-subtitle text-grayscale-text-caption">{label}</p>
+            <p className="text-headline font-bold text-grayscale-text-title">
+              {value}
+            </p>
+            {note && (
+              <p className="text-caption text-grayscale-text-caption">{note}</p>
+            )}
+          </>
+        )
+        return to && value > 0 ? (
+          <Link
+            key={label}
+            to={to}
+            className={cn(
+              className,
+              "transition-colors hover:bg-primary-surface-subtitle"
+            )}
+          >
+            {body}
+          </Link>
+        ) : (
+          <div key={label} className={className}>
+            {body}
+          </div>
+        )
+      })}
     </section>
   )
 }

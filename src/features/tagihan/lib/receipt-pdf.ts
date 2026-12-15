@@ -137,7 +137,7 @@ export async function buildReceiptPdf(result: PaymentResult) {
   const details: [string, string][] = [
     ["Nomor transaksi", number],
     ["Siswa", bill.studentName || payment.studentName || "-"],
-    ["Tagihan", `${formatPeriod(bill.period)} · ${bill.number}`],
+    ["Tagihan", `${formatPeriod(bill.period)}, ${bill.number}`],
     ["Metode", payment.method],
     [
       "Dicatat oleh",
@@ -262,7 +262,7 @@ export async function buildReceiptPdf(result: PaymentResult) {
       { align: "center" }
     )
     font(7).text(
-      `Dicetak ${dateTime(new Date())}${pages > 1 ? ` · Halaman ${page} dari ${pages}` : ""}`,
+      `Dicetak ${dateTime(new Date())}${pages > 1 ? `, halaman ${page} dari ${pages}` : ""}`,
       PAGE_W / 2,
       footY + 4,
       { align: "center" }

@@ -6,7 +6,6 @@ import {
   AttachmentPreview,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components"
@@ -69,6 +68,7 @@ function SessionSummaryCard({
   facts,
   session,
   notesTitle,
+  review,
   children,
   className,
 }: {
@@ -77,6 +77,7 @@ function SessionSummaryCard({
   facts: SessionFact[]
   session?: AttendanceSession
   notesTitle?: string
+  review?: AttendanceSession["review"]
   children?: React.ReactNode
   className?: string
 }) {
@@ -109,76 +110,80 @@ function SessionSummaryCard({
       </dl>
       {children}
       {session && (
-        <section className="flex flex-col gap-ns-s">
-          <h4 className="text-subtitle leading-normal font-bold text-grayscale-text-title">
-            {notesTitle ?? "Catatan & Dokumentasi"}
-          </h4>
-          <p className="leading-normal">
-            {session.notes || "Tutor tidak menambahkan catatan."}
-          </p>
-          {files.length > 0 && (
-            <ul
-              className="flex flex-wrap gap-ns-s pt-ns-2xs"
-              aria-label="Lampiran"
-            >
-              {files.map((file) => (
-                <li key={file.name}>
-                  <AttachmentPreview
-                    variant="thumbnail"
-                    name={file.name}
-                    src={file.url ? resolveFileUrl(file.url) : null}
-                  />
-                </li>
-              ))}
-            </ul>
+        <div
+          className={cn(
+            "flex flex-col gap-ns-l",
+            review && "lg:grid lg:grid-cols-2 lg:gap-ns-3xl"
           )}
-        </section>
+        >
+          <section className="flex flex-col gap-ns-s">
+            <h4 className="text-subtitle leading-normal font-bold text-grayscale-text-title">
+              {notesTitle ?? "Catatan & Dokumentasi"}
+            </h4>
+            <p className="leading-normal">
+              {session.notes || "Tutor tidak menambahkan catatan."}
+            </p>
+            {files.length > 0 && (
+              <ul
+                className="flex flex-wrap gap-ns-s pt-ns-2xs"
+                aria-label="Lampiran"
+              >
+                {files.map((file) => (
+                  <li key={file.name}>
+                    <AttachmentPreview
+                      variant="thumbnail"
+                      name={file.name}
+                      src={file.url ? resolveFileUrl(file.url) : null}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          {review && <ReviewSection review={review} />}
+        </div>
       )}
     </Card>
   )
 }
 
-function ReviewCard({
+function ReviewSection({
   review,
-  className,
 }: {
   review: NonNullable<AttendanceSession["review"]>
-  className?: string
 }) {
   return (
-    <Card size="compact" className={className}>
-      <CardHeader>
-        <CardTitle>Ulasan Anda</CardTitle>
-        <CardDescription>
+    <section className="flex flex-col gap-ns-s border-t border-grayscale-border-default pt-ns-l lg:border-t-0 lg:border-l lg:pt-0 lg:pl-ns-3xl">
+      <div className="flex flex-col gap-ns-3xs">
+        <h4 className="text-subtitle leading-normal font-bold text-grayscale-text-title">
+          Ulasan Anda
+        </h4>
+        <p className="text-caption leading-normal text-grayscale-text-caption">
           Dikirim {formatDateTime(review.submittedAt)}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center gap-ns-s">
-          <span
-            className="flex gap-ns-2xs"
-            role="img"
-            aria-label={`${review.rating} dari 5 bintang, ${RATING_LABELS[review.rating - 1]}`}
-          >
-            {Array.from({ length: 5 }, (_, i) => (
-              <StarIcon
-                key={i}
-                aria-hidden="true"
-                strokeWidth={2}
-                className={
-                  i < review.rating
-                    ? "size-5 fill-warning text-warning"
-                    : "size-5 text-grayscale-text-body"
-                }
-              />
-            ))}
-          </span>
-        </div>
-        {review.comment && <p>{review.comment}</p>}
-      </CardContent>
-    </Card>
+        </p>
+      </div>
+      <span
+        className="flex gap-ns-2xs"
+        role="img"
+        aria-label={`${review.rating} dari 5 bintang, ${RATING_LABELS[review.rating - 1]}`}
+      >
+        {Array.from({ length: 5 }, (_, i) => (
+          <StarIcon
+            key={i}
+            aria-hidden="true"
+            strokeWidth={2}
+            className={
+              i < review.rating
+                ? "size-5 fill-warning text-warning"
+                : "size-5 text-grayscale-text-body"
+            }
+          />
+        ))}
+      </span>
+      {review.comment && <p className="leading-normal">{review.comment}</p>}
+    </section>
   )
 }
 
-export { NotesCard, ReviewCard, SessionSummaryCard }
+export { NotesCard, SessionSummaryCard }
 export type { SessionFact }

@@ -20,15 +20,15 @@ export function describeTiming(
 ) {
   const t = s.timing
   if (t.kind === "sebelum_sesi")
-    return `${t.hoursBefore >= 24 ? `${t.hoursBefore / 24} hari` : `${t.hoursBefore} jam`} sebelum sesi · ${CHANNEL_LABEL[s.channel]}`
+    return `${t.hoursBefore >= 24 ? `${t.hoursBefore / 24} hari` : `${t.hoursBefore} jam`} sebelum sesi, ${CHANNEL_LABEL[s.channel]}`
   if (t.kind === "setelah_sesi")
-    return `tiap ${t.time} jika presensi ${t.daysAfter === 1 ? "kemarin" : `${t.daysAfter} hari lalu`} belum diisi · maks. ${t.maxRepeat} kali`
+    return `tiap ${t.time} jika presensi ${t.daysAfter === 1 ? "kemarin" : `${t.daysAfter} hari lalu`} belum diisi, maks. ${t.maxRepeat} kali`
   return ""
 }
 
 export const describeSetting = (s: NotificationSetting) =>
   [s.recipient, s.group === "pengingat" ? describeTiming(s) : s.trigger].join(
-    " · "
+    ", "
   )
 
 export function unknownVariables(template: string, allowed: string[]) {

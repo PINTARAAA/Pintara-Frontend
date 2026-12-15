@@ -187,7 +187,7 @@ function MobileDashboard({
       <Registrations variant="list" />
 
       <DashboardSection
-        title="Jadwal minggu ini"
+        title="Agenda mendatang"
         action={{ label: "Lihat jadwal", to: "/wali/jadwal" }}
       >
         {data.weekSchedule.length > 0 ? (
@@ -196,8 +196,8 @@ function MobileDashboard({
               <ListItem
                 key={item.id}
                 icon={<CalendarIcon />}
-                title={`${item.subject} · ${formatWeekdayDate(item.start)}`}
-                description={`${formatTimeRange(item.start, item.end)} · ${item.tutorName}`}
+                title={`${item.subject} pada ${formatWeekdayDate(item.start)}`}
+                description={`${formatTimeRange(item.start, item.end)} bersama ${item.tutorName}`}
                 render={<Link to="/wali/jadwal" />}
               />
             ))}
@@ -205,7 +205,7 @@ function MobileDashboard({
         ) : (
           <EmptyNote
             icon={<CalendarIcon />}
-            title="Tidak ada les minggu ini"
+            title="Belum ada sesi dalam 7 hari ke depan"
             description="Jadwal les lainnya bisa dilihat di menu Jadwal."
           />
         )}
@@ -220,7 +220,7 @@ function MobileDashboard({
             {data.history.map((item) => (
               <ListItem
                 key={item.id}
-                title={`${item.subject} · ${formatShortWeekdayDate(item.date)}`}
+                title={`${item.subject} pada ${formatShortWeekdayDate(item.date)}`}
                 description={item.topic}
                 badge={<StatusBadge category="presensi" status={item.status} />}
                 render={<Link to="/wali/riwayat" />}
@@ -264,7 +264,7 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
         </DashboardSection>
 
         <DashboardSection
-          title="Agenda minggu ini"
+          title="Agenda mendatang"
           headingClassName="text-headline"
           action={{ label: "Lihat jadwal", to: "/wali/jadwal" }}
         >
@@ -278,30 +278,20 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
           title="Riwayat sesi"
           headingClassName="text-headline"
           action={{ label: "Lihat semua", to: "/wali/riwayat" }}
-          className="gap-ns-l"
+          className="gap-ns-s"
         >
           {data.history.length > 0 ? (
             <ul>
               {data.history.map((item) => (
-                <li
+                <AsideRow
                   key={item.id}
-                  className="border-b border-grayscale-border-default last:border-b-0"
-                >
-                  <Link
-                    to="/wali/riwayat"
-                    className="group flex flex-col items-start gap-ns-s py-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
-                  >
-                    <span className="flex flex-col gap-ns-2xs">
-                      <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
-                        {item.subject} · {formatShortWeekdayDate(item.date)}
-                      </span>
-                      <span className="text-subtitle text-grayscale-text-subtitle">
-                        {item.topic}
-                      </span>
-                    </span>
+                  to="/wali/riwayat"
+                  title={`${item.subject} pada ${formatShortWeekdayDate(item.date)}`}
+                  description={item.topic}
+                  badge={
                     <StatusBadge category="presensi" status={item.status} />
-                  </Link>
-                </li>
+                  }
+                />
               ))}
             </ul>
           ) : (
@@ -315,6 +305,37 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
         </DashboardSection>
       </aside>
     </div>
+  )
+}
+
+function AsideRow({
+  to,
+  title,
+  description,
+  badge,
+}: {
+  to: string
+  title: string
+  description: string
+  badge: React.ReactNode
+}) {
+  return (
+    <li className="border-b border-grayscale-border-default last:border-b-0">
+      <Link
+        to={to}
+        className="group flex flex-col gap-ns-2xs py-ns-m leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
+      >
+        <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
+          {title}
+        </span>
+        <span className="flex items-start justify-between gap-ns-s">
+          <span className="min-w-0 text-subtitle text-grayscale-text-subtitle">
+            {description}
+          </span>
+          <span className="shrink-0">{badge}</span>
+        </span>
+      </Link>
+    </li>
   )
 }
 
@@ -372,7 +393,7 @@ function Registrations({ variant }: { variant: "list" | "rows" }) {
     <DashboardSection
       title={title}
       headingClassName={variant === "rows" ? "text-headline" : undefined}
-      className={variant === "rows" ? "gap-ns-l" : undefined}
+      className={variant === "rows" ? "gap-ns-s" : undefined}
     >
       {variant === "list" ? (
         <ExpandableList
@@ -393,25 +414,15 @@ function Registrations({ variant }: { variant: "list" | "rows" }) {
         <>
           <ul>
             {list.visible.map((row) => (
-              <li
+              <AsideRow
                 key={row.registration.id}
-                className="border-b border-grayscale-border-default last:border-b-0"
-              >
-                <Link
-                  to={to(row.registration)}
-                  className="group flex flex-col items-start gap-ns-s py-ns-l leading-normal outline-none focus-visible:ring-2 focus-visible:ring-primary-border-lighter"
-                >
-                  <span className="flex flex-col gap-ns-2xs">
-                    <span className="text-body font-bold text-grayscale-text-title group-hover:underline">
-                      {row.registration.studentName}
-                    </span>
-                    <span className="text-subtitle text-grayscale-text-subtitle">
-                      {row.description}
-                    </span>
-                  </span>
+                to={to(row.registration)}
+                title={row.registration.studentName}
+                description={row.description}
+                badge={
                   <StatusBadge category="pendaftaran" status={row.badge} />
-                </Link>
-              </li>
+                }
+              />
             ))}
           </ul>
           {list.hidden > 0 && (
@@ -441,7 +452,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
       <EmptyNote
         variant="plain"
         icon={<CalendarIcon />}
-        title="Tidak ada les minggu ini"
+        title="Belum ada sesi dalam 7 hari ke depan"
         description="Jadwal les lainnya bisa dilihat di menu Jadwal."
       />
     )
@@ -449,7 +460,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
 
   const nextBadge =
     next && (isToday(next.start) || isTomorrow(next.start))
-      ? `${formatRelativeDay(next.start)} · Les berikutnya`
+      ? `${formatRelativeDay(next.start)}, les berikutnya`
       : "Les berikutnya"
 
   return (
@@ -483,7 +494,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
                 className="size-6 text-footnote"
               />
               <p className="text-subtitle leading-normal text-grayscale-text-subtitle">
-                {next.tutor.name} · {next.tutor.specialty}
+                {next.tutor.name}, {next.tutor.specialty}
               </p>
             </div>
           </div>
@@ -512,7 +523,8 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
                 {item.subject}
               </span>
               <span className="text-subtitle text-grayscale-text-subtitle">
-                {formatSessionTime(item.start, item.end)} · {item.tutorName}
+                {formatSessionTime(item.start, item.end)} bersama{" "}
+                {item.tutorName}
               </span>
             </div>
           </Link>

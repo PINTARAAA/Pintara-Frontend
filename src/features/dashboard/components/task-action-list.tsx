@@ -96,7 +96,7 @@ function TaskActionList({
                 {task.description}
                 {task.highlight && (
                   <>
-                    {" · "}
+                    {", "}
                     <strong className="font-bold text-grayscale-text-negative">
                       {task.highlight}
                     </strong>

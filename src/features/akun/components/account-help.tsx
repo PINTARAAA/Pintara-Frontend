@@ -61,7 +61,7 @@ function AccountHelp({
           <ListItem
             icon={<PhoneIcon />}
             title="Hubungi Pengelola LBB"
-            description={`WhatsApp ${lbbContact.name} · ${lbbContact.display}`}
+            description={`WhatsApp ${lbbContact.name}, ${lbbContact.display}`}
             chevron
             render={
               <a

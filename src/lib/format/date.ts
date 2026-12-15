@@ -66,7 +66,7 @@ export function formatTimeUntil(date: Date, now = new Date()) {
 }
 
 export function formatSessionTime(start: Date, end: Date) {
-  return `${format(start, "EEEE, d MMM", { locale: localeId })} · ${format(start, "HH.mm")}–${format(end, "HH.mm")}`
+  return `${format(start, "EEEE, d MMM", { locale: localeId })} pukul ${format(start, "HH.mm")}–${format(end, "HH.mm")}`
 }
 
 export function formatTimeRange(start: Date, end: Date) {

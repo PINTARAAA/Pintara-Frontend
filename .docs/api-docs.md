@@ -5,7 +5,7 @@ Untuk: tim Backend (`Pintara-Backend`) · Dari: tim Frontend (`pintara-frontend`
 ## 1. Ringkasan
 
 - **Kondisi integrasi:** semua endpoint BE yang dibutuhkan layar sudah disambungkan ke FE tanpa data mock (dasar: `Pintara-Backend` @ `605ba9b`, cabang `fix/bug-reports-p7`).
-- **Yang tersisa untuk BE:** 15 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-25 s.d. TL-27) di dokumen ini, dan 9 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
+- **Yang tersisa untuk BE:** 16 tindak lanjut (TL-10 s.d. TL-20, TL-23, TL-25 s.d. TL-28) di dokumen ini, dan 9 bug + 1 sisa perbaikan di `bug-reports.md`. Urutan pengerjaan gabungan keduanya ada di `bug-reports.md` bagian 2.
 - **Yang sudah selesai** (pekerjaan #36–#54, TL-1 s.d. TL-9) dihapus dari dokumen ini supaya tidak membingungkan; riwayatnya ada di git dokumen ini. Nomor TL dan nomor temuan (`#N`) tidak diubah karena dipakai di kode dan commit FE.
 - **Lokasi kode** relatif terhadap `Pintara-Backend/src/`.
 
@@ -37,6 +37,7 @@ Kolom **Status** mohon diisi tim BE (`✅ selesai di <commit>`, `⏳ dikerjakan`
 | 17 | TL-25 | 🟡 | – | endpoint baru | Pengelola memverifikasi final presensi tanpa bisa melihat data dan dokumentasi sesi yang siap diverifikasi | ⏳ |
 | 15 | TL-26 | 🟡 | – | endpoint baru | Tutor tidak bisa menemukan pengajuan perubahan jadwal yang perlu ia konfirmasi (tidak ada daftar, notifikasi tanpa id) | ⏳ |
 | 16 | TL-27 | 🟡 | – | field | Pengelola tidak bisa menulis alasan saat menolak pengajuan perubahan jadwal | ⏳ |
+| 18 | TL-28 | 🟢 | – | parameter | `GET /wali/jadwal` hanya mengirim 7 hari dari hari ini, wali tidak bisa melihat minggu lain | ⏳ |
 | 12 | TL-22 | 🟢 | – | field | Transaksi Snap belum mengirim `callbacks.finish`, jadi halaman Snap hosted tidak kembali ke PINTARA | ✅ selesai di `b89fd7d` (`PAYMENT_FINISH_URL`) |
 
 TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambungkan payment gateway (`feat/payment-gateway-midtrans`) dan konfirmasi jadwal (`feat/schedule-confirmation-bruno`). TL-17 dan TL-18 tidak mendesak; TL-19 menentukan seberapa cepat wali melihat pembayarannya berhasil.
@@ -207,6 +208,14 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
   3. Opsional: tolak `approved: false` tanpa `note` dengan `400 validation_error`. FE tetap mewajibkannya di form.
 - **Kontrak:** body `{ "approved": false, "note": "Jam itu tutor sudah mengajar siswa lain, bagaimana kalau 16.00?" }`. Respons tetap `ChangeRequest` dengan `decisionNote`.
 - **FE:** detail pengajuan wali dan tutor (`ChangeProgressCard`) dan Tinjau Pengajuan pengelola sudah menampilkan `decisionNote` bila ada. Setelah TL ini, FE menambah isian catatan (wajib saat menolak) di dialog Tolak pengelola, sama seperti panel konfirmasi wali/tutor.
+
+### TL-28 · Navigasi minggu pada jadwal wali
+
+- **Endpoint:** `GET /wali/jadwal` (`modules/wali/wali.controller.ts:138`, `WaliService.schedule` di `modules/wali/wali.service.ts:805`).
+- **Masalah:** jendela sesi dikunci pada 7 hari dari hari ini (`from` = hari ini, `to` = `from + 7`). Berbeda dengan `GET /tutor/jadwal` yang menerima `?minggu=`, wali tidak punya cara melihat minggu depan atau minggu sebelumnya.
+- **Dampak:** wali tidak bisa merencanakan lebih dari seminggu ke depan dan tidak bisa menelusuri sesi yang sudah lewat dari layar Jadwal.
+- **Usulan:** tambah query `minggu` (bilangan bulat, 0 = bawaan, negatif untuk lampau) pada `GET /wali/jadwal`, dengan perilaku sama seperti endpoint tutor. Respons `week.from`/`week.to` mengikuti minggu yang diminta; `routines` dan `pendingRequests` tidak berubah.
+- **FE:** layar Jadwal wali kini berjudul "7 hari ke depan". Setelah TL ini, FE menambah tombol minggu sebelumnya/berikutnya di bagian itu (kunci query sudah dipisah per siswa, tinggal menambah `minggu`).
 
 ## 4. Di luar putaran ini
 

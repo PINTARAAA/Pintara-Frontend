@@ -7,13 +7,22 @@ import type { Bill } from "@/types/tagihan"
 
 import { usePayBill } from "@/features/tagihan/hooks"
 
-function PayButton({ bill, className }: { bill: Bill; className?: string }) {
+function PayButton({
+  bill,
+  className,
+  size,
+}: {
+  bill: Bill
+  className?: string
+  size?: "sm"
+}) {
   const navigate = useNavigate()
   const pay = usePayBill(bill.id)
   const remaining = remainingOf(bill)
 
   return (
     <Button
+      size={size}
       className={className}
       disabled={pay.isPending}
       onClick={() =>

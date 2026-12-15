@@ -43,7 +43,7 @@ function TimePicker({
   step = 5,
   label,
   placeholder = "Ketik atau pilih waktu",
-  helper = "Ketik 4 angka, mis. 0905 → 09.05",
+  helper = "Ketik 4 angka, mis. 0905 jadi 09.05",
   disabled,
   invalid,
   id,
@@ -324,7 +324,7 @@ function TimePanel({
             Pilih waktu
           </p>
           <p className="text-caption text-grayscale-text-subtitle">
-            WIB · 24 jam
+            WIB, 24 jam
           </p>
         </div>
       )}
@@ -349,7 +349,7 @@ function TimePanel({
       </ChipGroup>
       <p className="flex gap-ns-s rounded-(--comp-radius-sm) bg-primary-surface-subtitle px-ns-m py-2.5 text-caption text-grayscale-text-body">
         <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
-        Menit lain? Ketik di kolom, mis. 0907 → 09.07.
+        Menit lain? Ketik di kolom, mis. 0907 jadi 09.07.
       </p>
     </div>
   )

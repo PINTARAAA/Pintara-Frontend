@@ -36,7 +36,7 @@ function StudentSwitcher({
       <InitialsAvatar initials={active.initials} size="sm" className="size-6" />
       <span className="text-grayscale-text-subtitle">Anak</span>
       <span className="min-w-0 truncate font-bold text-grayscale-text-title">
-        {active.name} · {active.grade}
+        {active.name}, {active.grade}
       </span>
     </>
   )
