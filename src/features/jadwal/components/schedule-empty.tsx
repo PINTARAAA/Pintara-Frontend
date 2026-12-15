@@ -207,7 +207,7 @@ function NoSessionThisWeek({
       </span>
       <div className="flex min-w-0 flex-col gap-ns-2xs">
         <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">
-          Tidak ada les minggu ini
+          Belum ada sesi dalam 7 hari ke depan
         </p>
         {next && (
           <p className="text-caption leading-normal text-grayscale-text-subtitle">

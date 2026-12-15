@@ -206,7 +206,7 @@ function JadwalLes() {
                 )}
 
                 <DashboardSection
-                  title="7 hari ke depan"
+                  title="Sesi mendatang"
                   headingClassName="text-headline"
                   descriptionClassName="text-subtitle"
                   description={formatDateRange(
