@@ -32,6 +32,7 @@ import {
   submitScheduleChange,
 } from "@/features/jadwal/api"
 import { useChangeForm } from "@/features/jadwal/hooks"
+import { CHANGE_REASONS } from "@/features/jadwal/lib"
 import { useGoBack } from "@/hooks"
 import { getErrorMessage } from "@/lib/api"
 import type { ChangeRequest, RoutineDetail } from "@/types/jadwal"
@@ -162,6 +163,7 @@ export function ChangeForm({
   backLabel?: string
 }) {
   const otherParty = audience === "wali" ? "tutor" : "wali"
+  const quickReasons: readonly string[] = CHANGE_REASONS[audience]
   const goBack = useGoBack()
   const {
     form,
@@ -357,6 +359,31 @@ export function ChangeForm({
             <FieldLabel htmlFor="reason" required>
               Alasan perubahan
             </FieldLabel>
+            {quickReasons.length > 0 && (
+              <div
+                role="group"
+                aria-label="Pilihan alasan cepat"
+                className="flex flex-wrap gap-ns-xs"
+              >
+                {quickReasons.map((text) => (
+                  <button
+                    key={text}
+                    type="button"
+                    onClick={() => {
+                      const current = reason.trim()
+                      form.setValue(
+                        "reason",
+                        current ? `${current}. ${text}` : text,
+                        { shouldDirty: true, shouldValidate: true }
+                      )
+                    }}
+                    className="rounded-full border border-grayscale-border-default bg-grayscale-surface-default px-ns-m py-ns-2xs text-caption leading-normal text-grayscale-text-body transition-colors hover:bg-primary-surface-subtitle"
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            )}
             <Textarea
               id="reason"
               maxLength={REASON_MAX}
