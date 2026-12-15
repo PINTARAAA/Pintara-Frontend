@@ -12,6 +12,7 @@ import {
 import { DEFAULT_CENTER, useLocationPicker } from "@/features/lokasi/hooks"
 import { isSameAddress } from "@/features/lokasi/lib/address-similarity"
 import type { Coordinates, PickedLocation } from "@/types/lokasi"
+import { cn } from "@/lib/styles"
 
 function ClickToPlace({ onPlace }: { onPlace: (point: Coordinates) => void }) {
   const { map } = useMap()
@@ -58,6 +59,7 @@ function AddressLocationField({
   onLocationPick,
   onLocationClear,
   inputProps,
+  mapClassName,
 }: {
   id: string
   address: string
@@ -68,6 +70,7 @@ function AddressLocationField({
   /** Dipanggil saat alamat diketik ulang hingga tak cocok dengan titik di peta. */
   onLocationClear: () => void
   inputProps?: React.ComponentProps<typeof Input>
+  mapClassName?: string
 }) {
   const [open, setOpen] = React.useState(false)
   const [flyTarget, setFlyTarget] = React.useState<Coordinates | null>(null)
@@ -149,7 +152,10 @@ function AddressLocationField({
       </div>
 
       <div
-        className="h-64 overflow-hidden rounded-(--comp-radius-md) border border-grayscale-border-default"
+        className={cn(
+          "h-64 overflow-hidden rounded-(--comp-radius-md) border border-grayscale-border-default",
+          mapClassName
+        )}
         aria-label="Peta lokasi"
       >
         <Map center={[center.lng, center.lat]} zoom={coordinates ? 15 : 12}>

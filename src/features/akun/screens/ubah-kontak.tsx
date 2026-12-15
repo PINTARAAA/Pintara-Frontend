@@ -34,6 +34,10 @@ function UbahKontak({ role }: { role: ContactRole }) {
           lat: query.data.lat ?? undefined,
           lng: query.data.lng ?? undefined,
         }}
+        identity={{
+          name: query.data.name,
+          username: query.data.username,
+        }}
       />
     )
   }
@@ -57,9 +61,11 @@ function UbahKontak({ role }: { role: ContactRole }) {
 function ContactForm({
   role,
   initial,
+  identity,
 }: {
   role: ContactRole
   initial: AccountContactInput
+  identity: { name: string; username: string }
 }) {
   const { form, save, submit, goBack } = useContactForm(role, initial)
   const { register, control, formState, setValue } = form
@@ -98,7 +104,7 @@ function ContactForm({
           e.preventDefault()
           void submit()
         }}
-        className="flex flex-col gap-ns-l lg:max-w-[66rem]"
+        className="flex flex-col gap-ns-l"
       >
         <div className="flex flex-col gap-ns-l lg:grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start lg:gap-x-ns-3xl">
           <div className="flex flex-col gap-ns-l">
@@ -146,9 +152,35 @@ function ContactForm({
                 </FieldDescription>
               )}
             </Field>
-            <p className="hidden text-caption leading-normal text-grayscale-text-caption lg:block">
-              Perlu mengubah nama? Hubungi Pengelola LBB.
-            </p>
+            <section
+              aria-label="Data yang tidak bisa diubah"
+              className="hidden flex-col gap-ns-s rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-subtitle p-ns-l leading-normal lg:flex"
+            >
+              <h2 className="text-subtitle font-bold text-grayscale-text-title">
+                Data yang tidak bisa diubah
+              </h2>
+              <dl className="flex flex-col gap-ns-s text-subtitle">
+                <div className="flex gap-ns-m">
+                  <dt className="w-24 shrink-0 text-grayscale-text-caption">
+                    Nama
+                  </dt>
+                  <dd className="font-bold text-grayscale-text-title">
+                    {identity.name}
+                  </dd>
+                </div>
+                <div className="flex gap-ns-m">
+                  <dt className="w-24 shrink-0 text-grayscale-text-caption">
+                    Username
+                  </dt>
+                  <dd className="font-bold break-all text-grayscale-text-title">
+                    {identity.username}
+                  </dd>
+                </div>
+              </dl>
+              <p className="text-caption text-grayscale-text-caption">
+                Perlu mengubahnya? Hubungi Pengelola LBB.
+              </p>
+            </section>
           </div>
           <Field>
             <FieldLabel htmlFor="address">
@@ -173,6 +205,7 @@ function ContactForm({
                     setValue("lat", undefined, { shouldDirty: true })
                     setValue("lng", undefined, { shouldDirty: true })
                   }}
+                  mapClassName="lg:h-80"
                   inputProps={{
                     ref: field.ref,
                     placeholder: "Ketik alamat atau pilih di peta",
