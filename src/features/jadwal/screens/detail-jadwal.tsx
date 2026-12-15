@@ -58,30 +58,42 @@ function DetailJadwal() {
       }
       className="lg:pt-ns-3xl"
       footer={
-        routine &&
-        (routine.pendingRequest ? (
-          <Button
-            variant="secondary"
-            nativeButton={false}
-            render={
-              <Link
-                to={`/wali/jadwal/pengajuan/${routine.pendingRequest.id}`}
-              />
-            }
-          >
-            {awaitsConfirmationFrom(routine.pendingRequest, "wali")
-              ? "Konfirmasi Perubahan"
-              : "Lihat Pengajuan"}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            nativeButton={false}
-            render={<Link to={`/wali/jadwal/${routine.id}/ubah`} />}
-          >
-            Ajukan Perubahan Jadwal
-          </Button>
-        ))
+        routine && (
+          <div className="flex w-full flex-col gap-ns-s lg:w-auto lg:flex-row">
+            {routine.pendingRequest ? (
+              <Button
+                variant="secondary"
+                nativeButton={false}
+                render={
+                  <Link
+                    to={`/wali/jadwal/pengajuan/${routine.pendingRequest.id}`}
+                  />
+                }
+              >
+                {awaitsConfirmationFrom(routine.pendingRequest, "wali")
+                  ? "Konfirmasi Perubahan"
+                  : "Lihat Pengajuan"}
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                nativeButton={false}
+                render={<Link to={`/wali/jadwal/${routine.id}/ubah`} />}
+              >
+                Ajukan Perubahan Jadwal
+              </Button>
+            )}
+            {!pendingStop && (
+              <Button
+                variant="secondary"
+                nativeButton={false}
+                render={<Link to={`/wali/jadwal/${routine.id}/berhenti`} />}
+              >
+                Berhenti atau Cuti Les
+              </Button>
+            )}
+          </div>
+        )
       }
     >
       {query.isPending ? (
@@ -146,7 +158,9 @@ function DetailJadwal() {
                 </dl>
               </CardContent>
             </Card>
+          </div>
 
+          <div className="contents wide:flex wide:flex-col wide:gap-ns-l">
             {routine.pendingRequest ? (
               <AlertBanner
                 status="info"
@@ -163,34 +177,20 @@ function DetailJadwal() {
                 LBB meninjau, tutor mengonfirmasinya di aplikasi.
               </p>
             )}
-          </div>
 
-          {pendingStop ? (
-            <AlertBanner
-              status="info"
-              title={`Pengajuan ${pendingStop.type === "cuti" ? "cuti" : "berhenti"} sedang ditinjau`}
-              description={`${pendingStop.type === "cuti" ? "Cuti" : "Berhenti"} ${formatStopPeriod(pendingStop).replace(/^Mulai/, "mulai")}. Les tetap berjalan sampai Pengelola LBB menyetujui.`}
-              action={{
-                label: "Lihat pengajuan",
-                onClick: () =>
-                  navigate(`/wali/jadwal/berhenti/${pendingStop.id}`),
-              }}
-            />
-          ) : (
-            <div className="flex flex-col items-start gap-ns-2xs">
-              <Button
-                variant="tertiary"
-                nativeButton={false}
-                className="-ml-ns-s"
-                render={<Link to={`/wali/jadwal/${routine.id}/berhenti`} />}
-              >
-                Berhenti atau cuti les
-              </Button>
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                Ajukan bila anak ingin berhenti atau libur les untuk sementara.
-              </p>
-            </div>
-          )}
+            {pendingStop && (
+              <AlertBanner
+                status="info"
+                title={`Pengajuan ${pendingStop.type === "cuti" ? "cuti" : "berhenti"} sedang ditinjau`}
+                description={`${pendingStop.type === "cuti" ? "Cuti" : "Berhenti"} ${formatStopPeriod(pendingStop).replace(/^Mulai/, "mulai")}. Les tetap berjalan sampai Pengelola LBB menyetujui.`}
+                action={{
+                  label: "Lihat pengajuan",
+                  onClick: () =>
+                    navigate(`/wali/jadwal/berhenti/${pendingStop.id}`),
+                }}
+              />
+            )}
+          </div>
         </div>
       ) : null}
     </DetailScreen>
