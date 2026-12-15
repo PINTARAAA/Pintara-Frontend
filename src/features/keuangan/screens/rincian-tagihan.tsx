@@ -115,6 +115,9 @@ function RincianTagihan() {
       backTo="/pengelola/laporan-keuangan/tagihan"
       desktopHeader="page"
       desktopActions="header"
+      desktopWidth="wide"
+      surface="default"
+      className="gap-ns-2xl"
       footer={
         bill &&
         status !== "lunas" &&
@@ -185,57 +188,65 @@ function RincianTagihan() {
 
             <CardSectionDivider />
 
-            <CardSection title="Perhitungan tagihan">
-              <dl className="flex flex-col gap-ns-s">
-                {bill.items.map((item, i) => (
-                  <Row
-                    key={`${item.subject}-${item.unitPrice}-${i}`}
-                    label={`${item.subject}, ${item.sessions} sesi × ${formatRupiah(item.unitPrice)}`}
-                    value={formatRupiah(item.sessions * item.unitPrice)}
-                  />
-                ))}
-              </dl>
-              <TotalRow label="Total tagihan" value={billTotal(bill)} />
-            </CardSection>
+            <div className="@container">
+              <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+                <CardSection title="Perhitungan tagihan">
+                  <dl className="flex flex-col gap-ns-s">
+                    {bill.items.map((item, i) => (
+                      <Row
+                        key={`${item.subject}-${item.unitPrice}-${i}`}
+                        label={`${item.subject}, ${item.sessions} sesi × ${formatRupiah(item.unitPrice)}`}
+                        value={formatRupiah(item.sessions * item.unitPrice)}
+                      />
+                    ))}
+                  </dl>
+                  <TotalRow label="Total tagihan" value={billTotal(bill)} />
+                </CardSection>
 
-            <CardSectionDivider />
-
-            <CardSection title="Pembayaran">
-              {bill.payments.length > 0 ? (
-                <dl className="flex flex-col gap-ns-s">
-                  {bill.payments
-                    .slice()
-                    .sort(
-                      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-                    )
-                    .map((p) => {
-                      const proof = proofOf(p)
-                      return (
-                        <Row
-                          key={p.id}
-                          label={paymentLabel(p)}
-                          value={formatRupiah(p.amount)}
-                          muted={p.status !== "berhasil"}
-                          attachment={
-                            proof && (
-                              <AttachmentPreview
-                                variant="thumbnail"
-                                name={proof.name || "Bukti pembayaran"}
-                                src={resolveFileUrl(proof.url)}
+                <div className="flex flex-col gap-ns-l border-t border-grayscale-border-default pt-ns-l @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-ns-3xl">
+                  <CardSection title="Pembayaran">
+                    {bill.payments.length > 0 ? (
+                      <dl className="flex flex-col gap-ns-s">
+                        {bill.payments
+                          .slice()
+                          .sort(
+                            (a, b) =>
+                              b.createdAt.getTime() - a.createdAt.getTime()
+                          )
+                          .map((p) => {
+                            const proof = proofOf(p)
+                            return (
+                              <Row
+                                key={p.id}
+                                label={paymentLabel(p)}
+                                value={formatRupiah(p.amount)}
+                                muted={p.status !== "berhasil"}
+                                attachment={
+                                  proof && (
+                                    <AttachmentPreview
+                                      variant="thumbnail"
+                                      name={proof.name || "Bukti pembayaran"}
+                                      src={resolveFileUrl(proof.url)}
+                                    />
+                                  )
+                                }
                               />
                             )
-                          }
-                        />
-                      )
-                    })}
-                </dl>
-              ) : (
-                <p className="text-subtitle leading-normal text-grayscale-text-caption">
-                  Belum ada pembayaran.
-                </p>
-              )}
-              <TotalRow label="Sisa tagihan" value={billRemaining(bill)} />
-            </CardSection>
+                          })}
+                      </dl>
+                    ) : (
+                      <p className="text-subtitle leading-normal text-grayscale-text-caption">
+                        Belum ada pembayaran.
+                      </p>
+                    )}
+                    <TotalRow
+                      label="Sisa tagihan"
+                      value={billRemaining(bill)}
+                    />
+                  </CardSection>
+                </div>
+              </div>
+            </div>
           </Card>
         </>
       ) : null}
