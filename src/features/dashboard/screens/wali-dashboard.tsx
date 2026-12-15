@@ -187,7 +187,7 @@ function MobileDashboard({
       <Registrations variant="list" />
 
       <DashboardSection
-        title="Jadwal minggu ini"
+        title="Agenda mendatang"
         action={{ label: "Lihat jadwal", to: "/wali/jadwal" }}
       >
         {data.weekSchedule.length > 0 ? (
@@ -205,7 +205,7 @@ function MobileDashboard({
         ) : (
           <EmptyNote
             icon={<CalendarIcon />}
-            title="Tidak ada les minggu ini"
+            title="Belum ada sesi dalam 7 hari ke depan"
             description="Jadwal les lainnya bisa dilihat di menu Jadwal."
           />
         )}
@@ -264,7 +264,7 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
         </DashboardSection>
 
         <DashboardSection
-          title="Agenda minggu ini"
+          title="Agenda mendatang"
           headingClassName="text-headline"
           action={{ label: "Lihat jadwal", to: "/wali/jadwal" }}
         >
@@ -452,7 +452,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
       <EmptyNote
         variant="plain"
         icon={<CalendarIcon />}
-        title="Tidak ada les minggu ini"
+        title="Belum ada sesi dalam 7 hari ke depan"
         description="Jadwal les lainnya bisa dilihat di menu Jadwal."
       />
     )
