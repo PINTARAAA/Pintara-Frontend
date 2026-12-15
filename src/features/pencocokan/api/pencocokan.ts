@@ -34,6 +34,7 @@ export async function getMatchingCandidates(
     ...data,
     candidates: data.candidates.map((c) => ({
       ...c,
+      education: c.education.replaceAll(" · ", ", "),
       criteria: c.criteria.map((k) => ({
         ...k,
         label: k.label.replaceAll(" · ", ", "),

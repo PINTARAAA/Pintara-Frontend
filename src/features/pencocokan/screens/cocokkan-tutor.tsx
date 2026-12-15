@@ -168,61 +168,66 @@ function CandidatePicker({
         </Button>
       }
     >
-      <StudentNeeds registration={registration} />
+      <div className="flex flex-col gap-ns-l lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-ns-2xl">
+        <div className="lg:sticky lg:top-ns-l">
+          <StudentNeeds registration={registration} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-ns-l">
+          <div className="flex flex-col gap-ns-2xs leading-normal">
+            <h2 className="text-body font-bold text-grayscale-text-title">
+              {fullMatches > 0
+                ? `${candidates.length} kandidat tutor aktif`
+                : `${candidates.length} tutor memenuhi sebagian kriteria`}
+            </h2>
+            <p className="text-caption text-grayscale-text-caption">
+              Diurutkan dari kecocokan tertinggi
+            </p>
+          </div>
 
-      <div className="flex flex-col gap-ns-2xs leading-normal">
-        <h2 className="text-body font-bold text-grayscale-text-title">
-          {fullMatches > 0
-            ? `${candidates.length} kandidat tutor aktif`
-            : `${candidates.length} tutor memenuhi sebagian kriteria`}
-        </h2>
-        <p className="text-caption text-grayscale-text-caption">
-          Diurutkan dari kecocokan tertinggi
-        </p>
-      </div>
-
-      {candidates.length > 0 ? (
-        <>
-          <RadioGroup
-            aria-label="Kandidat tutor"
-            value={effectiveId}
-            onValueChange={(v) => setSelectedId(v as string)}
-            className="gap-ns-l lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3"
-          >
-            {shownCandidates.map((c) => (
-              <TutorCandidate
-                key={c.tutorId}
-                value={c.tutorId}
-                name={c.name}
-                initials={c.initials}
-                education={c.education}
-                criteria={c.criteria}
-                meta={`Rating ${c.rating.toLocaleString("id-ID")}, ${c.activeStudents} siswa aktif`}
-                score={`Cocok ${c.score}%`}
-              />
-            ))}
-          </RadioGroup>
-          {list.hidden > 0 && (
-            <Button
-              variant="tertiary"
-              size="sm"
-              className="-mt-ns-2xs w-fit self-center"
-              aria-expanded={list.expanded}
-              onClick={list.toggle}
-            >
-              {list.expanded
-                ? "Ringkas"
-                : `Lihat selengkapnya (${list.hidden} lainnya)`}
-            </Button>
+          {candidates.length > 0 ? (
+            <>
+              <RadioGroup
+                aria-label="Kandidat tutor"
+                value={effectiveId}
+                onValueChange={(v) => setSelectedId(v as string)}
+                className="gap-ns-l xl:grid-cols-2 2xl:grid-cols-3"
+              >
+                {shownCandidates.map((c) => (
+                  <TutorCandidate
+                    key={c.tutorId}
+                    value={c.tutorId}
+                    name={c.name}
+                    initials={c.initials}
+                    education={c.education}
+                    criteria={c.criteria}
+                    meta={`Rating ${c.rating.toLocaleString("id-ID")}, ${c.activeStudents} siswa aktif`}
+                    score={`Cocok ${c.score}%`}
+                  />
+                ))}
+              </RadioGroup>
+              {list.hidden > 0 && (
+                <Button
+                  variant="tertiary"
+                  size="sm"
+                  className="-mt-ns-2xs w-fit self-center"
+                  aria-expanded={list.expanded}
+                  onClick={list.toggle}
+                >
+                  {list.expanded
+                    ? "Ringkas"
+                    : `Lihat selengkapnya (${list.hidden} lainnya)`}
+                </Button>
+              )}
+            </>
+          ) : (
+            <DataState
+              state="empty"
+              title="Belum ada tutor untuk mapel ini"
+              description={`Belum ada tutor aktif yang mengajar ${joinAnd(registration.needs.subjects)} ${registration.student.level}.`}
+            />
           )}
-        </>
-      ) : (
-        <DataState
-          state="empty"
-          title="Belum ada tutor untuk mapel ini"
-          description={`Belum ada tutor aktif yang mengajar ${joinAnd(registration.needs.subjects)} ${registration.student.level}.`}
-        />
-      )}
+        </div>
+      </div>
     </DetailScreen>
   )
 }
