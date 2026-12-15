@@ -87,19 +87,6 @@ function StatusTable({
             <StatusBadge category="presensi" status={row.original.status} />
           ),
         }),
-        column.display({
-          id: "action",
-          header: "",
-          cell: ({ row }) =>
-            row.original.status === "belum_dikumpulkan" ? (
-              <Link
-                to={detailPath(row.original)}
-                className="font-bold text-primary-text-primary hover:underline"
-              >
-                Isi presensi
-              </Link>
-            ) : null,
-        }),
       ]),
     []
   )

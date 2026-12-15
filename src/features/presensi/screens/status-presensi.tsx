@@ -2,6 +2,7 @@ import { ClipboardCheckIcon } from "lucide-react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
+import * as React from "react"
 import { useSearchParams } from "react-router"
 
 import {
@@ -9,8 +10,12 @@ import {
   DataState,
   FilterBar,
   StackedProgressBar,
+  Tabs,
+  TabsContent,
+  TabsCount,
+  TabsList,
+  TabsTrigger,
 } from "@/components"
-import { DashboardSection } from "@/features/dashboard/components"
 import { attendanceStatusQuery } from "@/features/presensi/api"
 import { StatusTable, type StatusRow } from "@/features/presensi/components"
 import { getErrorMessage } from "@/lib/api"
@@ -102,7 +107,6 @@ function StatusPresensi() {
 
 function StatusContent({ data }: { data: AttendanceStatusOverview }) {
   const collected = data.total - data.notCollected.length
-
   const attention: StatusRow[] = [
     ...data.disputed.map((session) => ({
       session,
@@ -117,6 +121,10 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
       status: "belum_divalidasi" as const,
     })),
   ]
+
+  const [tab, setTab] = React.useState(
+    attention.length > 0 ? "perhatian" : "terverifikasi"
+  )
 
   return (
     <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
@@ -152,23 +160,52 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
         />
       </section>
 
-      {attention.length > 0 && (
-        <DashboardSection title="Perlu perhatian">
-          <StatusTable key={monthKey(data.month)} rows={attention} />
-        </DashboardSection>
-      )}
+      <Tabs value={tab} onValueChange={(value) => setTab(value as string)}>
+        <TabsList className="w-full border-b border-grayscale-border-default *:-mb-px lg:w-100">
+          <TabsTrigger value="perhatian">
+            Perlu perhatian
+            {attention.length > 0 && <TabsCount>{attention.length}</TabsCount>}
+          </TabsTrigger>
+          <TabsTrigger value="terverifikasi">
+            Terverifikasi
+            {data.verified.length > 0 && (
+              <TabsCount>{data.verified.length}</TabsCount>
+            )}
+          </TabsTrigger>
+        </TabsList>
 
-      {data.verified.length > 0 && (
-        <DashboardSection title="Terverifikasi">
-          <StatusTable
-            key={monthKey(data.month)}
-            rows={data.verified.map((session) => ({
-              session,
-              status: "sudah_divalidasi" as const,
-            }))}
-          />
-        </DashboardSection>
-      )}
+        <TabsContent value="perhatian" className="pt-ns-l">
+          {attention.length > 0 ? (
+            <StatusTable key={monthKey(data.month)} rows={attention} />
+          ) : (
+            <DataState
+              state="empty"
+              icon={<ClipboardCheckIcon />}
+              title="Tidak ada yang perlu diperhatikan"
+              description="Semua presensi bulan ini sudah terkumpul dan tidak ada keberatan."
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="terverifikasi" className="pt-ns-l">
+          {data.verified.length > 0 ? (
+            <StatusTable
+              key={monthKey(data.month)}
+              rows={data.verified.map((session) => ({
+                session,
+                status: "sudah_divalidasi" as const,
+              }))}
+            />
+          ) : (
+            <DataState
+              state="empty"
+              icon={<ClipboardCheckIcon />}
+              title="Belum ada presensi terverifikasi"
+              description="Presensi yang sudah divalidasi wali akan muncul di sini."
+            />
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
