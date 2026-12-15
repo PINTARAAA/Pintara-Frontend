@@ -2,7 +2,7 @@ import { BookOpenIcon } from "lucide-react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 
 import { DetailScreen, DataState, FilterBar } from "@/components"
 import { lessonHistoryQuery } from "@/features/absensi/api"
@@ -11,13 +11,13 @@ import {
   displayStatusOf,
   type SessionDisplayStatus,
 } from "@/features/absensi/lib"
-import type { LessonHistory } from "@/types/absensi"
+import type { AttendanceSession, LessonHistory } from "@/types/absensi"
 import {
   DashboardSection,
   isNoStudentError,
   NoStudentState,
 } from "@/features/dashboard/components"
-import { parseMonth } from "@/lib/format"
+import { formatShortWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 const monthKey = (d: Date) => format(d, "yyyy-MM")
@@ -97,7 +97,9 @@ function RiwayatLes() {
 
           {data.sessions.length > 0 ? (
             <>
-              <SummaryStats data={data} />
+              <DashboardSection title={`Ringkasan ${monthLabel(data.month)}`}>
+                <SummaryStats data={data} />
+              </DashboardSection>
               <DashboardSection title="Riwayat sesi">
                 <RiwayatTable
                   key={`${data.studentId}-${monthKey(data.month)}`}
@@ -124,19 +126,47 @@ function RiwayatLes() {
 
 function SummaryStats({ data }: { data: LessonHistory }) {
   const { held, cancelled, upcoming, bySubject } = data.summary
-  const count = (status: SessionDisplayStatus) =>
+  const byStatus = (status: SessionDisplayStatus) =>
     data.sessions.filter((session) => displayStatusOf(session) === status)
-      .length
-  const stats = [
+  const describe = (list: AttendanceSession[], pick: "first" | "last") => {
+    const session = pick === "first" ? list[list.length - 1] : list[0]
+    if (!session) return undefined
+    const more = list.length > 1 ? ` dan ${list.length - 1} lainnya` : ""
+    return `${session.subject}, ${formatShortWeekdayDate(session.start)}${more}`
+  }
+  const pending = byStatus("belum_divalidasi")
+  const stats: {
+    label: string
+    value: number
+    note?: string
+    to?: string
+  }[] = [
     {
       label: "Terlaksana",
       value: held,
       note: bySubject.map((s) => `${s.subject} ${s.count}`).join(", "),
     },
-    { label: "Terjadwal", value: upcoming },
-    { label: "Perlu validasi", value: count("belum_divalidasi") },
-    { label: "Keberatan", value: count("keberatan") },
-    { label: "Tidak terlaksana", value: cancelled },
+    {
+      label: "Terjadwal",
+      value: upcoming,
+      note: describe(byStatus("terjadwal"), "first"),
+    },
+    {
+      label: "Perlu validasi",
+      value: pending.length,
+      note: describe(pending, "last"),
+      to: "/wali/absensi",
+    },
+    {
+      label: "Keberatan",
+      value: byStatus("keberatan").length,
+      note: describe(byStatus("keberatan"), "last"),
+    },
+    {
+      label: "Tidak terlaksana",
+      value: cancelled,
+      note: describe(byStatus("tidak_terlaksana"), "last"),
+    },
   ].filter((stat, index) => index < 2 || stat.value > 0)
 
   return (
@@ -144,21 +174,39 @@ function SummaryStats({ data }: { data: LessonHistory }) {
       aria-label="Ringkasan bulan ini"
       className="grid grid-cols-2 gap-ns-m sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
     >
-      {stats.map(({ label, value, note }) => (
-        <div
-          key={label}
-          className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
-        >
-          <p className="text-subtitle text-grayscale-text-caption">{label}</p>
-          <p className="text-headline font-bold text-grayscale-text-title">
-            {value}
-          </p>
-          {note && (
-            <p className="text-caption text-grayscale-text-caption">{note}</p>
-          )}
-        </div>
-      ))}
+      {stats.map(({ label, value, note, to }) => {
+        const className =
+          "flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
+        const body = (
+          <>
+            <p className="text-subtitle text-grayscale-text-caption">{label}</p>
+            <p className="text-headline font-bold text-grayscale-text-title">
+              {value}
+            </p>
+            {note && (
+              <p className="text-caption text-grayscale-text-caption">{note}</p>
+            )}
+          </>
+        )
+        return to && value > 0 ? (
+          <Link
+            key={label}
+            to={to}
+            className={cn(
+              className,
+              "transition-colors hover:bg-primary-surface-subtitle"
+            )}
+          >
+            {body}
+          </Link>
+        ) : (
+          <div key={label} className={className}>
+            {body}
+          </div>
+        )
+      })}
     </section>
   )
 }
+
 export { RiwayatLes }
