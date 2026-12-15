@@ -186,7 +186,7 @@ function PengajuanPerubahanPanel({
       renderListItem={(r) => (
         <ListItem
           key={r.key}
-          title={`${r.student}${r.tutor ? ` × ${r.tutor}` : ""}`}
+          title={`${r.student}${r.tutor ? ` dan ${r.tutor}` : ""}`}
           description={`${JENIS_LABEL[r.jenis]}, ${r.summary}, ${formatDayMonth(r.submittedAt)}`}
           badge={
             <Badge tone={JENIS_TONE[r.jenis]}>{JENIS_LABEL[r.jenis]}</Badge>

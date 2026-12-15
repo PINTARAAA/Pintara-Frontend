@@ -96,7 +96,7 @@ function RequestBody({
       <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
           {r.studentName}
-          {r.tutorName && ` × ${r.tutorName}`}
+          {r.tutorName && ` dan ${r.tutorName}`}
         </p>
         <p className="text-caption text-grayscale-text-caption">
           Diajukan wali, {formatDateTime(r.submittedAt)}

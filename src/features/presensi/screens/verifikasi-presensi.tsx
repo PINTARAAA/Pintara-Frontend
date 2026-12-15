@@ -141,7 +141,7 @@ function VerifikasiPresensi() {
                       <ListItem
                         key={c.id}
                         icon={<PencilLineIcon />}
-                        title={`${c.subject}, ${firstName(c.studentName)} × ${c.tutorName
+                        title={`${c.subject}, ${firstName(c.studentName)} dan ${c.tutorName
                           .split(" ")
                           .slice(0, 2)
                           .join(" ")}`}
@@ -170,7 +170,7 @@ function VerifikasiPresensi() {
                           tutorShortName(s),
                         ]
                           .filter(Boolean)
-                          .join(" × ")}
+                          .join(" dan ")}
                         description={`${formatWeekdayDate(s.start)}, “${shortReason(s.record?.objection?.reason)}”`}
                         chevron
                         render={

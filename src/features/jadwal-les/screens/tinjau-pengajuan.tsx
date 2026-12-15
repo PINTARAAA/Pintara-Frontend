@@ -161,7 +161,7 @@ function ReviewForm({ review }: { review: ChangeReview }) {
     >
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
-          {request.studentName} × {request.tutor.name}
+          {request.studentName} dan {request.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
           Diajukan {requester}, {stamp(request.submittedAt)}
