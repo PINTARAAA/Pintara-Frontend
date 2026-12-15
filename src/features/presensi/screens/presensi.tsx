@@ -41,6 +41,7 @@ function Presensi() {
   const data = query.data
   const unread = useTutorUnreadNotifications()
 
+  const toFillNewestFirst = data ? [...data.toFill].reverse() : []
   const toFillCount = data ? data.toFill.length + data.laterToday.length : 0
 
   return (
@@ -117,7 +118,7 @@ function Presensi() {
                   )}
                   {data.toFill.length > 0 && (
                     <DashboardList>
-                      {data.toFill.map((s) => (
+                      {toFillNewestFirst.map((s) => (
                         <ToFillRow key={s.id} session={s} />
                       ))}
                     </DashboardList>
