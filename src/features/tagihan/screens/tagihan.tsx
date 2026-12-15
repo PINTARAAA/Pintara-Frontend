@@ -8,6 +8,7 @@ import {
   TriangleAlertIcon,
   WalletIcon,
 } from "lucide-react"
+import { useState } from "react"
 import { Link, useSearchParams } from "react-router"
 
 import {
@@ -40,6 +41,7 @@ import {
 } from "@/features/tagihan/api"
 import {
   BillBreakdown,
+  BillDetailCard,
   BillSessions,
   PayButton,
   PaymentActions,
@@ -273,8 +275,7 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
   const months = useExpandable(groups, MONTHS_PREVIEW)
   const [params, setParams] = useSearchParams()
   const sideBySide = useMediaQuery(WIDE_DESKTOP_QUERY)
-  const firstId = groups[0]?.[1][0]?.id
-  const selectedId = params.get("pembayaran") ?? firstId
+  const selectedId = params.get("pembayaran")
 
   const select = (id: string) =>
     setParams({ tab: "riwayat", pembayaran: id }, { replace: true })
@@ -342,9 +343,14 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
           </Button>
         )}
       </div>
-      {sideBySide && selectedId && (
-        <PaymentPanel key={selectedId} id={selectedId} />
-      )}
+      {sideBySide &&
+        (selectedId ? (
+          <PaymentPanel key={selectedId} id={selectedId} />
+        ) : (
+          <p className="rounded-(--comp-radius-md) border border-dashed border-grayscale-border-default px-ns-l py-ns-3xl text-center text-subtitle leading-normal text-grayscale-text-caption">
+            Pilih salah satu pembayaran untuk melihat detailnya.
+          </p>
+        ))}
     </div>
   )
 }
@@ -352,29 +358,56 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
 function PaymentPanel({ id }: { id: string }) {
   const query = useQuery(paymentResultQuery(id))
   const result = query.data
+  const [billOpen, setBillOpen] = useState(false)
 
   return (
     <aside
       aria-label="Detail pembayaran"
-      className="sticky top-ns-l flex flex-col gap-ns-m"
+      className="sticky top-ns-l flex flex-col gap-ns-2xl"
     >
-      {query.isPending ? (
-        <DataState state="loading" loadingLabel="Memuat pembayaran…" />
-      ) : query.isError ? (
-        <DataState
-          state="error"
-          title="Pembayaran gagal dimuat"
-          description="Periksa koneksi Anda, lalu coba lagi."
-          action={{ label: "Coba lagi", onClick: () => query.refetch() }}
-        />
-      ) : result ? (
-        <>
-          <PaymentDetailBody result={result} />
-          <div className="flex flex-wrap justify-end gap-ns-m">
-            <PaymentActions result={result} />
-          </div>
-        </>
-      ) : null}
+      <section className="flex flex-col gap-ns-m">
+        <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
+          Detail pembayaran
+        </h2>
+        {query.isPending ? (
+          <DataState state="loading" loadingLabel="Memuat pembayaran…" />
+        ) : query.isError ? (
+          <DataState
+            state="error"
+            title="Pembayaran gagal dimuat"
+            description="Periksa koneksi Anda, lalu coba lagi."
+            action={{ label: "Coba lagi", onClick: () => query.refetch() }}
+          />
+        ) : result ? (
+          <PaymentDetailBody
+            result={result}
+            actions={
+              <PaymentActions
+                result={result}
+                size="sm"
+                billOpen={billOpen}
+                onToggleBill={() => setBillOpen((open) => !open)}
+              />
+            }
+          />
+        ) : null}
+      </section>
+
+      {result && billOpen && (
+        <section className="flex flex-col gap-ns-m">
+          <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
+            Detail tagihan
+          </h2>
+          <BillDetailCard
+            bill={result.bill}
+            actions={
+              remainingOf(result.bill) > 0 ? (
+                <PayButton bill={result.bill} size="sm" />
+              ) : undefined
+            }
+          />
+        </section>
+      )}
     </aside>
   )
 }

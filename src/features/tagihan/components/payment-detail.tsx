@@ -28,7 +28,13 @@ import { CardSection, CardSectionDivider } from "./card-section"
 const formatDateTime = (date: Date) =>
   format(date, "d MMMM yyyy, HH.mm", { locale: localeId })
 
-function PaymentDetailBody({ result }: { result: PaymentResult }) {
+function PaymentDetailBody({
+  result,
+  actions,
+}: {
+  result: PaymentResult
+  actions?: React.ReactNode
+}) {
   return (
     <>
       {isFundsCapturedFailure(result.payment) && (
@@ -44,24 +50,53 @@ function PaymentDetailBody({ result }: { result: PaymentResult }) {
         <TransactionSection payment={result.payment} />
         <CardSectionDivider />
         <BillSection payment={result.payment} bill={result.bill} />
+        {actions != null && (
+          <>
+            <CardSectionDivider />
+            <div className="flex flex-wrap justify-end gap-ns-s">{actions}</div>
+          </>
+        )}
       </Card>
     </>
   )
 }
 
-function PaymentActions({ result }: { result: PaymentResult }) {
+function PaymentActions({
+  result,
+  size,
+  onToggleBill,
+  billOpen = false,
+}: {
+  result: PaymentResult
+  size?: "sm"
+  onToggleBill?: () => void
+  billOpen?: boolean
+}) {
   const receipt = useDownloadReceipt(result)
   return (
     <>
-      <Button
-        variant="secondary"
-        nativeButton={false}
-        render={<Link to={`/wali/tagihan/${result.bill.id}`} />}
-      >
-        Lihat Tagihan
-      </Button>
+      {onToggleBill ? (
+        <Button
+          variant="secondary"
+          size={size}
+          aria-expanded={billOpen}
+          onClick={onToggleBill}
+        >
+          {billOpen ? "Tutup Tagihan" : "Lihat Tagihan"}
+        </Button>
+      ) : (
+        <Button
+          variant="secondary"
+          size={size}
+          nativeButton={false}
+          render={<Link to={`/wali/tagihan/${result.bill.id}`} />}
+        >
+          Lihat Tagihan
+        </Button>
+      )}
       {result.payment.status === "menunggu" && remainingOf(result.bill) > 0 && (
         <Button
+          size={size}
           nativeButton={false}
           render={
             <Link
@@ -73,7 +108,11 @@ function PaymentActions({ result }: { result: PaymentResult }) {
         </Button>
       )}
       {result.payment.status === "berhasil" && (
-        <Button disabled={receipt.isPending} onClick={() => receipt.mutate()}>
+        <Button
+          size={size}
+          disabled={receipt.isPending}
+          onClick={() => receipt.mutate()}
+        >
           <DownloadIcon aria-hidden="true" />
           {receipt.isPending ? "Menyiapkan…" : "Unduh Kuitansi"}
         </Button>
