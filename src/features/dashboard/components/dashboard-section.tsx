@@ -29,7 +29,7 @@ function DashboardSection({
       aria-labelledby={headingId}
       className={cn("flex flex-col gap-ns-m", className)}
     >
-      <div className="flex items-center justify-between gap-ns-s">
+      <div className="flex min-h-5 items-center justify-between gap-ns-s">
         <div className="flex flex-col gap-ns-2xs leading-normal">
           <h2
             id={headingId}
