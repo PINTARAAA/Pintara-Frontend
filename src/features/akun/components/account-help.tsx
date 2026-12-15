@@ -48,30 +48,14 @@ function AccountHelp({
   appVersion: string
   logoutDescription: string
 }) {
+  const [aboutOpen, setAboutOpen] = React.useState(false)
+
   return (
     <>
       <ThemeSetting />
 
       <SecuritySection />
 
-      <HelpSection lbbContact={lbbContact} appVersion={appVersion} />
-
-      <LogoutItem description={logoutDescription} />
-    </>
-  )
-}
-
-function HelpSection({
-  lbbContact,
-  appVersion,
-}: {
-  lbbContact: LbbContact
-  appVersion: string
-}) {
-  const [aboutOpen, setAboutOpen] = React.useState(false)
-
-  return (
-    <>
       <DashboardSection title="Bantuan">
         <DashboardList>
           <ListItem
@@ -96,6 +80,8 @@ function HelpSection({
           />
         </DashboardList>
       </DashboardSection>
+
+      <LogoutItem description={logoutDescription} />
 
       <ConfirmDialog
         open={aboutOpen}
@@ -271,10 +257,4 @@ function SidebarUserMenu({ logoutDescription }: { logoutDescription: string }) {
   )
 }
 
-export {
-  AccountHelp,
-  HelpSection,
-  LogoutItem,
-  SecuritySection,
-  SidebarUserMenu,
-}
+export { AccountHelp, LogoutItem, SecuritySection, SidebarUserMenu }
