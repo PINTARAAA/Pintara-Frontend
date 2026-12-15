@@ -54,7 +54,7 @@ function DetailBerhenti() {
       desktopWidth="wide"
       desktopDescription={
         request &&
-        `${subjectsOf(request)} · ${STATUS_SHORT[request.status]} · diajukan ${formatDate(request.submittedAt)}`
+        `${subjectsOf(request)}, ${STATUS_SHORT[request.status]}, diajukan ${formatDate(request.submittedAt)}`
       }
       className="lg:pt-ns-3xl"
     >
@@ -96,10 +96,10 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
     <>
       <div className="flex flex-col gap-ns-s leading-normal lg:hidden">
         <p className="text-body font-bold text-grayscale-text-title">
-          {STOP_TYPE_LABEL[r.type]} · {subjectsOf(r)}
+          {STOP_TYPE_LABEL[r.type]}, {subjectsOf(r)}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          Diajukan {formatDateTime(r.submittedAt)} · {STATUS_SHORT[r.status]}
+          Diajukan {formatDateTime(r.submittedAt)}, {STATUS_SHORT[r.status]}
         </p>
       </div>
 
@@ -138,7 +138,7 @@ function RequestBody({ request: r }: { request: WaliStopRequest }) {
                 <span className="flex flex-col">
                   {r.routines.map((x) => (
                     <span key={x.id}>
-                      {x.subject} · {WEEKDAYS[x.weekday]},{" "}
+                      {x.subject}, {WEEKDAYS[x.weekday]} pukul{" "}
                       <span className="whitespace-nowrap">
                         {formatTimeSlot(x.startTime, x.durationMinutes)}
                       </span>

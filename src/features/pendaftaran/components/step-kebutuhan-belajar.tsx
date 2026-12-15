@@ -118,7 +118,7 @@ function StepKebutuhanBelajar() {
                 <RadioGroupItem
                   key={type.id}
                   value={type.id}
-                  label={`${type.name} · ${type.durationMinutes} menit · ${formatRupiah(type.pricePerSession)}/sesi`}
+                  label={`${type.name}, ${type.durationMinutes} menit, ${formatRupiah(type.pricePerSession)}/sesi`}
                   ref={i === 0 ? field.ref : undefined}
                   aria-invalid={errors.sessionTypeId ? true : undefined}
                 />

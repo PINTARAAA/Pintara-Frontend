@@ -48,11 +48,11 @@ function DetailJadwal() {
       desktopWidth="wide"
       desktopActions="header"
       desktopTitle={
-        routine && `${routine.subject} · setiap ${WEEKDAYS[routine.weekday]}`
+        routine && `${routine.subject}, setiap ${WEEKDAYS[routine.weekday]}`
       }
       desktopDescription={
         routine &&
-        `${formatTimeSlot(routine.startTime, routine.durationMinutes)} · berjalan sejak ${formatDate(routine.since)}`
+        `${formatTimeSlot(routine.startTime, routine.durationMinutes)}, berjalan sejak ${formatDate(routine.since)}`
       }
       className="lg:pt-ns-3xl"
       footer={
@@ -108,10 +108,10 @@ function DetailJadwal() {
           <Card size="compact" className="lg:hidden">
             <CardHeader className="gap-ns-2xs">
               <CardTitle>
-                {routine.subject} · setiap {WEEKDAYS[routine.weekday]}
+                {routine.subject}, setiap {WEEKDAYS[routine.weekday]}
               </CardTitle>
               <p className="text-caption leading-normal text-grayscale-text-caption">
-                {formatTimeSlot(routine.startTime, routine.durationMinutes)} ·
+                {formatTimeSlot(routine.startTime, routine.durationMinutes)},
                 berjalan sejak {formatDate(routine.since)}
               </p>
             </CardHeader>

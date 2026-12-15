@@ -197,7 +197,7 @@ function BillSection({ payment, bill }: { payment: Payment; bill: Bill }) {
   return (
     <CardSection
       title={`Tagihan ${formatPeriod(bill.period)}`}
-      description={`${bill.number} · ${payment.studentName ?? bill.studentName}`}
+      description={`${bill.number}, ${payment.studentName ?? bill.studentName}`}
       aside={<StatusBadge category="pembayaran" status={statusOf(bill)} />}
     >
       <dl className="flex flex-col gap-ns-s">

@@ -144,7 +144,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
       <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
         <SummaryRow label="Siswa">{routine.studentName}</SummaryRow>
         <SummaryRow label="Jadwal">
-          {routine.subject} · {WEEKDAYS[routine.weekday]},{" "}
+          {routine.subject}, {WEEKDAYS[routine.weekday]} pukul{" "}
           {formatTimeSlot(routine.startTime, routine.durationMinutes)}
         </SummaryRow>
         <SummaryRow label="Tutor">{routine.tutor.name}</SummaryRow>

@@ -157,7 +157,7 @@ function BillsPanel({ query }: { query: UseQueryResult<BillsOverview> }) {
                 title={formatPeriod(bill.period)}
                 description={[studentOf(bill), formatDue(bill, "short")]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(". ")}
                 trailingText={formatRupiah(remainingOf(bill))}
                 chevron
                 render={<Link to={`/wali/tagihan/${bill.id}`} />}
@@ -186,7 +186,7 @@ function PriorityBill({ bill }: { bill: Bill }) {
             Tagihan {formatPeriod(bill.period)}
           </p>
           <p className="text-caption text-grayscale-text-caption">
-            {bill.number} · {bill.studentName}
+            {bill.number}, {bill.studentName}
           </p>
         </div>
         <StatusBadge category="pembayaran" status={statusOf(bill)} />
@@ -286,7 +286,7 @@ function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
                   }
                   icon={<CreditCardIcon />}
                   title={formatRupiah(payment.amount)}
-                  description={`Tagihan ${formatMonth(payment.billPeriod)}${payment.studentName ? ` · ${payment.studentName}` : ""} · ${shortMethod(payment.method)} · ${format(payment.paidAt ?? payment.createdAt, "d MMM, HH.mm", { locale: localeId })}`}
+                  description={`Tagihan ${formatMonth(payment.billPeriod)}${payment.studentName ? `, ${payment.studentName}` : ""}, ${shortMethod(payment.method)}, ${format(payment.paidAt ?? payment.createdAt, "d MMM, HH.mm", { locale: localeId })}`}
                   badge={
                     <span
                       className={cn(

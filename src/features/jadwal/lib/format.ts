@@ -98,6 +98,6 @@ export function formatStopPeriod(
 
 export function formatStopTitle(r: WaliStopRequest) {
   return r.type === "cuti" && r.until
-    ? `Cuti · ${formatDateRange(r.effectiveFrom, r.until)}`
-    : `Berhenti · mulai ${formatDateLong(r.effectiveFrom)}`
+    ? `Cuti, ${formatDateRange(r.effectiveFrom, r.until)}`
+    : `Berhenti, mulai ${formatDateLong(r.effectiveFrom)}`
 }

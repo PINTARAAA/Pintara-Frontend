@@ -78,7 +78,7 @@ function BillCard({ bill }: { bill: Bill }) {
           <div className="flex min-w-0 flex-col gap-ns-3xs">
             <CardTitle>Tagihan {formatPeriod(bill.period)}</CardTitle>
             <p className="text-caption text-grayscale-text-caption">
-              {bill.number} · {bill.studentName}
+              {bill.number}, {bill.studentName}
             </p>
           </div>
           <div className="shrink-0">
@@ -92,7 +92,7 @@ function BillCard({ bill }: { bill: Bill }) {
           <p className="text-caption text-grayscale-text-caption">
             {remaining > 0
               ? formatDue(bill, "long")
-              : `Lunas · jatuh tempo ${formatDate(bill.dueDate)}`}
+              : `Lunas, jatuh tempo ${formatDate(bill.dueDate)}`}
           </p>
         </div>
       </div>

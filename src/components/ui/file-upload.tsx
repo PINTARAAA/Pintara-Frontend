@@ -250,7 +250,7 @@ function FileUpload({
                 className="text-caption text-primary-text-primary"
                 aria-live="polite"
               >
-                Mengunggah · {Math.round(progress)}%
+                Mengunggah {Math.round(progress)}%
               </p>
               <div
                 role="progressbar"

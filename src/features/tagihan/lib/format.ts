@@ -65,5 +65,5 @@ export function formatDue(
   if (days < 0)
     return `Lewat jatuh tempo ${-days} hari (${formatDate(bill.dueDate)})`
   if (days === 0) return `Jatuh tempo hari ini (${date})`
-  return `Jatuh tempo ${date} · ${days} hari lagi`
+  return `Jatuh tempo ${date} (${days} hari lagi)`
 }

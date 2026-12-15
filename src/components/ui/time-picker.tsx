@@ -324,7 +324,7 @@ function TimePanel({
             Pilih waktu
           </p>
           <p className="text-caption text-grayscale-text-subtitle">
-            WIB · 24 jam
+            WIB, 24 jam
           </p>
         </div>
       )}

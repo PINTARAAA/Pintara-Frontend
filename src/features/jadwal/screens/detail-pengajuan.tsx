@@ -90,7 +90,7 @@ function ChangeRequestScreen({ config }: { config: ScreenConfig }) {
       desktopWidth="wide"
       desktopDescription={
         request &&
-        `${request.subject} · ${changeStatusLabelFor(request, config.viewer)} · diajukan ${formatDate(request.submittedAt)}`
+        `${request.subject}, ${changeStatusLabelFor(request, config.viewer)}, diajukan ${formatDate(request.submittedAt)}`
       }
       className="lg:pt-ns-3xl"
     >

@@ -185,7 +185,7 @@ function ProposalCard({
         description={
           proposal.status === "diterima"
             ? "Pengelola LBB sedang mencarikan tutor untuk jadwal ini."
-            : `Usulan ${schedule}${proposal.decisionNote ? ` · Catatan Anda: ${proposal.decisionNote}` : ""}`
+            : `Usulan ${schedule}${proposal.decisionNote ? `. Catatan Anda: ${proposal.decisionNote}` : ""}`
         }
       />
     )
@@ -333,7 +333,7 @@ function StudentCard({
       <CardHeader>
         <CardTitle>{registration.studentName}</CardTitle>
         <CardDescription>
-          {registration.number} · Dikirim {formatDate(registration.submittedAt)}
+          {registration.number}, dikirim {formatDate(registration.submittedAt)}
         </CardDescription>
       </CardHeader>
       <CardContent>

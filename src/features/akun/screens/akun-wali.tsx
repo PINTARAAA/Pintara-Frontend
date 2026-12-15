@@ -71,7 +71,7 @@ function AkunWali() {
                     title={student.name}
                     description={[student.grade, student.subjects.join(", ")]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                     chevron
                     render={<Link to={`/wali/jadwal?siswa=${student.id}`} />}
                   />

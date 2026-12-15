@@ -75,7 +75,7 @@ function SessionSummary({ session }: { session: AttendanceSession }) {
   const cancelled = Boolean(session.cancelReason)
   return (
     <SessionSummaryCard
-      title={`${session.subject} · ${format(session.start, "EEEE, d MMM yyyy", { locale: localeId })}`}
+      title={`${session.subject} pada ${format(session.start, "EEEE, d MMM yyyy", { locale: localeId })}`}
       badge={
         cancelled ? undefined : (
           <StatusBadge category="presensi" status={session.status} />
@@ -95,7 +95,7 @@ function SessionSummary({ session }: { session: AttendanceSession }) {
     >
       {cancelled && (
         <p className="leading-normal text-grayscale-text-body">
-          Sesi tidak terlaksana · {session.cancelReason}.
+          Sesi tidak terlaksana: {session.cancelReason}.
         </p>
       )}
     </SessionSummaryCard>

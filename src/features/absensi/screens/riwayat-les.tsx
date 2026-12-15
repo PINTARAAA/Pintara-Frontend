@@ -115,10 +115,10 @@ function RiwayatLes() {
                   renderItem={(session) => (
                     <ListItem
                       key={session.id}
-                      title={`${session.subject} · ${formatShortWeekdayDate(session.start)}`}
+                      title={`${session.subject} pada ${formatShortWeekdayDate(session.start)}`}
                       description={
                         session.cancelReason
-                          ? `Tidak terlaksana · ${session.cancelReason}`
+                          ? `Tidak terlaksana: ${session.cancelReason}`
                           : session.topic
                       }
                       badge={
@@ -177,7 +177,7 @@ function SummaryCard({
         </p>
         {notes.length > 0 && (
           <p className="text-caption text-grayscale-text-caption">
-            {notes.join(" · ")}
+            {notes.join(", ")}
           </p>
         )}
       </div>

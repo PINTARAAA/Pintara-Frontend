@@ -159,7 +159,7 @@ function JadwalLes() {
                           key={request.id}
                           icon={<RotateCwIcon />}
                           title={formatChangeTitle(request)}
-                          description={`${changeStatusLabelFor(request, "wali")} · diajukan ${request.initiatedByRole === "tutor" ? "tutor " : ""}${formatDayMonth(request.submittedAt)}`}
+                          description={`${changeStatusLabelFor(request, "wali")}, diajukan ${request.initiatedByRole === "tutor" ? "tutor " : ""}${formatDayMonth(request.submittedAt)}`}
                           chevron
                           render={
                             <Link to={`/wali/jadwal/pengajuan/${request.id}`} />
@@ -171,7 +171,7 @@ function JadwalLes() {
                           key={request.id}
                           icon={<CalendarOffIcon />}
                           title={formatStopTitle(request)}
-                          description={`${STOP_STATUS_LABEL[request.status]} · diajukan ${formatDayMonth(request.submittedAt)}`}
+                          description={`${STOP_STATUS_LABEL[request.status]}, diajukan ${formatDayMonth(request.submittedAt)}`}
                           chevron
                           render={
                             <Link to={`/wali/jadwal/berhenti/${request.id}`} />
@@ -195,8 +195,8 @@ function JadwalLes() {
                         <ListItem
                           key={session.id}
                           icon={<CalendarIcon />}
-                          title={`${session.subject} · ${formatWeekdayDate(session.start)}`}
-                          description={`${formatTimeRange(session.start, session.end)} · ${session.tutorName}`}
+                          title={`${session.subject} pada ${formatWeekdayDate(session.start)}`}
+                          description={`${formatTimeRange(session.start, session.end)} bersama ${session.tutorName}`}
                           trailingText={
                             isToday(session.start)
                               ? "Hari ini"
@@ -226,8 +226,8 @@ function JadwalLes() {
                     <ListItem
                       key={routine.id}
                       icon={<ClockIcon />}
-                      title={`${routine.subject} · setiap ${WEEKDAYS[routine.weekday]}`}
-                      description={`${formatTimeSlot(routine.startTime, routine.durationMinutes)} · ${routine.tutor.name}`}
+                      title={`${routine.subject}, setiap ${WEEKDAYS[routine.weekday]}`}
+                      description={`${formatTimeSlot(routine.startTime, routine.durationMinutes)} bersama ${routine.tutor.name}`}
                       chevron
                       render={<Link to={`/wali/jadwal/${routine.id}`} />}
                     />

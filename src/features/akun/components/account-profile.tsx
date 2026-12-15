@@ -43,7 +43,7 @@ function AccountProfile({
           {name}
         </p>
         <p className="truncate text-caption text-grayscale-text-caption">
-          {role} · {email}
+          {role}, {email}
         </p>
       </div>
     </section>

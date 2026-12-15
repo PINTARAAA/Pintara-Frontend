@@ -45,7 +45,7 @@ function StepRingkasan({ showIntro = true }: { showIntro?: boolean }) {
         [
           "Jenis sesi",
           sessionType
-            ? `${sessionType.name} · ${formatRupiah(sessionType.pricePerSession)}/sesi`
+            ? `${sessionType.name}, ${formatRupiah(sessionType.pricePerSession)}/sesi`
             : "-",
         ],
         ["Frekuensi", frequency?.label ?? "-"],

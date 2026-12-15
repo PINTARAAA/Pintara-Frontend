@@ -100,9 +100,9 @@ function SessionRow({
   now: number
 }) {
   const scheduled = session.start.getTime() > now
-  const title = `${session.subject} · ${formatShortWeekdayDate(session.start)}`
+  const title = `${session.subject} pada ${formatShortWeekdayDate(session.start)}`
   const description = session.cancelReason
-    ? `Tidak terlaksana · ${session.cancelReason}`
+    ? `Tidak terlaksana: ${session.cancelReason}`
     : session.topic || formatTimeRange(session.start, session.end)
 
   const content = (

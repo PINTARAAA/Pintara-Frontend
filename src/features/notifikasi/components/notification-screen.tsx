@@ -73,7 +73,7 @@ function NotificationScreen<Kind extends string>({
           key={n.id}
           icon={icons[n.kind] ?? <BellIcon />}
           title={n.title}
-          description={`${n.body} · ${n.status ?? formatWhen(n.createdAt)}`}
+          description={`${n.body.replace(/\s·\s/g, ", ").replace(/[.\s]+$/, "")}. ${n.status ?? formatWhen(n.createdAt)}`}
           chevron
           render={<button type="button" onClick={() => void open(n)} />}
         />

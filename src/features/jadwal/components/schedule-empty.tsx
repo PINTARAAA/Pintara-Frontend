@@ -211,8 +211,8 @@ function NoSessionThisWeek({
         </p>
         {next && (
           <p className="text-caption leading-normal text-grayscale-text-subtitle">
-            Les berikutnya: {next.subject} · {formatWeekdayDate(next.start)},{" "}
-            {format(next.start, "HH.mm")}
+            Les berikutnya: {next.subject} pada {formatWeekdayDate(next.start)}{" "}
+            pukul {format(next.start, "HH.mm")}
           </p>
         )}
       </div>

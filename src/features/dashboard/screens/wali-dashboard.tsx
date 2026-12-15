@@ -196,8 +196,8 @@ function MobileDashboard({
               <ListItem
                 key={item.id}
                 icon={<CalendarIcon />}
-                title={`${item.subject} · ${formatWeekdayDate(item.start)}`}
-                description={`${formatTimeRange(item.start, item.end)} · ${item.tutorName}`}
+                title={`${item.subject} pada ${formatWeekdayDate(item.start)}`}
+                description={`${formatTimeRange(item.start, item.end)} bersama ${item.tutorName}`}
                 render={<Link to="/wali/jadwal" />}
               />
             ))}
@@ -220,7 +220,7 @@ function MobileDashboard({
             {data.history.map((item) => (
               <ListItem
                 key={item.id}
-                title={`${item.subject} · ${formatShortWeekdayDate(item.date)}`}
+                title={`${item.subject} pada ${formatShortWeekdayDate(item.date)}`}
                 description={item.topic}
                 badge={<StatusBadge category="presensi" status={item.status} />}
                 render={<Link to="/wali/riwayat" />}
@@ -286,7 +286,7 @@ function DesktopDashboard({ data }: { data: WaliDashboardData }) {
                 <AsideRow
                   key={item.id}
                   to="/wali/riwayat"
-                  title={`${item.subject} · ${formatShortWeekdayDate(item.date)}`}
+                  title={`${item.subject} pada ${formatShortWeekdayDate(item.date)}`}
                   description={item.topic}
                   badge={
                     <StatusBadge category="presensi" status={item.status} />
@@ -460,7 +460,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
 
   const nextBadge =
     next && (isToday(next.start) || isTomorrow(next.start))
-      ? `${formatRelativeDay(next.start)} · Les berikutnya`
+      ? `${formatRelativeDay(next.start)}, les berikutnya`
       : "Les berikutnya"
 
   return (
@@ -494,7 +494,7 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
                 className="size-6 text-footnote"
               />
               <p className="text-subtitle leading-normal text-grayscale-text-subtitle">
-                {next.tutor.name} · {next.tutor.specialty}
+                {next.tutor.name}, {next.tutor.specialty}
               </p>
             </div>
           </div>
@@ -523,7 +523,8 @@ function AgendaList({ data }: { data: WaliDashboardData }) {
                 {item.subject}
               </span>
               <span className="text-subtitle text-grayscale-text-subtitle">
-                {formatSessionTime(item.start, item.end)} · {item.tutorName}
+                {formatSessionTime(item.start, item.end)} bersama{" "}
+                {item.tutorName}
               </span>
             </div>
           </Link>

@@ -423,10 +423,10 @@ function AppPreview({ className }: { className?: string }) {
           </span>
           <div className="flex min-w-0 flex-col gap-ns-2xs leading-normal">
             <p className="text-body font-bold text-grayscale-text-title">
-              Matematika · Kelas 8 SMP
+              Matematika, Kelas 8 SMP
             </p>
             <p className="text-subtitle text-grayscale-text-subtitle">
-              16.00–17.30 · <span className="lg:hidden">Kak Dimas</span>
+              16.00–17.30, <span className="lg:hidden">Kak Dimas</span>
               <span className="hidden lg:inline">Tutor: Kak Dimas Pratama</span>
             </p>
           </div>
@@ -445,7 +445,7 @@ function AppPreview({ className }: { className?: string }) {
               Rp600.000
             </p>
             <p className="text-caption leading-normal text-grayscale-text-subtitle">
-              8 pertemuan · jatuh tempo 10 Des
+              8 pertemuan, jatuh tempo 10 Des
             </p>
           </div>
           <Button tabIndex={-1}>Bayar</Button>
@@ -552,7 +552,7 @@ function Hero() {
               Presensi tervalidasi
             </p>
             <p className="text-caption text-grayscale-text-subtitle">
-              Kak Dimas · Senin, 18 Nov
+              Kak Dimas, Senin 18 Nov
             </p>
           </div>
         </div>
@@ -907,7 +907,7 @@ function Footer() {
           © 2026 {LBB_CONTACT.name}
           <span className="hidden lg:inline">. Hak cipta dilindungi.</span>
         </p>
-        <p className="hidden lg:block">Dibuat oleh Kelompok 4 · ADPL</p>
+        <p className="hidden lg:block">Dibuat oleh Kelompok 4, ADPL</p>
       </div>
     </footer>
   )

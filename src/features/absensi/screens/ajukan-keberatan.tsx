@@ -97,8 +97,8 @@ function ObjectionForm({ session }: { session: AttendanceSession }) {
             {formatSessionTitle(session.subject, session.start)}
           </p>
           <p className="text-caption text-grayscale-text-caption">
-            {formatTimeRange(session.start, session.end)} · {session.tutor.name}{" "}
-            · Kehadiran tutor: {session.tutorAttendance}
+            {formatTimeRange(session.start, session.end)} bersama{" "}
+            {session.tutor.name}, kehadiran tutor: {session.tutorAttendance}
           </p>
         </div>
 

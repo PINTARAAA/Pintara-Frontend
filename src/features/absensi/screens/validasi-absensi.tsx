@@ -38,7 +38,7 @@ function ValidasiAbsensi() {
   const data = query.data
 
   const who = (s: AttendanceSession) =>
-    data?.multipleStudents ? `${firstName(s.studentName)} · ` : ""
+    data?.multipleStudents ? `${firstName(s.studentName)} dengan ` : ""
 
   return (
     <Tabs
@@ -96,8 +96,8 @@ function ValidasiAbsensi() {
                       <ListItem
                         key={session.id}
                         icon={<ClipboardCheckIcon />}
-                        title={`${session.subject} · ${formatWeekdayDate(session.start)}`}
-                        description={`${who(session)}${session.tutor.name} · ${session.topic}`}
+                        title={`${session.subject} pada ${formatWeekdayDate(session.start)}`}
+                        description={`${who(session)}${session.tutor.name}, ${session.topic}`}
                         chevron
                         render={<Link to={`/wali/absensi/${session.id}`} />}
                       />
@@ -124,7 +124,7 @@ function ValidasiAbsensi() {
                     renderItem={(session) => (
                       <ListItem
                         key={session.id}
-                        title={`${session.subject} · ${formatShortWeekdayDate(session.start)}`}
+                        title={`${session.subject} pada ${formatShortWeekdayDate(session.start)}`}
                         description={`${who(session)}${session.topic}`}
                         badge={
                           <StatusBadge
