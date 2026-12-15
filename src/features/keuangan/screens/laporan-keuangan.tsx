@@ -13,6 +13,7 @@ import {
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
+  Card,
   DetailScreen,
   Button,
   DataState,
@@ -30,6 +31,7 @@ import { monthKey, financeSummaryQuery } from "@/features/keuangan/api"
 import { allSessionTypesQuery } from "@/features/master-data"
 import type { FinanceSummary } from "@/types/keuangan"
 
+import { CardSection } from "@/features/tagihan/components"
 import { PeriodSelect } from "@/features/keuangan/components"
 import { useReportDownload } from "@/features/keuangan/hooks"
 import { parseMonth, formatRupiah, formatRupiahCompact } from "@/lib/format"
@@ -150,104 +152,101 @@ function Summary({
   const query = bulan === monthKey(new Date()) ? "" : `?bulan=${bulan}`
 
   return (
-    <div className="contents lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
-        <section
-          aria-label="Bagian lembaga"
-          className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal"
-        >
-          <p className="text-caption text-grayscale-text-caption">
-            Bagian lembaga (estimasi)
-          </p>
-          <p className="text-h3 font-bold text-grayscale-text-title">
-            {formatRupiah(data.institutionShare)}
-          </p>
-          <p className="text-caption text-grayscale-text-caption">
-            Tagihan siswa dikurangi honor tutor pada periode ini
-          </p>
-        </section>
-
-        <section className="flex flex-col gap-ns-m">
-          <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
-            Perhitungan
-          </h2>
-          <div className="flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal">
-            <dl className="flex flex-col gap-ns-m">
-              <div className="flex items-center justify-between gap-ns-m">
-                <dt className="text-subtitle text-grayscale-text-body">
-                  Total tagihan siswa
-                </dt>
-                <dd className="text-subtitle font-bold text-grayscale-text-title">
-                  {formatRupiah(data.bills.total)}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-ns-m">
-                <dt className="text-subtitle text-grayscale-text-body">
-                  Total honor tutor
-                  {!data.honor.calculated && (
-                    <span className="text-caption text-grayscale-text-caption">
-                      {" "}
-                      (estimasi)
-                    </span>
-                  )}
-                </dt>
-                <dd className="text-subtitle font-bold text-grayscale-text-negative">
-                  −{formatRupiah(data.honor.total)}
-                </dd>
-              </div>
-            </dl>
-            <div
-              aria-hidden="true"
-              className="h-px bg-grayscale-border-disabled"
-            />
-            <div className="flex items-center justify-between gap-ns-m">
-              <span className="text-subtitle font-bold text-grayscale-text-title">
-                Bagian lembaga
-              </span>
-              <span className="text-body font-bold text-grayscale-text-title">
+    <>
+      <Card size="compact" aria-label="Ringkasan keuangan">
+        <div className="@container">
+          <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+            <div className="flex flex-col justify-center gap-ns-2xs leading-normal">
+              <p className="text-caption text-grayscale-text-caption">
+                Bagian lembaga (estimasi)
+              </p>
+              <p className="text-h3 font-bold text-grayscale-text-title">
                 {formatRupiah(data.institutionShare)}
-              </span>
+              </p>
+              <p className="text-caption text-grayscale-text-caption">
+                Tagihan siswa dikurangi honor tutor pada periode ini
+              </p>
             </div>
-          </div>
-        </section>
-      </div>
 
-      <div className="contents lg:flex lg:flex-col lg:gap-ns-2xl">
-        <RincianTable
-          rows={[
-            {
-              icon: <ReceiptIcon />,
-              title: "Tagihan siswa",
-              description: `${data.bills.count} tagihan, ${data.bills.lunas} lunas, ${data.bills.sebagian} sebagian, ${data.bills.belum} belum`,
-              value: formatRupiahCompact(data.bills.total),
-              to: `/pengelola/laporan-keuangan/tagihan${query}`,
-            },
-            {
-              icon: <CreditCardIcon />,
-              title: "Pembayaran siswa",
-              description: `Diterima ${data.payments.transactions} transaksi, ${data.payments.failed} gagal`,
-              value: formatRupiahCompact(data.payments.received),
-              to: `/pengelola/laporan-keuangan/tagihan${query}`,
-            },
-            {
-              icon: <UsersIcon />,
-              title: "Honor tutor",
-              description: `${data.honor.sessions} sesi terverifikasi, ${data.honor.tutors} tutor`,
-              value: formatRupiahCompact(data.honor.total),
-              to: `/pengelola/keuangan${query}`,
-            },
-            {
-              icon: <WalletIcon />,
-              title: "Pembayaran honor",
-              description: `Dibayar ${data.honorPaid.tutors} dari ${data.honor.tutors} tutor`,
-              value: formatRupiahCompact(data.honorPaid.amount),
-              to: `/pengelola/keuangan${query}`,
-            },
-          ]}
-        />
-        <TariffSection />
-      </div>
-    </div>
+            <CardSection
+              title="Perhitungan"
+              className="border-t border-grayscale-border-default pt-ns-l @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-ns-3xl"
+            >
+              <dl className="flex flex-col gap-ns-m leading-normal">
+                <div className="flex items-center justify-between gap-ns-m">
+                  <dt className="text-subtitle text-grayscale-text-body">
+                    Total tagihan siswa
+                  </dt>
+                  <dd className="text-subtitle font-bold text-grayscale-text-title">
+                    {formatRupiah(data.bills.total)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-ns-m">
+                  <dt className="text-subtitle text-grayscale-text-body">
+                    Total honor tutor
+                    {!data.honor.calculated && (
+                      <span className="text-caption text-grayscale-text-caption">
+                        {" "}
+                        (estimasi)
+                      </span>
+                    )}
+                  </dt>
+                  <dd className="text-subtitle font-bold text-grayscale-text-negative">
+                    −{formatRupiah(data.honor.total)}
+                  </dd>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="h-px bg-grayscale-border-disabled"
+                />
+                <div className="flex items-center justify-between gap-ns-m">
+                  <dt className="text-subtitle font-bold text-grayscale-text-title">
+                    Bagian lembaga
+                  </dt>
+                  <dd className="text-body font-bold text-grayscale-text-title">
+                    {formatRupiah(data.institutionShare)}
+                  </dd>
+                </div>
+              </dl>
+            </CardSection>
+          </div>
+        </div>
+      </Card>
+
+      <RincianTable
+        rows={[
+          {
+            icon: <ReceiptIcon />,
+            title: "Tagihan siswa",
+            description: `${data.bills.count} tagihan, ${data.bills.lunas} lunas, ${data.bills.sebagian} sebagian, ${data.bills.belum} belum`,
+            value: formatRupiahCompact(data.bills.total),
+            to: `/pengelola/laporan-keuangan/tagihan${query}`,
+          },
+          {
+            icon: <CreditCardIcon />,
+            title: "Pembayaran siswa",
+            description: `Diterima ${data.payments.transactions} transaksi, ${data.payments.failed} gagal`,
+            value: formatRupiahCompact(data.payments.received),
+            to: `/pengelola/laporan-keuangan/tagihan${query}`,
+          },
+          {
+            icon: <UsersIcon />,
+            title: "Honor tutor",
+            description: `${data.honor.sessions} sesi terverifikasi, ${data.honor.tutors} tutor`,
+            value: formatRupiahCompact(data.honor.total),
+            to: `/pengelola/keuangan${query}`,
+          },
+          {
+            icon: <WalletIcon />,
+            title: "Pembayaran honor",
+            description: `Dibayar ${data.honorPaid.tutors} dari ${data.honor.tutors} tutor`,
+            value: formatRupiahCompact(data.honorPaid.amount),
+            to: `/pengelola/keuangan${query}`,
+          },
+        ]}
+      />
+      <TariffSection />
+    </>
   )
 }
 
@@ -265,38 +264,53 @@ function RincianTable({ rows }: { rows: RincianRow[] }) {
       <h2 className="text-body leading-normal font-bold text-grayscale-text-title">
         Telusuri rincian
       </h2>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Rincian</TableHead>
-            <TableHead>Keterangan</TableHead>
-            <TableHead className="text-right">Nilai</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.title}>
-              <TableCell>
-                <Link
-                  to={row.to}
-                  className="inline-flex items-center gap-ns-s font-bold text-primary-text-primary hover:underline"
-                >
-                  <span aria-hidden="true" className="[&>svg]:size-5">
-                    {row.icon}
-                  </span>
-                  {row.title}
-                </Link>
-              </TableCell>
-              <TableCell className="text-grayscale-text-caption">
-                {row.description}
-              </TableCell>
-              <TableCell className="text-right font-bold text-grayscale-text-title">
-                {row.value}
-              </TableCell>
+      <DashboardList className="lg:hidden">
+        {rows.map((row) => (
+          <ListItem
+            key={row.title}
+            icon={row.icon}
+            title={row.title}
+            description={row.description}
+            trailingText={row.value}
+            chevron
+            render={<Link to={row.to} />}
+          />
+        ))}
+      </DashboardList>
+      <div className="max-lg:hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Rincian</TableHead>
+              <TableHead>Keterangan</TableHead>
+              <TableHead className="text-right">Nilai</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.title}>
+                <TableCell>
+                  <Link
+                    to={row.to}
+                    className="inline-flex items-center gap-ns-s font-bold text-primary-text-primary hover:underline"
+                  >
+                    <span aria-hidden="true" className="[&>svg]:size-5">
+                      {row.icon}
+                    </span>
+                    {row.title}
+                  </Link>
+                </TableCell>
+                <TableCell className="text-grayscale-text-caption">
+                  {row.description}
+                </TableCell>
+                <TableCell className="text-right font-bold text-grayscale-text-title">
+                  {row.value}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </section>
   )
 }
