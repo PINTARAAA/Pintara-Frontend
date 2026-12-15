@@ -176,7 +176,11 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
 
         <TabsContent value="perhatian" className="pt-ns-l">
           {attention.length > 0 ? (
-            <StatusTable key={monthKey(data.month)} rows={attention} />
+            <StatusTable
+              key={monthKey(data.month)}
+              rows={attention}
+              description="Presensi yang masih perlu ditindaklanjuti: isi yang belum dikumpulkan dan lihat keberatan wali. Pilih tanggal untuk melihat rincian."
+            />
           ) : (
             <DataState
               state="empty"
@@ -191,6 +195,7 @@ function StatusContent({ data }: { data: AttendanceStatusOverview }) {
           {data.verified.length > 0 ? (
             <StatusTable
               key={monthKey(data.month)}
+              description="Presensi yang sudah divalidasi wali dan masuk perhitungan honor bulan ini."
               rows={data.verified.map((session) => ({
                 session,
                 status: "sudah_divalidasi" as const,

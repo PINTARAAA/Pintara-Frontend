@@ -15,13 +15,9 @@ import {
   formatShortWeekdayDate,
   formatWeekdayDate,
 } from "@/lib/format"
-import type { TutorSession } from "@/types/presensi"
+import { useStatusFilter, type StatusRow } from "@/features/presensi/hooks"
 
-export type StatusRow = {
-  session: TutorSession
-  status:
-    "keberatan" | "belum_dikumpulkan" | "belum_divalidasi" | "sudah_divalidasi"
-}
+export type { StatusRow }
 
 const column = createDataTableColumnHelper<StatusRow>()
 
@@ -52,9 +48,11 @@ function note({ session: s, status }: StatusRow) {
 
 function StatusTable({
   rows,
+  description,
   pageSize = 5,
 }: {
   rows: StatusRow[]
+  description: string
   pageSize?: number
 }) {
   const columns = React.useMemo(
@@ -91,28 +89,44 @@ function StatusTable({
     []
   )
 
+  const filter = useStatusFilter(rows)
+
   return (
-    <DataTable
-      columns={columns}
-      data={rows}
-      getRowId={(row) => row.session.id}
-      manualPagination={false}
-      manualSorting={false}
-      defaultPageSize={pageSize}
-      pageSizeOptions={[5, 10, 20]}
-      itemLabel="presensi"
-      renderListItem={(row) => (
-        <ListItem
-          key={row.session.id}
-          icon={<ClipboardCheckIcon />}
-          title={sessionTitle(row.session)}
-          description={note(row)}
-          badge={<StatusBadge category="presensi" status={row.status} />}
-          chevron
-          render={<Link to={detailPath(row)} />}
-        />
-      )}
-    />
+    <div className="flex flex-col gap-ns-xs">
+      <p className="text-caption leading-normal text-grayscale-text-caption">
+        {description}
+      </p>
+      <DataTable
+        columns={columns}
+        data={filter.filtered}
+        searchValue={filter.query}
+        onSearchChange={filter.setQuery}
+        searchPlaceholder="Cari mapel atau siswa"
+        filters={filter.filters}
+        filterValues={filter.values}
+        onFilterChange={filter.setValues}
+        filterTitle="Filter presensi"
+        emptyTitle="Tidak ada presensi yang cocok"
+        emptyDescription="Ubah kata kunci atau filter untuk melihat presensi lain."
+        getRowId={(row) => row.session.id}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={pageSize}
+        pageSizeOptions={[5, 10, 20]}
+        itemLabel="presensi"
+        renderListItem={(row) => (
+          <ListItem
+            key={row.session.id}
+            icon={<ClipboardCheckIcon />}
+            title={sessionTitle(row.session)}
+            description={note(row)}
+            badge={<StatusBadge category="presensi" status={row.status} />}
+            chevron
+            render={<Link to={detailPath(row)} />}
+          />
+        )}
+      />
+    </div>
   )
 }
 
