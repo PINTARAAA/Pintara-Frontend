@@ -30,7 +30,7 @@ function IssueBillsDialog({
       tone="default"
       showDismiss={false}
       title={`Terbitkan tagihan ${label}?`}
-      description={`Tagihan dibuat untuk setiap siswa dengan les aktif: sesi yang terjadwal di ${label} dikali tarif per sesi. Siswa yang sudah punya tagihan periode ini dilewati, dan wali menerima notifikasi.`}
+      description={`Tagihan dibuat untuk setiap siswa dengan les aktif: sesi yang terjadwal di ${label} dikali tarif per sesi sesuai jenis sesinya. Siswa yang sudah punya tagihan periode ini dilewati, dan wali menerima notifikasi.`}
       confirmLabel="Terbitkan"
       onConfirm={async () => {
         await issue.mutateAsync().catch(() => undefined)

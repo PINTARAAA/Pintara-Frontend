@@ -1,5 +1,4 @@
 import type { BillItem, BillStatus } from "@/types/tagihan"
-import type { Level } from "@/types/data-master"
 import type { TutorSession } from "@/types/presensi"
 
 export type HonorPaymentMethod = "tunai" | "transfer"
@@ -194,12 +193,6 @@ export type ReportFile = {
   name: string
   size: number
   url: string
-}
-
-export type Tariff = {
-  level: Level
-  subject: string | null
-  pricePerSession: number
 }
 
 export type IssueSkipReason =

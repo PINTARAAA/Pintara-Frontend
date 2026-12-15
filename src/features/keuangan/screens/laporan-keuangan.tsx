@@ -26,11 +26,8 @@ import {
   TopAppBarButton,
 } from "@/components"
 import { DashboardList } from "@/features/dashboard/components"
-import {
-  monthKey,
-  financeSummaryQuery,
-  tariffsQuery,
-} from "@/features/keuangan/api"
+import { monthKey, financeSummaryQuery } from "@/features/keuangan/api"
+import { allSessionTypesQuery } from "@/features/master-data"
 import type { FinanceSummary } from "@/types/keuangan"
 
 import { PeriodSelect } from "@/features/keuangan/components"
@@ -305,20 +302,17 @@ function RincianTable({ rows }: { rows: RincianRow[] }) {
 }
 
 function TariffSection() {
-  const { data } = useQuery(tariffsQuery())
-  const levelRates = (data ?? []).filter((r) => !r.subject)
-  const special = (data ?? []).length - levelRates.length
+  const { data } = useQuery(allSessionTypesQuery())
+  const active = (data ?? []).filter((type) => type.isActive)
   const description = !data
-    ? "Harga satu sesi les yang ditagihkan ke wali"
-    : levelRates.length === 0
-      ? "Belum diisi · tagihan belum bisa diterbitkan"
-      : [
-          levelRates
-            .map((r) => `${r.level} ${formatRupiahCompact(r.pricePerSession)}`)
-            .join(" · "),
-          special > 0 && `${special} tarif khusus`,
-        ]
-          .filter(Boolean)
+    ? "Durasi, tarif per sesi, dan honor tutor"
+    : active.length === 0
+      ? "Belum diisi · pendaftaran dan tagihan belum bisa dibuat"
+      : active
+          .map(
+            (type) =>
+              `${type.name} ${formatRupiahCompact(type.pricePerSession)}`
+          )
           .join(" · ")
 
   return (
@@ -329,10 +323,10 @@ function TariffSection() {
       <DashboardList>
         <ListItem
           icon={<TagIcon />}
-          title="Tarif per sesi"
+          title="Jenis sesi"
           description={description}
           chevron
-          render={<Link to="/pengelola/laporan-keuangan/tarif" />}
+          render={<Link to="/pengelola/laporan-keuangan/jenis-sesi" />}
         />
       </DashboardList>
     </section>

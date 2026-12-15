@@ -136,7 +136,6 @@ export const queryKeys = {
       [...laporanKeuangan, "tagihan", monthKey(month)] as QueryKey,
     bill: (id: string) =>
       [...laporanKeuangan, "tagihan-detail", id] as QueryKey,
-    tariffs: [...laporanKeuangan, "tarif"] as QueryKey,
   },
   konsultasi: {
     all: konsultasi,

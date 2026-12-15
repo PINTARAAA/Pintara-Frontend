@@ -149,8 +149,21 @@ const keuangan: RouteObject[] = [
       (m) => m.LaporanKeuangan
     )
   ),
-  detailPage("laporan-keuangan/tarif", "Tarif per Sesi", () =>
-    import("@/features/keuangan/screens/tarif-sesi").then((m) => m.TarifSesi)
+  detailPage("laporan-keuangan/jenis-sesi", "Jenis Sesi", () =>
+    import("@/features/keuangan/screens/jenis-sesi").then((m) => m.JenisSesi)
+  ),
+  detailPage("laporan-keuangan/jenis-sesi/tambah", "Tambah Jenis Sesi", () =>
+    import("@/features/keuangan/screens/form-jenis-sesi").then(
+      (m) => m.FormJenisSesi
+    )
+  ),
+  detailPage(
+    "laporan-keuangan/jenis-sesi/:sessionTypeId",
+    "Ubah Jenis Sesi",
+    () =>
+      import("@/features/keuangan/screens/form-jenis-sesi").then(
+        (m) => m.FormJenisSesi
+      )
   ),
   detailPage("laporan-keuangan/tagihan", "Tagihan Siswa", () =>
     import("@/features/keuangan/screens/tagihan-siswa").then(

@@ -69,7 +69,6 @@ describe("queryKeys", () => {
         k.laporanKeuangan.bill("x"),
         ["laporan-keuangan", "tagihan-detail", "x"],
       ],
-      [k.laporanKeuangan.tariffs, ["laporan-keuangan", "tarif"]],
       [k.konsultasi.all, ["konsultasi"]],
       [k.konsultasi.list, ["konsultasi", "daftar"]],
       [k.manajemenAkun.all, ["manajemen-akun"]],

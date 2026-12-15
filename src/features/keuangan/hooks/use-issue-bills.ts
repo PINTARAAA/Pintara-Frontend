@@ -17,7 +17,7 @@ function skippedSummary(result: IssueBillsResult) {
     counts.tidak_ada_sesi > 0 &&
       `${counts.tidak_ada_sesi} siswa tidak punya sesi di bulan ini`,
     counts.tarif_belum_diisi > 0 &&
-      `${counts.tarif_belum_diisi} siswa belum punya tarif`,
+      `${counts.tarif_belum_diisi} siswa belum punya tarif sesi`,
   ]
     .filter(Boolean)
     .join(", ")
@@ -46,8 +46,8 @@ function useIssueBills({
       const skipped = skippedSummary(result)
       const openTariffs = countSkipped(result).tarif_belum_diisi > 0 && {
         action: {
-          label: "Atur tarif",
-          onClick: () => navigate("/pengelola/laporan-keuangan/tarif"),
+          label: "Atur jenis sesi",
+          onClick: () => navigate("/pengelola/laporan-keuangan/jenis-sesi"),
         },
         duration: 10_000,
       }
@@ -72,10 +72,10 @@ function useIssueBills({
           queryKey: queryKeys.laporanKeuangan.all,
         })
         toast.info("Tidak ada tagihan baru", {
-          description: `Siswa yang sudah punya tagihan ${label} dilewati. Bila masih ada siswa yang belum tertagih, periksa tarif dan jadwalnya.`,
+          description: `Siswa yang sudah punya tagihan ${label} dilewati. Bila masih ada siswa yang belum tertagih, periksa jenis sesi dan jadwalnya.`,
           action: {
-            label: "Atur tarif",
-            onClick: () => navigate("/pengelola/laporan-keuangan/tarif"),
+            label: "Atur jenis sesi",
+            onClick: () => navigate("/pengelola/laporan-keuangan/jenis-sesi"),
           },
           duration: 10_000,
         })

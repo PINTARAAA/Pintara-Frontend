@@ -608,10 +608,26 @@ exports[`router > memetakan setiap URL ke screen yang sama 1`] = `
           {
             "handle": {
               "hideBottomNav": true,
-              "title": "Tarif per Sesi",
+              "title": "Jenis Sesi",
             },
-            "path": "laporan-keuangan/tarif",
-            "screen": "TarifSesi",
+            "path": "laporan-keuangan/jenis-sesi",
+            "screen": "JenisSesi",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Tambah Jenis Sesi",
+            },
+            "path": "laporan-keuangan/jenis-sesi/tambah",
+            "screen": "FormJenisSesi",
+          },
+          {
+            "handle": {
+              "hideBottomNav": true,
+              "title": "Ubah Jenis Sesi",
+            },
+            "path": "laporan-keuangan/jenis-sesi/:sessionTypeId",
+            "screen": "FormJenisSesi",
           },
           {
             "handle": {
