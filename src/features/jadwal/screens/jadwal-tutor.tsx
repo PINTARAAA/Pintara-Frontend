@@ -185,7 +185,7 @@ function SessionRow({
 
 function FreeDayRow({ date }: { date: Date }) {
   return (
-    <li className="flex items-center gap-ns-l px-ns-l py-ns-2xs text-subtitle leading-normal text-grayscale-text-caption">
+    <li className="-my-ns-3xs flex items-center gap-ns-l px-ns-l text-subtitle leading-normal text-grayscale-text-caption">
       <span aria-hidden="true" className="w-12 shrink-0 text-center">
         {date.getDate()}
       </span>
