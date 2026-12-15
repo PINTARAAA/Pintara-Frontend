@@ -2,26 +2,21 @@ import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import {
-  ClipboardCheckIcon,
-  ClockIcon,
-  PencilLineIcon,
-  TriangleAlertIcon,
-  UserIcon,
-} from "lucide-react"
+import { PencilLineIcon, TriangleAlertIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
   DetailScreen,
   ConfirmDialog,
   Button,
+  Card,
+  CardTitle,
   DataState,
   FilterBar,
   ListItem,
   StackedProgressBar,
 } from "@/components"
 import {
-  DashboardList,
   DashboardSection,
   ExpandableList,
 } from "@/features/dashboard/components"
@@ -30,6 +25,7 @@ import {
   finalOverviewQuery,
   tutorShortName,
 } from "@/features/presensi/api"
+import { CardSection, CardSectionDivider } from "@/features/tagihan/components"
 import { useFinalizeAttendance } from "@/features/presensi/hooks"
 import { monthName } from "@/features/presensi/lib"
 import type { FinalOverview } from "@/types/presensi"
@@ -129,7 +125,7 @@ function VerifikasiPresensi() {
           />
 
           <div className="grid gap-ns-2xl lg:contents">
-            <div className="flex flex-col gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1">
+            <div className="flex flex-col gap-ns-2xl wide:col-start-1 wide:row-start-1">
               {corrections.length > 0 && (
                 <DashboardSection
                   title={`Koreksi dari tutor: ${corrections.length}`}
@@ -185,7 +181,7 @@ function VerifikasiPresensi() {
               {data.ready > 0 && (
                 <DashboardSection
                   title={`Siap diverifikasi: ${data.ready}`}
-                  className="lg:order-first"
+                  className="order-first"
                 >
                   <ExpandableList
                     key={monthKey(data.month)}
@@ -196,43 +192,11 @@ function VerifikasiPresensi() {
                         icon={<UserIcon />}
                         title={t.tutor}
                         description={`${t.count} presensi lengkap`}
-                        trailingText={t.count}
                       />
                     )}
                   />
                 </DashboardSection>
               )}
-            </div>
-
-            <div className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-2">
-              {data.waiting + data.notCollected > 0 && (
-                <DashboardSection
-                  title={`Belum lengkap: ${data.waiting + data.notCollected}`}
-                >
-                  <DashboardList>
-                    {data.waiting > 0 && (
-                      <ListItem
-                        icon={<ClockIcon />}
-                        title="Menunggu validasi wali"
-                        description="Pengingat terkirim ke wali"
-                        trailingText={data.waiting}
-                      />
-                    )}
-                    {data.notCollected > 0 && (
-                      <ListItem
-                        icon={<ClipboardCheckIcon />}
-                        title="Belum dikumpulkan tutor"
-                        description="Pengingat otomatis aktif"
-                        trailingText={data.notCollected}
-                      />
-                    )}
-                  </DashboardList>
-                </DashboardSection>
-              )}
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                Presensi yang belum lengkap tidak bisa diverifikasi final dan
-                tidak dihitung ke rekap honor.
-              </p>
             </div>
           </div>
 
@@ -273,19 +237,21 @@ function SummaryCard({
         ? "Semua presensi bulan ini sudah final"
         : "Semua presensi lengkap sudah diverifikasi"
 
+  const incomplete = data.waiting + data.notCollected
+
   return (
-    <section
+    <Card
+      size="compact"
       aria-label="Ringkasan presensi"
-      className={cn(
-        "flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal",
-        className
-      )}
+      className={cn("gap-ns-l", className)}
     >
       <div className="flex flex-col gap-ns-s">
-        <p className="text-body font-bold text-grayscale-text-title">
+        <CardTitle>
           {data.final} dari {data.total} presensi final
+        </CardTitle>
+        <p className="text-caption leading-normal text-grayscale-text-caption">
+          {subtitle}
         </p>
-        <p className="text-caption text-grayscale-text-caption">{subtitle}</p>
       </div>
       <StackedProgressBar
         total={data.total}
@@ -300,7 +266,58 @@ function SummaryCard({
           ] as const
         ).filter((s) => s.label === "Final" || s.value > 0)}
       />
-    </section>
+
+      {incomplete > 0 && (
+        <>
+          <CardSectionDivider />
+          <CardSection
+            title={`Belum lengkap: ${incomplete}`}
+            description="Tidak bisa diverifikasi final dan tidak dihitung ke rekap honor."
+          >
+            <dl className="flex flex-col gap-ns-s">
+              {data.waiting > 0 && (
+                <IncompleteRow
+                  label="Menunggu validasi wali"
+                  note="Pengingat terkirim ke wali"
+                  count={data.waiting}
+                />
+              )}
+              {data.notCollected > 0 && (
+                <IncompleteRow
+                  label="Belum dikumpulkan tutor"
+                  note="Pengingat otomatis aktif"
+                  count={data.notCollected}
+                />
+              )}
+            </dl>
+          </CardSection>
+        </>
+      )}
+    </Card>
+  )
+}
+
+function IncompleteRow({
+  label,
+  note,
+  count,
+}: {
+  label: string
+  note: string
+  count: number
+}) {
+  return (
+    <div className="flex items-start justify-between gap-ns-m leading-normal">
+      <div className="flex flex-col">
+        <dt className="text-subtitle font-bold text-grayscale-text-title">
+          {label}
+        </dt>
+        <dd className="text-caption text-grayscale-text-caption">{note}</dd>
+      </div>
+      <dd className="text-subtitle font-bold text-grayscale-text-title">
+        {count}
+      </dd>
+    </div>
   )
 }
 
