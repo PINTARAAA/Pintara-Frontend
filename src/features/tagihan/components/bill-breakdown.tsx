@@ -18,8 +18,8 @@ function BillBreakdown({
 }) {
   return (
     <dl className={cn("flex flex-col gap-ns-m", className)}>
-      {bill.items.map((item) => (
-        <div key={item.subject} className={row}>
+      {bill.items.map((item, i) => (
+        <div key={`${item.subject}-${item.unitPrice}-${i}`} className={row}>
           <dt className={label}>
             {item.subject} · {item.sessions} sesi ×{" "}
             {formatRupiah(item.unitPrice)}

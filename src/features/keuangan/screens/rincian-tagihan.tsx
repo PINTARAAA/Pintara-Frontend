@@ -187,9 +187,9 @@ function RincianTagihan() {
 
             <CardSection title="Perhitungan tagihan">
               <dl className="flex flex-col gap-ns-s">
-                {bill.items.map((item) => (
+                {bill.items.map((item, i) => (
                   <Row
-                    key={item.subject}
+                    key={`${item.subject}-${item.unitPrice}-${i}`}
                     label={`${item.subject} · ${item.sessions} sesi × ${formatRupiah(item.unitPrice)}`}
                     value={formatRupiah(item.sessions * item.unitPrice)}
                   />

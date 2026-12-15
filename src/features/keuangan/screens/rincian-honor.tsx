@@ -132,9 +132,9 @@ function RincianHonor({
               </CardHeader>
               <CardContent className="flex flex-col gap-ns-m">
                 <dl className="flex flex-col gap-ns-m">
-                  {honor.lines.map((line) => (
+                  {honor.lines.map((line, i) => (
                     <SummaryRow
-                      key={line.subject}
+                      key={`${line.subject}-${line.rate}-${i}`}
                       align="between"
                       label={`${line.subject} · ${line.sessions} sesi × ${formatRupiah(line.rate)}`}
                     >
