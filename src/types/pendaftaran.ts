@@ -1,3 +1,5 @@
+import type { SessionTypeSummary } from "@/types/master-data"
+
 export type RegistrationStage =
   "menunggu_verifikasi" | "pencocokan_tutor" | "selesai" | "ditolak"
 
@@ -6,7 +8,9 @@ export type Registration = {
   number: string
   studentName: string
   grade: string
+  subjectIds: string[]
   subjects: string[]
+  sessionType: SessionTypeSummary
   days: string[]
   startTime: string
   stage: RegistrationStage

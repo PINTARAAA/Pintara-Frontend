@@ -8,14 +8,6 @@ export const GRADE_OPTIONS = [
   ...[10, 11, 12].map((n) => `${n} SMA`),
 ] as const
 
-export const SUBJECT_OPTIONS = [
-  "Matematika",
-  "IPA",
-  "Bahasa Inggris",
-  "Bahasa Indonesia",
-  "IPS",
-] as const
-
 export const FREQUENCY_OPTIONS = [
   { value: "1", label: "1× per minggu" },
   { value: "2", label: "2× per minggu" },
@@ -33,7 +25,8 @@ export const DAY_OPTIONS = [
   "Sabtu",
 ] as const
 
-export const SESSION_MINUTES = 90
+/** Jenjang dari pilihan kelas, mis. "8 SMP" -> "SMP". */
+export const levelOfGrade = (grade: string) => grade.split(" ")[1]
 
 const required = (message: string) => z.string().trim().min(1, message)
 
@@ -49,7 +42,10 @@ export const pendaftaranSchema = z
     school: required("Nama sekolah wajib diisi."),
     address: required("Alamat les wajib diisi."),
 
-    subjects: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
+    subjectIds: z
+      .array(z.string())
+      .min(1, "Pilih minimal satu mata pelajaran."),
+    sessionTypeId: z.string().min(1, "Pilih jenis sesi."),
     frequency: z.string().min(1, "Pilih frekuensi les."),
     notes: z.string().trim().max(200, "Catatan maksimal 200 karakter."),
 
@@ -58,11 +54,14 @@ export const pendaftaranSchema = z
   })
   .superRefine(
     (value, ctx) => {
-      if (value.frequency && Number(value.frequency) < value.subjects.length) {
+      if (
+        value.frequency &&
+        Number(value.frequency) < value.subjectIds.length
+      ) {
         ctx.addIssue({
           code: "custom",
           path: ["frequency"],
-          message: `${value.subjects.length} mata pelajaran butuh minimal ${value.subjects.length}× per minggu.`,
+          message: `${value.subjectIds.length} mata pelajaran butuh minimal ${value.subjectIds.length}× per minggu.`,
         })
       }
       const needed = Number(value.frequency) || 1
@@ -84,7 +83,7 @@ export type PendaftaranInput = z.infer<typeof pendaftaranSchema>
 
 export const STEP_FIELDS = [
   ["parentName", "parentPhone", "studentName", "grade", "school", "address"],
-  ["subjects", "frequency", "notes"],
+  ["subjectIds", "sessionTypeId", "frequency", "notes"],
   ["days", "startTime"],
   [],
 ] as const satisfies readonly (readonly (keyof PendaftaranInput)[])[]
@@ -96,7 +95,8 @@ export const EMPTY_PENDAFTARAN: PendaftaranInput = {
   grade: "",
   school: "",
   address: "",
-  subjects: [],
+  subjectIds: [],
+  sessionTypeId: "",
   frequency: "",
   notes: "",
   days: [],
