@@ -6,7 +6,8 @@ import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  // map.tsx: komponen vendor dari mapcn (shadcn registry), tidak ditulis ulang.
+  globalIgnores(["dist", "src/components/ui/map.tsx"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
