@@ -7,6 +7,7 @@ import {
   StatusBadge,
   createDataTableColumnHelper,
 } from "@/components"
+import { useRiwayatFilter } from "@/features/absensi/hooks"
 import { firstName, formatShortWeekdayDate } from "@/lib/format"
 import type { AttendanceSession } from "@/types/absensi"
 
@@ -54,26 +55,46 @@ function RiwayatTable({
     [showStudent]
   )
 
+  const filter = useRiwayatFilter(items, showStudent)
+
   return (
-    <DataTable
-      columns={columns}
-      data={items}
-      getRowId={(session) => session.id}
-      manualPagination={false}
-      manualSorting={false}
-      defaultPageSize={8}
-      pageSizeOptions={[8, 16, 24]}
-      itemLabel="sesi"
-      renderListItem={(session) => (
-        <ListItem
-          key={session.id}
-          title={`${session.subject} pada ${formatShortWeekdayDate(session.start)}`}
-          description={`${showStudent ? `${firstName(session.studentName)} dengan ` : ""}${session.topic}`}
-          badge={<StatusBadge category="presensi" status={session.status} />}
-          render={<Link to={`/wali/absensi/${session.id}`} />}
-        />
-      )}
-    />
+    <div className="flex flex-col gap-ns-xs">
+      <p className="text-caption leading-normal text-grayscale-text-caption">
+        {filter.summary}
+        <span className="hidden lg:inline">
+          {" "}
+          Pilih tanggal untuk melihat rincian sesi.
+        </span>
+      </p>
+      <DataTable
+        columns={columns}
+        data={filter.filtered}
+        getRowId={(session) => session.id}
+        manualPagination={false}
+        manualSorting={false}
+        defaultPageSize={8}
+        pageSizeOptions={[8, 16, 24]}
+        itemLabel="sesi"
+        searchValue={filter.query}
+        onSearchChange={filter.setQuery}
+        searchPlaceholder="Cari topik, mapel, atau siswa"
+        filters={filter.filters}
+        filterValues={filter.values}
+        onFilterChange={filter.setValues}
+        filterTitle="Filter riwayat"
+        emptyTitle="Tidak ada sesi yang cocok"
+        emptyDescription="Ubah kata kunci atau filter untuk melihat sesi lain."
+        renderListItem={(session) => (
+          <ListItem
+            key={session.id}
+            title={`${session.subject} pada ${formatShortWeekdayDate(session.start)}`}
+            description={`${showStudent ? `${firstName(session.studentName)} dengan ` : ""}${session.topic}`}
+            badge={<StatusBadge category="presensi" status={session.status} />}
+            render={<Link to={`/wali/absensi/${session.id}`} />}
+          />
+        )}
+      />
+    </div>
   )
 }
 
