@@ -33,6 +33,7 @@ import { useUnreadNotifications } from "@/features/notifikasi/hooks"
 import {
   billsQuery,
   daysUntilDue,
+  paymentResultQuery,
   paymentsQuery,
   remainingOf,
   statusOf,
@@ -41,6 +42,8 @@ import {
   BillBreakdown,
   BillSessions,
   PayButton,
+  PaymentActions,
+  PaymentDetailBody,
 } from "@/features/tagihan/components"
 import {
   PAYMENT_STATUS,
@@ -50,7 +53,7 @@ import {
   shortMethod,
 } from "@/features/tagihan/lib"
 import { firstName, formatRupiah } from "@/lib/format"
-import { useExpandable } from "@/hooks"
+import { WIDE_DESKTOP_QUERY, useExpandable, useMediaQuery } from "@/hooks"
 import { cn } from "@/lib/styles"
 import type { Bill, BillsOverview, Payment } from "@/types/tagihan"
 
@@ -268,55 +271,111 @@ const MONTHS_PREVIEW = 3
 
 function PaymentGroups({ groups }: { groups: [string, Payment[]][] }) {
   const months = useExpandable(groups, MONTHS_PREVIEW)
+  const [params, setParams] = useSearchParams()
+  const sideBySide = useMediaQuery(WIDE_DESKTOP_QUERY)
+  const firstId = groups[0]?.[1][0]?.id
+  const selectedId = params.get("pembayaran") ?? firstId
+
+  const select = (id: string) =>
+    setParams({ tab: "riwayat", pembayaran: id }, { replace: true })
+
   return (
-    <div className="flex flex-col gap-ns-2xl lg:max-w-190">
-      {months.visible.map(([month, items]) => (
-        <DashboardSection key={month} title={month}>
-          <ExpandableList
-            items={items}
-            renderItem={(payment) => {
-              const status = PAYMENT_STATUS[payment.status]
-              return (
-                <ListItem
-                  key={payment.id}
-                  render={
-                    <Link
-                      to={`/wali/tagihan/pembayaran/${encodeURIComponent(payment.id)}`}
-                    />
-                  }
-                  icon={<CreditCardIcon />}
-                  title={formatRupiah(payment.amount)}
-                  description={`Tagihan ${formatMonth(payment.billPeriod)}${payment.studentName ? `, ${payment.studentName}` : ""}, ${shortMethod(payment.method)}, ${format(payment.paidAt ?? payment.createdAt, "d MMM, HH.mm", { locale: localeId })}`}
-                  badge={
-                    <span
-                      className={cn(
-                        "text-subtitle font-bold whitespace-nowrap",
-                        status.className
-                      )}
-                    >
-                      {status.label}
-                    </span>
-                  }
-                />
-              )
-            }}
-          />
-        </DashboardSection>
-      ))}
-      {months.hidden > 0 && (
-        <Button
-          variant="tertiary"
-          size="sm"
-          className="w-fit self-center"
-          aria-expanded={months.expanded}
-          onClick={months.toggle}
-        >
-          {months.expanded
-            ? "Ringkas"
-            : `Tampilkan bulan sebelumnya (${months.hidden} bulan)`}
-        </Button>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start lg:gap-x-ns-3xl">
+      <div className="flex flex-col gap-ns-2xl">
+        {months.visible.map(([month, items]) => (
+          <DashboardSection key={month} title={month}>
+            <ExpandableList
+              items={items}
+              renderItem={(payment) => {
+                const status = PAYMENT_STATUS[payment.status]
+                return (
+                  <ListItem
+                    key={payment.id}
+                    aria-current={
+                      sideBySide && payment.id === selectedId ? true : undefined
+                    }
+                    className={cn(
+                      sideBySide &&
+                        payment.id === selectedId &&
+                        "bg-primary-surface-subtitle"
+                    )}
+                    render={
+                      <Link
+                        to={`/wali/tagihan/pembayaran/${encodeURIComponent(payment.id)}`}
+                        onClick={(event) => {
+                          if (!sideBySide) return
+                          event.preventDefault()
+                          select(payment.id)
+                        }}
+                      />
+                    }
+                    icon={<CreditCardIcon />}
+                    title={formatRupiah(payment.amount)}
+                    description={`Tagihan ${formatMonth(payment.billPeriod)}${payment.studentName ? `, ${payment.studentName}` : ""}, ${shortMethod(payment.method)}, ${format(payment.paidAt ?? payment.createdAt, "d MMM, HH.mm", { locale: localeId })}`}
+                    badge={
+                      <span
+                        className={cn(
+                          "text-subtitle font-bold whitespace-nowrap",
+                          status.className
+                        )}
+                      >
+                        {status.label}
+                      </span>
+                    }
+                  />
+                )
+              }}
+            />
+          </DashboardSection>
+        ))}
+        {months.hidden > 0 && (
+          <Button
+            variant="tertiary"
+            size="sm"
+            className="w-fit self-center"
+            aria-expanded={months.expanded}
+            onClick={months.toggle}
+          >
+            {months.expanded
+              ? "Ringkas"
+              : `Tampilkan bulan sebelumnya (${months.hidden} bulan)`}
+          </Button>
+        )}
+      </div>
+      {sideBySide && selectedId && (
+        <PaymentPanel key={selectedId} id={selectedId} />
       )}
     </div>
+  )
+}
+
+function PaymentPanel({ id }: { id: string }) {
+  const query = useQuery(paymentResultQuery(id))
+  const result = query.data
+
+  return (
+    <aside
+      aria-label="Detail pembayaran"
+      className="sticky top-ns-l flex flex-col gap-ns-m"
+    >
+      {query.isPending ? (
+        <DataState state="loading" loadingLabel="Memuat pembayaran…" />
+      ) : query.isError ? (
+        <DataState
+          state="error"
+          title="Pembayaran gagal dimuat"
+          description="Periksa koneksi Anda, lalu coba lagi."
+          action={{ label: "Coba lagi", onClick: () => query.refetch() }}
+        />
+      ) : result ? (
+        <>
+          <PaymentDetailBody result={result} />
+          <div className="flex flex-wrap justify-end gap-ns-m">
+            <PaymentActions result={result} />
+          </div>
+        </>
+      ) : null}
+    </aside>
   )
 }
 
