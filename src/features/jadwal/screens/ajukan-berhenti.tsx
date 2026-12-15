@@ -18,7 +18,8 @@ import {
 } from "@/components"
 import { isNotFoundError, routineQuery } from "@/features/jadwal/api"
 import { useStopForm } from "@/features/jadwal/hooks"
-import { FormGroup, SummaryRow } from "@/features/pendaftaran/components"
+import { SummaryItem } from "@/features/jadwal/components"
+import { FormGroup } from "@/features/pendaftaran/components"
 import { getErrorMessage } from "@/lib/api"
 import { formatDateLong, formatTimeSlot } from "@/lib/format"
 import type { RoutineDetail } from "@/types/jadwal"
@@ -108,7 +109,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
       desktopHeader="page"
       desktopWidth="form"
       surface="default"
-      className="gap-ns-2xl"
+      className="gap-ns-2xl lg:gap-ns-l"
       footer={
         <>
           <Button
@@ -141,13 +142,13 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
         />
       )}
 
-      <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
-        <SummaryRow label="Siswa">{routine.studentName}</SummaryRow>
-        <SummaryRow label="Jadwal">
+      <dl className="grid gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m sm:grid-cols-[1fr_1.6fr_1fr]">
+        <SummaryItem label="Siswa">{routine.studentName}</SummaryItem>
+        <SummaryItem label="Jadwal">
           {routine.subject}, {WEEKDAYS[routine.weekday]} pukul{" "}
           {formatTimeSlot(routine.startTime, routine.durationMinutes)}
-        </SummaryRow>
-        <SummaryRow label="Tutor">{routine.tutor.name}</SummaryRow>
+        </SummaryItem>
+        <SummaryItem label="Tutor">{routine.tutor.name}</SummaryItem>
       </dl>
 
       <form
@@ -157,11 +158,12 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
           e.preventDefault()
           submit()
         }}
-        className="flex flex-col gap-ns-2xl"
+        className="flex flex-col gap-ns-2xl lg:gap-ns-l"
       >
         <FormGroup
           title={<span className="text-subtitle">Jenis pengajuan *</span>}
           aria-describedby={errors.type ? "type-error" : undefined}
+          className="lg:pt-ns-l"
         >
           <RadioGroup
             aria-label="Jenis pengajuan"
@@ -171,7 +173,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
               clear("type")
               clear("until")
             }}
-            className="gap-ns-m"
+            className="gap-ns-m lg:grid lg:grid-cols-2"
           >
             {TYPE_OPTIONS.map((option) => (
               <RadioGroupItem
@@ -252,6 +254,7 @@ function StopForm({ routine, back }: { routine: RoutineDetail; back: string }) {
             id="reason"
             value={reason}
             maxLength={REASON_MAX}
+            className="lg:min-h-20"
             aria-invalid={errors.reason ? true : undefined}
             placeholder="Contoh: Fokus persiapan ujian sekolah."
             onChange={(e) => {
