@@ -73,7 +73,7 @@ function JadwalTutor() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "grid grid-cols-[minmax(0,1fr)] gap-ns-2xl transition-opacity lg:items-start wide:grid-cols-[minmax(0,1fr)_17rem] wide:gap-ns-4xl",
+            "flex flex-col transition-opacity",
             query.isPlaceholderData && "opacity-60"
           )}
         >
@@ -83,12 +83,7 @@ function JadwalTutor() {
             headerAction={weekPill()}
           >
             {data.days.length > 0 ? (
-              <>
-                <p className="text-subtitle leading-normal text-grayscale-text-subtitle wide:hidden">
-                  {summaryText(data)}
-                </p>
-                <WeekList data={data} />
-              </>
+              <WeekList data={data} />
             ) : (
               <DataState
                 state="empty"
@@ -98,58 +93,9 @@ function JadwalTutor() {
               />
             )}
           </DashboardSection>
-
-          {data.days.length > 0 && <WeekSummary data={data} />}
         </div>
       ) : null}
     </TabScreen>
-  )
-}
-
-function weekStats(data: TutorSchedule) {
-  const sessions = data.days.flatMap((day) => day.sessions)
-  const students = new Set(sessions.map((session) => session.student.name))
-  const minutes = sessions.reduce(
-    (total, session) =>
-      total + (session.end.getTime() - session.start.getTime()) / 60000,
-    0
-  )
-  return {
-    sessions: sessions.length,
-    students: students.size,
-    hours: (minutes / 60).toLocaleString("id-ID", { maximumFractionDigits: 1 }),
-  }
-}
-
-function summaryText(data: TutorSchedule) {
-  const stats = weekStats(data)
-  return `${stats.sessions} sesi, ${stats.students} siswa, ${stats.hours} jam mengajar`
-}
-
-function WeekSummary({ data }: { data: TutorSchedule }) {
-  const stats = weekStats(data)
-  const rows = [
-    { label: "Sesi", value: stats.sessions },
-    { label: "Siswa", value: stats.students },
-    { label: "Jam mengajar", value: stats.hours },
-  ]
-  return (
-    <aside className="hidden flex-col gap-ns-s wide:flex wide:border-l wide:border-grayscale-border-default wide:pl-ns-4xl">
-      <h2 className="flex min-h-9 items-center text-headline font-bold text-grayscale-text-title">
-        Ringkasan minggu
-      </h2>
-      <dl className="border-t border-grayscale-border-default">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className="flex items-center justify-between gap-ns-s border-b border-grayscale-border-default py-ns-s text-body leading-normal text-grayscale-text-title last:border-b-0"
-          >
-            <dt>{row.label}</dt>
-            <dd className="font-bold">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </aside>
   )
 }
 
