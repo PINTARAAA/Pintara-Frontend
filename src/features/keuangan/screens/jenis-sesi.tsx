@@ -1,18 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
-import { ClockIcon, PlusIcon } from "lucide-react"
-import { Link, useNavigate } from "react-router"
+import { PlusIcon } from "lucide-react"
+import { useNavigate } from "react-router"
 
-import {
-  Button,
-  DataState,
-  DetailScreen,
-  ListItem,
-  StatusBadge,
-} from "@/components"
-import { DashboardList } from "@/features/dashboard/components"
+import { Button, DataState, DetailScreen } from "@/components"
+import { SessionTypeTable } from "@/features/keuangan/components"
 import { allSessionTypesQuery } from "@/features/master-data"
 import { getErrorMessage } from "@/lib/api"
-import { formatRupiah } from "@/lib/format"
 
 function JenisSesi() {
   const navigate = useNavigate()
@@ -24,6 +17,8 @@ function JenisSesi() {
       backLabel="Laporan Keuangan"
       backTo="/pengelola/laporan-keuangan"
       desktopHeader="page"
+      desktopActions="header"
+      desktopWidth="wide"
       desktopDescription="Durasi, tarif per sesi, dan honor tutor untuk setiap jenis les"
       footer={
         <Button
@@ -52,27 +47,7 @@ function JenisSesi() {
           description="Pendaftaran baru butuh minimal satu jenis sesi aktif."
         />
       ) : (
-        <DashboardList>
-          {query.data.map((type) => (
-            <ListItem
-              key={type.id}
-              icon={<ClockIcon />}
-              title={type.name}
-              description={`${type.durationMinutes} menit, Tarif ${formatRupiah(type.pricePerSession)}, Honor tutor ${formatRupiah(type.tutorHonorPerSession)}, Kas LBB ${formatRupiah(type.institutionFee)}`}
-              badge={
-                type.isActive ? undefined : (
-                  <StatusBadge category="akun" status="nonaktif" />
-                )
-              }
-              chevron
-              render={
-                <Link
-                  to={`/pengelola/laporan-keuangan/jenis-sesi/${type.id}`}
-                />
-              }
-            />
-          ))}
-        </DashboardList>
+        <SessionTypeTable types={query.data} />
       )}
     </DetailScreen>
   )
