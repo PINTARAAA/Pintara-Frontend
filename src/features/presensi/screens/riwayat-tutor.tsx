@@ -2,26 +2,20 @@ import { BookOpenIcon } from "lucide-react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import { Link, useSearchParams } from "react-router"
+import { useSearchParams } from "react-router"
 
-import {
-  TabScreen,
-  StatusBadge,
-  DataState,
-  FilterBar,
-  ListItem,
-} from "@/components"
+import { TabScreen, DataState, FilterBar } from "@/components"
 import {
   DashboardSection,
-  ExpandableList,
   NotificationButton,
 } from "@/features/dashboard/components"
 
 import { useTutorUnreadNotifications } from "@/features/notifikasi/hooks"
 import { tutorHistoryQuery } from "@/features/presensi/api"
+import { HistoryTable } from "@/features/presensi/components"
 import { getErrorMessage } from "@/lib/api"
-import type { TutorHistory, TutorSession } from "@/types/presensi"
-import { firstName, parseMonth, formatShortWeekdayDate } from "@/lib/format"
+import type { TutorHistory } from "@/types/presensi"
+import { parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
 const monthKey = (d: Date) => format(d, "yyyy-MM")
@@ -106,19 +100,12 @@ function RiwayatTutor() {
           <div className="lg:hidden">{pills}</div>
 
           {data.sessions.length > 0 ? (
-            <div className="flex flex-col gap-ns-2xl lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_380px]">
-              <SummaryCard
-                data={data}
-                className="wide:col-start-2 wide:row-start-1"
-              />
-              <DashboardSection
-                title="Riwayat sesi"
-                className="wide:col-start-1 wide:row-start-1"
-              >
-                <ExpandableList
+            <div className="flex flex-col gap-ns-2xl lg:gap-ns-3xl">
+              <SummaryCard data={data} />
+              <DashboardSection title="Riwayat sesi">
+                <HistoryTable
                   key={`${monthKey(data.month)}-${data.student ?? ALL}`}
-                  items={data.sessions}
-                  renderItem={(s) => <HistoryItem key={s.id} session={s} />}
+                  sessions={data.sessions}
                 />
               </DashboardSection>
             </div>
@@ -136,44 +123,7 @@ function RiwayatTutor() {
   )
 }
 
-function HistoryItem({ session }: { session: TutorSession }) {
-  const record = session.record
-  const description = !record
-    ? "belum diisi"
-    : !record.held
-      ? "tidak terlaksana"
-      : (record.topic ?? "")
-
-  return (
-    <ListItem
-      title={`${firstName(session.student.name)} · ${session.subject}`}
-      description={`${formatShortWeekdayDate(session.start)} · ${description}`}
-      badge={
-        <StatusBadge
-          category="presensi"
-          status={record ? record.validation : "belum_dikumpulkan"}
-        />
-      }
-      render={
-        <Link
-          to={
-            record
-              ? `/tutor/presensi/status/${session.id}`
-              : `/tutor/presensi/${session.id}`
-          }
-        />
-      }
-    />
-  )
-}
-
-function SummaryCard({
-  data,
-  className,
-}: {
-  data: TutorHistory
-  className?: string
-}) {
+function SummaryCard({ data }: { data: TutorHistory }) {
   const { held, cancelled, studentCount, byStudent } = data.summary
   const notes = [
     !data.student && `${studentCount} siswa`,
@@ -183,42 +133,32 @@ function SummaryCard({
   return (
     <section
       aria-label="Ringkasan riwayat"
-      className={cn(
-        "flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal",
-        className
-      )}
+      className="flex flex-col gap-ns-l rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal lg:flex-row lg:items-center lg:justify-between lg:gap-ns-4xl lg:px-ns-2xl lg:py-ns-xl"
     >
-      <div className="flex flex-col gap-ns-2xs">
-        <p className="text-body font-bold text-grayscale-text-title">
+      <div className="flex flex-col gap-ns-xs">
+        <p className="text-body font-bold text-grayscale-text-title lg:text-headline">
           {held} sesi terlaksana di{" "}
           {format(data.month, "MMMM", { locale: localeId })}
         </p>
         {notes.length > 0 && (
-          <p className="text-caption text-grayscale-text-caption">
-            {notes.join(" · ")}
+          <p className="text-caption text-grayscale-text-caption lg:text-subtitle">
+            {notes.join(", ")}
           </p>
         )}
       </div>
       {byStudent.length > 0 && (
-        <>
-          <div
-            aria-hidden="true"
-            className="h-px bg-grayscale-border-disabled"
-          />
-          <dl className="flex flex-col gap-ns-m text-subtitle">
-            {byStudent.map(({ name, count }) => (
-              <div
-                key={name}
-                className="flex items-start justify-between gap-ns-m"
-              >
-                <dt className="text-grayscale-text-body">{name}</dt>
-                <dd className="font-bold text-grayscale-text-title">
-                  {count} sesi
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </>
+        <dl className="grid grid-cols-2 gap-x-ns-4xl gap-y-ns-m text-subtitle lg:flex lg:gap-ns-4xl">
+          {byStudent.map(({ name, count }) => (
+            <div key={name} className="flex flex-col gap-ns-2xs">
+              <dt className="text-caption text-grayscale-text-caption">
+                {name}
+              </dt>
+              <dd className="font-bold text-grayscale-text-title">
+                {count} sesi
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
     </section>
   )
