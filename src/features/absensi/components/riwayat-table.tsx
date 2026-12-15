@@ -1,20 +1,16 @@
+import * as React from "react"
 import { Link } from "react-router"
 
 import {
-  Button,
+  DataTable,
+  ListItem,
   StatusBadge,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  createDataTableColumnHelper,
 } from "@/components"
-import { useExpandable } from "@/hooks"
-import { formatShortWeekdayDate } from "@/lib/format"
+import { firstName, formatShortWeekdayDate } from "@/lib/format"
 import type { AttendanceSession } from "@/types/absensi"
 
-const PREVIEW = 5
+const column = createDataTableColumnHelper<AttendanceSession>()
 
 function RiwayatTable({
   items,
@@ -23,59 +19,61 @@ function RiwayatTable({
   items: AttendanceSession[]
   showStudent: boolean
 }) {
-  const list = useExpandable(items, PREVIEW)
+  const columns = React.useMemo(
+    () =>
+      column.columns([
+        column.accessor("start", {
+          header: "Tanggal",
+          cell: ({ row }) => (
+            <Link
+              to={`/wali/absensi/${row.original.id}`}
+              className="font-bold text-primary-text-primary hover:underline"
+            >
+              {formatShortWeekdayDate(row.original.start)}
+            </Link>
+          ),
+        }),
+        column.accessor("subject", { header: "Mata pelajaran" }),
+        ...(showStudent
+          ? [
+              column.accessor("studentName", {
+                header: "Siswa",
+                cell: ({ row }) => firstName(row.original.studentName),
+              }),
+            ]
+          : []),
+        column.accessor("topic", { header: "Topik", enableSorting: false }),
+        column.accessor("status", {
+          header: "Status",
+          enableSorting: false,
+          cell: ({ row }) => (
+            <StatusBadge category="presensi" status={row.original.status} />
+          ),
+        }),
+      ]),
+    [showStudent]
+  )
 
   return (
-    <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Tanggal</TableHead>
-            <TableHead>Mapel</TableHead>
-            {showStudent && <TableHead>Siswa</TableHead>}
-            <TableHead>Topik</TableHead>
-            <TableHead>Status</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {list.visible.map((session) => (
-            <TableRow key={session.id} className="relative">
-              <TableCell className="font-bold text-grayscale-text-title">
-                <Link
-                  to={`/wali/absensi/${session.id}`}
-                  className="outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-primary-border-lighter focus-visible:after:ring-inset"
-                >
-                  {formatShortWeekdayDate(session.start)}
-                </Link>
-              </TableCell>
-              <TableCell>{session.subject}</TableCell>
-              {showStudent && (
-                <TableCell>{session.studentName.split(" ")[0]}</TableCell>
-              )}
-              <TableCell className="max-w-56 truncate">
-                {session.topic}
-              </TableCell>
-              <TableCell>
-                <StatusBadge category="presensi" status={session.status} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {list.hidden > 0 && (
-        <Button
-          variant="tertiary"
-          size="sm"
-          className="-mt-ns-2xs w-fit self-center"
-          aria-expanded={list.expanded}
-          onClick={list.toggle}
-        >
-          {list.expanded
-            ? "Ringkas"
-            : `Lihat selengkapnya (${list.hidden} lainnya)`}
-        </Button>
+    <DataTable
+      columns={columns}
+      data={items}
+      getRowId={(session) => session.id}
+      manualPagination={false}
+      manualSorting={false}
+      defaultPageSize={8}
+      pageSizeOptions={[8, 16, 24]}
+      itemLabel="sesi"
+      renderListItem={(session) => (
+        <ListItem
+          key={session.id}
+          title={`${session.subject} pada ${formatShortWeekdayDate(session.start)}`}
+          description={`${showStudent ? `${firstName(session.studentName)} dengan ` : ""}${session.topic}`}
+          badge={<StatusBadge category="presensi" status={session.status} />}
+          render={<Link to={`/wali/absensi/${session.id}`} />}
+        />
       )}
-    </>
+    />
   )
 }
 
