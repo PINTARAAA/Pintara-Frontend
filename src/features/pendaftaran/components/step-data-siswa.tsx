@@ -47,7 +47,12 @@ function StepDataSiswa({
 
   return (
     <>
-      <FormGroup title="Data Wali" description={parentDescription}>
+      <FormGroup
+        id="bagian-wali"
+        className="scroll-mt-32 lg:scroll-mt-20"
+        title="Data Wali"
+        description={parentDescription}
+      >
         <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="parentName" required>
@@ -77,7 +82,11 @@ function StepDataSiswa({
         {parentExtra}
       </FormGroup>
 
-      <FormGroup title="Data Siswa">
+      <FormGroup
+        id="bagian-siswa"
+        className="scroll-mt-32 lg:scroll-mt-20"
+        title="Data Siswa"
+      >
         <div className="contents lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-ns-2xl">
           <Field>
             <FieldLabel htmlFor="studentName" required>

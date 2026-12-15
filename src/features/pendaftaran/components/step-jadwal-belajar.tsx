@@ -25,6 +25,8 @@ function StepJadwalBelajar({ showNote = true }: { showNote?: boolean } = {}) {
   return (
     <>
       <FormGroup
+        id="bagian-jadwal"
+        className="scroll-mt-32 lg:scroll-mt-20"
         title="Pilihan hari *"
         description={`Pilih ${needed} hari sesuai frekuensi les (${needed}× per minggu).`}
         aria-describedby={errors.days ? "days-error" : undefined}

@@ -16,6 +16,7 @@ import {
   StepJadwalBelajar,
   StepKebutuhanBelajar,
 } from "@/features/pendaftaran/components"
+import { BagianFormulirNav } from "@/features/verifikasi/components"
 import { isNotFoundError, registrationQuery } from "@/features/verifikasi/api"
 import { useRegistrationEditForm } from "@/features/verifikasi/hooks"
 import { SALUTATION_OPTIONS } from "@/features/verifikasi/schemas"
@@ -23,6 +24,25 @@ import { getErrorMessage } from "@/lib/api"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 
 const LIST = "/pengelola/pendaftaran"
+
+const BAGIAN = [
+  {
+    id: "bagian-wali",
+    label: "Wali",
+    fields: ["parentName", "parentPhone", "parentSalutation"],
+  },
+  {
+    id: "bagian-siswa",
+    label: "Siswa",
+    fields: ["studentName", "grade", "school", "address"],
+  },
+  {
+    id: "bagian-kebutuhan",
+    label: "Kebutuhan belajar",
+    fields: ["subjectIds", "sessionTypeId", "frequency", "notes"],
+  },
+  { id: "bagian-jadwal", label: "Jadwal", fields: ["days", "startTime"] },
+] as const
 
 const SALUTATION_SELECT_OPTIONS = SALUTATION_OPTIONS.map((value) => ({
   value,
@@ -81,6 +101,11 @@ function PerbaikiPendaftaran() {
 function EditForm({ registration }: { registration: PengelolaRegistration }) {
   const { form, save, submit, goBack } = useRegistrationEditForm(registration)
   const { errors } = form.formState
+  const bagian = BAGIAN.map((b) => ({
+    id: b.id,
+    label: b.label,
+    invalid: b.fields.some((f) => f in errors),
+  }))
 
   return (
     <DetailScreen
@@ -88,6 +113,8 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
       backLabel="Detail Pendaftaran"
       desktopHeader="page"
       desktopWidth="wide"
+      subheader={<BagianFormulirNav items={bagian} />}
+      desktopSubheader="hidden"
       surface="default"
       className="gap-ns-2xl"
       footer={
@@ -105,6 +132,10 @@ function EditForm({ registration }: { registration: PengelolaRegistration }) {
         </>
       }
     >
+      <BagianFormulirNav
+        items={bagian}
+        className="sticky top-0 z-10 -mx-(--gutter) hidden bg-grayscale-surface-default px-(--gutter) py-ns-s lg:block"
+      />
       <p className="text-caption leading-normal text-grayscale-text-caption">
         {registration.number}: perbaikan langsung tersimpan tanpa mengirim
         notifikasi ke wali.
