@@ -67,6 +67,8 @@ const saveButton = () =>
 beforeAll(stubBrowserApis)
 
 beforeEach(() => {
+  // Jam tetap siang hari agar sesi 120 menit lalu tidak melewati tengah malam.
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 16, 14, 0, 0) })
   mocks.session = makeSession(120, 90)
   mocks.submit.mockReset()
   mocks.cancel.mockReset()
@@ -74,7 +76,10 @@ beforeEach(() => {
   mocks.upload.mockImplementation(() => mocks.cancel)
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe("IsiPresensi: formulir presensi", () => {
   it("menandai materi dan dokumentasi saat disimpan kosong", async () => {

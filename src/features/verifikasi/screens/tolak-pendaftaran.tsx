@@ -5,13 +5,12 @@ import { useNavigate, useParams } from "react-router"
 import {
   DetailScreen,
   Button,
+  ChoiceChips,
   DataState,
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-  RadioGroup,
-  RadioGroupItem,
   Textarea,
 } from "@/components"
 import {
@@ -24,7 +23,7 @@ import { useRejectForm } from "@/features/verifikasi/hooks"
 import { getErrorMessage } from "@/lib/api"
 import { REJECT_REASONS } from "@/features/verifikasi/lib"
 import { MESSAGE_MAX } from "@/features/verifikasi/schemas"
-import type { PengelolaRegistration, RejectReason } from "@/types/verifikasi"
+import type { PengelolaRegistration } from "@/types/verifikasi"
 
 function TolakPendaftaran() {
   const { registrationId = "" } = useParams()
@@ -88,7 +87,7 @@ function RejectFormScreen({
       title="Tolak Pendaftaran"
       backLabel="Detail Pendaftaran"
       desktopHeader="page"
-      desktopWidth="form"
+      desktopWidth="wide"
       surface="default"
       className="gap-ns-2xl"
       footer={
@@ -107,11 +106,14 @@ function RejectFormScreen({
       }
     >
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-        <p className="text-subtitle font-bold text-grayscale-text-title">
-          {registration.student.name} · {gradeLabel(registration.student)}
-        </p>
         <p className="text-caption text-grayscale-text-caption">
-          {registration.needs.subjects.join(", ")} · Wali:{" "}
+          Pendaftaran yang ditolak
+        </p>
+        <p className="text-subtitle font-bold text-grayscale-text-title">
+          {registration.student.name}, {gradeLabel(registration.student)}
+        </p>
+        <p className="text-subtitle text-grayscale-text-subtitle">
+          {registration.needs.subjects.join(", ")}, wali{" "}
           {registration.parent.name}
         </p>
       </div>
@@ -135,23 +137,16 @@ function RejectFormScreen({
             control={form.control}
             name="reason"
             render={({ field }) => (
-              <RadioGroup
-                value={field.value ?? null}
+              <ChoiceChips
+                aria-label="Alasan penolakan"
+                options={REJECT_REASONS}
+                value={field.value}
                 onValueChange={(v) => {
-                  changeReason(v as RejectReason, field.value)
+                  changeReason(v, field.value)
                   field.onChange(v)
                 }}
                 onBlur={field.onBlur}
-                className="gap-0 *:min-h-12 lg:grid-cols-2 lg:gap-x-ns-2xl lg:*:min-h-8"
-              >
-                {REJECT_REASONS.map((r) => (
-                  <RadioGroupItem
-                    key={r.value}
-                    value={r.value}
-                    label={r.label}
-                  />
-                ))}
-              </RadioGroup>
+              />
             )}
           />
           {errors.reason && (
@@ -165,6 +160,7 @@ function RejectFormScreen({
           </FieldLabel>
           <Textarea
             id="message"
+            className="lg:min-h-72"
             maxLength={MESSAGE_MAX}
             placeholder={`Jelaskan alasan penolakan kepada ${registration.parent.salutation} ${registration.parent.name}`}
             aria-invalid={errors.message ? true : undefined}

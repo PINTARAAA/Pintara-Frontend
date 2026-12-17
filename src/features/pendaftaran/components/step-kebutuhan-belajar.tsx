@@ -38,6 +38,8 @@ function StepKebutuhanBelajar() {
   return (
     <>
       <FormGroup
+        id="bagian-kebutuhan"
+        className="scroll-mt-32 lg:scroll-mt-20"
         title="Mata pelajaran *"
         description={`Pilih satu atau lebih mata pelajaran, maksimal ${MAX_SUBJECTS}.`}
         aria-describedby={errors.subjectIds ? "subjects-error" : undefined}

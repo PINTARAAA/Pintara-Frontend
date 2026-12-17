@@ -217,6 +217,13 @@ TL-17 s.d. TL-20, TL-22, dan TL-23 ditambahkan 6 Desember 2026 saat FE menyambun
 - **Usulan:** tambah query `minggu` (bilangan bulat, 0 = bawaan, negatif untuk lampau) pada `GET /wali/jadwal`, dengan perilaku sama seperti endpoint tutor. Respons `week.from`/`week.to` mengikuti minggu yang diminta; `routines` dan `pendingRequests` tidak berubah.
 - **FE:** layar Jadwal wali kini berjudul "7 hari ke depan". Setelah TL ini, FE menambah tombol minggu sebelumnya/berikutnya di bagian itu (kunci query sudah dipisah per siswa, tinggal menambah `minggu`).
 
+### TL-29 · Label kriteria kandidat tutor memuat tanda titik tengah
+
+- **Endpoint:** `GET /pengelola/pencocokan/:id` (`modules/pengelola/pengelola.service.ts:3716`).
+- **Masalah:** label kriteria jarak dikirim sebagai teks jadi dengan pemisah "·", misalnya `Jarak 6,4 km · di atas batas 5 km`. Pedoman UI melarang "·" pada teks tampilan.
+- **Usulan:** kirim `Jarak 6,4 km, di atas batas 5 km` (koma), atau pisahkan angka dan keterangan menjadi field terstruktur.
+- **FE:** sementara FE mengganti " · " dengan ", " saat memuat kandidat (`getMatchingCandidates`). Penggantian itu bisa dihapus setelah TL ini.
+
 ## 4. Di luar putaran ini
 
 - **Pengiriman WhatsApp sungguhan (#39):** bukan prioritas saat ini, tidak perlu dikerjakan di putaran ini. Pengiriman tetap simulasi (`simulated: true`); FE sudah menampilkan lencana "Simulasi" dan peringatan saat kredensial tidak benar-benar terkirim, jadi tidak menghambat alur.

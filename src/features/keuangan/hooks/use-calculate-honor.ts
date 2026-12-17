@@ -13,7 +13,7 @@ function useCalculateHonor() {
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.honor.all })
       toast.success("Rekap honor dihitung", {
-        description: `${result.tutors} tutor · total ${formatRupiah(result.total)}.`,
+        description: `${result.tutors} tutor, total ${formatRupiah(result.total)}.`,
       })
     },
     onError: (error) =>

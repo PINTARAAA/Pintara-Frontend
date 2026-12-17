@@ -13,9 +13,10 @@ import {
   Textarea,
   TimePicker,
 } from "@/components"
-import { FormGroup, SummaryRow } from "@/features/pendaftaran/components"
+import { FormGroup } from "@/features/pendaftaran/components"
 import { joinAnd, matchingCandidatesQuery } from "@/features/pencocokan/api"
 import { useProposalForm } from "@/features/pencocokan/hooks"
+import { gradeLabel } from "@/features/verifikasi/api"
 import { getErrorMessage } from "@/lib/api"
 import type { PengelolaRegistration } from "@/types/verifikasi"
 import { DAYS } from "@/lib/constants"
@@ -93,7 +94,7 @@ function ProposalForm({
       backLabel="Cocokkan Tutor"
       backTo={back}
       desktopHeader="page"
-      desktopWidth="form"
+      desktopWidth="wide"
       surface="default"
       className="gap-ns-2xl"
       footer={
@@ -111,20 +112,24 @@ function ProposalForm({
         </>
       }
     >
-      <dl className="flex flex-col gap-ns-m rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m">
-        <SummaryRow label="Siswa">
-          {r.student.name} · {r.student.grade}
-        </SummaryRow>
-        <SummaryRow label="Jadwal diminta">
-          {joinAnd(r.needs.days)}, {r.needs.startTime}
-        </SummaryRow>
+      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
+        <p className="text-caption text-grayscale-text-caption">
+          Usulan jadwal untuk
+        </p>
+        <p className="text-subtitle font-bold text-grayscale-text-title">
+          {r.student.name}, {gradeLabel(r.student)}
+        </p>
+        <p className="text-subtitle text-grayscale-text-subtitle">
+          Jadwal diminta {joinAnd(r.needs.days)}, {r.needs.startTime}
+        </p>
         {declined && (
-          <SummaryRow label="Usulan ditolak">
-            {joinAnd(declined.days)}, {declined.startTime}
-            {declined.decisionNote && ` · “${declined.decisionNote}”`}
-          </SummaryRow>
+          <p className="text-caption text-grayscale-text-caption">
+            Usulan sebelumnya ditolak wali: {joinAnd(declined.days)},{" "}
+            {declined.startTime}
+            {declined.decisionNote && `, “${declined.decisionNote}”`}
+          </p>
         )}
-      </dl>
+      </div>
 
       <form
         noValidate
@@ -133,47 +138,51 @@ function ProposalForm({
           e.preventDefault()
           submit()
         }}
-        className="flex flex-col gap-ns-2xl"
+        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-x-ns-4xl"
       >
-        <FormGroup
-          title={<span className="text-subtitle">Hari usulan *</span>}
-          aria-describedby={errors.days ? "days-error" : undefined}
-        >
-          <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:flex lg:flex-wrap lg:gap-x-ns-2xl lg:*:min-h-10">
-            {DAYS.map((day) => (
-              <Checkbox
-                key={day}
-                label={day}
-                checked={days.includes(day)}
-                aria-invalid={errors.days ? true : undefined}
-                onCheckedChange={(checked) => toggleDay(day, checked)}
-              />
-            ))}
-          </div>
-          {errors.days && (
-            <FieldError id="days-error">{errors.days}</FieldError>
-          )}
-        </FormGroup>
+        <div className="flex flex-col gap-ns-2xl">
+          <FormGroup
+            className="lg:border-t-0 lg:pt-0"
+            title={<span className="text-subtitle">Hari usulan *</span>}
+            aria-describedby={errors.days ? "days-error" : undefined}
+          >
+            <div className="grid grid-cols-2 gap-x-ns-l *:min-h-12 lg:grid-cols-3 lg:gap-y-ns-xs lg:*:min-h-10">
+              {DAYS.map((day) => (
+                <Checkbox
+                  key={day}
+                  label={day}
+                  checked={days.includes(day)}
+                  aria-invalid={errors.days ? true : undefined}
+                  onCheckedChange={(checked) => toggleDay(day, checked)}
+                />
+              ))}
+            </div>
+            {errors.days && (
+              <FieldError id="days-error">{errors.days}</FieldError>
+            )}
+          </FormGroup>
 
-        <Field>
-          <FieldLabel htmlFor="startTime" required>
-            Jam mulai
-          </FieldLabel>
-          <TimePicker
-            id="startTime"
-            start="07.00"
-            end="20.00"
-            value={startTime || null}
-            invalid={!!errors.startTime}
-            onValueChange={chooseStartTime}
-          />
-          {errors.startTime && <FieldError>{errors.startTime}</FieldError>}
-        </Field>
+          <Field>
+            <FieldLabel htmlFor="startTime" required>
+              Jam mulai
+            </FieldLabel>
+            <TimePicker
+              id="startTime"
+              start="07.00"
+              end="20.00"
+              value={startTime || null}
+              invalid={!!errors.startTime}
+              onValueChange={chooseStartTime}
+            />
+            {errors.startTime && <FieldError>{errors.startTime}</FieldError>}
+          </Field>
+        </div>
 
         <Field>
           <FieldLabel htmlFor="note">Catatan untuk wali</FieldLabel>
           <Textarea
             id="note"
+            className="lg:min-h-48"
             value={note}
             maxLength={NOTE_MAX}
             placeholder="Contoh: Tutor Matematika SMP tersedia Selasa & Kamis sore."

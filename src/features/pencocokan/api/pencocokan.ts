@@ -30,7 +30,16 @@ export async function getMatchingCandidates(
   const { data } = await httpClient.get<MatchingCandidates>(
     `/pengelola/pencocokan/${encodeURIComponent(id)}`
   )
-  return data
+  return {
+    ...data,
+    candidates: data.candidates.map((c) => ({
+      ...c,
+      criteria: c.criteria.map((k) => ({
+        ...k,
+        label: k.label.replaceAll(" · ", ", "),
+      })),
+    })),
+  }
 }
 
 export const matchingCandidatesQuery = (id: string) =>

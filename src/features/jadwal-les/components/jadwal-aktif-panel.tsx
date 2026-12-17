@@ -18,16 +18,17 @@ const jadwalColumn = createDataTableColumnHelper<Pair>()
 
 const columns = jadwalColumn.columns([
   jadwalColumn.accessor("student.name", {
-    header: "Siswa × Tutor",
+    header: "Siswa",
     cell: ({ row }) => (
       <Link
         to={`${BASE}/${row.original.id}/ubah`}
         className="font-bold text-primary-text-primary hover:underline"
       >
-        {row.original.student.name} × {row.original.tutor.name}
+        {row.original.student.name}
       </Link>
     ),
   }),
+  jadwalColumn.accessor("tutor.name", { header: "Tutor" }),
   jadwalColumn.accessor("subjects", {
     header: "Mata pelajaran",
     cell: ({ row }) => row.original.subjects.join(", "),
@@ -73,8 +74,8 @@ function JadwalAktifPanel({ query }: { query: UseQueryResult<ScheduleBoard> }) {
       renderListItem={(p) => (
         <ListItem
           key={p.id}
-          title={`${p.student.name} × ${p.tutor.name}`}
-          description={`${formatSessions(p.sessions)} · ${p.subjects.join(", ")}`}
+          title={`${p.student.name} dan ${p.tutor.name}`}
+          description={`${formatSessions(p.sessions)}, ${p.subjects.join(", ")}`}
           chevron
           render={<Link to={`${BASE}/${p.id}/ubah`} />}
         />

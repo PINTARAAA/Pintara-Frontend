@@ -258,7 +258,7 @@ function AkunForm({ account }: { account?: AccountDetail }) {
               render={({ field }) => {
                 const items = (students.data ?? []).map((s) => ({
                   value: s.id,
-                  label: `${s.name} · Kelas ${s.grade}`,
+                  label: `${s.name}, Kelas ${s.grade}`,
                 }))
                 const nameOf = (id: string) =>
                   students.data?.find((s) => s.id === id)?.name ?? id

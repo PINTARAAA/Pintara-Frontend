@@ -96,10 +96,10 @@ function RequestBody({
       <div className="flex flex-col items-start gap-ns-s rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
           {r.studentName}
-          {r.tutorName && ` × ${r.tutorName}`}
+          {r.tutorName && ` dan ${r.tutorName}`}
         </p>
         <p className="text-caption text-grayscale-text-caption">
-          Diajukan wali · {formatDateTime(r.submittedAt)}
+          Diajukan wali, {formatDateTime(r.submittedAt)}
         </p>
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
@@ -118,7 +118,7 @@ function RequestBody({
                   <span className="flex flex-col">
                     {r.routines.map((x) => (
                       <span key={x.id}>
-                        {x.subject} · {WEEKDAYS[x.weekday]},{" "}
+                        {x.subject}, {WEEKDAYS[x.weekday]},{" "}
                         <span className="whitespace-nowrap">
                           {formatTimeSlot(x.startTime, x.durationMinutes)}
                         </span>

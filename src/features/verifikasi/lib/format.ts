@@ -6,7 +6,7 @@ import { formatDaysAgo } from "@/lib/format"
 
 export function formatSubmitted(r: PengelolaRegistration) {
   const when = format(r.submittedAt, "d MMM, HH.mm", { locale: localeId })
-  return `${r.number} · Dikirim ${when} (${formatDaysAgo(r.submittedAt)})`
+  return `${r.number}, Dikirim ${when} (${formatDaysAgo(r.submittedAt)})`
 }
 
 export function formatRequestedSchedule(needs: PengelolaRegistration["needs"]) {

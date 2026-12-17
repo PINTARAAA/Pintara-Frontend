@@ -18,16 +18,17 @@ const needColumn = createDataTableColumnHelper<Offer>()
 
 const columns = needColumn.columns([
   needColumn.accessor("student.name", {
-    header: "Siswa × Tutor",
+    header: "Siswa",
     cell: ({ row }) => (
       <Link
         to={`${BASE}/atur/${row.original.id}`}
         className="font-bold text-primary-text-primary hover:underline"
       >
-        {row.original.student.name} × {row.original.tutor.name}
+        {row.original.student.name}
       </Link>
     ),
   }),
+  needColumn.accessor("tutor.name", { header: "Tutor" }),
   needColumn.accessor("subjects", {
     header: "Mata pelajaran",
     cell: ({ row }) => row.original.subjects.join(", "),
@@ -73,8 +74,8 @@ function PerluDijadwalkanPanel({
       renderListItem={(o) => (
         <ListItem
           key={o.id}
-          title={`${o.student.name} × ${o.tutor.name}`}
-          description={`${o.subjects.join(", ")} · diterima ${formatDaysAgo(o.answeredAt ?? o.sentAt)}`}
+          title={`${o.student.name} dan ${o.tutor.name}`}
+          description={`${o.subjects.join(", ")}, diterima ${formatDaysAgo(o.answeredAt ?? o.sentAt)}`}
           chevron
           render={<Link to={`${BASE}/atur/${o.id}`} />}
         />

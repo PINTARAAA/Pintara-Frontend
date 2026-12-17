@@ -72,7 +72,7 @@ function buildColumns(role: AccountRole) {
 
 function describe(a: AccountRow) {
   if (a.role !== "wali") return a.email
-  return `${a.email} · ${a.students > 0 ? `${a.students} siswa tertaut` : "belum tertaut ke siswa"}`
+  return `${a.email}, ${a.students > 0 ? `${a.students} siswa tertaut` : "belum tertaut ke siswa"}`
 }
 
 function ManajemenAkun() {

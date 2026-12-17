@@ -158,7 +158,7 @@ function ScheduleForm({
 
       <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
         <p className="text-subtitle font-bold text-grayscale-text-title">
-          {draft.student.name} × {draft.tutor.name}
+          {draft.student.name} dan {draft.tutor.name}
         </p>
         <p className="text-caption text-grayscale-text-caption">
           {draft.requested
@@ -390,7 +390,7 @@ function ScheduleSaved({ pair }: { pair: Pair }) {
       <Card size="compact" className="w-full">
         <CardHeader className="gap-ns-2xs">
           <CardTitle>
-            {pair.student.name} × {pair.tutor.name}
+            {pair.student.name} dan {pair.tutor.name}
           </CardTitle>
           <p className="text-caption leading-normal text-grayscale-text-caption">
             Mulai berlaku {longDate(pair.effectiveFrom)}
@@ -400,7 +400,7 @@ function ScheduleSaved({ pair }: { pair: Pair }) {
           <dl className="flex flex-col gap-ns-m">
             {pair.sessions.map((s, i) => (
               <SummaryRow key={i} label={s.day} align="between">
-                {s.subject} · {formatRange(s)}
+                {s.subject}, {formatRange(s)}
               </SummaryRow>
             ))}
           </dl>

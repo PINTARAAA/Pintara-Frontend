@@ -2,26 +2,19 @@ import * as React from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { id as localeId } from "date-fns/locale"
-import {
-  ClipboardCheckIcon,
-  ClockIcon,
-  PencilLineIcon,
-  TriangleAlertIcon,
-  UserIcon,
-} from "lucide-react"
+import { PencilLineIcon, TriangleAlertIcon, UserIcon } from "lucide-react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import {
   DetailScreen,
   ConfirmDialog,
+  Badge,
   Button,
   DataState,
   FilterBar,
   ListItem,
-  StackedProgressBar,
 } from "@/components"
 import {
-  DashboardList,
   DashboardSection,
   ExpandableList,
 } from "@/features/dashboard/components"
@@ -30,9 +23,9 @@ import {
   finalOverviewQuery,
   tutorShortName,
 } from "@/features/presensi/api"
+import { VerifikasiSummary } from "@/features/presensi/components"
 import { useFinalizeAttendance } from "@/features/presensi/hooks"
 import { monthName } from "@/features/presensi/lib"
-import type { FinalOverview } from "@/types/presensi"
 import { firstName, formatWeekdayDate, parseMonth } from "@/lib/format"
 import { cn } from "@/lib/styles"
 
@@ -78,6 +71,37 @@ function VerifikasiPresensi() {
 
   const finalize = useFinalizeAttendance(data?.month)
 
+  const review: ReviewItem[] = data
+    ? [
+        ...data.objections.map((s) => ({
+          key: `o-${s.id}`,
+          kind: "Keberatan",
+          tone: "error" as const,
+          icon: <TriangleAlertIcon />,
+          title: [
+            `${s.subject}, ${firstName(s.student.name)}`,
+            tutorShortName(s),
+          ]
+            .filter(Boolean)
+            .join(" dan "),
+          description: `${formatWeekdayDate(s.start)}, “${shortReason(s.record?.objection?.reason)}”`,
+          to: `/pengelola/presensi/keberatan/${s.id}`,
+        })),
+        ...corrections.map((c) => ({
+          key: `c-${c.id}`,
+          kind: "Koreksi",
+          tone: "info" as const,
+          icon: <PencilLineIcon />,
+          title: `${c.subject}, ${firstName(c.studentName)} dan ${c.tutorName
+            .split(" ")
+            .slice(0, 2)
+            .join(" ")}`,
+          description: `${c.start ? `${formatWeekdayDate(c.start)}, ` : ""}“${shortReason(c.reason)}”`,
+          to: `/pengelola/koreksi-presensi/${c.id}`,
+        })),
+      ]
+    : []
+
   return (
     <DetailScreen
       title="Verifikasi Presensi"
@@ -117,76 +141,25 @@ function VerifikasiPresensi() {
         <div
           aria-busy={query.isPlaceholderData}
           className={cn(
-            "flex flex-col gap-ns-2xl transition-opacity lg:grid lg:items-start lg:gap-x-ns-4xl wide:grid-cols-[minmax(0,1fr)_420px]",
+            "flex flex-col gap-ns-2xl transition-opacity",
             query.isPlaceholderData && "opacity-60"
           )}
         >
           <div className="lg:hidden">{periodPill}</div>
 
-          <SummaryCard
-            data={data}
-            className="wide:col-start-2 wide:row-start-1"
-          />
+          <VerifikasiSummary data={data} />
 
-          <div className="grid gap-ns-2xl lg:contents">
-            <div className="flex flex-col gap-ns-2xl wide:col-start-1 wide:row-span-2 wide:row-start-1">
-              {corrections.length > 0 && (
-                <DashboardSection
-                  title={`Koreksi dari tutor · ${corrections.length}`}
-                >
-                  <ExpandableList
-                    key={monthKey(data.month)}
-                    items={corrections}
-                    renderItem={(c) => (
-                      <ListItem
-                        key={c.id}
-                        icon={<PencilLineIcon />}
-                        title={`${c.subject} · ${firstName(c.studentName)} × ${c.tutorName
-                          .split(" ")
-                          .slice(0, 2)
-                          .join(" ")}`}
-                        description={`${c.start ? `${formatWeekdayDate(c.start)} · ` : ""}“${shortReason(c.reason)}”`}
-                        chevron
-                        render={
-                          <Link to={`/pengelola/koreksi-presensi/${c.id}`} />
-                        }
-                      />
-                    )}
-                  />
-                </DashboardSection>
+          {(data.ready > 0 || review.length > 0) && (
+            <div
+              className={cn(
+                "flex flex-col gap-ns-2xl",
+                data.ready > 0 &&
+                  review.length > 0 &&
+                  "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-2xl"
               )}
-
-              {data.objections.length > 0 && (
-                <DashboardSection title="Keberatan wali">
-                  <ExpandableList
-                    key={monthKey(data.month)}
-                    items={data.objections}
-                    renderItem={(s) => (
-                      <ListItem
-                        key={s.id}
-                        icon={<TriangleAlertIcon />}
-                        title={[
-                          `${s.subject} · ${firstName(s.student.name)}`,
-                          tutorShortName(s),
-                        ]
-                          .filter(Boolean)
-                          .join(" × ")}
-                        description={`${formatWeekdayDate(s.start)} · “${shortReason(s.record?.objection?.reason)}”`}
-                        chevron
-                        render={
-                          <Link to={`/pengelola/presensi/keberatan/${s.id}`} />
-                        }
-                      />
-                    )}
-                  />
-                </DashboardSection>
-              )}
-
+            >
               {data.ready > 0 && (
-                <DashboardSection
-                  title={`Siap diverifikasi · ${data.ready}`}
-                  className="lg:order-first"
-                >
+                <DashboardSection title={`Siap diverifikasi: ${data.ready}`}>
                   <ExpandableList
                     key={monthKey(data.month)}
                     items={data.readyByTutor}
@@ -196,45 +169,33 @@ function VerifikasiPresensi() {
                         icon={<UserIcon />}
                         title={t.tutor}
                         description={`${t.count} presensi lengkap`}
-                        trailingText={t.count}
+                      />
+                    )}
+                  />
+                </DashboardSection>
+              )}
+
+              {review.length > 0 && (
+                <DashboardSection title={`Perlu ditinjau: ${review.length}`}>
+                  <ExpandableList
+                    key={monthKey(data.month)}
+                    items={review}
+                    renderItem={(item) => (
+                      <ListItem
+                        key={item.key}
+                        icon={item.icon}
+                        title={item.title}
+                        description={item.description}
+                        badge={<Badge tone={item.tone}>{item.kind}</Badge>}
+                        chevron
+                        render={<Link to={item.to} />}
                       />
                     )}
                   />
                 </DashboardSection>
               )}
             </div>
-
-            <div className="flex flex-col gap-ns-m wide:col-start-2 wide:row-start-2">
-              {data.waiting + data.notCollected > 0 && (
-                <DashboardSection
-                  title={`Belum lengkap · ${data.waiting + data.notCollected}`}
-                >
-                  <DashboardList>
-                    {data.waiting > 0 && (
-                      <ListItem
-                        icon={<ClockIcon />}
-                        title="Menunggu validasi wali"
-                        description="Pengingat terkirim ke wali"
-                        trailingText={data.waiting}
-                      />
-                    )}
-                    {data.notCollected > 0 && (
-                      <ListItem
-                        icon={<ClipboardCheckIcon />}
-                        title="Belum dikumpulkan tutor"
-                        description="Pengingat otomatis aktif"
-                        trailingText={data.notCollected}
-                      />
-                    )}
-                  </DashboardList>
-                </DashboardSection>
-              )}
-              <p className="text-caption leading-normal text-grayscale-text-caption">
-                Presensi yang belum lengkap tidak bisa diverifikasi final dan
-                tidak dihitung ke rekap honor.
-              </p>
-            </div>
-          </div>
+          )}
 
           <ConfirmDialog
             open={confirmOpen}
@@ -253,55 +214,20 @@ function VerifikasiPresensi() {
   )
 }
 
+type ReviewItem = {
+  key: string
+  kind: string
+  tone: "error" | "info"
+  icon: React.ReactNode
+  title: string
+  description: string
+  to: string
+}
+
 function shortReason(reason?: string) {
   if (!reason) return "-"
   const first = reason.split(/[,.]/)[0].trim()
   return first.length > 40 ? `${first.slice(0, 38)}…` : first
-}
-
-function SummaryCard({
-  data,
-  className,
-}: {
-  data: FinalOverview
-  className?: string
-}) {
-  const subtitle =
-    data.ready > 0
-      ? `${data.ready} presensi lengkap siap diverifikasi`
-      : data.final === data.total
-        ? "Semua presensi bulan ini sudah final"
-        : "Semua presensi lengkap sudah diverifikasi"
-
-  return (
-    <section
-      aria-label="Ringkasan presensi"
-      className={cn(
-        "flex flex-col gap-ns-m rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default p-ns-l leading-normal",
-        className
-      )}
-    >
-      <div className="flex flex-col gap-ns-s">
-        <p className="text-body font-bold text-grayscale-text-title">
-          {data.final} dari {data.total} presensi final
-        </p>
-        <p className="text-caption text-grayscale-text-caption">{subtitle}</p>
-      </div>
-      <StackedProgressBar
-        total={data.total}
-        showLegend
-        remainderLabel="Belum dikumpulkan"
-        segments={(
-          [
-            { label: "Final", value: data.final, tone: "success" },
-            { label: "Siap diverifikasi", value: data.ready, tone: "primary" },
-            { label: "Menunggu wali", value: data.waiting, tone: "warning" },
-            { label: "Keberatan", value: data.disputed, tone: "error" },
-          ] as const
-        ).filter((s) => s.label === "Final" || s.value > 0)}
-      />
-    </section>
-  )
 }
 
 export { VerifikasiPresensi }

@@ -160,7 +160,7 @@ function DataTutor() {
                 t.subjects.join(", "),
                 formatLevels(t.levels),
                 t.district,
-              ].join(" · ")}
+              ].join(", ")}
               badge={
                 t.status === "nonaktif" ? (
                   <StatusBadge category="akun" status="nonaktif" />

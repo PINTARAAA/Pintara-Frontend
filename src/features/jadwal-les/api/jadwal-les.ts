@@ -35,9 +35,9 @@ export function formatSessions(sessions: ScheduleSession[]) {
     (s) => s.start === sessions[0].start && s.end === sessions[0].end
   )
   if (sameTime && sessions.length > 0) {
-    return `${sessions.map((s) => s.day).join(" & ")} · ${formatRange(sessions[0])}`
+    return `${sessions.map((s) => s.day).join(" & ")}, ${formatRange(sessions[0])}`
   }
-  return sessions.map((s) => `${s.day} ${s.start}`).join(" · ")
+  return sessions.map((s) => `${s.day} ${s.start}`).join(", ")
 }
 
 export function nextDate(day: string, from = new Date()) {

@@ -197,7 +197,7 @@ function CandidatePicker({
                 initials={c.initials}
                 education={c.education}
                 criteria={c.criteria}
-                meta={`Rating ${c.rating.toLocaleString("id-ID")} · ${c.activeStudents} siswa aktif`}
+                meta={`Rating ${c.rating.toLocaleString("id-ID")}, ${c.activeStudents} siswa aktif`}
                 score={`Cocok ${c.score}%`}
               />
             ))}
@@ -237,13 +237,16 @@ function StudentNeeds({
   return (
     <section
       aria-label="Kebutuhan siswa"
-      className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) border border-grayscale-border-default bg-grayscale-surface-default px-ns-l py-ns-m leading-normal"
+      className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal"
     >
-      <p className="text-subtitle font-bold text-grayscale-text-title">
-        {r.student.name} · {gradeLabel(r.student)}
-      </p>
       <p className="text-caption text-grayscale-text-caption">
-        {r.needs.subjects.join(", ")} · {formatRequestedSchedule(r.needs)} ·{" "}
+        Kebutuhan siswa
+      </p>
+      <p className="text-subtitle font-bold text-grayscale-text-title">
+        {r.student.name}, {gradeLabel(r.student)}
+      </p>
+      <p className="text-subtitle text-grayscale-text-subtitle">
+        {r.needs.subjects.join(", ")}, {formatRequestedSchedule(r.needs)},{" "}
         {formatShortAddress(r.student.address)}
       </p>
     </section>
@@ -259,12 +262,69 @@ function NoCandidate({
 }) {
   const { registration: r, candidates } = data
 
+  const actions = [
+    candidates.length > 0 && (
+      <ListItem
+        key="sebagian"
+        icon={<UsersIcon />}
+        title="Lihat kecocokan sebagian"
+        description={`${candidates.length} tutor memenuhi sebagian kriteria`}
+        chevron
+        render={<button type="button" onClick={onShowPartial} />}
+      />
+    ),
+    r.scheduleProposal?.status === "menunggu" ? (
+      <ListItem
+        key="usulan"
+        icon={<ClockIcon />}
+        title="Usulan jadwal menunggu jawaban wali"
+        description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}, dikirim ${formatDateTime(r.scheduleProposal.proposedAt)}`}
+      />
+    ) : (
+      <ListItem
+        key="usulan"
+        icon={<CalendarClockIcon />}
+        title="Usulkan jadwal lain"
+        description="Wali menerima atau menolak hari/jam baru di aplikasi"
+        chevron
+        render={<Link to={`/pengelola/les/pencocokan/${r.id}/usulan-jadwal`} />}
+      />
+    ),
+    <ListItem
+      key="whatsapp"
+      icon={<PhoneIcon />}
+      title="Hubungi wali lewat WhatsApp"
+      description="Diskusikan hari atau jam lain secara langsung"
+      chevron
+      render={
+        <a
+          href={toWhatsAppUrl(r.parent.whatsapp) ?? undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+        />
+      }
+    />,
+    <ListItem
+      key="tolak"
+      icon={<CircleXIcon />}
+      title="Tolak pendaftaran"
+      description="Beri tahu wali bahwa tutor belum tersedia"
+      chevron
+      render={
+        <Link
+          to={`/pengelola/pendaftaran/${r.id}/tolak?alasan=tutor_belum_tersedia`}
+        />
+      }
+    />,
+  ].filter(Boolean)
+
   return (
     <DetailScreen
       title="Cocokkan Tutor"
       backLabel="Pencocokan"
       backTo={PENCOCOKAN}
       desktopHeader="page"
+      desktopWidth="wide"
     >
       <StudentNeeds registration={r} />
 
@@ -278,7 +338,7 @@ function NoCandidate({
         <AlertBanner
           status="info"
           title="Wali menolak usulan jadwal sebelumnya"
-          description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}${r.scheduleProposal.decisionNote ? ` · “${r.scheduleProposal.decisionNote}”` : ""}`}
+          description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime}${r.scheduleProposal.decisionNote ? `, “${r.scheduleProposal.decisionNote}”` : ""}`}
         />
       )}
 
@@ -289,58 +349,14 @@ function NoCandidate({
         >
           Pilih alternatif penugasan
         </h2>
-        <DashboardList>
-          {candidates.length > 0 && (
-            <ListItem
-              icon={<UsersIcon />}
-              title="Lihat kecocokan sebagian"
-              description={`${candidates.length} tutor memenuhi sebagian kriteria`}
-              chevron
-              render={<button type="button" onClick={onShowPartial} />}
-            />
-          )}
-          {r.scheduleProposal?.status === "menunggu" ? (
-            <ListItem
-              icon={<ClockIcon />}
-              title="Usulan jadwal menunggu jawaban wali"
-              description={`${joinAnd(r.scheduleProposal.days)}, ${r.scheduleProposal.startTime} · dikirim ${formatDateTime(r.scheduleProposal.proposedAt)}`}
-            />
-          ) : (
-            <ListItem
-              icon={<CalendarClockIcon />}
-              title="Usulkan jadwal lain"
-              description="Wali menerima atau menolak hari/jam baru di aplikasi"
-              chevron
-              render={
-                <Link to={`/pengelola/les/pencocokan/${r.id}/usulan-jadwal`} />
-              }
-            />
-          )}
-          <ListItem
-            icon={<PhoneIcon />}
-            title="Hubungi wali lewat WhatsApp"
-            description="Diskusikan hari atau jam lain secara langsung"
-            chevron
-            render={
-              <a
-                href={toWhatsAppUrl(r.parent.whatsapp) ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          />
-          <ListItem
-            icon={<CircleXIcon />}
-            title="Tolak pendaftaran"
-            description="Beri tahu wali bahwa tutor belum tersedia"
-            chevron
-            render={
-              <Link
-                to={`/pengelola/pendaftaran/${r.id}/tolak?alasan=tutor_belum_tersedia`}
-              />
-            }
-          />
-        </DashboardList>
+        <div className="lg:hidden">
+          <DashboardList>{actions}</DashboardList>
+        </div>
+        <div className="hidden gap-ns-m lg:grid lg:grid-cols-2">
+          {actions.map((action, i) => (
+            <DashboardList key={i}>{action}</DashboardList>
+          ))}
+        </div>
       </section>
     </DetailScreen>
   )
@@ -386,7 +402,7 @@ function MatchSaved({
         <CardContent>
           <dl className="flex flex-col gap-ns-m">
             <SummaryRow label="Siswa" align="between">
-              {r.student.name} · {r.student.grade} {r.student.level}
+              {r.student.name}, {r.student.grade} {r.student.level}
             </SummaryRow>
             <SummaryRow label="Tutor" align="between">
               {candidate.name}

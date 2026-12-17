@@ -94,7 +94,7 @@ function ProfilSiswa() {
           <ProfileHeader
             name={student.name}
             initials={initialsOf(student.name)}
-            caption={`Kelas ${student.grade} · ${student.school}`}
+            caption={`Kelas ${student.grade}, ${student.school}`}
             status={student.status}
           />
           <div className="contents lg:grid lg:grid-cols-2 lg:gap-ns-2xl xl:grid-cols-3">
@@ -119,7 +119,7 @@ function ProfilSiswa() {
                 ["WhatsApp", student.guardian.phone],
                 [
                   "Akun wali",
-                  `${student.guardian.accountActive ? "Aktif" : "Belum aktif"} · tertaut ke ${student.guardian.linkedStudents} siswa`,
+                  `${student.guardian.accountActive ? "Aktif" : "Belum aktif"}, tertaut ke ${student.guardian.linkedStudents} siswa`,
                 ],
               ]}
             />
@@ -137,10 +137,10 @@ function ProfilSiswa() {
                       />
                       <div className="flex min-w-0 flex-col gap-ns-2xs">
                         <p className="text-subtitle leading-normal font-bold text-grayscale-text-title">
-                          {l.subject} · setiap {l.day}
+                          {l.subject}, setiap {l.day}
                         </p>
                         <p className="text-caption leading-normal text-grayscale-text-caption">
-                          {l.from}–{l.until} · {l.tutorName}
+                          {l.from}–{l.until}, {l.tutorName}
                         </p>
                       </div>
                     </li>

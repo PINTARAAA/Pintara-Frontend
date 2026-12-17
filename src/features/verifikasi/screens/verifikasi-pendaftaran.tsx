@@ -109,7 +109,7 @@ function describe(r: PengelolaRegistration) {
     r.needs.subjects.join(", "),
     `Wali: ${r.parent.name}`,
     when,
-  ].join(" · ")
+  ].join(", ")
 }
 
 function VerifikasiPendaftaran() {

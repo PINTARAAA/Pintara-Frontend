@@ -38,7 +38,7 @@ export const channelContact = (
   log: Pick<NotificationLog, "channel" | "recipients">
 ) =>
   log.recipients.length === 1 && log.channel !== "aplikasi"
-    ? `${CHANNEL_LABEL[log.channel]} · ${log.recipients[0].contact}`
+    ? `${CHANNEL_LABEL[log.channel]}, ${log.recipients[0].contact}`
     : CHANNEL_LABEL[log.channel]
 
 export const PERIODS: Period[] = [

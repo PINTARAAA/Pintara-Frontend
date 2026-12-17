@@ -5,6 +5,8 @@ import { useNavigate, useParams } from "react-router"
 
 import {
   AlertBanner,
+  Card,
+  CardTitle,
   DetailScreen,
   Button,
   DataState,
@@ -22,6 +24,7 @@ import {
   MANUAL_METHOD,
   studentBillQuery,
 } from "@/features/keuangan/api"
+import { CardSectionDivider } from "@/features/tagihan/components"
 import { useBillPaymentForm } from "@/features/keuangan/hooks"
 import type { StudentBill } from "@/types/keuangan"
 import { DOC_ACCEPT } from "@/features/presensi/api"
@@ -99,6 +102,7 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
       title="Catat Pembayaran"
       backLabel="Rincian Tagihan"
       desktopHeader="page"
+      desktopActions="header"
       desktopWidth="wide"
       surface="default"
       className="gap-ns-2xl"
@@ -124,15 +128,6 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         </>
       }
     >
-      <div className="flex flex-col gap-ns-2xs rounded-(--comp-radius-md) bg-grayscale-surface-subtitle px-ns-l py-ns-m leading-normal">
-        <p className="text-caption text-grayscale-text-caption">
-          {bill.studentName} · Tagihan {monthLabel(bill.period)}
-        </p>
-        <p className="text-body font-bold text-grayscale-text-title">
-          Sisa tagihan {formatRupiah(remaining)}
-        </p>
-      </div>
-
       {pending && (
         <AlertBanner
           status="warning"
@@ -145,68 +140,87 @@ function PaymentForm({ bill }: { bill: StudentBill }) {
         noValidate
         aria-label="Formulir pembayaran tagihan"
         onSubmit={(e) => e.preventDefault()}
-        className="flex flex-col gap-ns-2xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-ns-4xl"
+        className="contents"
       >
-        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-ns-2xl">
-          <Field>
-            <FieldLabel htmlFor="amount">Nominal diterima</FieldLabel>
-            <Input
-              id="amount"
-              value={formatRupiah(amount)}
-              readOnly
-              aria-describedby="amount-help"
-              className="bg-grayscale-surface-subtitle"
-            />
-            <FieldDescription id="amount-help">
-              Pembayaran dicatat penuh sebesar sisa tagihan.
-            </FieldDescription>
-          </Field>
+        <Card size="compact" className="gap-ns-l">
+          <div className="flex flex-col gap-ns-s">
+            <CardTitle>
+              {bill.studentName}, Tagihan {monthLabel(bill.period)}
+            </CardTitle>
+            <p className="text-caption leading-normal text-grayscale-text-caption">
+              Sisa tagihan {formatRupiah(remaining)}
+            </p>
+          </div>
 
-          <Field>
-            <FieldLabel htmlFor="paid-at" required>
-              Tanggal pembayaran
-            </FieldLabel>
-            <DatePicker
-              id="paid-at"
-              value={paidAt}
-              onValueChange={(d) => {
-                setPaidAt(d)
-                clear("date")
-              }}
-              invalid={!!errors.date}
-              calendarProps={{ disabled: { after: new Date() } }}
-            />
-            {errors.date && <FieldError>{errors.date}</FieldError>}
-          </Field>
+          <CardSectionDivider />
 
-          <Field>
-            <FieldLabel htmlFor="method">Metode</FieldLabel>
-            <Input
-              id="method"
-              value={MANUAL_METHOD}
-              readOnly
-              aria-describedby="method-help"
-              className="bg-grayscale-surface-subtitle"
-            />
-            <FieldDescription id="method-help">
-              Pembayaran tagihan diterima tunai langsung oleh pengelola LBB.
-            </FieldDescription>
-          </Field>
-        </div>
+          <div className="@container">
+            <div className="grid gap-ns-l @3xl:grid-cols-2 @3xl:gap-ns-3xl">
+              <div className="flex flex-col gap-ns-xl">
+                <Field>
+                  <FieldLabel htmlFor="amount">Nominal diterima</FieldLabel>
+                  <Input
+                    id="amount"
+                    value={formatRupiah(amount)}
+                    readOnly
+                    aria-describedby="amount-help"
+                    className="bg-grayscale-surface-subtitle"
+                  />
+                  <FieldDescription id="amount-help">
+                    Pembayaran dicatat penuh sebesar sisa tagihan.
+                  </FieldDescription>
+                </Field>
 
-        <FileUpload
-          className="lg:col-start-2 lg:row-start-1"
-          id="proof"
-          label="Bukti pembayaran"
-          accept={DOC_ACCEPT}
-          helper="JPG, PNG, atau PDF · maks. 5 MB"
-          file={doc.file}
-          status={doc.status}
-          progress={doc.progress}
-          error={doc.status === "error" ? doc.error : errors.file}
-          onSelect={selectFile}
-          onRemove={removeFile}
-        />
+                <Field>
+                  <FieldLabel htmlFor="paid-at" required>
+                    Tanggal pembayaran
+                  </FieldLabel>
+                  <DatePicker
+                    id="paid-at"
+                    value={paidAt}
+                    onValueChange={(d) => {
+                      setPaidAt(d)
+                      clear("date")
+                    }}
+                    invalid={!!errors.date}
+                    calendarProps={{ disabled: { after: new Date() } }}
+                  />
+                  {errors.date && <FieldError>{errors.date}</FieldError>}
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="method">Metode</FieldLabel>
+                  <Input
+                    id="method"
+                    value={MANUAL_METHOD}
+                    readOnly
+                    aria-describedby="method-help"
+                    className="bg-grayscale-surface-subtitle"
+                  />
+                  <FieldDescription id="method-help">
+                    Pembayaran tagihan diterima tunai langsung oleh pengelola
+                    LBB.
+                  </FieldDescription>
+                </Field>
+              </div>
+
+              <div className="border-t border-grayscale-border-default pt-ns-l @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-ns-3xl">
+                <FileUpload
+                  id="proof"
+                  label="Bukti pembayaran"
+                  accept={DOC_ACCEPT}
+                  helper="JPG, PNG, atau PDF, maks. 5 MB"
+                  file={doc.file}
+                  status={doc.status}
+                  progress={doc.progress}
+                  error={doc.status === "error" ? doc.error : errors.file}
+                  onSelect={selectFile}
+                  onRemove={removeFile}
+                />
+              </div>
+            </div>
+          </div>
+        </Card>
       </form>
     </DetailScreen>
   )

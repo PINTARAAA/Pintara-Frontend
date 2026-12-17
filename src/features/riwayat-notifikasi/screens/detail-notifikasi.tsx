@@ -24,7 +24,7 @@ import { useGoBack } from "@/hooks"
 import type { NotificationLog } from "@/types/riwayat-notifikasi"
 
 const stamp = (d: Date) =>
-  format(d, "EEEE, d MMM yyyy · HH.mm", { locale: localeId })
+  format(d, "EEEE, d MMM yyyy, HH.mm", { locale: localeId })
 
 function DetailNotifikasi() {
   const { logId = "" } = useParams()
